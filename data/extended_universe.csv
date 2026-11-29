@@ -8,23 +8,24 @@ LTM.NS,LTM Limited,IT - Software,123593.0,4166.0,2026-11-22
 MEESHO.NS,Meesho Limited,Retailing,120388.0,260.0,2026-11-22
 LGEINDIA.NS,LG Electronics India Limited,Consumer Durables,118154.0,1741.0,2026-11-22
 MANIPALHOS.NS,Manipal Health Enterprises Limited,Healthcare Services,92366.0,702.0,2026-11-22
+MAHACOAL.NS,Mahanadi Coalfields Limited,Consumable Fuels,87693.0,132.0,2026-11-29
 ICICILIFE.NS,ICICI Life Insurance Limited,Insurance,67049.0,462.0,2026-11-22
 INDOMIM.NS,INDO-MIM Limited,Industrial Manufacturing,62463.0,1263.0,2026-11-22
 PIRAMALFIN.NS,Piramal Finance Limited,Finance,47868.0,2018.0,2026-11-22
 PWL.NS,Physicswallah Limited,Other Consumer Services,39753.0,137.0,2026-11-22
 DHOOTTRANS.NS,Dhoot Transmission Limited,Auto Components,32683.0,1597.0,2026-11-22
 ZETWERK.NS,Zetwerk Manufacturing Businesses Limited,Industrial Manufacturing,28909.0,171.0,2026-11-22
+MILKYMIST.NS,Milky Mist Dairy Food Limited,Food Products,27695.0,360.0,2026-11-29
 TVSHLTD.NS,TVS Holdings Limited,Finance,27295.0,13491.0,2026-11-22
 URBANCO.NS,Urban Company Limited,Retailing,26055.0,169.0,2026-11-22
-MILKYMIST.NS,Milky Mist Dairy Food Limited,Food Products,24916.0,324.0,2026-11-22
 METROBRAND.NS,Metro Brands Limited,Consumer Durables,22725.0,834.0,2026-11-22
 GUJENERGY.NS,GUJARAT ENERGY LIMITED,Gas,21237.0,226.0,2026-11-22
 PFOCUS.NS,Prime Focus Limited,Entertainment,19680.0,253.0,2026-11-22
-KIOCL.NS,KIOCL Limited,Ferrous Metals,19545.0,322.0,2026-11-22
+KIOCL.NS,KIOCL Limited,Ferrous Metals,19092.0,314.0,2026-11-29
 PINELABS.NS,Pine Labs Limited,Financial Technology (Fintech),18447.0,160.0,2026-11-22
 TENNIND.NS,Tenneco Clean Air India Limited,Auto Components,18362.0,455.0,2026-11-22
 LALITHAA.NS,Lalithaa Jewellery Mart Limited,Consumer Durables,17723.0,317.0,2026-11-22
-SIGMAADV.NS,SIGMA ADVANCED SYSTEMS LIMITED,Aerospace & Defense,17471.0,920.0,2026-11-22
+SIGMAADV.NS,SIGMA ADVANCED SYSTEMS LIMITED,Aerospace & Defense,17635.0,928.0,2026-11-29
 MOLBIO.NS,Molbio Diagnostics Limited,Healthcare Equipment & Supplies,17234.0,1496.0,2026-11-22
 PSB.NS,Punjab & Sind Bank,Banks,15908.0,22.4,2026-11-22
 BONFIG.NS,Bonfiglioli Transmissions Limited,Industrial Manufacturing,15058.0,801.0,2026-11-22
@@ -41,8 +42,8 @@ VEDPOWER.NS,Vedanta Power Limited,Power,13569.0,34.7,2026-11-22
 ESDS.NS,ESDS Software Solution Limited,IT - Services,13242.0,1130.0,2026-11-22
 SPLPETRO.NS,Supreme Petrochem Limited,Chemicals & Petrochemicals,13135.0,698.0,2026-11-22
 CMPDI.NS,Central Mine Planning & Design Institute Limited,Construction,12863.0,180.0,2026-11-22
+EDELALTS.NS,EAAA India Alternatives Limited,Capital Markets,12564.0,1943.0,2026-11-29
 JSWDULUX.NS,JSW Dulux Limited,Consumer Durables,12360.0,271.0,2026-11-22
-EDELALTS.NS,EAAA India Alternatives Limited,Capital Markets,12258.0,1896.0,2026-11-22
 QPOWER.NS,Quality Power Electrical Equipments Limited,Electrical Equipment,11923.0,1540.0,2026-11-22
 JSWHL.NS,JSW Holdings Limited,Finance,11800.0,10631.0,2026-11-22
 KARAMTARA.NS,Karamtara Engineering Limited,Electrical Equipment,11542.0,359.0,2026-11-22
@@ -55,8 +56,8 @@ KWIL.NS,Kwality Wall's (India) Limited,Food Products,10240.0,43.6,2026-11-22
 MONEYVIEW.NS,Moneyview Limited,Financial Technology (Fintech),9996.0,56.8,2026-11-22
 JAINREC.NS,Jain Resource Recycling Limited,Diversified Metals,9942.0,288.0,2026-11-22
 E2E.NS,E2E Networks Limited,IT - Services,9791.0,476.0,2026-11-22
-ELANTAS.NS,Elantas Beck India Limited,Chemicals & Petrochemicals,9554.0,12051.0,2026-11-22
 WEWORK.NS,WeWork India Management Limited,Commercial Services & Supplies,9520.0,685.0,2026-11-22
+ELANTAS.NS,Elantas Beck India Limited,Chemicals & Petrochemicals,9501.0,11984.0,2026-11-29
 VISL.NS,Vedanta Iron and Steel Limited,Ferrous Metals,9338.0,23.9,2026-11-22
 SMLMAH.NS,SML Mahindra Limited,"Agricultural, Commercial & Construction Vehicles",9283.0,4989.0,2026-11-22
 PGHL.NS,Procter & Gamble Health Limited,Pharmaceuticals & Biotechnology,9278.0,5590.0,2026-11-22
@@ -75,11 +76,11 @@ KANOHAR.NS,Kanohar Electricals Limited,Electrical Equipment,8189.0,1034.0,2026-1
 KENNAMET.NS,Kennametal India Limited,Industrial Manufacturing,8029.0,3653.0,2026-11-22
 RAYMOND.NS,Raymond Limited,Industrial Manufacturing,7999.0,1199.0,2026-11-22
 TFCILTD.NS,Tourism Finance Corporation of India Limited,Finance,7956.0,172.0,2026-11-22
-KAMAHOLD.NS,Kama Holdings Limited,Finance,7661.0,2387.0,2026-11-22
 SUVEN.NS,Suven Life Sciences Limited,Healthcare Services,7612.0,269.0,2026-11-22
 KRISHANA.NS,Krishana Phoschem Limited,Fertilizers & Agrochemicals,7610.0,246.0,2026-11-22
 MPIMANIPAL.NS,Manipal Payment and Identity Solutions Limited,Financial Technology (Fintech),7483.0,323.0,2026-11-22
 ORKLAINDIA.NS,Orkla India Limited,Food Products,7472.0,545.0,2026-11-22
+KAMAHOLD.NS,Kama Holdings Limited,Finance,7446.0,2320.0,2026-11-29
 TTKPRESTIG.NS,TTK Prestige Limited,Consumer Durables,7395.0,540.0,2026-11-22
 KOVAI.NS,Kovai Medical Center & Hospital Limited,Healthcare Services,7200.0,6581.0,2026-11-22
 SJS.NS,S.J.S. Enterprises Limited,Auto Components,7191.0,2229.0,2026-11-22
@@ -91,11 +92,11 @@ KISSHT.NS,OnEMI Technology Solutions Limited,Finance,6914.0,338.0,2026-11-22
 PAISALO.NS,Paisalo Digital Limited,Finance,6906.0,73.5,2026-11-22
 KSHINTL.NS,KSH International Limited,Industrial Products,6842.0,1009.0,2026-11-22
 IBULLSLTD.NS,Indiabulls Limited,Commercial Services & Supplies,6738.0,28.9,2026-11-22
+OMNI.NS,Omnitech Engineering Limited,Industrial Manufacturing,6734.0,545.0,2026-11-29
 NEPHROPLUS.NS,Nephrocare Health Services Limited,Healthcare Services,6617.0,656.0,2026-11-22
 KIRLFER.NS,Kirloskar Ferrous Industries Limited,Ferrous Metals,6571.0,398.0,2026-11-22
-OMNI.NS,Omnitech Engineering Limited,Industrial Manufacturing,6514.0,527.0,2026-11-22
+BENGALASM.NS,Bengal & Assam Company Limited,Finance,6452.0,5658.0,2026-11-29
 TIIL.NS,Technocraft Industries (India) Limited,Industrial Products,6426.0,2834.0,2026-11-22
-BENGALASM.NS,Bengal & Assam Company Limited,Finance,6407.0,5618.0,2026-11-22
 CORDELIA.NS,Waterways Leisure Tourism Limited,Leisure Services,6212.0,85.8,2026-11-22
 SUPRAJIT.NS,Suprajit Engineering Limited,Auto Components,6180.0,450.0,2026-11-22
 ROSSTECH.NS,Rossell Techsys Limited,Aerospace & Defense,6156.0,1529.0,2026-11-22
@@ -105,7 +106,7 @@ SMARTWORKS.NS,Smartworks Coworking Spaces Limited,Commercial Services & Supplies
 TVSSCS.NS,TVS Supply Chain Solutions Limited,Transport Services,5917.0,134.0,2026-11-22
 WHEELS.NS,Wheels India Limited,Auto Components,5806.0,2161.0,2026-11-22
 PDSL.NS,PDS Limited,Textiles & Apparels,5777.0,408.0,2026-11-22
-NIRLON.NS,Nirlon Limited,Commercial Services & Supplies,5771.0,640.0,2026-11-22
+NIRLON.NS,Nirlon Limited,Commercial Services & Supplies,5774.0,641.0,2026-11-29
 LEAPIND.NS,LEAP India Limited,Commercial Services & Supplies,5746.0,130.0,2026-11-22
 REDTAPE.NS,Redtape Limited,Consumer Durables,5741.0,104.0,2026-11-22
 KDDL.NS,KDDL Limited,Consumer Durables,5683.0,4621.0,2026-11-22
@@ -120,41 +121,41 @@ SGFIN.NS,SG Finserve Limited,Finance,5410.0,821.0,2026-11-22
 SBCL.NS,Shivalik Bimetal Controls Limited,Industrial Products,5406.0,938.0,2026-11-22
 IOLCP.NS,IOL Chemicals and Pharmaceuticals Limited,Pharmaceuticals & Biotechnology,5404.0,184.0,2026-11-22
 ARTEMISMED.NS,Artemis Medicare Services Limited,Healthcare Services,5395.0,341.0,2026-11-22
-IGLSPIRITS.NS,IGL Spirits Limited,Beverages,5336.0,796.0,2026-11-22
 PICCADIL.NS,Piccadily Agro Industries Limited,Beverages,5302.0,538.0,2026-11-22
 LUMAXIND.NS,Lumax Industries Limited,Auto Components,5220.0,5583.0,2026-11-22
 LGBBROSLTD.NS,LG Balakrishnan & Bros Limited,Auto Components,5171.0,1622.0,2026-11-22
 ELEVATE.NS,Elevate Campuses Limited,Commercial Services & Supplies,5169.0,307.0,2026-11-22
 ROLEXRINGS.NS,Rolex Rings Limited,Auto Components,5084.0,194.0,2026-11-22
 HDFIRE.NS,HD Fire Protect Limited,Industrial Manufacturing,5047.0,288.0,2026-11-22
-KALPATARU.NS,Kalpataru Limited,Realty,5046.0,245.0,2026-11-22
 SENORES.NS,Senores Pharmaceuticals Limited,Pharmaceuticals & Biotechnology,5024.0,1091.0,2026-11-22
 VADILALIND.NS,Vadilal Industries Limited,Food Products,5017.0,6978.0,2026-11-22
-SIS.NS,SIS LIMITED,Other Consumer Services,4995.0,360.0,2026-11-22
+SIS.NS,SIS LIMITED,Other Consumer Services,5009.0,361.0,2026-11-29
+SAATVIKGL.NS,Saatvik Green Energy Limited,Electrical Equipment,5003.0,394.0,2026-11-29
 VIKRAMSOLR.NS,Vikram Solar Limited,Electrical Equipment,4955.0,137.0,2026-11-22
-MOREPENLAB.NS,Morepen Laboratories Limited,Pharmaceuticals & Biotechnology,4940.0,90.2,2026-11-22
+KALPATARU.NS,Kalpataru Limited,Realty,4937.0,240.0,2026-11-29
+IGLSPIRITS.NS,IGL Spirits Limited,Beverages,4914.0,733.0,2026-11-29
+RUSTOMJEE.NS,Keystone Realtors Limited,Realty,4880.0,386.0,2026-11-29
 LCL.NS,Lohia Corp Limited,Industrial Manufacturing,4867.0,461.0,2026-11-22
 SANATHAN.NS,Sanathan Textiles Limited,Textiles & Apparels,4827.0,572.0,2026-11-22
 RAMRAT.NS,Ram Ratna Wires Limited,Electrical Equipment,4804.0,515.0,2026-11-22
-EVONILE.NS,Evonile Pharma Limited,Pharmaceuticals & Biotechnology,4784.0,1368.0,2026-11-22
+EVONILE.NS,Evonile Pharma Limited,Pharmaceuticals & Biotechnology,4802.0,1373.0,2026-11-29
 TRIVENIPT.NS,Triveni Power Transmission Limited,Power,4763.0,455.0,2026-11-22
-STYL.NS,Seshaasai Technologies Limited,Financial Technology (Fintech),4685.0,290.0,2026-11-22
 SAMBHV.NS,Sambhv Steel Tubes Limited,Industrial Products,4658.0,158.0,2026-11-22
 MASFIN.NS,MAS Financial Services Limited,Finance,4652.0,256.0,2026-11-22
 CMRGREEN.NS,CMR Green Technologies Limited,Industrial Products,4631.0,211.0,2026-11-22
 PRASOLCHEM.NS,Prasol Chemicals Limited,Chemicals & Petrochemicals,4631.0,782.0,2026-11-22
-RUSTOMJEE.NS,Keystone Realtors Limited,Realty,4607.0,365.0,2026-11-22
+WAKEFIT.NS,Wakefit Innovations Limited,Consumer Durables,4581.0,138.0,2026-11-29
+STYL.NS,Seshaasai Technologies Limited,Financial Technology (Fintech),4544.0,281.0,2026-11-29
 PARAGMILK.NS,Parag Milk Foods Limited,Food Products,4536.0,337.0,2026-11-22
+MOREPENLAB.NS,Morepen Laboratories Limited,Pharmaceuticals & Biotechnology,4533.0,82.7,2026-11-29
 NORTHARC.NS,Northern Arc Capital Limited,Finance,4513.0,279.0,2026-11-22
-WAKEFIT.NS,Wakefit Innovations Limited,Consumer Durables,4464.0,135.0,2026-11-22
 ZOTA.NS,Zota Health Care LImited,Pharmaceuticals & Biotechnology,4461.0,1288.0,2026-11-22
 UFLEX.NS,UFLEX Limited,Industrial Products,4449.0,616.0,2026-11-22
-HAWKINCOOK.NS,Hawkins Cookers Limited,Consumer Durables,4441.0,8396.0,2026-11-22
-SAATVIKGL.NS,Saatvik Green Energy Limited,Electrical Equipment,4440.0,349.0,2026-11-22
 SMSPHARMA.NS,SMS Pharmaceuticals Limited,Pharmaceuticals & Biotechnology,4432.0,473.0,2026-11-22
-PILANIINVS.NS,Pilani Investment and Industries Corporation Limited,Finance,4393.0,3968.0,2026-11-22
+HAWKINCOOK.NS,Hawkins Cookers Limited,Consumer Durables,4390.0,8299.0,2026-11-29
 ORIENTCABL.NS,Orient Cables (India) Limited,Telecom - Equipment & Accessories,4377.0,385.0,2026-11-22
-JUNIPER.NS,Juniper Hotels Limited,Leisure Services,4354.0,196.0,2026-11-22
+JUNIPER.NS,Juniper Hotels Limited,Leisure Services,4369.0,196.0,2026-11-29
+PILANIINVS.NS,Pilani Investment and Industries Corporation Limited,Finance,4319.0,3901.0,2026-11-29
 RPTECH.NS,Rashi Peripherals Limited,IT - Hardware,4318.0,650.0,2026-11-22
 TEMPSENS.NS,Tempsens Instruments (India) Limited,Industrial Manufacturing,4306.0,514.0,2026-11-22
 ORIENTELEC.NS,Orient Electric Limited,Consumer Durables,4287.0,201.0,2026-11-22
@@ -162,8 +163,8 @@ KPL.NS,Kwality Pharmaceuticals Limited,Pharmaceuticals & Biotechnology,4284.0,41
 YASHO.NS,Yasho Industries Limited,Chemicals & Petrochemicals,4224.0,3503.0,2026-11-22
 RPGLIFE.NS,RPG Life Sciences Limited,Pharmaceuticals & Biotechnology,4202.0,2541.0,2026-11-22
 SWARAJENG.NS,Swaraj Engines Limited,Industrial Products,4190.0,3448.0,2026-11-22
-SHOPERSTOP.NS,Shoppers Stop Limited,Retailing,4189.0,380.0,2026-11-22
 RAYMONDREL.NS,Raymond Realty Limited,Realty,4150.0,622.0,2026-11-22
+SHOPERSTOP.NS,Shoppers Stop Limited,Retailing,4148.0,376.0,2026-11-29
 NRBBEARING.NS,NRB Bearing Limited,Auto Components,4143.0,427.0,2026-11-22
 WSTCSTPAPR.NS,West Coast Paper Mills Limited,"Paper, Forest & Jute Products",4080.0,618.0,2026-11-22
 SOTL.NS,Savita Oil Technologies Limited,Petroleum Products,4044.0,590.0,2026-11-22
@@ -174,48 +175,48 @@ MHRIL.NS,Mahindra Holidays & Resorts India Limited,Leisure Services,3975.0,197.0
 NITINSPIN.NS,Nitin Spinners Limited,Textiles & Apparels,3962.0,705.0,2026-11-22
 VENUSPIPES.NS,Venus Pipes & Tubes Limited,Industrial Products,3927.0,1712.0,2026-11-22
 SEAMECLTD.NS,Seamec Limited,Transport Services,3909.0,1538.0,2026-11-22
-PERNIASPOP.NS,Purple Style Labs Limited,Retailing,3907.0,488.0,2026-11-22
 KOLTEPATIL.NS,Kolte - Patil Developers Limited,Realty,3887.0,438.0,2026-11-22
 DEEDEV.NS,DEE Development Engineers Limited,Industrial Manufacturing,3871.0,514.0,2026-11-22
+PERNIASPOP.NS,Purple Style Labs Limited,Retailing,3868.0,483.0,2026-11-29
 STYLEBAAZA.NS,Baazar Style Retail Limited,Retailing,3857.0,500.0,2026-11-22
-SHANTIGEAR.NS,Shanthi Gears Limited,Industrial Manufacturing,3822.0,498.0,2026-11-22
 UNIVCABLES.NS,Universal Cables Limited,Industrial Products,3821.0,1101.0,2026-11-22
-INDIQUBE.NS,Indiqube Spaces Limited,Commercial Services & Supplies,3794.0,179.0,2026-11-22
+INDIQUBE.NS,Indiqube Spaces Limited,Commercial Services & Supplies,3815.0,180.0,2026-11-29
 MAHLOG.NS,Mahindra Logistics Limited,Transport Services,3785.0,381.0,2026-11-22
+TBZ.NS,Tribhovandas Bhimji Zaveri Limited,Consumer Durables,3779.0,566.0,2026-11-29
+LCCPROJECT.NS,LCC Projects Limited,Construction,3764.0,130.0,2026-11-29
 TATVA.NS,Tatva Chintan Pharma Chem Limited,Chemicals & Petrochemicals,3747.0,1602.0,2026-11-22
 STEELCAS.NS,Steelcast Limited,Industrial Products,3745.0,370.0,2026-11-22
+SHANTIGEAR.NS,Shanthi Gears Limited,Industrial Manufacturing,3743.0,488.0,2026-11-29
 JSLL.NS,Jeena Sikho Lifecare Limited,Leisure Services,3732.0,300.0,2026-11-22
 AONESTEELS.NS,A-One Steels India Limited,Industrial Products,3691.0,478.0,2026-11-22
 GVPIL.NS,GE Power India Limited,Electrical Equipment,3684.0,548.0,2026-11-22
 VSSL.NS,Vardhman Special Steels Limited,Industrial Products,3681.0,380.0,2026-11-22
 MPSLTD.NS,MPS Limited,Printing & Publication,3668.0,2144.0,2026-11-22
 DECNGOLD.NS,Deccan Gold Mines Limited,Non - Ferrous Metals,3667.0,182.0,2026-11-22
-TBZ.NS,Tribhovandas Bhimji Zaveri Limited,Consumer Durables,3667.0,550.0,2026-11-22
 RESPONIND.NS,Responsive Industries Limited,Consumer Durables,3662.0,137.0,2026-11-22
-LCCPROJECT.NS,LCC Projects Limited,Construction,3643.0,126.0,2026-11-22
-MIDWESTLTD.NS,Midwest Limited,Consumer Durables,3621.0,1001.0,2026-11-22
-SINDHUTRAD.NS,Sindhu Trade Links Limited,Consumable Fuels,3620.0,19.6,2026-11-22
 NPST.NS,Network People Services Technologies Limited,Financial Technology (Fintech),3611.0,1731.0,2026-11-22
 PACEDIGITK.NS,Pace Digitek Limited,Telecom - Services,3569.0,165.0,2026-11-22
 TVSSRICHAK.NS,TVS Srichakra Limited,Auto Components,3553.0,4639.0,2026-11-22
+SINDHUTRAD.NS,Sindhu Trade Links Limited,Consumable Fuels,3536.0,19.2,2026-11-29
 CMLL.NS,Caliber Mining and Logistics Limited,Consumable Fuels,3532.0,540.0,2026-11-22
-WPIL.NS,WPIL Limited,Industrial Manufacturing,3496.0,358.0,2026-11-22
+MIDWESTLTD.NS,Midwest Limited,Consumer Durables,3498.0,967.0,2026-11-29
+GRAUWEIL.NS,Grauer & Weil India Limited,Chemicals & Petrochemicals,3491.0,77.0,2026-11-29
 IDEAFORGE.NS,Ideaforge Technology Limited,Aerospace & Defense,3472.0,693.0,2026-11-22
-KIRLOSIND.NS,Kirloskar Industries Limited,Industrial Products,3450.0,3281.0,2026-11-22
+SANGAMIND.NS,Sangam (India) Limited,Textiles & Apparels,3452.0,687.0,2026-11-29
 VISHNU.NS,Vishnu Chemicals Limited,Chemicals & Petrochemicals,3442.0,511.0,2026-11-22
-JTEKTINDIA.NS,Jtekt India Limited,Auto Components,3427.0,124.0,2026-11-22
-GRAUWEIL.NS,Grauer & Weil India Limited,Chemicals & Petrochemicals,3427.0,75.6,2026-11-22
-SANGAMIND.NS,Sangam (India) Limited,Textiles & Apparels,3385.0,674.0,2026-11-22
+KIRLOSIND.NS,Kirloskar Industries Limited,Industrial Products,3432.0,3264.0,2026-11-29
 JASH.NS,Jash Engineering Limited,Industrial Manufacturing,3382.0,535.0,2026-11-22
 SANDHAR.NS,Sandhar Technologies Limited,Auto Components,3351.0,557.0,2026-11-22
 GSPLTRANS.NS,GSPL Transmission Limited,Gas,3347.0,107.0,2026-11-22
+WPIL.NS,WPIL Limited,Industrial Manufacturing,3342.0,342.0,2026-11-29
 COCKERILL.NS,John Cockerill India Limited,Industrial Manufacturing,3339.0,6762.0,2026-11-22
 KMCSHIL.NS,K M C Speciality Hospitals (India) Limited,Healthcare Services,3324.0,204.0,2026-11-22
 INDRAMEDCO.NS,Indraprastha Medical Corporation Limited,Healthcare Services,3324.0,363.0,2026-11-22
-WINDMACHIN.NS,Windsor Machines Limited,Industrial Manufacturing,3323.0,321.0,2026-11-22
 PITTIENG.NS,Pitti Engineering Limited,Industrial Manufacturing,3313.0,880.0,2026-11-22
 UNICHEMLAB.NS,Unichem Laboratories Limited,Pharmaceuticals & Biotechnology,3302.0,469.0,2026-11-22
+JTEKTINDIA.NS,Jtekt India Limited,Auto Components,3298.0,119.0,2026-11-29
 SBC.NS,SBC Exports Limited,Textiles & Apparels,3267.0,68.6,2026-11-22
+WINDMACHIN.NS,Windsor Machines Limited,Industrial Manufacturing,3222.0,311.0,2026-11-29
 SANGHVIMOV.NS,Sanghvi Movers Limited,Commercial Services & Supplies,3215.0,371.0,2026-11-22
 ORIENTHOT.NS,Oriental Hotels Limited,Leisure Services,3214.0,180.0,2026-11-22
 RML.NS,Rane (Madras) Limited,Auto Components,3212.0,1162.0,2026-11-22
@@ -230,91 +231,89 @@ PSPPROJECT.NS,PSP Projects Limited,Construction,3096.0,781.0,2026-11-22
 MAYURUNIQ.NS,Mayur Uniquoters Ltd,Consumer Durables,3071.0,707.0,2026-11-22
 VSTTILLERS.NS,V.S.T Tillers Tractors Limited,"Agricultural, Commercial & Construction Vehicles",3071.0,3549.0,2026-11-22
 SOLARA.NS,Solara Active Pharma Sciences Limited,Pharmaceuticals & Biotechnology,3050.0,628.0,2026-11-22
-PRABHA.NS,Prabha Energy Limited,Oil,3019.0,193.0,2026-11-22
 MARATHON.NS,Marathon Nextgen Realty Limited,Realty,2992.0,444.0,2026-11-22
 INDOSTAR.NS,IndoStar Capital Finance Limited,Finance,2987.0,185.0,2026-11-22
 PREMEXPLN.NS,Premier Explosives Limited,Chemicals & Petrochemicals,2949.0,549.0,2026-11-22
 VARMORA.NS,Varmora Granito Limited,Consumer Durables,2948.0,130.0,2026-11-22
 VINDHYATEL.NS,Vindhya Telelinks Limited,Construction,2947.0,2487.0,2026-11-22
+ASHIKAG.NS,Ashika Global Securities Limited,Finance,2908.0,393.0,2026-11-29
 FREDUN.NS,Fredun Pharmaceuticals Limited,Pharmaceuticals & Biotechnology,2901.0,1694.0,2026-11-22
-ASHIKAG.NS,Ashika Global Securities Limited,Finance,2883.0,390.0,2026-11-22
 PROTEAN.NS,Protean eGov Technologies Limited,IT - Services,2877.0,706.0,2026-11-22
 XPROINDIA.NS,Xpro India Limited,Industrial Products,2864.0,1220.0,2026-11-22
-JINDALPOLY.NS,Jindal Poly Films Limited,Industrial Products,2863.0,654.0,2026-11-22
 RSYSTEMS.NS,R Systems International Limited,IT - Services,2859.0,241.0,2026-11-22
 BONDADA.NS,Bondada Engineering Limited,Telecom - Services,2857.0,256.0,2026-11-22
+WELSPLSOL.NS,Welspun Specialty Solutions Limited,Industrial Products,2855.0,43.1,2026-11-29
+RPSGVENT.NS,RPSG VENTURES LIMITED,Commercial Services & Supplies,2851.0,862.0,2026-11-29
 JTLIND.NS,JTL INDUSTRIES LIMITED,Industrial Products,2846.0,74.5,2026-11-22
 POCL.NS,Pondy Oxides & Chemicals Limited,Diversified Metals,2834.0,372.0,2026-11-22
 SATIN.NS,Satin Creditcare Network Limited,Finance,2830.0,256.0,2026-11-22
+PRABHA.NS,Prabha Energy Limited,Oil,2822.0,181.0,2026-11-29
 MUTHOOTMF.NS,Muthoot Microfin Limited,Finance,2820.0,165.0,2026-11-22
 SPORTKING.NS,Sportking India Limited,Textiles & Apparels,2812.0,221.0,2026-11-22
-RPSGVENT.NS,RPSG VENTURES LIMITED,Commercial Services & Supplies,2811.0,850.0,2026-11-22
 SASKEN.NS,Sasken Technologies Limited,IT - Services,2801.0,1844.0,2026-11-22
 LUMINO.NS,Lumino Industries Limited,Industrial Products,2800.0,91.9,2026-11-22
 TRUALT.NS,TruAlt Bioenergy Limited,Agricultural Food & other Products,2798.0,326.0,2026-11-22
 KERNEX.NS,Kernex Microsystems (India) Limited,Transport Services,2759.0,1642.0,2026-11-22
 INDSWFTLAB.NS,Ind-Swift Laboratories Limited,Pharmaceuticals & Biotechnology,2757.0,317.0,2026-11-22
 NACLIND.NS,NACL Industries Limited,Fertilizers & Agrochemicals,2749.0,117.0,2026-11-22
-WELSPLSOL.NS,Welspun Specialty Solutions Limited,Industrial Products,2741.0,41.4,2026-11-22
-JUBLCPL.NS,Jubilant Agri and Consumer Products Limited,Chemicals & Petrochemicals,2716.0,1793.0,2026-11-22
+JINDALPOLY.NS,Jindal Poly Films Limited,Industrial Products,2725.0,622.0,2026-11-29
 INTERARCH.NS,Interarch Building Solutions Limited,Construction,2715.0,1614.0,2026-11-22
 MUFIN.NS,Mufin Green Finance Limited,Finance,2713.0,137.0,2026-11-22
+RELTD.NS,Ravindra Energy Limited,Electrical Equipment,2697.0,136.0,2026-11-29
 MONARCH.NS,Monarch Networth Capital Limited,Capital Markets,2697.0,340.0,2026-11-22
 JAYKAY.NS,Jaykay Enterprises Limited,Aerospace & Defense,2679.0,178.0,2026-11-22
 RAMCOIND.NS,Ramco Industries Limited,Other Construction Materials,2678.0,308.0,2026-11-22
 TASTYBITE.NS,Tasty Bite Eatables Limited,Food Products,2672.0,10412.0,2026-11-22
+JUBLCPL.NS,Jubilant Agri and Consumer Products Limited,Chemicals & Petrochemicals,2671.0,1763.0,2026-11-29
 LASERPOWER.NS,Laser Power & Infra Limited,Industrial Products,2667.0,190.0,2026-11-22
-NAVNETEDUL.NS,Navneet Education Limited,Household Products,2663.0,120.0,2026-11-22
-RAMKY.NS,Ramky Infrastructure Limited,Construction,2662.0,385.0,2026-11-22
 INDNIPPON.NS,India Nippon Electricals Limited,Auto Components,2642.0,1168.0,2026-11-22
-RELTD.NS,Ravindra Energy Limited,Electrical Equipment,2639.0,133.0,2026-11-22
 MARSONS.NS,Marsons Limited,Electrical Equipment,2626.0,153.0,2026-11-22
-KKCL.NS,Kewal Kiran Clothing Limited,Textiles & Apparels,2537.0,412.0,2026-11-22
-KABRAEXTRU.NS,Kabra Extrusion Technik Limited,Industrial Manufacturing,2519.0,720.0,2026-11-22
+NAVNETEDUL.NS,Navneet Education Limited,Household Products,2621.0,118.0,2026-11-29
+RAMKY.NS,Ramky Infrastructure Limited,Construction,2570.0,371.0,2026-11-29
+KKCL.NS,Kewal Kiran Clothing Limited,Textiles & Apparels,2540.0,412.0,2026-11-29
 AEROPLANE.NS,Amir Chand Jagdish Kumar (Exports) Limited,Agricultural Food & other Products,2513.0,243.0,2026-11-22
 STOVEKRAFT.NS,Stove Kraft Limited,Consumer Durables,2510.0,758.0,2026-11-22
+KABRAEXTRU.NS,Kabra Extrusion Technik Limited,Industrial Manufacturing,2491.0,712.0,2026-11-29
 INDOTECH.NS,Indo Tech Transformers Limited,Electrical Equipment,2490.0,2344.0,2026-11-22
 TALBROAUTO.NS,Talbros Automotive Components Limited,Auto Components,2485.0,403.0,2026-11-22
-NSIL.NS,Nalwa Sons Investments Limited,Finance,2472.0,4809.0,2026-11-22
 PANAMAPET.NS,Panama Petrochem Limited,Petroleum Products,2462.0,407.0,2026-11-22
 MANGLMCEM.NS,Mangalam Cement Limited,Cement & Cement Products,2448.0,890.0,2026-11-22
+NSIL.NS,Nalwa Sons Investments Limited,Finance,2445.0,4757.0,2026-11-29
 KNACK.NS,Knack Packaging Limited,Industrial Products,2443.0,200.0,2026-11-22
 GLASSWALL.NS,Glass Wall Systems (India) Limited,Other Construction Materials,2440.0,278.0,2026-11-22
 HUBTOWN.NS,Hubtown Limited,Realty,2426.0,171.0,2026-11-22
+SIYSIL.NS,Siyaram Silk Mills Limited,Textiles & Apparels,2416.0,533.0,2026-11-29
 SIMPLEXINF.NS,Simplex Infrastructures Limited,Construction,2371.0,300.0,2026-11-22
-SUNCLAY.NS,Sundaram Clayton Limited,Auto Components,2370.0,1075.0,2026-11-22
 RISHABH.NS,Rishabh Instruments Limited,Electrical Equipment,2369.0,610.0,2026-11-22
+TECHNVISN.NS,TechNVision Ventures Limited,IT - Software,2367.0,3770.0,2026-11-29
 MAITHANALL.NS,Maithan Alloys Limited,Ferrous Metals,2367.0,813.0,2026-11-22
 REPCOHOME.NS,Repco Home Finance Limited,Finance,2360.0,377.0,2026-11-22
+VEEDOL.NS,Veedol Corporation Limited,Petroleum Products,2356.0,1352.0,2026-11-29
+SUNDROP.NS,Sundrop Brands Limited,Food Products,2342.0,621.0,2026-11-29
 MOLDTKPAC.NS,Mold-Tek Packaging Limited,Industrial Products,2334.0,351.0,2026-11-22
 SPAL.NS,S. P. Apparels Limited,Textiles & Apparels,2334.0,928.0,2026-11-22
 ROSSARI.NS,Rossari Biotech Limited,Chemicals & Petrochemicals,2332.0,421.0,2026-11-22
-VEEDOL.NS,Veedol Corporation Limited,Petroleum Products,2329.0,1337.0,2026-11-22
-NIITMTS.NS,NIIT Learning Systems Limited,Other Consumer Services,2327.0,168.0,2026-11-22
-MAHASTEEL.NS,Mahamaya Steel Industries Limited,Industrial Products,2316.0,1409.0,2026-11-22
-PIXTRANS.NS,Pix Transmissions Limited,Industrial Products,2315.0,1699.0,2026-11-22
-SIYSIL.NS,Siyaram Silk Mills Limited,Textiles & Apparels,2312.0,510.0,2026-11-22
-UEL.NS,Ujaas Energy Limited,Power,2290.0,172.0,2026-11-22
+MMWL.NS,Media Matrix Worldwide Limited,Entertainment,2297.0,20.3,2026-11-29
+NIITMTS.NS,NIIT Learning Systems Limited,Other Consumer Services,2293.0,166.0,2026-11-29
 SIRCA.NS,Sirca Paints India Limited,Consumer Durables,2285.0,402.0,2026-11-22
 NOCIL.NS,NOCIL Limited,Chemicals & Petrochemicals,2281.0,137.0,2026-11-22
-SUNDROP.NS,Sundrop Brands Limited,Food Products,2280.0,605.0,2026-11-22
 SHRINGARMS.NS,Shringar House of Mangalsutra Limited,Consumer Durables,2278.0,236.0,2026-11-22
 SAKAR.NS,Sakar Healthcare Limited,Pharmaceuticals & Biotechnology,2277.0,1023.0,2026-11-22
 SOMANYCERA.NS,Somany Ceramics Limited,Consumer Durables,2263.0,552.0,2026-11-22
-TECHNVISN.NS,TechNVision Ventures Limited,IT - Software,2256.0,3593.0,2026-11-22
+SUNCLAY.NS,Sundaram Clayton Limited,Auto Components,2262.0,1026.0,2026-11-29
+PIXTRANS.NS,Pix Transmissions Limited,Industrial Products,2253.0,1653.0,2026-11-29
+UEL.NS,Ujaas Energy Limited,Power,2248.0,169.0,2026-11-29
 PENIND.NS,Pennar Industries Limited,Industrial Manufacturing,2239.0,165.0,2026-11-22
-MMWL.NS,Media Matrix Worldwide Limited,Entertainment,2237.0,19.8,2026-11-22
 KLBRENG-B.NS,Kilburn Engineering Limited,Industrial Manufacturing,2225.0,397.0,2026-11-22
-THEJO.NS,Thejo Engineering Limited,Industrial Manufacturing,2207.0,2035.0,2026-11-22
+MAHASTEEL.NS,Mahamaya Steel Industries Limited,Industrial Products,2219.0,1350.0,2026-11-29
 VINCOFE.NS,Vintage Coffee And Beverages Limited,Agricultural Food & other Products,2200.0,150.0,2026-11-22
 MVELECTRO.NS,MV Electrosystems Limited,Industrial Manufacturing,2186.0,801.0,2026-11-22
 POKARNA.NS,Pokarna Limited,Consumer Durables,2183.0,704.0,2026-11-22
-RANEHOLDIN.NS,Rane Holdings Limited,Finance,2168.0,1518.0,2026-11-22
-UFBL.NS,United Foodbrands Limited,Leisure Services,2154.0,551.0,2026-11-22
+THEJO.NS,Thejo Engineering Limited,Industrial Manufacturing,2163.0,1994.0,2026-11-29
+RANEHOLDIN.NS,Rane Holdings Limited,Finance,2150.0,1506.0,2026-11-29
 INDOCO.NS,Indoco Remedies Limited,Pharmaceuticals & Biotechnology,2143.0,232.0,2026-11-22
 GCSL.NS,Gretex Corporate Services Limited,Capital Markets,2121.0,848.0,2026-11-22
 JGCHEM.NS,J.G.Chemicals Limited,Chemicals & Petrochemicals,2120.0,541.0,2026-11-22
-UTKARSHBNK.NS,Utkarsh Small Finance Bank Limited,Banks,2112.0,11.9,2026-11-22
 STALLION.NS,Stallion India Fluorochemicals Limited,Chemicals & Petrochemicals,2109.0,182.0,2026-11-22
 RAJRATAN.NS,Rajratan Global Wire Limited,Auto Components,2107.0,415.0,2026-11-22
 VIMTALABS.NS,Vimta Labs Limited,Healthcare Services,2090.0,468.0,2026-11-22
@@ -324,201 +323,204 @@ PANACEABIO.NS,Panacea Biotec Limited,Pharmaceuticals & Biotechnology,2058.0,336.
 NITCO.NS,Nitco Limited,Consumer Durables,2038.0,80.7,2026-11-22
 RAMCOSYS.NS,Ramco Systems Limited,IT - Software,2017.0,536.0,2026-11-22
 MEDIASSIST.NS,Medi Assist Healthcare Services Limited,Insurance,2008.0,269.0,2026-11-22
-ORISSAMINE.NS,The Orissa Minerals Development Company Limited,Minerals & Mining,2003.0,3339.0,2026-11-22
 STLNETWORK.NS,STL Networks Limited,Telecom - Services,2001.0,41.0,2026-11-22
-VENUSREM.NS,Venus Remedies Limited,Pharmaceuticals & Biotechnology,1993.0,1491.0,2026-11-22
+UFBL.NS,United Foodbrands Limited,Leisure Services,1999.0,511.0,2026-11-29
 WINDLAS.NS,Windlas Biotech Limited,Pharmaceuticals & Biotechnology,1984.0,961.0,2026-11-22
 PRAKASH.NS,Prakash Industries Limited,Ferrous Metals,1979.0,111.0,2026-11-22
+ORISSAMINE.NS,The Orissa Minerals Development Company Limited,Minerals & Mining,1975.0,3292.0,2026-11-29
 VENKEYS.NS,Venky's (India) Limited,Food Products,1966.0,1395.0,2026-11-22
-TAJGVK.NS,Taj GVK Hotels & Resorts Limited,Leisure Services,1962.0,313.0,2026-11-22
+VENUSREM.NS,Venus Remedies Limited,Pharmaceuticals & Biotechnology,1963.0,1469.0,2026-11-29
 INDORAMA.NS,Indo Rama Synthetics (India) Limited,Textiles & Apparels,1957.0,75.0,2026-11-22
 MUKANDLTD.NS,Mukand Limited,Industrial Products,1950.0,135.0,2026-11-22
 TECHNOCRAF.NS,Technocraft Ventures Limited,Other Utilities,1949.0,492.0,2026-11-22
 LANDMARK.NS,Landmark Cars Limited,Automobiles,1945.0,469.0,2026-11-22
 PARACABLES.NS,Paramount Communications Limited,Industrial Products,1943.0,59.4,2026-11-22
-SANSTAR.NS,Sanstar Limited,Agricultural Food & other Products,1938.0,96.8,2026-11-22
+TAJGVK.NS,Taj GVK Hotels & Resorts Limited,Leisure Services,1938.0,309.0,2026-11-29
+KCP.NS,KCP Limited,Cement & Cement Products,1928.0,150.0,2026-11-29
+SANSTAR.NS,Sanstar Limited,Agricultural Food & other Products,1920.0,95.9,2026-11-29
+UTKARSHBNK.NS,Utkarsh Small Finance Bank Limited,Banks,1920.0,10.8,2026-11-29
 TURTLEMINT.NS,Turtlemint Fintech Solutions Limited,Financial Technology (Fintech),1914.0,65.0,2026-11-22
 GSPCROP.NS,GSP Crop Science Limited,Fertilizers & Agrochemicals,1900.0,408.0,2026-11-22
-KICL.NS,Kalyani Investment Company Limited,Finance,1894.0,4335.0,2026-11-22
-SAGCEM.NS,Sagar Cements Limited,Cement & Cement Products,1870.0,143.0,2026-11-22
+KICL.NS,Kalyani Investment Company Limited,Finance,1883.0,4310.0,2026-11-29
 MANAKCOAT.NS,Manaksia Coated Metals & Industries Limited,Industrial Products,1869.0,158.0,2026-11-22
+NINSYS.NS,NINtec Systems Limited,IT - Software,1867.0,1005.0,2026-11-29
 ONEPOINT.NS,One Point One Solutions Limited,Commercial Services & Supplies,1859.0,70.7,2026-11-22
-BODALCHEM.NS,Bodal Chemicals Limited,Chemicals & Petrochemicals,1852.0,147.0,2026-11-22
+HMT.NS,HMT Limited,Industrial Manufacturing,1858.0,52.3,2026-11-29
+BODALCHEM.NS,Bodal Chemicals Limited,Chemicals & Petrochemicals,1853.0,147.0,2026-11-29
 JNKINDIA.NS,JNK India Limited,Industrial Manufacturing,1850.0,331.0,2026-11-22
 DEEPA.NS,Deepa Jewellers Limited,Consumer Durables,1843.0,192.0,2026-11-22
-GNRL.NS,Gujarat Natural Resources Limited,Oil,1838.0,12.0,2026-11-22
 KROSS.NS,Kross Limited,Auto Components,1837.0,278.0,2026-11-22
-KCP.NS,KCP Limited,Cement & Cement Products,1834.0,142.0,2026-11-22
-TCIEXP.NS,TCI Express Limited,Transport Services,1823.0,474.0,2026-11-22
+SAGCEM.NS,Sagar Cements Limited,Cement & Cement Products,1832.0,140.0,2026-11-29
+MSPL.NS,MSP Steel & Power Limited,Industrial Products,1814.0,32.0,2026-11-29
 KRISHNADEF.NS,Krishna Defence And Allied Industries Limited,Aerospace & Defense,1813.0,1213.0,2026-11-22
-JKSHAH.NS,J.K.Shah Commerce Education Limited,Other Consumer Services,1812.0,188.0,2026-11-22
 RACLGEAR.NS,RACL Geartech Limited,Auto Components,1809.0,1535.0,2026-11-22
 GAJA.NS,Gaja Alternative Asset Management Limited,Capital Markets,1794.0,127.0,2026-11-22
 SMCGLOBAL.NS,SMC Global Securities Limited,Capital Markets,1792.0,85.6,2026-11-22
-BCG.NS,Brightcom Group Limited,IT - Services,1784.0,8.84,2026-11-22
-MSPL.NS,MSP Steel & Power Limited,Industrial Products,1779.0,31.4,2026-11-22
-OMAXE.NS,Omaxe Limited,Realty,1774.0,97.0,2026-11-22
-NDRAUTO.NS,Ndr Auto Components Limited,Auto Components,1771.0,745.0,2026-11-22
 NELCO.NS,NELCO Limited,IT - Hardware,1770.0,776.0,2026-11-22
-NINSYS.NS,NINtec Systems Limited,IT - Software,1764.0,950.0,2026-11-22
+LAOPALA.NS,La Opala RG Limited,Consumer Durables,1762.0,159.0,2026-11-29
 SHK.NS,S H Kelkar and Company Limited,Chemicals & Petrochemicals,1762.0,127.0,2026-11-22
-KHAZANCHI.NS,Khazanchi Jewellers Limited,Consumer Durables,1760.0,711.0,2026-11-22
+NDRAUTO.NS,Ndr Auto Components Limited,Auto Components,1757.0,739.0,2026-11-29
+KHAZANCHI.NS,Khazanchi Jewellers Limited,Consumer Durables,1754.0,709.0,2026-11-29
+TIL.NS,TIL Limited,"Agricultural, Commercial & Construction Vehicles",1754.0,212.0,2026-11-29
 SHANTIGOLD.NS,Shanti Gold International Limited,Consumer Durables,1744.0,227.0,2026-11-22
-LAOPALA.NS,La Opala RG Limited,Consumer Durables,1742.0,157.0,2026-11-22
-OAL.NS,Oriental Aromatics Limited,Chemicals & Petrochemicals,1739.0,517.0,2026-11-22
+NGLFINE.NS,NGL Fine-Chem Limited,Pharmaceuticals & Biotechnology,1732.0,2802.0,2026-11-29
 BLEL.NS,Behari Lal Engineering Limited,Industrial Products,1727.0,408.0,2026-11-22
+OMAXE.NS,Omaxe Limited,Realty,1725.0,94.3,2026-11-29
 MENONBE.NS,Menon Bearings Limited,Auto Components,1721.0,307.0,2026-11-22
-BFUTILITIE.NS,BF Utilities Limited,Transport Infrastructure,1719.0,456.0,2026-11-22
+BCG.NS,Brightcom Group Limited,IT - Services,1717.0,8.51,2026-11-29
+BFUTILITIE.NS,BF Utilities Limited,Transport Infrastructure,1715.0,455.0,2026-11-29
 PNGSREVA.NS,PNGS Reva Diamond Jewellery Limited,Consumer Durables,1710.0,540.0,2026-11-22
+JKSHAH.NS,J.K.Shah Commerce Education Limited,Other Consumer Services,1709.0,177.0,2026-11-29
 NIBE.NS,NIBE Limited,Aerospace & Defense,1708.0,1102.0,2026-11-22
 VOEPL.NS,Virtuoso Optoelectronics Limited,Consumer Durables,1708.0,475.0,2026-11-22
 GYFTR.NS,Gyftr Limited,Finance,1704.0,222.0,2026-11-22
 AVADHSUGAR.NS,Avadh Sugar & Energy Limited,Agricultural Food & other Products,1704.0,851.0,2026-11-22
+GNRL.NS,Gujarat Natural Resources Limited,Oil,1703.0,11.1,2026-11-29
 TINNARUBR.NS,Tinna Rubber and Infrastructure Limited,Industrial Products,1700.0,943.0,2026-11-22
-NGLFINE.NS,NGL Fine-Chem Limited,Pharmaceuticals & Biotechnology,1698.0,2748.0,2026-11-22
-TIL.NS,TIL Limited,"Agricultural, Commercial & Construction Vehicles",1692.0,205.0,2026-11-22
 KRSNAA.NS,Krsnaa Diagnostics Limited,Healthcare Services,1684.0,519.0,2026-11-22
-BLSPOLY.NS,BLS Polymers Limited,Chemicals & Petrochemicals,1684.0,271.0,2026-11-22
+FRONTSP.NS,Frontier Springs Limited,Auto Components,1677.0,1419.0,2026-11-29
 MOBIKWIK.NS,One Mobikwik Systems Limited,Financial Technology (Fintech),1675.0,212.0,2026-11-22
-INDOKEM.NS,Indokem Limited,Chemicals & Petrochemicals,1671.0,599.0,2026-11-22
 MBEL.NS,M & B Engineering Limited,Construction,1663.0,291.0,2026-11-22
-SCILAL.NS,Shipping Corporation of India Land and Assets Limited,Finance,1661.0,35.6,2026-11-22
+SCILAL.NS,Shipping Corporation of India Land and Assets Limited,Finance,1662.0,35.7,2026-11-29
 SAKSOFT.NS,Saksoft Limited,IT - Software,1653.0,125.0,2026-11-22
+INSECTICID.NS,Insecticides (India) Limited,Fertilizers & Agrochemicals,1649.0,567.0,2026-11-29
 KAPSTON.NS,Kapston Services Limited,Commercial Services & Supplies,1647.0,541.0,2026-11-22
 SHREEPUSHK.NS,Shree Pushkar Chemicals & Fertilisers Limited,Chemicals & Petrochemicals,1646.0,509.0,2026-11-22
+BLSPOLY.NS,BLS Polymers Limited,Chemicals & Petrochemicals,1645.0,265.0,2026-11-29
+OAL.NS,Oriental Aromatics Limited,Chemicals & Petrochemicals,1641.0,488.0,2026-11-29
+NUCLEUS.NS,Nucleus Software Exports Limited,IT - Software,1623.0,617.0,2026-11-29
 SURAKSHA.NS,Suraksha Diagnostic Limited,Healthcare Services,1622.0,312.0,2026-11-22
-FRONTSP.NS,Frontier Springs Limited,Auto Components,1619.0,1370.0,2026-11-22
 TARSONS.NS,Tarsons Products Limited,Healthcare Equipment & Supplies,1614.0,303.0,2026-11-22
-NUCLEUS.NS,Nucleus Software Exports Limited,IT - Software,1610.0,611.0,2026-11-22
 SILVERTUC.NS,Silver Touch Technologies Limited,IT - Software,1607.0,127.0,2026-11-22
 IGPL.NS,IG Petrochemicals Limited,Chemicals & Petrochemicals,1605.0,521.0,2026-11-22
+BPLPHARMA.NS,Bharat Parenterals Limited,Pharmaceuticals & Biotechnology,1604.0,2327.0,2026-11-29
 SURYODAY.NS,Suryoday Small Finance Bank Limited,Banks,1599.0,150.0,2026-11-22
-BPLPHARMA.NS,Bharat Parenterals Limited,Pharmaceuticals & Biotechnology,1593.0,2312.0,2026-11-22
-DISAQ.NS,Disa India Limited,Industrial Manufacturing,1578.0,10848.0,2026-11-22
+GRANDOAK.NS,Grand Oak Canyons Distillery Limited,Finance,1595.0,30.7,2026-11-29
+INDIANHUME.NS,Indian Hume Pipe Company Limited,Construction,1589.0,302.0,2026-11-29
+PFS.NS,PTC India Financial Services Limited,Finance,1583.0,24.6,2026-11-29
 SPANDANA.NS,Spandana Sphoorty Financial Limited,Finance,1578.0,178.0,2026-11-22
 QUADFUTURE.NS,Quadrant Future Tek Limited,Industrial Products,1574.0,394.0,2026-11-22
-GRANDOAK.NS,Grand Oak Canyons Distillery Limited,Finance,1573.0,30.3,2026-11-22
-PFS.NS,PTC India Financial Services Limited,Finance,1573.0,24.5,2026-11-22
-INDIANHUME.NS,Indian Hume Pipe Company Limited,Construction,1572.0,298.0,2026-11-22
 VIDYAWIRES.NS,Vidya Wires Limited,Industrial Products,1570.0,73.8,2026-11-22
-TTKHLTCARE.NS,TTK Healthcare Limited,Diversified,1569.0,1110.0,2026-11-22
 SDBL.NS,Som Distilleries & Breweries Limited,Beverages,1564.0,75.2,2026-11-22
-INSECTICID.NS,Insecticides (India) Limited,Fertilizers & Agrochemicals,1561.0,537.0,2026-11-22
-GOODYEAR.NS,Goodyear India Limited,Auto Components,1561.0,677.0,2026-11-22
+GOODYEAR.NS,Goodyear India Limited,Auto Components,1558.0,675.0,2026-11-29
 INFOBEAN.NS,InfoBeans Technologies Limited,IT - Software,1553.0,160.0,2026-11-22
+DISAQ.NS,Disa India Limited,Industrial Manufacturing,1540.0,10589.0,2026-11-29
 JAICORPLTD.NS,Jai Corp Limited,Industrial Products,1539.0,87.7,2026-11-22
 TEXINFRA.NS,Texmaco Infrastructure & Holdings Limited,Commercial Services & Supplies,1535.0,120.0,2026-11-22
 MTNL.NS,Mahanagar Telephone Nigam Limited,Telecom - Services,1528.0,24.2,2026-11-22
-VIDHIING.NS,Vidhi Specialty Food Ingredients Limited,Chemicals & Petrochemicals,1524.0,305.0,2026-11-22
-PANORAMA.NS,Panorama Studios International Limited,Entertainment,1521.0,58.4,2026-11-22
-NITTAGELA.NS,Nitta Gelatin India Limited,Chemicals & Petrochemicals,1518.0,1672.0,2026-11-22
 RGL.NS,Renaissance Global Limited,Consumer Durables,1513.0,141.0,2026-11-22
-RUBYMILLS.NS,The Ruby Mills Limited,Textiles & Apparels,1509.0,451.0,2026-11-22
+NITTAGELA.NS,Nitta Gelatin India Limited,Chemicals & Petrochemicals,1503.0,1655.0,2026-11-29
 BHAGERIA.NS,Bhageria Industries Limited,Chemicals & Petrochemicals,1502.0,344.0,2026-11-22
 INA.NS,Insolation Energy Limited,Power,1500.0,68.0,2026-11-22
+RUBYMILLS.NS,The Ruby Mills Limited,Textiles & Apparels,1496.0,447.0,2026-11-29
 PNBGILTS.NS,PNB Gilts Limited,Finance,1493.0,82.9,2026-11-22
 IKIO.NS,IKIO Technologies Limited,Consumer Durables,1489.0,193.0,2026-11-22
-LGHL.NS,Laxmi Goldorna House Limited,Consumer Durables,1488.0,297.0,2026-11-22
-SUMMITSEC.NS,Summit Securities Limited,Finance,1483.0,1361.0,2026-11-22
-MOTISONS.NS,Motisons Jewellers Limited,Consumer Durables,1476.0,13.0,2026-11-22
+TTKHLTCARE.NS,TTK Healthcare Limited,Diversified,1488.0,1053.0,2026-11-29
+TCIEXP.NS,TCI Express Limited,Transport Services,1488.0,387.0,2026-11-29
+JAGRAN.NS,Jagran Prakashan Limited,Media,1486.0,68.3,2026-11-29
+MOTISONS.NS,Motisons Jewellers Limited,Consumer Durables,1473.0,13.0,2026-11-29
+RAMBHAJO.NS,Advit Jewels Limited,Consumer Durables,1466.0,320.0,2026-11-29
+VIDHIING.NS,Vidhi Specialty Food Ingredients Limited,Chemicals & Petrochemicals,1463.0,293.0,2026-11-29
 JINDRILL.NS,Jindal Drilling And Industries Limited,Oil,1463.0,505.0,2026-11-22
-BLIL.NS,Balmer Lawrie Investments Limited,Finance,1452.0,65.4,2026-11-22
+SUMMITSEC.NS,Summit Securities Limited,Finance,1456.0,1335.0,2026-11-29
 TIRUMALCHM.NS,Thirumalai Chemicals Limited,Chemicals & Petrochemicals,1452.0,120.0,2026-11-22
-FAZE3Q.NS,Faze Three Limited,Textiles & Apparels,1445.0,588.0,2026-11-22
+PAUSHAKLTD.NS,Paushak Limited,Chemicals & Petrochemicals,1451.0,588.0,2026-11-29
+JYOTISTRUC.NS,Jyoti Structures Limited,Electrical Equipment,1448.0,12.1,2026-11-29
+INDOKEM.NS,Indokem Limited,Chemicals & Petrochemicals,1448.0,519.0,2026-11-29
+BLUECLOUDS.NS,Blue Cloud Softech Solutions Limited,IT - Software,1448.0,15.7,2026-11-29
 SERVOTECH.NS,Servotech Renewable Power System Limited,Electrical Equipment,1442.0,63.9,2026-11-22
+BLIL.NS,Balmer Lawrie Investments Limited,Finance,1436.0,64.7,2026-11-29
 UDS.NS,Updater Services Limited,Commercial Services & Supplies,1433.0,214.0,2026-11-22
-JYOTISTRUC.NS,Jyoti Structures Limited,Electrical Equipment,1430.0,12.0,2026-11-22
-BLUECLOUDS.NS,Blue Cloud Softech Solutions Limited,IT - Software,1430.0,15.5,2026-11-22
+PANORAMA.NS,Panorama Studios International Limited,Entertainment,1413.0,54.2,2026-11-29
 WENDT.NS,Wendt (India) Limited,Industrial Products,1410.0,7049.0,2026-11-22
 MIIL.NS,Meghna Infracon Infrastructure Limited,Realty,1410.0,649.0,2026-11-22
+JAGSNPHARM.NS,Jagsonpal Pharmaceuticals Limited,Pharmaceuticals & Biotechnology,1405.0,213.0,2026-11-29
 JAYBARMARU.NS,Jay Bharat Maruti Limited,Auto Components,1401.0,129.0,2026-11-22
 YATRA.NS,Yatra Online Limited,Leisure Services,1397.0,89.0,2026-11-22
-AGL.NS,Allcargo Global Limited,Transport Services,1389.0,14.1,2026-11-22
-STEELXIND.NS,STEEL EXCHANGE INDIA LIMITED,Industrial Products,1388.0,10.2,2026-11-22
-IPL.NS,India Pesticides Limited,Fertilizers & Agrochemicals,1383.0,120.0,2026-11-22
-JAGSNPHARM.NS,Jagsonpal Pharmaceuticals Limited,Pharmaceuticals & Biotechnology,1382.0,209.0,2026-11-22
-JAGRAN.NS,Jagran Prakashan Limited,Media,1378.0,63.3,2026-11-22
-PAUSHAKLTD.NS,Paushak Limited,Chemicals & Petrochemicals,1374.0,557.0,2026-11-22
+SHALBY.NS,Shalby Limited,Healthcare Services,1396.0,129.0,2026-11-29
+LGHL.NS,Laxmi Goldorna House Limited,Consumer Durables,1394.0,278.0,2026-11-29
+YUKEN.NS,Yuken India Limited,Industrial Products,1392.0,1024.0,2026-11-29
+AKCAPIT.NS,AK Capital Services Limited,Finance,1380.0,2090.0,2026-11-29
+FAZE3Q.NS,Faze Three Limited,Textiles & Apparels,1376.0,559.0,2026-11-29
+SESHAPAPER.NS,Seshasayee Paper and Boards Limited,"Paper, Forest & Jute Products",1373.0,218.0,2026-11-29
 XTRANET.NS,Xtranet Technologies Limited,IT - Services,1370.0,262.0,2026-11-22
-BNAGROCHEM.NS,BN Agrochem Limited,Commercial Services & Supplies,1361.0,13.9,2026-11-22
-TAALTECH.NS,Taal Tech Limited,Transport Services,1359.0,872.0,2026-11-22
-YUKEN.NS,Yuken India Limited,Industrial Products,1359.0,1000.0,2026-11-22
 VIKRAN.NS,Vikran Engineering Limited,Construction,1359.0,52.7,2026-11-22
 UTTAMSUGAR.NS,Uttam Sugar Mills Limited,Agricultural Food & other Products,1357.0,356.0,2026-11-22
 KALAMANDIR.NS,Sai Silks (Kalamandir) Limited,Retailing,1355.0,88.3,2026-11-22
 MCLOUD.NS,Magellanic Cloud Limited,IT - Software,1354.0,23.0,2026-11-22
-ROTO.NS,Roto Pumps Limited,Industrial Products,1349.0,71.6,2026-11-22
+INVPRECQ.NS,Investment & Precision Castings Limited,Industrial Products,1347.0,1347.0,2026-11-29
 MOL.NS,Meghmani Organics Limited,Fertilizers & Agrochemicals,1346.0,52.9,2026-11-22
-PANACHE.NS,Panache Digilife Limited,IT - Services,1339.0,836.0,2026-11-22
+RAJESHEXPO.NS,Rajesh Exports Limited,Consumer Durables,1345.0,45.6,2026-11-29
+IPL.NS,India Pesticides Limited,Fertilizers & Agrochemicals,1343.0,117.0,2026-11-29
+PANACHE.NS,Panache Digilife Limited,IT - Services,1338.0,835.0,2026-11-29
 TGVSL.NS,TGV Sraac Limited,Chemicals & Petrochemicals,1333.0,124.0,2026-11-22
-BENARAS.NS,Benares Hotels Limited,Leisure Services,1326.0,10200.0,2026-11-22
-AKCAPIT.NS,AK Capital Services Limited,Finance,1322.0,2003.0,2026-11-22
-SHALBY.NS,Shalby Limited,Healthcare Services,1319.0,122.0,2026-11-22
+STEELXIND.NS,STEEL EXCHANGE INDIA LIMITED,Industrial Products,1332.0,9.82,2026-11-29
+BENARAS.NS,Benares Hotels Limited,Leisure Services,1329.0,10225.0,2026-11-29
+BAFNAPH.NS,Bafna Pharmaceuticals Limited,Pharmaceuticals & Biotechnology,1323.0,559.0,2026-11-29
+ROTO.NS,Roto Pumps Limited,Industrial Products,1319.0,70.0,2026-11-29
 FERMENTA.NS,Fermenta Biotech Limited,Pharmaceuticals & Biotechnology,1313.0,446.0,2026-11-22
-SESHAPAPER.NS,Seshasayee Paper and Boards Limited,"Paper, Forest & Jute Products",1310.0,208.0,2026-11-22
-MWL.NS,Mangalam Worldwide Limited,Metals & Minerals Trading,1303.0,43.9,2026-11-22
+TAALTECH.NS,Taal Tech Limited,Transport Services,1307.0,839.0,2026-11-29
 MANALIPETC.NS,Manali Petrochemicals Limited,Chemicals & Petrochemicals,1303.0,75.7,2026-11-22
-INVPRECQ.NS,Investment & Precision Castings Limited,Industrial Products,1303.0,1303.0,2026-11-22
 RICOAUTO.NS,Rico Auto Industries Limited,Auto Components,1298.0,95.9,2026-11-22
+IMPAL.NS,India Motor Parts and Accessories Limited,Auto Components,1295.0,1038.0,2026-11-29
 IVALUE.NS,Ivalue Infosolutions Limited,IT - Services,1290.0,236.0,2026-11-22
-IFGLEXPOR.NS,IFGL Refractories Limited,Industrial Products,1283.0,178.0,2026-11-22
+MWL.NS,Mangalam Worldwide Limited,Metals & Minerals Trading,1289.0,43.4,2026-11-29
+IFGLEXPOR.NS,IFGL Refractories Limited,Industrial Products,1280.0,178.0,2026-11-29
 NELCAST.NS,Nelcast Limited,Industrial Products,1273.0,146.0,2026-11-22
-NRL.NS,Nupur Recyclers Limited,Metals & Minerals Trading,1273.0,184.0,2026-11-22
 KOPRAN.NS,Kopran Limited,Pharmaceuticals & Biotechnology,1272.0,263.0,2026-11-22
-UNITEDPOLY.NS,United Polyfab Gujarat Limited,Textiles & Apparels,1255.0,54.7,2026-11-22
-UGROCAP.NS,Ugro Capital Limited,Finance,1253.0,80.7,2026-11-22
+WEL.NS,Wonder Electricals Limited,Consumer Durables,1248.0,93.1,2026-11-29
 WALCHANNAG.NS,Walchandnagar Industries Limited,Industrial Manufacturing,1245.0,183.0,2026-11-22
+UNITEDPOLY.NS,United Polyfab Gujarat Limited,Textiles & Apparels,1244.0,54.2,2026-11-29
 ARDEE.NS,Ardee Industries Limited,Diversified Metals,1243.0,39.4,2026-11-22
-IMPAL.NS,India Motor Parts and Accessories Limited,Auto Components,1239.0,993.0,2026-11-22
-KOTIC.NS,Kothari Industrial Corporation Limited,Consumer Durables,1215.0,113.0,2026-11-22
-SPIC.NS,Southern Petrochemicals Industries Corporation  Limited,Fertilizers & Agrochemicals,1205.0,59.2,2026-11-22
-NAVKARCORP.NS,Navkar Corporation Limited,Transport Services,1192.0,79.2,2026-11-22
+SPIC.NS,Southern Petrochemicals Industries Corporation  Limited,Fertilizers & Agrochemicals,1235.0,60.6,2026-11-29
+UGROCAP.NS,Ugro Capital Limited,Finance,1230.0,79.2,2026-11-29
+AGL.NS,Allcargo Global Limited,Transport Services,1225.0,12.5,2026-11-29
+NAVKARCORP.NS,Navkar Corporation Limited,Transport Services,1200.0,79.7,2026-11-29
+KOTIC.NS,Kothari Industrial Corporation Limited,Consumer Durables,1198.0,111.0,2026-11-29
+RAJRILTD.NS,Raj Rayon Industries Limited,Textiles & Apparels,1196.0,21.5,2026-11-29
+SHRIRAMPPS.NS,Shriram Properties Limited,Realty,1195.0,69.8,2026-11-29
+JYOTIRES.NS,Jyoti Resins & Adhesives Limited,Chemicals & Petrochemicals,1191.0,992.0,2026-11-29
+NRL.NS,Nupur Recyclers Limited,Metals & Minerals Trading,1188.0,172.0,2026-11-29
 SULA.NS,Sula Vineyards Limited,Beverages,1176.0,139.0,2026-11-22
-SHRIRAMPPS.NS,Shriram Properties Limited,Realty,1173.0,68.7,2026-11-22
+ANDREWYU.NS,Andrew Yule & Company Limited,Agricultural Food & other Products,1170.0,23.9,2026-11-29
 MMP.NS,MMP Industries Limited,Non - Ferrous Metals,1170.0,460.0,2026-11-22
 SIGACHI.NS,Sigachi Industries Limited,Pharmaceuticals & Biotechnology,1168.0,30.6,2026-11-22
 SPMLINFRA.NS,SPML Infra Limited,Construction,1168.0,138.0,2026-11-22
-PLATIND.NS,Platinum Industries Limited,Chemicals & Petrochemicals,1168.0,213.0,2026-11-22
 KPEL.NS,K.P. Energy Limited,Power,1167.0,172.0,2026-11-22
-ULTRAMAR.NS,Ultramarine & Pigments Limited,Chemicals & Petrochemicals,1166.0,399.0,2026-11-22
 PVP.NS,PVP Ventures Limited,Realty,1163.0,44.7,2026-11-22
-BELDING.NS,Belding India Limited,Industrial Products,1157.0,799.0,2026-11-22
-JYOTIRES.NS,Jyoti Resins & Adhesives Limited,Chemicals & Petrochemicals,1155.0,963.0,2026-11-22
 INDOBORAX.NS,Indo Borax & Chemicals Limited,Chemicals & Petrochemicals,1154.0,360.0,2026-11-22
-JINDALPHOT.NS,Jindal Photo Limited,Finance,1142.0,1113.0,2026-11-22
-VHL.NS,Vardhman Holdings Limited,Finance,1135.0,3560.0,2026-11-22
+PLATIND.NS,Platinum Industries Limited,Chemicals & Petrochemicals,1141.0,208.0,2026-11-29
+JINDALPHOT.NS,Jindal Photo Limited,Finance,1140.0,1111.0,2026-11-29
+ULTRAMAR.NS,Ultramarine & Pigments Limited,Chemicals & Petrochemicals,1139.0,390.0,2026-11-29
 SKMEGGPROD.NS,SKM Egg Products Export (India) Limited,Food Products,1131.0,215.0,2026-11-22
-ANDREWYU.NS,Andrew Yule & Company Limited,Agricultural Food & other Products,1123.0,23.0,2026-11-22
-IGARASHI.NS,Igarashi Motors India Limited,Auto Components,1121.0,356.0,2026-11-22
-NRAIL.NS,N R Agarwal Industries Limited,"Paper, Forest & Jute Products",1120.0,658.0,2026-11-22
-3BBLACKBIO.NS,3B Blackbio Dx Limited,Healthcare Services,1120.0,1305.0,2026-11-22
+IRISDOREME.NS,Iris Clothings Limited,Textiles & Apparels,1119.0,56.5,2026-11-29
+VHL.NS,Vardhman Holdings Limited,Finance,1115.0,3495.0,2026-11-29
 IZMO.NS,IZMO Limited,IT - Services,1114.0,744.0,2026-11-22
-BAFNAPH.NS,Bafna Pharmaceuticals Limited,Pharmaceuticals & Biotechnology,1112.0,470.0,2026-11-22
-WEL.NS,Wonder Electricals Limited,Consumer Durables,1111.0,82.9,2026-11-22
+3BBLACKBIO.NS,3B Blackbio Dx Limited,Healthcare Services,1112.0,1296.0,2026-11-29
+BELDING.NS,Belding India Limited,Industrial Products,1112.0,768.0,2026-11-29
+BNAGROCHEM.NS,BN Agrochem Limited,Commercial Services & Supplies,1111.0,11.4,2026-11-29
 FEDDERSHOL.NS,Fedders Holding Limited,Finance,1098.0,54.5,2026-11-22
-PUNJABCHEM.NS,Punjab Chemicals & Crop Protection Limited,Fertilizers & Agrochemicals,1094.0,892.0,2026-11-22
-ACGL.NS,Automobile Corporation of Goa Limited,Auto Components,1089.0,1788.0,2026-11-22
-IRISDOREME.NS,Iris Clothings Limited,Textiles & Apparels,1088.0,57.2,2026-11-22
-ZSARACOM.NS,Saraswati Commercial India Limited,Finance,1080.0,9852.0,2026-11-22
+MATRIMONY.NS,Matrimony.Com Limited,Retailing,1090.0,527.0,2026-11-29
+ACGL.NS,Automobile Corporation of Goa Limited,Auto Components,1084.0,1781.0,2026-11-29
+PERMAGN.NS,Permanent Magnets Limited,Electrical Equipment,1082.0,1258.0,2026-11-29
+MICEL.NS,MIC Electronics Limited,Industrial Products,1075.0,36.1,2026-11-29
 PASHUPATI.NS,Pashupati Cotspin Limited,Textiles & Apparels,1073.0,27.2,2026-11-22
+MODISONLTD.NS,MODISON LIMITED,Electrical Equipment,1072.0,330.0,2026-11-29
+PUNJABCHEM.NS,Punjab Chemicals & Crop Protection Limited,Fertilizers & Agrochemicals,1068.0,871.0,2026-11-29
 MASTERTR.NS,Master Trust Limited,Capital Markets,1067.0,86.7,2026-11-22
-MATRIMONY.NS,Matrimony.Com Limited,Retailing,1063.0,514.0,2026-11-22
+LAXMIDENTL.NS,Laxmi Dental Limited,Healthcare Equipment & Supplies,1062.0,193.0,2026-11-29
 KAMDHENU.NS,Kamdhenu Limited,Industrial Products,1058.0,37.5,2026-11-22
-SYSTMTXC.NS,Systematix Corporate Services Limited,Capital Markets,1054.0,77.2,2026-11-22
-MICEL.NS,MIC Electronics Limited,Industrial Products,1052.0,35.3,2026-11-22
-ACEVECTOR.NS,AceVector Limited,Retailing,1048.0,19.2,2026-11-22
-PRADPME.NS,Pradeep Metals Limited,Auto Components,1046.0,606.0,2026-11-22
-CONSOFINVT.NS,Consolidated Finvest & Holdings Limited,Finance,1037.0,320.0,2026-11-22
+IGARASHI.NS,Igarashi Motors India Limited,Auto Components,1056.0,336.0,2026-11-29
+SYSTMTXC.NS,Systematix Corporate Services Limited,Capital Markets,1046.0,76.6,2026-11-29
+ZSARACOM.NS,Saraswati Commercial India Limited,Finance,1046.0,9541.0,2026-11-29
+CONSOFINVT.NS,Consolidated Finvest & Holdings Limited,Finance,1036.0,320.0,2026-11-29
 RIIL.NS,Reliance Industrial Infrastructure Limited,Transport Services,1036.0,686.0,2026-11-22
-MODISONLTD.NS,MODISON LIMITED,Electrical Equipment,1036.0,319.0,2026-11-22
-RHETAN.NS,Rhetan TMT Limited,Industrial Products,1033.0,13.0,2026-11-22
-PRIMESECU.NS,Prime Securities Limited,Finance,1033.0,304.0,2026-11-22
-LAXMIDENTL.NS,Laxmi Dental Limited,Healthcare Equipment & Supplies,1032.0,188.0,2026-11-22
-INDPRUD.NS,Industrial & Prudential Investment Company Limited,Finance,1031.0,6150.0,2026-11-22
-MONTECARLO.NS,Monte Carlo Fashions Limited,Textiles & Apparels,1026.0,495.0,2026-11-22
-LINCOLN.NS,Lincoln Pharmaceuticals Limited,Pharmaceuticals & Biotechnology,1025.0,512.0,2026-11-22
-ARYAMAN.NS,Aryaman Financial Services Limited,Finance,1022.0,835.0,2026-11-22
-IRMENERGY.NS,IRM Energy Limited,Gas,1018.0,248.0,2026-11-22
-KRISHIVAL.NS,Krishival Foods Limited,Food Products,1013.0,350.0,2026-11-22
-ASTAR.NS,Asian Star Company Limited,Consumer Durables,1000.0,624.0,2026-11-22
-SGIL.NS,Synergy Green Industries Limited,Industrial Products,857.0,551.0,2026-11-22
+INDPRUD.NS,Industrial & Prudential Investment Company Limited,Finance,1035.0,6175.0,2026-11-29
+ACEVECTOR.NS,AceVector Limited,Retailing,1024.0,18.8,2026-11-29
+NRAIL.NS,N R Agarwal Industries Limited,"Paper, Forest & Jute Products",1023.0,601.0,2026-11-29
+ARYAMAN.NS,Aryaman Financial Services Limited,Finance,1022.0,835.0,2026-11-29
+PRADPME.NS,Pradeep Metals Limited,Auto Components,1020.0,591.0,2026-11-29
+LINCOLN.NS,Lincoln Pharmaceuticals Limited,Pharmaceuticals & Biotechnology,1018.0,508.0,2026-11-29
+IRMENERGY.NS,IRM Energy Limited,Gas,1016.0,248.0,2026-11-29
+ASTAR.NS,Asian Star Company Limited,Consumer Durables,1005.0,628.0,2026-11-29
+SGIL.NS,Synergy Green Industries Limited,Industrial Products,823.0,530.0,2026-11-29
