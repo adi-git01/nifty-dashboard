@@ -1,35 +1,31 @@
-# Adaptive 30% CAGR NSE Equity System — Complete Research & Forensic Audit
+# Adaptive 30% CAGR NSE Equity System — Complete Research, Forensic Audit & Frozen Forward Protocol
 
-This folder archives the complete raw-material research, 4-expert institutional council synthesis, 10-gate adversarial statistical verification, 12-point forensic bug audit (`v1 → v2`), strict SEBI-lagged Point-In-Time (PIT) fundamental overlay test, and live-window application (`27 Feb 2026 → 30 Nov 2026`) on survivorship-free NSE data (`2015-04 → 2026-11`).
+> [!CAUTION]
+> **Read [PEER_REVIEW_ERRATA_AND_V3_LEAN.md](PEER_REVIEW_ERRATA_AND_V3_LEAN.md) First.**
+> Following a 6-point adversarial peer review, all `2016–2026-10` backtests (`v1`, `v2`, and `v3-Lean`) are formally classified as **In-Sample Development** (not "untouched OOS"), and `27 Feb → 30 Oct 2026` is reclassified as a **design-overlapping historical replay** (with only the 20 sessions of November 2026 unseen: `+5.13%` / `+6.41%` vs. Nifty 50 `+13.44%`). True forward validation begins **2026-12-01** under frozen rule hash `c34c47ef4218` in [forward_ledger/v3_lean_forward_ledger.csv](forward_ledger/v3_lean_forward_ledger.csv).
 
-## Master Reports
+## Master Documents (Read in Order)
 
-1. **[Institutional Blueprint & 10-Gate Adversarial Audit (v1)](adaptive_30cagr_system_blueprint.md)**
-   - Synthesis of the 4-expert institutional council (HFT Stat-Arb Microstructure Quant, Ace Concentrated Compounder PM, Macro-Regime & Volatility Architect, Adversarial PhD Statistician).
-   - Non-overlapping IS (`2016–2021`) vs. OOS (`2022–2026`) Newey-West HAC factor discovery (`FIP t = +6.05`, `ResIR_rob t = +5.63`, `Prox_52WH t = +4.67`, `Ret_12_1 t = +4.26`; pruned `SDIA t = -0.77`, `CompRS OOS t = +0.60`).
-   - Full 10-gate adversarial scorecard (IS/OOS, DSR, Jackknife ex-Top 3/5, LOCO, 14-point $\pm 20\%$ Parameter Plateau, `T+2 Open` latency, `₹2/5/10/20 Cr` liquidity ladder, defensive attribution, and honest `>= 30%` CAGR corridor).
+1. **[Peer-Review Errata, Controlled-Swap Proof & Frozen `v3-Lean` Forward Protocol](PEER_REVIEW_ERRATA_AND_V3_LEAN.md)** *(Latest — Authoritative)*
+   - Point-by-point correction of all 6 peer-review findings (touched `2022–26` split, already-invested March `-6.50% / -8.45%` DD vs fresh-cash artifact, unseen `Nov 2026`, `~35–40` true `v2` parameters & honest `DSR ≈ 0.45–0.59`, `CUPID`/Top-3 concentration).
+   - Controlled Exit-Rule Swap (`Test A`: `+10.7 to +13.7 pp/yr` from wide rank-buffer + `25%` drift alone) and Conditional Factor Ablation (`Test B`: plain `Ret_12_1` captures `92%` of `v2`; `Funnel + InvVol + 15 tuned weights` added only `+0.12 pp/yr`).
+   - Frozen **`v3-Lean` (`V3B`: `50% Ret_12_1 + 50% RawFIP_126`, `VIX > 25` T-Bill shield, zero Gold, zero EWLS, zero Funnel)** + Day-0 pre-registered picks for `2026-12-01`.
+2. **[Forensic Bug Audit (`v1 → v2`), Strict-PIT Fundamental Overlay & Feb–Nov 2026 Replay](adaptive_30cagr_audit_pit_and_live_2026_report.md)** *(Historical record — see Errata for corrected framing)*
+3. **[Institutional Blueprint & 10-Gate Audit (`v1`)](adaptive_30cagr_system_blueprint.md)** *(Initial council architecture — superseded by Errata & `v3-Lean`)*
 
-2. **[Forensic Bug Audit (`v1 → v2`), Strict-PIT Fundamental Overlay & Live `27 Feb → 30 Nov 2026` Study](adaptive_30cagr_audit_pit_and_live_2026_report.md)**
-   - **Study 1 (12-Point Forensic Audit & Strictly Causal `v2`):** Queued `T+1 Open` Gold execution, zero 2026 static `SUB_INDUSTRY_MAP`, zero 2026 `turn_scale` scalar (fixed nominal `>= ₹2 Cr/d`), airtight `vol_63 >= 12%` + `EQUITY_L.csv` ETF scrub (`43` Liquid/Debt ETFs purged), and exact March-31 FY-end cash-outflow Indian STCG/LTCG tax compounding.
-   - **Study 2 (Strict-PIT Fundamental Overlay):** SEBI filing-lagged (`+45d` Q1–Q3 / `+60d` Q4 & FY), survivorship-safe neutral-pass fundamental blend (`+25%` weight on `0.35 SalesYoY + 0.35 PATYoY + 0.20 ROCE + 0.10 FII+DII QoQ`).
-   - **Study 3 (Live Window `27 Feb → 30 Nov 2026`):** Airtight ETF-free 9.08-month live application vs. Nifty 50 / Nifty 500 / EW Liquid / GOLDBEES, monthly regime telemetry, consolidated `2026-11-30` portfolio holdings, and honest ex-`CUPID` Jackknife.
+## Frozen Forward Paper-Trade Ledger (`2026-12-01` Onward)
 
-## Headline Verified Metrics Summary
-
-| System / Window | Horizon | Pre-Tax CAGR (`100 bps`) | Pre-Tax CAGR (`40 bps`) | MaxDD | Sharpe | OOS / Benchmark Comparison |
-| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Benchmark: Nifty 50 / Nifty 500** | `2016–2026` | `+10.77%` / `+12.07%` | — | `-38.4%` | `0.36` / `0.43` | OOS (`2022–26`): `+5.73%` / `+7.86%` |
-| **Audited `v2` Dual50_50 (100% Causal, Airtight)** | `2016–2026` | **`+24.48%`** *(Post-Tax `+22.51%`)* | **`+26.17%`** *(Post-Tax `+23.97%`)* | **`-31.67%`** | **`0.93`** (`1.00` @ 40b) | IS `+22.11%` → **OOS `+26.90%` (`SR 1.03`)** |
-| **`v2` + `25%` PIT Soft Fundamental Blend** | `2016–2026` | **`+26.23%`** | **`+27.28%`** *(w/ veto+15%)* | **`-31.11%`** | **`1.01`** (`1.07` @ 40b) | **OOS `+28.78%`**, `2024–26` **`+32.23%` (`SR 1.23`)** |
-| **Live Window: `v2` Dual50_50 (4-Tr, Airtight)** | `27 Feb–30 Nov 2026` | **`+39.28%`** (`+55.03%` Ann) | **`+40.57%`** (`+56.94%` Ann) | **`-5.37%`** | **`2.53`** | vs Nifty 50 `+3.86%` (`-11.7%` DD); ex-`CUPID` **`+16.78%`** |
-| **Live Window: `v2 + 25%` PIT Blend (4-Tr)** | `27 Feb–30 Nov 2026` | **`+38.33%`** (`+53.63%` Ann) | **`+39.53%`** (`+55.40%` Ann) | **`-6.73%`** | **`2.39`** | 1-Tranche Day-1 Deploy: **`+55.62%`** (`+79.55%` Ann) |
+- **[forward_ledger/v3_lean_forward_ledger.csv](forward_ledger/v3_lean_forward_ledger.csv)** — Append-only Day-0 pre-registered Tranche-1 orders (`Rule Hash: c34c47ef4218`) for both `V3B` (`50% Ret_12_1 + 50% RawFIP_126`) and `V3A` (`100% Ret_12_1` control).
+- **[results/v3_lean_day0_frozen_20261201.json](results/v3_lean_day0_frozen_20261201.json)** — Full Day-0 snapshot & in-sample development benchmarks.
 
 ## Reproducible Scripts (`scripts/`)
 
 - [audit_pit_fundamentals.py](scripts/audit_pit_fundamentals.py)
 - [audit_raw_store.py](scripts/audit_raw_store.py)
+- [audit_unseen_nov2026.py](scripts/audit_unseen_nov2026.py)
 - [build_raw_panel.py](scripts/build_raw_panel.py)
 - [check_offsets.py](scripts/check_offsets.py)
+- [check_ongoing_vs_fresh_feb27.py](scripts/check_ongoing_vs_fresh_feb27.py)
 - [debug_diff.py](scripts/debug_diff.py)
 - [diagnose_phase_swing.py](scripts/diagnose_phase_swing.py)
 - [diagnose_signal_curve.py](scripts/diagnose_signal_curve.py)
@@ -38,13 +34,16 @@ This folder archives the complete raw-material research, 4-expert institutional 
 - [isolate_diff.py](scripts/isolate_diff.py)
 - [reevaluate_audited_v2.py](scripts/reevaluate_audited_v2.py)
 - [run_ablation_lab.py](scripts/run_ablation_lab.py)
+- [run_controlled_swap_ablation.py](scripts/run_controlled_swap_ablation.py)
 - [run_final_10gate_audit.py](scripts/run_final_10gate_audit.py)
 - [run_flagship_and_adversarial_audit.py](scripts/run_flagship_and_adversarial_audit.py)
 - [run_live_feb27_to_nov30_2026.py](scripts/run_live_feb27_to_nov30_2026.py)
 - [run_pure_signal_lab.py](scripts/run_pure_signal_lab.py)
+- [run_v3_lean_and_day0_freeze.py](scripts/run_v3_lean_and_day0_freeze.py)
 - [test_asymmetric_engine.py](scripts/test_asymmetric_engine.py)
 - [verify_gold_cupid_splits.py](scripts/verify_gold_cupid_splits.py)
 - [verify_live_clean_and_ex_cupid.py](scripts/verify_live_clean_and_ex_cupid.py)
+- [verify_v3b_no_bug.py](scripts/verify_v3b_no_bug.py)
 
 ## Structured Result Artifacts (`results/`)
 
@@ -56,5 +55,6 @@ This folder archives the complete raw-material research, 4-expert institutional 
 - [forensic_audit_results.json](results/forensic_audit_results.json)
 - [live_feb27_nov30_2026.json](results/live_feb27_nov30_2026.json)
 - [pit_fundamental_overlay_results.json](results/pit_fundamental_overlay_results.json)
+- [v3_lean_day0_frozen_20261201.json](results/v3_lean_day0_frozen_20261201.json)
 
-> *Note: The 1.0 GB intermediate binary `raw_11y_panel.pkl` is excluded from git and can be regenerated deterministically from raw NSE bhavcopy parquets via `scripts/build_raw_panel.py`.*
+> *Note: The 1.0 GB intermediate binary `raw_11y_panel.pkl` is excluded from git and regenerates deterministically via `scripts/build_raw_panel.py`.*
