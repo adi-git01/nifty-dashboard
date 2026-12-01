@@ -1,193 +1,97 @@
 {
   "rule_hash": "c35c7fe16dc4",
   "inception_date": "2026-11-30",
-  "last_date": "2026-11-30",
-  "session_idx": 0,
-  "ew_liquid_nav": 1000000.0,
+  "last_date": "2026-12-01",
+  "session_idx": 1,
+  "ew_liquid_nav": 1008227.4853441935,
   "V3B": {
     "tranches": [
       {
         "id": 1,
         "offset": 0,
-        "cash": 250000.0,
+        "cash": 104.45573236746714,
         "unsettled_cash": 0.0,
-        "positions": {},
-        "pending": [
-          {
-            "kind": "BUY",
-            "sym": "CUPID",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "ANANDRATHI",
-              "AAREYDRUGS",
-              "WELCORP",
-              "LAURUSLABS",
-              "KRISHANA"
-            ],
-            "reason": "V3-Lean Entry (Rank #1)"
+        "positions": {
+          "CUPID": {
+            "sh": 49.09339232395356,
+            "cost": 20833.333333333332,
+            "avg_px": 424.3612499999999,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "SHREEJISPG",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "ANANDRATHI",
-              "AAREYDRUGS",
-              "WELCORP",
-              "LAURUSLABS",
-              "KRISHANA"
-            ],
-            "reason": "V3-Lean Entry (Rank #2)"
+          "SHREEJISPG": {
+            "sh": 22.446870502208323,
+            "cost": 20833.333333333332,
+            "avg_px": 928.1175,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "SANSERA",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "ANANDRATHI",
-              "AAREYDRUGS",
-              "WELCORP",
-              "LAURUSLABS",
-              "KRISHANA"
-            ],
-            "reason": "V3-Lean Entry (Rank #3)"
+          "SANSERA": {
+            "sh": 4.23919936785059,
+            "cost": 20833.333333333332,
+            "avg_px": 4914.45,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "NEOGEN",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "ANANDRATHI",
-              "AAREYDRUGS",
-              "WELCORP",
-              "LAURUSLABS",
-              "KRISHANA"
-            ],
-            "reason": "V3-Lean Entry (Rank #7)"
+          "NEOGEN": {
+            "sh": 7.057394514959107,
+            "cost": 20833.333333333332,
+            "avg_px": 2951.9865,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "SKYGOLD",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "ANANDRATHI",
-              "AAREYDRUGS",
-              "WELCORP",
-              "LAURUSLABS",
-              "KRISHANA"
-            ],
-            "reason": "V3-Lean Entry (Rank #8)"
+          "SKYGOLD": {
+            "sh": 23.29178079639257,
+            "cost": 20833.333333333332,
+            "avg_px": 894.4499999999999,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "SHILPAMED",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "ANANDRATHI",
-              "AAREYDRUGS",
-              "WELCORP",
-              "LAURUSLABS",
-              "KRISHANA"
-            ],
-            "reason": "V3-Lean Entry (Rank #10)"
+          "SHILPAMED": {
+            "sh": 23.256504076725626,
+            "cost": 20833.333333333332,
+            "avg_px": 895.80675,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "SETL",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "ANANDRATHI",
-              "AAREYDRUGS",
-              "WELCORP",
-              "LAURUSLABS",
-              "KRISHANA"
-            ],
-            "reason": "V3-Lean Entry (Rank #11)"
+          "SETL": {
+            "sh": 53.1530382276651,
+            "cost": 20833.333333333332,
+            "avg_px": 391.94999999999993,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "GCSL",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "ANANDRATHI",
-              "AAREYDRUGS",
-              "WELCORP",
-              "LAURUSLABS",
-              "KRISHANA"
-            ],
-            "reason": "V3-Lean Entry (Rank #12)"
+          "GCSL": {
+            "sh": 24.239575431231742,
+            "cost": 20833.333333333332,
+            "avg_px": 859.476,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "TFCILTD",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "ANANDRATHI",
-              "AAREYDRUGS",
-              "WELCORP",
-              "LAURUSLABS",
-              "KRISHANA"
-            ],
-            "reason": "V3-Lean Entry (Rank #14)"
+          "TFCILTD": {
+            "sh": 118.77433626762955,
+            "cost": 20833.333333333332,
+            "avg_px": 175.40265,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "GHCLTEXTIL",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "ANANDRATHI",
-              "AAREYDRUGS",
-              "WELCORP",
-              "LAURUSLABS",
-              "KRISHANA"
-            ],
-            "reason": "V3-Lean Entry (Rank #15)"
+          "GHCLTEXTIL": {
+            "sh": 134.0079184742995,
+            "cost": 20833.333333333332,
+            "avg_px": 155.46345,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "LENSKART",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "ANANDRATHI",
-              "AAREYDRUGS",
-              "WELCORP",
-              "LAURUSLABS",
-              "KRISHANA"
-            ],
-            "reason": "V3-Lean Entry (Rank #16)"
+          "LENSKART": {
+            "sh": 28.060487186178527,
+            "cost": 20833.333333333332,
+            "avg_px": 742.4437499999999,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "RPEL",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "ANANDRATHI",
-              "AAREYDRUGS",
-              "WELCORP",
-              "LAURUSLABS",
-              "KRISHANA"
-            ],
-            "reason": "V3-Lean Entry (Rank #18)"
+          "RPEL": {
+            "sh": 10.290186253372944,
+            "cost": 20786.690741126014,
+            "avg_px": 2020.0499999999997,
+            "entry_date": "2026-12-01"
           }
-        ],
+        },
+        "pending": [],
         "last_crisis_session": -999
       },
       {
         "id": 2,
         "offset": 5,
-        "cash": 250000.0,
+        "cash": 250057.81314016017,
         "unsettled_cash": 0.0,
         "positions": {},
         "pending": [],
@@ -196,7 +100,7 @@
       {
         "id": 3,
         "offset": 10,
-        "cash": 250000.0,
+        "cash": 250057.81314016017,
         "unsettled_cash": 0.0,
         "positions": {},
         "pending": [],
@@ -205,7 +109,7 @@
       {
         "id": 4,
         "offset": 15,
-        "cash": 250000.0,
+        "cash": 250057.81314016017,
         "unsettled_cash": 0.0,
         "positions": {},
         "pending": [],
@@ -218,185 +122,89 @@
       {
         "id": 1,
         "offset": 0,
-        "cash": 250000.0,
+        "cash": 104.45573236746714,
         "unsettled_cash": 0.0,
-        "positions": {},
-        "pending": [
-          {
-            "kind": "BUY",
-            "sym": "CUPID",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "DIACABS",
-              "WELCORP",
-              "TFCILTD",
-              "CPPLUS",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #1)"
+        "positions": {
+          "CUPID": {
+            "sh": 49.09339232395356,
+            "cost": 20833.333333333332,
+            "avg_px": 424.3612499999999,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "MENONBE",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "DIACABS",
-              "WELCORP",
-              "TFCILTD",
-              "CPPLUS",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #4)"
+          "MENONBE": {
+            "sh": 61.87965644414743,
+            "cost": 20833.333333333332,
+            "avg_px": 336.67499999999995,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "SHREEJISPG",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "DIACABS",
-              "WELCORP",
-              "TFCILTD",
-              "CPPLUS",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #5)"
+          "SHREEJISPG": {
+            "sh": 22.446870502208323,
+            "cost": 20833.333333333332,
+            "avg_px": 928.1175,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "SANSERA",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "DIACABS",
-              "WELCORP",
-              "TFCILTD",
-              "CPPLUS",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #7)"
+          "SANSERA": {
+            "sh": 4.23919936785059,
+            "cost": 20833.333333333332,
+            "avg_px": 4914.45,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "SKYGOLD",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "DIACABS",
-              "WELCORP",
-              "TFCILTD",
-              "CPPLUS",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #8)"
+          "SKYGOLD": {
+            "sh": 23.29178079639257,
+            "cost": 20833.333333333332,
+            "avg_px": 894.4499999999999,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "SSWL",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "DIACABS",
-              "WELCORP",
-              "TFCILTD",
-              "CPPLUS",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #9)"
+          "SSWL": {
+            "sh": 40.9758547317442,
+            "cost": 20833.333333333332,
+            "avg_px": 508.4294999999999,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "WHEELS",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "DIACABS",
-              "WELCORP",
-              "TFCILTD",
-              "CPPLUS",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #11)"
+          "WHEELS": {
+            "sh": 9.14894735139438,
+            "cost": 20833.333333333332,
+            "avg_px": 2277.129,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "SHILPAMED",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "DIACABS",
-              "WELCORP",
-              "TFCILTD",
-              "CPPLUS",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #12)"
+          "SHILPAMED": {
+            "sh": 23.256504076725626,
+            "cost": 20833.333333333332,
+            "avg_px": 895.80675,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "ATHERENERG",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "DIACABS",
-              "WELCORP",
-              "TFCILTD",
-              "CPPLUS",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #14)"
+          "ATHERENERG": {
+            "sh": 10.579068593411272,
+            "cost": 20833.333333333332,
+            "avg_px": 1969.2975,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "SGMART",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "DIACABS",
-              "WELCORP",
-              "TFCILTD",
-              "CPPLUS",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #17)"
+          "SGMART": {
+            "sh": 23.229140417737998,
+            "cost": 20833.333333333332,
+            "avg_px": 896.8619999999999,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "SBC",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "DIACABS",
-              "WELCORP",
-              "TFCILTD",
-              "CPPLUS",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #18)"
+          "SBC": {
+            "sh": 295.7159045476375,
+            "cost": 20833.333333333332,
+            "avg_px": 70.45049999999999,
+            "entry_date": "2026-12-01"
           },
-          {
-            "kind": "BUY",
-            "sym": "KMEW",
-            "val": 20833.333333333332,
-            "signal_date": "2026-11-30",
-            "reserves": [
-              "DIACABS",
-              "WELCORP",
-              "TFCILTD",
-              "CPPLUS",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #19)"
+          "KMEW": {
+            "sh": 29.090399956792712,
+            "cost": 20786.690741126014,
+            "avg_px": 714.555,
+            "entry_date": "2026-12-01"
           }
-        ],
+        },
+        "pending": [],
         "last_crisis_session": -999
       },
       {
         "id": 2,
         "offset": 5,
-        "cash": 250000.0,
+        "cash": 250057.81314016017,
         "unsettled_cash": 0.0,
         "positions": {},
         "pending": [],
@@ -405,7 +213,7 @@
       {
         "id": 3,
         "offset": 10,
-        "cash": 250000.0,
+        "cash": 250057.81314016017,
         "unsettled_cash": 0.0,
         "positions": {},
         "pending": [],
@@ -414,7 +222,7 @@
       {
         "id": 4,
         "offset": 15,
-        "cash": 250000.0,
+        "cash": 250057.81314016017,
         "unsettled_cash": 0.0,
         "positions": {},
         "pending": [],
