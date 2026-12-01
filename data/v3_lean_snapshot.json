@@ -1,0 +1,588 @@
+{
+  "rule_hash": "c35c7fe16dc4",
+  "spec": {
+    "version": "v3-Lean-Frozen-2026-12-01",
+    "inception_signal_date": "2026-11-30",
+    "V3B_signal": "0.50*Z(Ret_12M_10d) + 0.50*Z(RawFIP_126)",
+    "V3A_control": "1.00*Z(Ret_12M_10d)",
+    "entry_filters": "EQ, EQUITY_L, med_turn_20>=2Cr, RC>=20, vol_63>=12%, lock_63<=10%, rho1<=0.35, C>DMA100, no_hard_ASM_GSM",
+    "portfolio": "N=12, exit_rank>54, drift>0.25->0.2, 4x5d stagger/21d",
+    "regime": "VIX>25.0 pause new buys; VIX>30.25 cut; TBill=0.06; Gold=0",
+    "execution": "T+1 Open, 100.0bps RT, UC block+reserve, LC defer, 80% EPI T+1"
+  },
+  "as_of": "2026-11-30",
+  "inception_date": "2026-11-30",
+  "sessions_live": 0,
+  "initial_capital": 1000000.0,
+  "v3b_nav": 1000000.0,
+  "v3b_return_pct": 0.0,
+  "v3a_nav": 1000000.0,
+  "v3a_return_pct": 0.0,
+  "equity_pct": 0.0,
+  "cash_pct": 100.0,
+  "holdings_count": 0,
+  "market_state": {
+    "nifty50": 26150.55,
+    "nifty500": 24389.8,
+    "india_vix": 16.16,
+    "regime": "RISK-ON (100%)",
+    "eligible_universe_count": 517
+  },
+  "tranche_schedule": [
+    {
+      "tranche": "T1",
+      "sessions_until_rebal": 0,
+      "pending_count": 12
+    },
+    {
+      "tranche": "T2",
+      "sessions_until_rebal": 5,
+      "pending_count": 0
+    },
+    {
+      "tranche": "T3",
+      "sessions_until_rebal": 10,
+      "pending_count": 0
+    },
+    {
+      "tranche": "T4",
+      "sessions_until_rebal": 15,
+      "pending_count": 0
+    }
+  ],
+  "action_queue": [
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "CUPID",
+      "signal_date": "2026-11-30",
+      "est_amount": 20833.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Lean Entry (Rank #1)",
+      "reserves": [
+        "ANANDRATHI",
+        "AAREYDRUGS",
+        "WELCORP"
+      ],
+      "surveillance": "ASM long-term Stage I"
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "SHREEJISPG",
+      "signal_date": "2026-11-30",
+      "est_amount": 20833.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Lean Entry (Rank #2)",
+      "reserves": [
+        "ANANDRATHI",
+        "AAREYDRUGS",
+        "WELCORP"
+      ],
+      "surveillance": "ASM long-term Stage I"
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "SANSERA",
+      "signal_date": "2026-11-30",
+      "est_amount": 20833.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Lean Entry (Rank #3)",
+      "reserves": [
+        "ANANDRATHI",
+        "AAREYDRUGS",
+        "WELCORP"
+      ],
+      "surveillance": ""
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "NEOGEN",
+      "signal_date": "2026-11-30",
+      "est_amount": 20833.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Lean Entry (Rank #7)",
+      "reserves": [
+        "ANANDRATHI",
+        "AAREYDRUGS",
+        "WELCORP"
+      ],
+      "surveillance": ""
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "SKYGOLD",
+      "signal_date": "2026-11-30",
+      "est_amount": 20833.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Lean Entry (Rank #8)",
+      "reserves": [
+        "ANANDRATHI",
+        "AAREYDRUGS",
+        "WELCORP"
+      ],
+      "surveillance": "ASM long-term Stage I"
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "SHILPAMED",
+      "signal_date": "2026-11-30",
+      "est_amount": 20833.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Lean Entry (Rank #10)",
+      "reserves": [
+        "ANANDRATHI",
+        "AAREYDRUGS",
+        "WELCORP"
+      ],
+      "surveillance": "ASM long-term Stage I"
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "SETL",
+      "signal_date": "2026-11-30",
+      "est_amount": 20833.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Lean Entry (Rank #11)",
+      "reserves": [
+        "ANANDRATHI",
+        "AAREYDRUGS",
+        "WELCORP"
+      ],
+      "surveillance": ""
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "GCSL",
+      "signal_date": "2026-11-30",
+      "est_amount": 20833.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Lean Entry (Rank #12)",
+      "reserves": [
+        "ANANDRATHI",
+        "AAREYDRUGS",
+        "WELCORP"
+      ],
+      "surveillance": "ASM long-term Stage I"
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "TFCILTD",
+      "signal_date": "2026-11-30",
+      "est_amount": 20833.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Lean Entry (Rank #14)",
+      "reserves": [
+        "ANANDRATHI",
+        "AAREYDRUGS",
+        "WELCORP"
+      ],
+      "surveillance": "ASM long-term Stage I"
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "GHCLTEXTIL",
+      "signal_date": "2026-11-30",
+      "est_amount": 20833.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Lean Entry (Rank #15)",
+      "reserves": [
+        "ANANDRATHI",
+        "AAREYDRUGS",
+        "WELCORP"
+      ],
+      "surveillance": ""
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "LENSKART",
+      "signal_date": "2026-11-30",
+      "est_amount": 20833.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Lean Entry (Rank #16)",
+      "reserves": [
+        "ANANDRATHI",
+        "AAREYDRUGS",
+        "WELCORP"
+      ],
+      "surveillance": ""
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "RPEL",
+      "signal_date": "2026-11-30",
+      "est_amount": 20833.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Lean Entry (Rank #18)",
+      "reserves": [
+        "ANANDRATHI",
+        "AAREYDRUGS",
+        "WELCORP"
+      ],
+      "surveillance": ""
+    }
+  ],
+  "holdings": [],
+  "leaderboard_top25": [
+    {
+      "elig_rank": 1,
+      "full_rank": 1,
+      "symbol": "CUPID",
+      "close": 419.95,
+      "ret_12m_10d_pct": 460.5,
+      "fip_ppos_pct": 66.7,
+      "med_turn_20d_cr": 288.6,
+      "vol_63d_pct": 51.1,
+      "score": 4.329,
+      "industry": "Personal Products",
+      "surveillance": "ASM long-term Stage I",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 2,
+      "full_rank": 2,
+      "symbol": "SHREEJISPG",
+      "close": 922.55,
+      "ret_12m_10d_pct": 207.1,
+      "fip_ppos_pct": 65.1,
+      "med_turn_20d_cr": 64.0,
+      "vol_63d_pct": 26.4,
+      "score": 4.053,
+      "industry": "Transport Services",
+      "surveillance": "ASM long-term Stage I",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 3,
+      "full_rank": 3,
+      "symbol": "SANSERA",
+      "close": 4871.1,
+      "ret_12m_10d_pct": 193.1,
+      "fip_ppos_pct": 58.7,
+      "med_turn_20d_cr": 76.5,
+      "vol_63d_pct": 45.0,
+      "score": 3.616,
+      "industry": "Auto Components",
+      "surveillance": "",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 4,
+      "full_rank": 7,
+      "symbol": "NEOGEN",
+      "close": 2934.3,
+      "ret_12m_10d_pct": 125.8,
+      "fip_ppos_pct": 59.5,
+      "med_turn_20d_cr": 34.0,
+      "vol_63d_pct": 50.9,
+      "score": 3.407,
+      "industry": "Chemicals & Petrochemicals",
+      "surveillance": "",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 5,
+      "full_rank": 8,
+      "symbol": "SKYGOLD",
+      "close": 872.4,
+      "ret_12m_10d_pct": 190.7,
+      "fip_ppos_pct": 55.6,
+      "med_turn_20d_cr": 101.1,
+      "vol_63d_pct": 54.7,
+      "score": 3.379,
+      "industry": "Consumer Durables",
+      "surveillance": "ASM long-term Stage I",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 6,
+      "full_rank": 10,
+      "symbol": "SHILPAMED",
+      "close": 890.85,
+      "ret_12m_10d_pct": 182.8,
+      "fip_ppos_pct": 57.9,
+      "med_turn_20d_cr": 59.8,
+      "vol_63d_pct": 49.2,
+      "score": 3.227,
+      "industry": "Healthcare Services",
+      "surveillance": "ASM long-term Stage I",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 7,
+      "full_rank": 11,
+      "symbol": "SETL",
+      "close": 377.1,
+      "ret_12m_10d_pct": 117.9,
+      "fip_ppos_pct": 58.7,
+      "med_turn_20d_cr": 16.8,
+      "vol_63d_pct": 55.9,
+      "score": 3.162,
+      "industry": "Industrial Manufacturing",
+      "surveillance": "",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 8,
+      "full_rank": 12,
+      "symbol": "GCSL",
+      "close": 853.8,
+      "ret_12m_10d_pct": 122.8,
+      "fip_ppos_pct": 63.5,
+      "med_turn_20d_cr": 20.1,
+      "vol_63d_pct": 21.5,
+      "score": 3.081,
+      "industry": "Capital Markets",
+      "surveillance": "ASM long-term Stage I",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 9,
+      "full_rank": 14,
+      "symbol": "TFCILTD",
+      "close": 174.52,
+      "ret_12m_10d_pct": 154.9,
+      "fip_ppos_pct": 62.7,
+      "med_turn_20d_cr": 161.6,
+      "vol_63d_pct": 31.9,
+      "score": 3.001,
+      "industry": "Finance",
+      "surveillance": "ASM long-term Stage I",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 10,
+      "full_rank": 15,
+      "symbol": "GHCLTEXTIL",
+      "close": 154.7,
+      "ret_12m_10d_pct": 71.7,
+      "fip_ppos_pct": 57.1,
+      "med_turn_20d_cr": 6.6,
+      "vol_63d_pct": 43.7,
+      "score": 2.991,
+      "industry": "Textiles & Apparels",
+      "surveillance": "",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 11,
+      "full_rank": 16,
+      "symbol": "LENSKART",
+      "close": 734.15,
+      "ret_12m_10d_pct": 74.2,
+      "fip_ppos_pct": 57.1,
+      "med_turn_20d_cr": 290.6,
+      "vol_63d_pct": 31.2,
+      "score": 2.985,
+      "industry": "Retailing",
+      "surveillance": "",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 12,
+      "full_rank": 18,
+      "symbol": "RPEL",
+      "close": 2005.7,
+      "ret_12m_10d_pct": 86.2,
+      "fip_ppos_pct": 57.9,
+      "med_turn_20d_cr": 18.8,
+      "vol_63d_pct": 56.6,
+      "score": 2.856,
+      "industry": "Industrial Products",
+      "surveillance": "",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 13,
+      "full_rank": 19,
+      "symbol": "ANANDRATHI",
+      "close": 2440.0,
+      "ret_12m_10d_pct": 66.8,
+      "fip_ppos_pct": 60.3,
+      "med_turn_20d_cr": 45.9,
+      "vol_63d_pct": 18.0,
+      "score": 2.844,
+      "industry": "Capital Markets",
+      "surveillance": "",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 14,
+      "full_rank": 20,
+      "symbol": "AAREYDRUGS",
+      "close": 113.46,
+      "ret_12m_10d_pct": 24.3,
+      "fip_ppos_pct": 57.1,
+      "med_turn_20d_cr": 2.6,
+      "vol_63d_pct": 39.0,
+      "score": 2.756,
+      "industry": "Other",
+      "surveillance": "ASM long-term Stage I",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 15,
+      "full_rank": 21,
+      "symbol": "WELCORP",
+      "close": 2319.8,
+      "ret_12m_10d_pct": 157.0,
+      "fip_ppos_pct": 57.1,
+      "med_turn_20d_cr": 210.6,
+      "vol_63d_pct": 59.1,
+      "score": 2.725,
+      "industry": "Ferrous Metals",
+      "surveillance": "ASM long-term Stage I",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 16,
+      "full_rank": 23,
+      "symbol": "LAURUSLABS",
+      "close": 2573.7,
+      "ret_12m_10d_pct": 147.8,
+      "fip_ppos_pct": 56.3,
+      "med_turn_20d_cr": 633.9,
+      "vol_63d_pct": 37.8,
+      "score": 2.693,
+      "industry": "Pharmaceuticals & Biotechnology",
+      "surveillance": "",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 17,
+      "full_rank": 25,
+      "symbol": "KRISHANA",
+      "close": 240.44,
+      "ret_12m_10d_pct": 141.8,
+      "fip_ppos_pct": 57.9,
+      "med_turn_20d_cr": 24.5,
+      "vol_63d_pct": 34.7,
+      "score": 2.654,
+      "industry": "Fertilizers & Agrochemicals",
+      "surveillance": "",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 18,
+      "full_rank": 26,
+      "symbol": "GESHIP",
+      "close": 1559.9,
+      "ret_12m_10d_pct": 38.4,
+      "fip_ppos_pct": 55.6,
+      "med_turn_20d_cr": 91.1,
+      "vol_63d_pct": 32.7,
+      "score": 2.624,
+      "industry": "Transport Services",
+      "surveillance": "",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 19,
+      "full_rank": 27,
+      "symbol": "KAMDHENU",
+      "close": 37.78,
+      "ret_12m_10d_pct": 40.0,
+      "fip_ppos_pct": 55.6,
+      "med_turn_20d_cr": 2.8,
+      "vol_63d_pct": 37.2,
+      "score": 2.618,
+      "industry": "Industrial Products",
+      "surveillance": "",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 20,
+      "full_rank": 28,
+      "symbol": "KINGFA",
+      "close": 6398.5,
+      "ret_12m_10d_pct": 59.7,
+      "fip_ppos_pct": 54.0,
+      "med_turn_20d_cr": 2.7,
+      "vol_63d_pct": 40.6,
+      "score": 2.616,
+      "industry": "Industrial Products",
+      "surveillance": "",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 21,
+      "full_rank": 29,
+      "symbol": "SOUTHBANK",
+      "close": 57.97,
+      "ret_12m_10d_pct": 62.0,
+      "fip_ppos_pct": 56.3,
+      "med_turn_20d_cr": 78.9,
+      "vol_63d_pct": 33.8,
+      "score": 2.557,
+      "industry": "Banks",
+      "surveillance": "",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 22,
+      "full_rank": 30,
+      "symbol": "KMEW",
+      "close": 705.4,
+      "ret_12m_10d_pct": 162.9,
+      "fip_ppos_pct": 54.0,
+      "med_turn_20d_cr": 31.1,
+      "vol_63d_pct": 49.4,
+      "score": 2.54,
+      "industry": "Engineering Services",
+      "surveillance": "",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 23,
+      "full_rank": 32,
+      "symbol": "SBIN",
+      "close": 1164.5,
+      "ret_12m_10d_pct": 11.0,
+      "fip_ppos_pct": 56.3,
+      "med_turn_20d_cr": 1742.1,
+      "vol_63d_pct": 23.2,
+      "score": 2.536,
+      "industry": "Banks",
+      "surveillance": "",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 24,
+      "full_rank": 34,
+      "symbol": "QPOWER",
+      "close": 1581.6,
+      "ret_12m_10d_pct": 89.4,
+      "fip_ppos_pct": 49.2,
+      "med_turn_20d_cr": 50.8,
+      "vol_63d_pct": 51.6,
+      "score": 2.511,
+      "industry": "Electrical Equipment",
+      "surveillance": "",
+      "blocked_hard_surv": false
+    },
+    {
+      "elig_rank": 25,
+      "full_rank": 35,
+      "symbol": "CPPLUS",
+      "close": 4312.0,
+      "ret_12m_10d_pct": 148.7,
+      "fip_ppos_pct": 51.6,
+      "med_turn_20d_cr": 73.8,
+      "vol_63d_pct": 42.4,
+      "score": 2.493,
+      "industry": "Other Construction Materials",
+      "surveillance": "",
+      "blocked_hard_surv": false
+    }
+  ]
+}

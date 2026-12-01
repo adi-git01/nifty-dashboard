@@ -27,6 +27,7 @@ STEPS: Tuple[str, ...] = (
     "sync_liquid_universe",
     "trading_engine",
     "dna3_portfolio",
+    "v3_lean_portfolio",
     "heartbeat",
     "dna3_morning_alert",
     "alert_daemon",
@@ -111,6 +112,18 @@ def _run_step(name: str, keep_snapshots: int = 30, retry_sleep: int = 180) -> bo
         with _argv(["dna3_current_portfolio.py"]):
             from dna3_current_portfolio import OptCompV21Engine
             OptCompV21Engine().update_portfolio()
+        return True
+
+    if name == "v3_lean_portfolio":
+        with _argv(["utils/v3_lean.py"]):
+            from utils import v3_lean as _v3
+            snap = _v3.update_forward_ledger(root=".")
+            print(
+                f"[EOD] V3-Lean updated as_of={snap['as_of']} hash={snap['rule_hash']} "
+                f"nav=Rs {snap['v3b_nav']:,.0f} ({snap['v3b_return_pct']:+.2f}%) "
+                f"holdings={snap['holdings_count']} pending={len(snap['action_queue'])}",
+                flush=True,
+            )
         return True
 
     if name == "heartbeat":
