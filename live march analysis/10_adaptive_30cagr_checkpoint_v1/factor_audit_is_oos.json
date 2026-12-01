@@ -1,0 +1,308 @@
+{
+  "ic_21d": {
+    "CompRS (Baseline)": {
+      "is_ic": 0.0126,
+      "is_t": 0.79,
+      "is_q5q1_pct": 1.07,
+      "oos_ic": 0.0115,
+      "oos_t": 1.0,
+      "oos_q5q1_pct": 0.99,
+      "full_t": 1.18,
+      "n_is": 68,
+      "n_oos": 55
+    },
+    "LCM (SVD Cluster)": {
+      "is_ic": 0.0061,
+      "is_t": 0.61,
+      "is_q5q1_pct": 0.41,
+      "oos_ic": 0.0289,
+      "oos_t": 3.21,
+      "oos_q5q1_pct": 0.94,
+      "full_t": 2.31,
+      "n_is": 68,
+      "n_oos": 55
+    },
+    "ResIR_rob (2F Alpha)": {
+      "is_ic": 0.063,
+      "is_t": 3.69,
+      "is_q5q1_pct": 1.71,
+      "oos_ic": 0.0587,
+      "oos_t": 4.71,
+      "oos_q5q1_pct": 1.46,
+      "full_t": 5.57,
+      "n_is": 68,
+      "n_oos": 55
+    },
+    "ResIR_damped (1-0.5J)": {
+      "is_ic": 0.0612,
+      "is_t": 3.63,
+      "is_q5q1_pct": 1.63,
+      "oos_ic": 0.0577,
+      "oos_t": 4.68,
+      "oos_q5q1_pct": 1.4,
+      "full_t": 5.52,
+      "n_is": 68,
+      "n_oos": 55
+    },
+    "FIP (Path Continuity)": {
+      "is_ic": 0.0601,
+      "is_t": 4.05,
+      "is_q5q1_pct": 0.98,
+      "oos_ic": 0.0567,
+      "oos_t": 4.05,
+      "oos_q5q1_pct": 0.86,
+      "full_t": 5.69,
+      "n_is": 68,
+      "n_oos": 55
+    },
+    "SDIA (Deliv Absorb)": {
+      "is_ic": -0.0026,
+      "is_t": -0.29,
+      "is_q5q1_pct": -0.04,
+      "oos_ic": -0.0064,
+      "oos_t": -1.11,
+      "oos_q5q1_pct": 0.15,
+      "full_t": -0.77,
+      "n_is": 68,
+      "n_oos": 55
+    },
+    "AIC (Amihud Compr)": {
+      "is_ic": 0.018,
+      "is_t": 1.79,
+      "is_q5q1_pct": 0.46,
+      "oos_ic": 0.0104,
+      "oos_t": 1.43,
+      "oos_q5q1_pct": 0.8,
+      "full_t": 2.26,
+      "n_is": 68,
+      "n_oos": 55
+    },
+    "RSV_Skew (SemiVar)": {
+      "is_ic": -0.022,
+      "is_t": -2.41,
+      "is_q5q1_pct": 0.24,
+      "oos_ic": -0.0242,
+      "oos_t": -2.83,
+      "oos_q5q1_pct": 0.25,
+      "full_t": -3.64,
+      "n_is": 68,
+      "n_oos": 55
+    },
+    "VCR (GK Contraction)": {
+      "is_ic": 0.0096,
+      "is_t": 1.22,
+      "is_q5q1_pct": -0.0,
+      "oos_ic": 0.0049,
+      "oos_t": 0.66,
+      "oos_q5q1_pct": -0.09,
+      "full_t": 1.37,
+      "n_is": 68,
+      "n_oos": 55
+    },
+    "COMPOSITE_4AXIS": {
+      "is_ic": 0.027,
+      "is_t": 2.12,
+      "is_q5q1_pct": 0.97,
+      "oos_ic": 0.0379,
+      "oos_t": 3.74,
+      "oos_q5q1_pct": 1.34,
+      "full_t": 3.78,
+      "n_is": 68,
+      "n_oos": 55
+    }
+  },
+  "ic_63d": {
+    "CompRS (Baseline)": {
+      "is_ic": 0.0613,
+      "is_t": 3.6,
+      "is_q5q1_pct": 4.66,
+      "oos_ic": 0.021,
+      "oos_t": 0.6,
+      "oos_q5q1_pct": 2.43,
+      "full_t": 2.28,
+      "n_is": 23,
+      "n_oos": 18
+    },
+    "LCM (SVD Cluster)": {
+      "is_ic": 0.0175,
+      "is_t": 1.04,
+      "is_q5q1_pct": 1.27,
+      "oos_ic": 0.0331,
+      "oos_t": 2.7,
+      "oos_q5q1_pct": 1.92,
+      "full_t": 2.23,
+      "n_is": 23,
+      "n_oos": 18
+    },
+    "ResIR_rob (2F Alpha)": {
+      "is_ic": 0.0848,
+      "is_t": 3.46,
+      "is_q5q1_pct": 4.16,
+      "oos_ic": 0.0797,
+      "oos_t": 4.47,
+      "oos_q5q1_pct": 3.78,
+      "full_t": 5.24,
+      "n_is": 23,
+      "n_oos": 18
+    },
+    "ResIR_damped (1-0.5J)": {
+      "is_ic": 0.0832,
+      "is_t": 3.41,
+      "is_q5q1_pct": 3.69,
+      "oos_ic": 0.078,
+      "oos_t": 4.47,
+      "oos_q5q1_pct": 3.9,
+      "full_t": 5.18,
+      "n_is": 23,
+      "n_oos": 18
+    },
+    "FIP (Path Continuity)": {
+      "is_ic": 0.083,
+      "is_t": 4.35,
+      "is_q5q1_pct": 3.26,
+      "oos_ic": 0.0682,
+      "oos_t": 4.41,
+      "oos_q5q1_pct": 2.05,
+      "full_t": 5.95,
+      "n_is": 23,
+      "n_oos": 18
+    },
+    "SDIA (Deliv Absorb)": {
+      "is_ic": -0.0068,
+      "is_t": -0.52,
+      "is_q5q1_pct": -0.13,
+      "oos_ic": -0.0143,
+      "oos_t": -1.64,
+      "oos_q5q1_pct": -0.2,
+      "full_t": -1.23,
+      "n_is": 23,
+      "n_oos": 18
+    },
+    "AIC (Amihud Compr)": {
+      "is_ic": 0.0152,
+      "is_t": 1.13,
+      "is_q5q1_pct": 1.19,
+      "oos_ic": 0.0062,
+      "oos_t": 0.42,
+      "oos_q5q1_pct": 1.04,
+      "full_t": 1.09,
+      "n_is": 23,
+      "n_oos": 18
+    },
+    "RSV_Skew (SemiVar)": {
+      "is_ic": -0.0186,
+      "is_t": -1.11,
+      "is_q5q1_pct": 0.52,
+      "oos_ic": -0.0153,
+      "oos_t": -0.78,
+      "oos_q5q1_pct": 0.34,
+      "full_t": -1.33,
+      "n_is": 23,
+      "n_oos": 18
+    },
+    "VCR (GK Contraction)": {
+      "is_ic": -0.0289,
+      "is_t": -1.63,
+      "is_q5q1_pct": -2.02,
+      "oos_ic": 0.0148,
+      "oos_t": 0.83,
+      "oos_q5q1_pct": 0.7,
+      "full_t": -0.7,
+      "n_is": 23,
+      "n_oos": 18
+    },
+    "COMPOSITE_4AXIS": {
+      "is_ic": 0.0419,
+      "is_t": 2.14,
+      "is_q5q1_pct": 3.38,
+      "oos_ic": 0.0474,
+      "oos_t": 2.62,
+      "oos_q5q1_pct": 2.71,
+      "full_t": 3.26,
+      "n_is": 23,
+      "n_oos": 18
+    }
+  },
+  "orthogonality": {
+    "CompRS": {
+      "CompRS": 1.0,
+      "LCM": 0.17,
+      "ResIR": 0.33,
+      "FIP": 0.24,
+      "SDIA": 0.16,
+      "AIC": 0.36,
+      "RSV": 0.3,
+      "VCR": -0.18
+    },
+    "LCM": {
+      "CompRS": 0.17,
+      "LCM": 1.0,
+      "ResIR": 0.2,
+      "FIP": 0.13,
+      "SDIA": 0.01,
+      "AIC": 0.11,
+      "RSV": 0.03,
+      "VCR": 0.01
+    },
+    "ResIR": {
+      "CompRS": 0.33,
+      "LCM": 0.2,
+      "ResIR": 1.0,
+      "FIP": 0.63,
+      "SDIA": 0.11,
+      "AIC": 0.16,
+      "RSV": -0.1,
+      "VCR": 0.03
+    },
+    "FIP": {
+      "CompRS": 0.24,
+      "LCM": 0.13,
+      "ResIR": 0.63,
+      "FIP": 1.0,
+      "SDIA": 0.07,
+      "AIC": 0.11,
+      "RSV": -0.37,
+      "VCR": -0.01
+    },
+    "SDIA": {
+      "CompRS": 0.16,
+      "LCM": 0.01,
+      "ResIR": 0.11,
+      "FIP": 0.07,
+      "SDIA": 1.0,
+      "AIC": -0.17,
+      "RSV": 0.07,
+      "VCR": 0.07
+    },
+    "AIC": {
+      "CompRS": 0.36,
+      "LCM": 0.11,
+      "ResIR": 0.16,
+      "FIP": 0.11,
+      "SDIA": -0.17,
+      "AIC": 1.0,
+      "RSV": 0.14,
+      "VCR": -0.02
+    },
+    "RSV": {
+      "CompRS": 0.3,
+      "LCM": 0.03,
+      "ResIR": -0.1,
+      "FIP": -0.37,
+      "SDIA": 0.07,
+      "AIC": 0.14,
+      "RSV": 1.0,
+      "VCR": -0.1
+    },
+    "VCR": {
+      "CompRS": -0.18,
+      "LCM": 0.01,
+      "ResIR": 0.03,
+      "FIP": -0.01,
+      "SDIA": 0.07,
+      "AIC": -0.02,
+      "RSV": -0.1,
+      "VCR": 1.0
+    }
+  }
+}
