@@ -1,20 +1,20 @@
 signal,signals,first,n_5d,days_5d,avg_5d,median_5d,hit_5d,n_21d,days_21d,avg_21d,median_21d,hit_21d,n_63d,days_63d,avg_63d,median_63d,hit_63d,where,claim,verdict,as_of,sessions
-Turnaround Radar (IAS watchlist),594,2026-04-22,590,124,-0.52,-0.43,44.0,461,108,0.19,-1.86,41.0,255,77,-1.19,-1.73,45.0,Turnaround Radar,accumulation in beaten-down stocks,NO EDGE,2026-12-01,178
-   …ALERT tier only,116,2026-04-22,114,56,-0.88,-0.83,41.0,101,49,-0.45,-2.48,41.0,68,39,0.62,-3.42,46.0,Turnaround Radar,the radar's highest-conviction tiers,TOO NEW,2026-12-01,178
-   …READY tier only,169,2026-04-22,168,65,-1.57,-0.84,40.0,135,52,-1.36,-2.63,35.0,92,45,-1.3,-3.44,45.0,Turnaround Radar,the radar's highest-conviction tiers,TOO NEW,2026-12-01,178
-Turnaround Catalyst,985,2026-06-03,969,109,-0.62,-1.12,41.0,653,91,-0.14,-1.57,42.0,433,53,0.62,-3.16,42.0,Live Desk / Morning Pulse,big up day or trend-score jump off the lows,NO EDGE,2026-12-01,178
-Earnings Shock,2284,2026-05-18,2014,113,0.4,-0.5,46.0,1435,97,0.53,-1.15,44.0,900,55,3.91,0.69,51.0,Live Desk,4%+ jump on 2.5x volume,LIKE MOMENTUM,2026-12-01,178
-RS Divergence,1069,2026-05-18,719,12,-0.3,-0.33,47.0,560,11,-0.28,-1.04,46.0,22,1,4.03,6.9,59.0,Live Desk,"up on a red market day, near highs",TOO NEW,2026-12-01,178
-Breakouts (52W / ATH / squeeze),465,2026-09-30,345,29,0.2,-0.3,47.0,153,13,-2.23,-1.97,41.0,0,0,,,,Trend Scanner,new high or squeeze release,TOO NEW,2026-12-01,178
-   …momentum entry only,115,2026-09-30,88,25,1.68,1.03,58.0,42,9,-4.15,-3.37,40.0,0,0,,,,Trend Scanner,the Scanner's Momentum entry tag,TOO NEW,2026-12-01,178
-   …52W / ATH high in a leader industry,133,2026-09-30,102,26,0.5,0.43,55.0,40,10,-0.32,-1.6,38.0,0,0,,,,Trend Scanner,the 2014-26 study's edge: +2.2 pp at 3 months,TOO NEW,2026-12-01,178
-V2.2 watchlist BUY alert,827,2026-02-24,791,163,0.2,-0.44,46.0,696,148,0.94,-0.8,46.0,487,112,4.77,1.51,53.0,Live Desk / Telegram,trend score 70+ with accumulation,LIKE MOMENTUM,2026-12-01,178
-"Agreement (2+ of SIMBA, Scanner, Technicals)",190,2026-11-10,82,8,3.97,2.43,76.0,0,0,,,,0,0,,,,Trend Scanner → Agreement,three tools agree,TOO NEW,2026-12-01,178
-Funnel: passes all four stages (live log),95,2026-11-13,47,5,1.71,2.4,64.0,0,0,,,,0,0,,,,Investment Funnel,industry + trend + business + entry,TOO NEW,2026-12-01,178
-"Funnel: near miss, one stage short (live log)",260,2026-11-13,143,5,1.53,2.38,65.0,0,0,,,,0,0,,,,Investment Funnel,the funnel's control group,TOO NEW,2026-12-01,178
-"Scanner BUY, any day (yardstick)",59208,2026-02-24,56847,173,0.43,0.01,50.0,50169,157,1.24,0.02,50.0,35818,115,4.44,1.13,53.0,Trend Scanner,"plain momentum: RS > 0, above the 50-day, liquid",YARDSTICK,2026-12-01,178
-Morning Pulse: top-10 trend-score gainers,1770,2026-02-27,1695,172,-0.04,-0.37,46.0,1452,156,0.49,-1.16,45.0,993,114,2.28,-0.94,47.0,Morning Pulse,labelled 'turnaround candidates',NO EDGE,2026-12-01,178
-Morning Pulse: top-10 trend-score losers,1770,2026-02-27,1697,172,0.05,-0.36,46.0,1454,156,1.21,-0.35,48.0,1003,114,3.11,-0.9,47.0,Morning Pulse,labelled 'caution / exit watch',LIKE MOMENTUM,2026-12-01,178
-Morning Pulse: accumulation leaders (top 10),1780,2026-02-24,1715,173,0.02,-0.22,47.0,1512,157,-0.24,-1.34,44.0,1078,115,4.42,2.46,57.0,Morning Pulse,highest volume-accumulation score,NO EDGE,2026-12-01,178
-Funnel stages 1+2: Scanner BUY in a leading industry (rebuilt),39352,2026-02-24,37745,173,0.39,0.07,51.0,33408,157,1.73,0.18,51.0,25698,115,8.04,1.52,54.0,Investment Funnel,does the industry stage add to plain momentum? (all sessions),LIKE MOMENTUM,2026-12-01,178
-Funnel stages 1+2+4: …with an entry setup (rebuilt),722,2026-09-30,547,31,0.13,-0.66,46.0,283,15,-1.69,-2.49,45.0,0,0,,,,Investment Funnel,"…and the entry stage? (since Technicals data began, 30 Sep 2026)",TOO NEW,2026-12-01,178
+Turnaround Radar (IAS watchlist),594,2026-04-22,590,124,-0.52,-0.43,44.0,464,109,0.1,-1.9,41.0,256,78,-1.39,-1.88,45.0,Turnaround Radar,accumulation in beaten-down stocks,NO EDGE,2026-12-02,179
+   …ALERT tier only,116,2026-04-22,114,56,-0.88,-0.83,41.0,101,49,-0.45,-2.48,41.0,68,39,0.62,-3.42,46.0,Turnaround Radar,the radar's highest-conviction tiers,TOO NEW,2026-12-02,179
+   …READY tier only,169,2026-04-22,168,65,-1.57,-0.84,40.0,135,52,-1.36,-2.63,35.0,92,45,-1.3,-3.44,45.0,Turnaround Radar,the radar's highest-conviction tiers,TOO NEW,2026-12-02,179
+Turnaround Catalyst,985,2026-06-03,969,109,-0.62,-1.12,41.0,670,92,-0.13,-1.56,42.0,447,54,0.6,-3.16,42.0,Live Desk / Morning Pulse,big up day or trend-score jump off the lows,NO EDGE,2026-12-02,179
+Earnings Shock,2305,2026-05-18,2033,114,0.39,-0.53,46.0,1469,98,0.55,-1.12,44.0,918,56,3.76,0.62,51.0,Live Desk,4%+ jump on 2.5x volume,LIKE MOMENTUM,2026-12-02,179
+RS Divergence,1117,2026-05-18,719,12,-0.3,-0.33,47.0,560,11,-0.28,-1.04,46.0,22,1,4.03,6.9,59.0,Live Desk,"up on a red market day, near highs",TOO NEW,2026-12-02,179
+Breakouts (52W / ATH / squeeze),479,2026-09-30,368,30,0.2,-0.27,47.0,159,14,-1.78,-1.78,42.0,0,0,,,,Trend Scanner,new high or squeeze release,TOO NEW,2026-12-02,179
+   …momentum entry only,120,2026-09-30,90,26,1.75,1.03,58.0,44,10,-2.59,-2.12,43.0,0,0,,,,Trend Scanner,the Scanner's Momentum entry tag,TOO NEW,2026-12-02,179
+   …52W / ATH high in a leader industry,134,2026-09-30,107,27,0.48,0.28,53.0,42,11,-0.02,-1.49,38.0,0,0,,,,Trend Scanner,the 2014-26 study's edge: +2.2 pp at 3 months,TOO NEW,2026-12-02,179
+V2.2 watchlist BUY alert,832,2026-02-24,793,164,0.19,-0.44,46.0,698,149,0.9,-0.8,46.0,492,113,4.65,1.46,53.0,Live Desk / Telegram,trend score 70+ with accumulation,LIKE MOMENTUM,2026-12-02,179
+"Agreement (2+ of SIMBA, Scanner, Technicals)",195,2026-11-10,92,9,4.08,2.33,74.0,0,0,,,,0,0,,,,Trend Scanner → Agreement,three tools agree,TOO NEW,2026-12-02,179
+Funnel: passes all four stages (live log),103,2026-11-13,52,6,1.71,2.29,63.0,0,0,,,,0,0,,,,Investment Funnel,industry + trend + business + entry,TOO NEW,2026-12-02,179
+"Funnel: near miss, one stage short (live log)",281,2026-11-13,153,6,0.99,1.79,62.0,0,0,,,,0,0,,,,Investment Funnel,the funnel's control group,TOO NEW,2026-12-02,179
+"Scanner BUY, any day (yardstick)",59506,2026-02-24,57017,174,0.44,0.01,50.0,50310,158,1.24,0.02,50.0,36283,116,4.44,1.14,53.0,Trend Scanner,"plain momentum: RS > 0, above the 50-day, liquid",YARDSTICK,2026-12-02,179
+Morning Pulse: top-10 trend-score gainers,1780,2026-02-27,1705,173,0.0,-0.37,47.0,1462,157,0.45,-1.19,45.0,1003,115,2.23,-0.96,47.0,Morning Pulse,labelled 'turnaround candidates',NO EDGE,2026-12-02,179
+Morning Pulse: top-10 trend-score losers,1780,2026-02-27,1707,173,0.06,-0.35,46.0,1464,157,1.25,-0.34,48.0,1013,115,3.13,-0.83,47.0,Morning Pulse,labelled 'caution / exit watch',LIKE MOMENTUM,2026-12-02,179
+Morning Pulse: accumulation leaders (top 10),1790,2026-02-24,1725,174,0.03,-0.23,47.0,1522,158,-0.24,-1.33,44.0,1088,116,4.38,2.46,57.0,Morning Pulse,highest volume-accumulation score,NO EDGE,2026-12-02,179
+Funnel stages 1+2: Scanner BUY in a leading industry (rebuilt),39529,2026-02-24,37846,174,0.39,0.07,51.0,33466,158,1.72,0.18,51.0,26001,116,8.02,1.54,54.0,Investment Funnel,does the industry stage add to plain momentum? (all sessions),LIKE MOMENTUM,2026-12-02,179
+Funnel stages 1+2+4: …with an entry setup (rebuilt),771,2026-09-30,575,32,0.2,-0.54,47.0,295,16,-1.7,-2.49,44.0,0,0,,,,Investment Funnel,"…and the entry stage? (since Technicals data began, 30 Sep 2026)",TOO NEW,2026-12-02,179
