@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -29,7 +30,6 @@ def _simba(key: str, fund_stamp: tuple, reg_name: str, _df: pd.DataFrame) -> pd.
 
 
 def _simba_fund_stamp() -> tuple:
-    import os
     from utils import fund_paths
     files = (fund_paths.QUARTERLY, fund_paths.ANNUAL, fund_paths.EXT_QUARTERLY, fund_paths.EXT_ANNUAL, fund_paths.EXTRA_ANNUAL)
     return tuple(os.path.getmtime(p) if os.path.exists(p) else 0 for p in (fund_paths.resolve(f) for f in files))
@@ -75,7 +75,6 @@ def _ext_val_ctx(stamp: float):
 
 def _extended_valuation(ticker: str, row: pd.Series, val: pd.DataFrame) -> pd.DataFrame:
     """Value an extended stock on request and return `val` with its row added (best effort)."""
-    import os
     from utils import fund_paths, valuation as V
     try:
         paths = [fund_paths.resolve(p) for p in (fund_paths.EXT_ANNUAL, fund_paths.EXT_QUARTERLY, fund_paths.EXTRA_ANNUAL)]
@@ -154,8 +153,23 @@ def _chart_analysis(t: str):
                    + "Held-position exits, valuation and the full report: **Technicals → Stock report**.")
 
 
+@st.cache_data(ttl=1800, show_spinner="Synthesizing 4-pillar institutional brief…")
+def _institutional_brief(key: str, ticker: str, is_ext: bool, _df: pd.DataFrame, _R: dict) -> dict:
+    from utils import stock_report_brief as srb
+    return srb.gather_institutional_brief(_R, df=_df, repo=".")
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def _brief_pdf_bytes(key: str, ticker: str, _brief: dict, _R: dict) -> Optional[bytes]:
+    from utils import stock_report_brief as srb
+    try:
+        return srb.render_brief_pdf(_brief, _R)
+    except Exception:
+        return None
+
+
 def render(df: pd.DataFrame):
-    from utils import extended
+    from utils import extended, stock_report_brief as srb
     from utils.nifty1000_list import EXTENDED
     core = df["ticker"].dropna().tolist()
     have = set(core)
@@ -224,195 +238,365 @@ def render(df: pd.DataFrame):
     if not R["ok"]:
         st.error(R["error"])
         return
+
+    snap_k = fv.snap_key(df)
+    brief = _institutional_brief(snap_k, t, is_ext, df, R)
     p, tech, tr, v, ind = R["plan"], R["tech"], R["trends"], R["val"], R["ind"]
     f = sr._f
+    s1 = brief["sec1_business"]
+    s2 = brief["sec2_play"]
+    s3 = brief["sec3_risk_targets"]
+    s4 = brief["sec4_scenarios"]
+    cs = brief["cheat_sheet"]
+    v3 = brief.get("v3_lean") or {}
 
-    h = st.columns([2.4, 1, 1, 1, 1.4])
-    h[0].markdown(f"### {R['name']}\n{R['industry'] or R['sector']}")
+    # Header KPI Strip
+    h = st.columns([2.2, 1, 0.9, 1, 1, 1.2])
+    h[0].markdown(f"### {R['name']}\n{R['industry'] or R['sector']} · `{t.replace('.NS', '')}`")
     h[1].metric("Price", f"₹{R['price']:,.1f}", f"{f(tech['ret']['1m'], '{:+.1f}')}% 1M")
     h[2].metric("RS vs Nifty", f(tech["comp_rs"], "{:+.1f}"))
     h[3].metric("SIMBA", f"{f(srow.get('score'), '{:.0f}')} · {srow.get('grade', '—')}" if srow else "—")
-    h[4].metric("Business", f"{tr['verdict'].title()} {tr['score']}" if tr.get("score") is not None else "—",
-                tr["direction"].lower() + (" · investing" if tr.get("investing") else "") if tr.get("direction") else None, delta_color="off")
-    getattr(st, R["verdict"]["tone"])(f"**{R['verdict']['tag']}** — {R['verdict']['why']}")
-    _sr_b1, _sr_b2, _ = st.columns([1.4, 1.3, 2.3])
-    _sr_b1.download_button("⬇️ Download this report (Markdown)", sr.markdown(R), file_name=f"{t.replace('.NS', '')}_report.md",
-                           mime="text/markdown", key="sr_dl", use_container_width=True)
-    if _sr_b2.button("🏛️ Convene Expert Council", key="sr_to_ec", use_container_width=True):
+    v3_rk = v3.get("v3b_rank")
+    h[4].metric(
+        "⚡ V3-Lean",
+        f"#{int(v3_rk)}" if v3_rk is not None else "—",
+        "Top-54" if (v3_rk is not None and v3_rk <= 54) else ("Outside #54" if v3_rk is not None else "Unranked"),
+        delta_color="normal" if (v3_rk is not None and v3_rk <= 54) else "off",
+    )
+    h[5].metric(
+        "Business",
+        f"{tr['verdict'].title()} {tr['score']}" if tr.get("score") is not None else "—",
+        tr["direction"].lower() + (" · investing" if tr.get("investing") else "") if tr.get("direction") else None,
+        delta_color="off",
+    )
+
+    # Action Bar: Markdown, PDF, Optional LLM Memo, Jump to Expert Council
+    md_full = sr.markdown(R, brief=brief)
+    pdf_bytes = _brief_pdf_bytes(snap_k, t, brief, R)
+    b1, b2, b3, b4 = st.columns([1.3, 1.2, 1.4, 1.3])
+    b1.download_button(
+        "⬇️ Download Report (.md)",
+        md_full,
+        file_name=f"{t.replace('.NS', '')}_institutional_report.md",
+        mime="text/markdown",
+        key="sr_dl",
+        use_container_width=True,
+    )
+    if pdf_bytes:
+        b2.download_button(
+            "📄 Download PDF",
+            pdf_bytes,
+            file_name=f"{t.replace('.NS', '')}_institutional_report.pdf",
+            mime="application/pdf",
+            key="sr_pdf_dl",
+            use_container_width=True,
+        )
+    else:
+        b2.button("📄 PDF Unavailable", disabled=True, key="sr_pdf_na", use_container_width=True)
+    run_llm_click = b3.button("✨ LLM Executive Memo", key="sr_llm_btn", use_container_width=True,
+                              help="Optional: polish this strictly grounded dossier via your configured LLM provider.")
+    if b4.button("🏛️ Convene Expert Council", key="sr_to_ec", use_container_width=True):
         st.session_state["council_ticker"] = t
         st.session_state["nav_page"] = "🏛️ Expert Council"
         st.rerun()
 
-    st.markdown("#### 1 · Funnel checklist")
-    icon = {True: "✅", False: "❌", None: "➖"}
-    for c in R["checks"]:
-        st.markdown(f"{icon[c['ok']]} **{c['stage']}** — {c['why']}")
+    # Optional LLM Executive Memo execution
+    llm_key = f"sr_llm_memo::{t}::{snap_k}"
+    if run_llm_click:
+        with st.spinner("Generating strictly grounded LLM executive memo…"):
+            try:
+                res_llm = srb.run_llm_stock_brief(brief)
+                st.session_state[llm_key] = res_llm
+            except Exception as exc:
+                st.info(f"LLM synthesis skipped ({exc}). The deterministic 4-pillar report below is 100% live and grounded.")
+    if llm_key in st.session_state:
+        llm_res = st.session_state[llm_key]
+        with st.expander(f"✨ LLM Executive Memo ({llm_res.get('provider')} · {llm_res.get('model')})", expanded=True):
+            st.markdown(llm_res["markdown"])
+            st.download_button(
+                "⬇️ Download LLM Memo (.md)",
+                llm_res["markdown"],
+                file_name=f"{t.replace('.NS', '')}_llm_memo.md",
+                mime="text/markdown",
+                key="sr_llm_dl",
+            )
 
-    st.markdown("#### 2 · Market and industry")
-    g = R["regime"]
-    line = (f"Market: Nifty **{g.get('regime', 'UNKNOWN').title()}**, breadth **{g.get('breadth_regime', 'UNKNOWN').title()}**"
-            + (f" — {g['guidance'].lower()}" if g.get("guidance") else "") + ".")
-    if ind:
-        line += (f" **{ind['industry']}** ranks **{ind['rank']} of {ind['of']}** industries (score {f(ind['score'], '{:.0f}')}, "
-                 f"{f(ind['change'], '{:+.0f}')} in a month) — {ind['group'].title()}, {ind['status'].title()}.")
-        st.markdown(line)
-        m = st.columns(5)
-        m[0].metric("Above 50-day", f"{f(ind['above_50'], '{:.0f}')}%")
-        m[1].metric("Above 200-day", f"{f(ind['above_200'], '{:.0f}')}%")
-        m[2].metric("Near 52w high", f"{f(ind['near_high'], '{:.0f}')}%")
-        m[3].metric("3M vs Nifty (median)", f"{f(ind['rs_3m'], '{:+.1f}')} pp")
-        m[4].metric("Stocks", int(ind["members"]))
-        st.caption(f"Strongest in the industry: {ind['leaders'] or '—'}")
-    else:
-        st.markdown(line + " No industry classification for this stock.")
+    # 5-Line Executive Cheat Sheet Banner
+    with st.container(border=True):
+        st.markdown("##### 📋 5-Line Executive Cheat Sheet")
+        st.markdown(
+            f"1. **Verdict:** `{cs['Verdict']}` · _Funnel: {R['verdict']['tag']}_\n"
+            f"2. **Best Play:** **{cs['Best Play']}**\n"
+            f"3. **Entry:** {cs['Entry']}\n"
+            f"4. **Hard Stop:** **{cs['Hard Stop']}**\n"
+            f"5. **Base / CF Target:** **{cs['Base / CF Target']}**"
+        )
 
-    st.markdown("#### 3 · Trend and chart")
-    m = st.columns(6)
-    for col, (k, x) in zip(m, tech["ret"].items()):
-        col.metric(k.upper(), f"{f(x, '{:+.1f}')}%")
-    m[5].metric("From 52w high", f"{f(tech['dist_52w'], '{:.0f}')}%")
-    stage = {1: "1 · base", 2: "2 · advancing", 3: "3 · topping", 4: "4 · declining"}.get(
-        int(tech["stage"]) if pd.notna(tech["stage"]) else 0, "—")
-    st.markdown(
-        f"- **Chart stage** {stage}; price vs 50-day ₹{f(tech['ma50'], '{:,.0f}')} / 200-day ₹{f(tech['ma200'], '{:,.0f}')}\n"
-        f"- **Trend Scanner** {tech['scanner']} · trend score {f(tech['trend_score'], '{:.0f}')} · 3-month RS {f(tech['rs_3m'], '{:+.1f}')}\n"
-        f"- **Technicals** {p['action']} (state: {p['state']}; overhead supply: {p['supply']}) · RSI {f(tech['rsi'], '{:.0f}')} · ADX {f(tech['adx'], '{:.0f}')}\n"
-        f"- **SIMBA** Ghoomega {tech['g_bits'].count('1')}/7 · Machayega {tech['m_bits'].count('1')}/5 · timeframes aligned {f(tech['mtf'], '{:.0f}')}/3"
-        + (f" · caution level {f(tech['caution'], '{:.0f}')}" if pd.notna(tech["caution"]) and tech["caution"] > 0 else "")
-        + (f"\n- **SIMBA score** {f(srow.get('score'), '{:.0f}')}/100, grade {srow.get('grade')}" + (f" — gates hit: {srow['gates']}" if srow.get("gates") else " — no gates hit") if srow else ""))
+    # Strict Grounding Caveats & Engine Disagreements Banner
+    if brief["caveats"] or brief["disagreements"]:
+        with st.expander(
+            f"⚠️ Grounding Audit: {len(brief['caveats'])} Data/Quality Caveat(s) · {len(brief['disagreements'])} Engine Disagreement(s)",
+            expanded=any(c["severity"] == "error" for c in brief["caveats"]) or bool(brief["disagreements"]),
+        ):
+            for c in brief["caveats"]:
+                fn = {"error": st.error, "warning": st.warning}.get(c["severity"], st.info)
+                fn(f"**{c['title']}** — {c['detail']}")
+            if brief["disagreements"]:
+                st.markdown("**Engine Disagreements & Cross-Model Tensions:**")
+                for d_txt in brief["disagreements"]:
+                    st.markdown(f"- {d_txt}")
 
-    _chart_analysis(t)
+    # 4-Pillar Institutional Tabs (with all existing charts & widgets preserved inside!)
+    tab1, tab2, tab3, tab4 = st.tabs([
+        "1 · Business & Multi-Engine",
+        "2 · Best Play & Chart",
+        "3 · Stops, Invalidation & Targets",
+        "4 · Future Directions & Scorecard",
+    ])
 
-    st.markdown("#### 4 · Entry plan")
-    if pd.notna(p["risk_pct"]):
-        m = st.columns(5)
-        m[0].metric("Entry", f"₹{p['entry']:,.1f}")
-        m[1].metric("Stop", f"₹{p['stop']:,.1f}", f"-{p['risk_pct']:.1f}%", delta_color="inverse")
-        m[2].metric("2× risk (reference)", f"₹{f(p['t1'], '{:,.1f}')}", f"{(p['t1'] / p['entry'] - 1) * 100:+.1f}%" if pd.notna(p["t1"]) else None)
-        m[3].metric("Target 2", f"₹{f(p['t2'], '{:,.1f}')}" if pd.notna(p["t2"]) else "—")
-        m[4].metric(f"Position size", f"{f(p['size_pct'], '{:.0f}')}%", f"of capital, risking {sr.RISK_PCT / (2 if p['half'] else 1):.1f}%" + (" (halved)" if p["half"] else ""), delta_color="off")
-        notes = []
-        if p["risk_pct"] > 15:
-            notes.append("the stop is more than 15% away — wait for a tighter setup or take a small position")
-        if p["half"]:
-            notes.append("Technicals flags half size")
-        if p["action"] not in ("BUY NOW", "BUY ON TRIGGER"):
-            notes.append(f"Technicals says {p['action']}: the levels are for reference, not a signal")
-        st.caption("Stop and targets from the last close (Technicals). " + ("Note: " + "; ".join(notes) + "." if notes else "")
-                   + " For the chart, anchors and held-position exits open **Technicals → Stock report**.")
-    else:
-        st.info("No valid stop below the price in today's data, so no entry plan.")
+    # ================================================================= TAB 1
+    with tab1:
+        st.markdown("#### Multi-Engine Alignment Table")
+        st.dataframe(pd.DataFrame(s1["multi_engine_table"]), hide_index=True, use_container_width=True)
 
-    st.markdown(f"#### 5 · Business — {fund_trends.headline(tr)}")
-    if not tr["findings"]:
-        st.info("No fundamentals on file for this stock.")
-    else:
-        lq = tr["latest"]
-        if lq:
-            st.markdown(f"**Latest quarter ({lq['quarter']}):** sales ₹{f(lq['sales'], '{:,.0f}')} cr ({f(lq['sales_yoy'], '{:+.0f}')}% YoY), "
-                        f"net profit ₹{f(lq['np'], '{:,.0f}')} cr ({f(lq['np_yoy'], '{:+.0f}')}% YoY), net margin {f(lq['npm'])}%"
-                        + (f", OPM {f(lq['opm'], '{:.0f}')}%" if pd.notna(lq.get("opm")) else ""))
-        if tr.get("investing"):
-            st.info(f"🏗️ **Investment phase** — {tr['investing']['text']}. The fall in ROCE, net margin and asset turnover that a "
-                    "larger capital base causes is shown but not counted against the business; what to watch is whether returns "
-                    "recover as the new assets start earning. A caution from the 2021–25 test: stocks in this state lagged the "
-                    "median stock over the following year in each of the five yearly cohorts (about 5 pp on average).")
-        cols = st.columns(len(tr["pillars"]) or 1)
-        arrow = lambda d: "improving" if d > 0.25 else "slipping" if d < -0.25 else "steady"
-        for col, (k, pv) in zip(cols, tr["pillars"].items()):
-            col.metric(f"{k} ({pv.get('weight', 0) * 100:.0f}%)", f"{pv['score']}/100", arrow(pv["dir"]), delta_color="off")
-            col.progress(int(pv["score"]))
-            col.markdown("\n".join(f"- {fund_trends.ICON[x['way']]} **{x['metric']}** — {x['text']}" + ("" if x["scored"] else " *(not scored)*")
-                                   for x in tr["findings"] if x["pillar"] == k))
-        if tr.get("ownership"):
-            st.markdown("**Ownership** (shown for context, not part of the score): " + " · ".join(
-                f"{fund_trends.ICON[x['way']]} {x['metric']} {x['text']}" for x in tr["ownership"]))
-        try:
-            im = fund_trends.inst_map().get(t)
-        except Exception:
-            im = None
-        if im and im.get("label"):
-            fq = lambda v: "—" if pd.isna(v) else f"{v:+.1f} pp"
-            badge = {"ACCUMULATING": "🟢 **Institutions accumulating**", "DISTRIBUTING": "🔴 **Institutions distributing**",
-                     "NEUTRAL": "⚪ **Institutions steady**"}[im["label"]]
-            st.markdown(f"{badge} ({im['period']} filing): FII + DII {fq(im['d_inst_q'])} on the quarter "
-                        f"(FII {fq(im['d_fii_q'])}, DII {fq(im['d_dii_q'])}) · {fq(im['d_inst_y'])} on the year")
-            st.caption("Accumulating = FII + DII up ≥ 1 pp in a quarter or ≥ 2 pp in a year. Nov 2023 – Nov 2026: such stocks beat "
-                       "the median stock over the next 6 months in 9 of 9 filing quarters (median +2.9 pp, 56% hit). Distributing was mixed, "
-                       "so treat it as context. Only 12 quarters of filings: a tilt, not proof.")
-        try:
-            from utils import nse_data as _nd
-            dl = _deals_90d().get(t)
-        except Exception:
-            dl = None
-        if dl:
-            fc = lambda v: f"{v:+,.1f}"
-            parts = " · ".join(f"{k} ₹{fc(dl[k])} cr" for k in ("FII", "MF", "Insurance", "Other") if abs(dl[k]) >= 0.05)
-            st.markdown(f"**Bulk / block deals** since {dl['since']:%d %b} ({dl['n']} prints, net buy − sell): {parts or 'flat'}")
-            with st.expander("Deal prints"):
-                D = _nd.deals_for([t], days=90)
-                if not D.empty:
-                    D = D.assign(bucket=D.client.map(_nd.deal_kind))
-                    st.dataframe(D[["date", "kind", "side", "client", "bucket", "qty", "price", "value_cr"]], hide_index=True,
-                                 use_container_width=True, column_config={
-                                     "date": st.column_config.DateColumn("Date", format="DD MMM YY"),
-                                     "value_cr": st.column_config.NumberColumn("₹ cr", format="%.2f"),
-                                     "price": st.column_config.NumberColumn("Price", format="%.2f")})
-            st.caption("Bucket is read from the client name (FII = foreign names / Singapore, Mauritius, PTE, LLC…; MF = AMCs and trustees; "
-                       "Insurance = insurers; Other = brokers, prop desks, HNIs, promoters). The deal file keeps 120 days and fills up day by day.")
-        if tr.get("lender_kind"):
-            st.caption(f"Scored as a **{tr['lender_kind'].lower()}** on its ROA tree: ROA, spread and leverage are judged against "
-                       "break-points for that type of lender (a bank earning 1% on assets is good; a gold-loan company should earn 3.5%+).")
-        st.caption(("Score = growth 25%, spread and costs 25%, ROA and ROE 30%, leverage and asset quality 20%; " if tr.get("lender_kind")
-                    else "Score = growth 30%, margins 25%, cash and balance sheet 25%, returns on capital 20%; ") + "each mixes the level with "
-                   "its direction. Strong 70+, Healthy 55+, Mixed 40+, Weak below. The weights are judgement. Tested on 2021–25 the score did not predict "
-                   "the next year's return (it worked in 2024–25 and was inverted in 2021–23): read it as business quality, not a buy signal.")
-        A, Q = R["annual"].tail(8), R["quarterly"].tail(12)
-        RT = R.get("roa_tree")
-        if RT is not None and not RT.empty:
-            st.markdown(f"**ROA tree** — every line as % of average assets ({tr.get('lender_kind', 'lender').title()})")
-            st.dataframe(sr.roa_tree_view(RT), use_container_width=True)
-            a, b = st.columns(2)
-            a.plotly_chart(_lines(RT.tail(8), {"nii": "Net interest income", "costs": "Costs (opex + provisions)", "other_income": "Other income",
-                                               "roa": "ROA"}, "Yearly ROA tree, % of assets"), use_container_width=True)
-            b.plotly_chart(_bars(RT.tail(8), "roe", "leverage", "ROE %", "Leverage x", "Yearly ROE and leverage"), use_container_width=True)
-            st.caption("Net interest income + other income − costs − tax = ROA; ROA × leverage = ROE. Screener reports operating "
-                       "expenses and provisions as one line, so they are one line here.")
-        elif not A.empty:
-            a, b = st.columns(2)
-            a.plotly_chart(_bars(A, "sales", "opm", "Sales ₹cr", "OPM %", "Yearly sales and operating margin"), use_container_width=True)
-            b.plotly_chart(_lines(A, {"roce": "ROCE %", "roe": "ROE %", "cash_conv_3y": "Cash conversion (3-yr) %"},
-                                  "Yearly returns and cash conversion"), use_container_width=True)
-            if any(c in A and A[c].notna().any() for c in ("ccc_days", "inventory_days", "debtor_days")):
-                st.plotly_chart(_lines(A, {"inventory_days": "Inventory days", "debtor_days": "Debtor days", "payable_days": "Payable days",
-                                           "ccc_days": "Cash conversion cycle"}, "Yearly working-capital days"), use_container_width=True)
-        if not Q.empty:
-            a, b = st.columns(2)
-            a.plotly_chart(_bars(Q, "sales", "opm" if Q["opm"].notna().any() else "npm", "Sales ₹cr",
-                                 "OPM %" if Q["opm"].notna().any() else "Net margin %", "Quarterly sales and margin"), use_container_width=True)
-            b.plotly_chart(_lines(Q, {"promoters": "Promoters %", "fii": "FII %", "dii": "DII %"}, "Ownership by quarter"),
-                           use_container_width=True)
-        with st.expander("Yearly and quarterly tables"):
-            st.dataframe(sr.annual_view(R["annual"]), use_container_width=True)
-            st.dataframe(sr.quarterly_view(R["quarterly"]), use_container_width=True)
-        missing = [x for x, ok in (("inventory / debtor / working-capital days", tr["has_wc_days"] or tr["financial"]),
-                                   ("quarterly operating margin", tr["has_q_opm"])) if not ok]
-        if missing:
-            st.caption("Not on file yet: " + " and ".join(missing) + ". The weekly fundamentals refresh (Sunday) now collects them; "
-                       "they appear here after its next run.")
+        cn = s1["council"]
+        st.markdown(f"#### 3-Expert Council Synthesis — `{cn['chair_verdict']}` ({cn['vote_trajectory']})")
+        st.caption(cn["chair_headline"])
+        cc1, cc2 = st.columns(2)
+        with cc1:
+            st.markdown("**🟢 Bull Case (Pros)**")
+            for x in cn["bull_pros"]:
+                st.markdown(f"- {x}")
+            st.success(f"**🟢 Bull / Opportunity-Cost Contra:** {cn['bull_contra']}")
+        with cc2:
+            st.markdown("**🔴 Bear Case (Cons)**")
+            for x in cn["bear_cons"]:
+                st.markdown(f"- {x}")
+            st.error(f"**🔴 Bear / Thesis-Killer Contra:** {cn['bear_contra']}")
 
-    st.markdown("#### 6 · Valuation")
-    if v and v.get("status") == "OK":
-        m = st.columns(5)
-        m[0].metric("Low (P10)", f"₹{f(v['p10'], '{:,.0f}')}")
-        m[1].metric("Mid (P50)", f"₹{f(v['p50'], '{:,.0f}')}", f"{(float(v['p50']) / R['price'] - 1) * 100:+.0f}% vs price")
-        m[2].metric("High (P90)", f"₹{f(v['p90'], '{:,.0f}')}")
-        m[3].metric("Price percentile", f(v["cmp_pct"], "{:.0f}"))
-        m[4].metric("Rating", str(v.get("rating") or "—").split(" (")[0])
-        st.caption(f"Confidence {v.get('confidence')}; quality {v.get('q_grade')}. {v.get('q_note') or ''} "
-                   f"Valued {str(v.get('as_of'))[:10]}. Full workings: **Technicals → Valuation**.")
-    else:
-        st.info(f"The valuation model does not cover this stock ({(v or {}).get('status', 'no row')}"
-                + (f": {v['reason']}" if v and isinstance(v.get("reason"), str) and v["reason"] else "") + ").")
-    st.caption("Built from the stored daily snapshot, weekly Screener files and the valuation snapshot. "
-               "The funnel is a checklist, not a backtested system. Not investment advice.")
+        st.markdown("#### Funnel Checklist & Market / Industry Cycle")
+        icon = {True: "✅", False: "❌", None: "➖"}
+        fc1, fc2 = st.columns([1.1, 1.3])
+        with fc1:
+            for c in R["checks"]:
+                st.markdown(f"{icon[c['ok']]} **{c['stage']}** — {c['why']}")
+        with fc2:
+            g = R["regime"]
+            line = (f"Market: Nifty **{g.get('regime', 'UNKNOWN').title()}**, breadth **{g.get('breadth_regime', 'UNKNOWN').title()}**"
+                    + (f" — {g['guidance'].lower()}" if g.get("guidance") else "") + ".")
+            if ind:
+                line += (f" **{ind['industry']}** ranks **{ind['rank']} of {ind['of']}** industries (score {f(ind['score'], '{:.0f}')}, "
+                         f"{f(ind['change'], '{:+.0f}')} in a month) — {ind['group'].title()}, {ind['status'].title()}.")
+                st.markdown(line)
+                m = st.columns(5)
+                m[0].metric("Above 50D", f"{f(ind['above_50'], '{:.0f}')}%")
+                m[1].metric("Above 200D", f"{f(ind['above_200'], '{:.0f}')}%")
+                m[2].metric("Near 52w", f"{f(ind['near_high'], '{:.0f}')}%")
+                m[3].metric("3M RS", f"{f(ind['rs_3m'], '{:+.1f}')} pp")
+                m[4].metric("Stocks", int(ind["members"]))
+                st.caption(f"Strongest in industry: {ind['leaders'] or '—'}")
+            else:
+                st.markdown(line + " No industry classification for this stock.")
+
+        st.markdown(f"#### Business Quality & 5-Year Cash-Flow Reality Check — {fund_trends.headline(tr)}")
+        st.info(f"**Cash-Flow Audit:** {s1['cashflow_verdict']}")
+        if s1["cashflow_rows"]:
+            cf_df = pd.DataFrame(s1["cashflow_rows"]).rename(columns={
+                "fy": "FY", "sales_cr": "Sales ₹Cr", "opm_pct": "OPM %", "np_cr": "PAT ₹Cr",
+                "cfo_cr": "CFO ₹Cr", "capex_cr": "Capex ₹Cr", "cfo_pat": "CFO/PAT ×",
+                "fcf_pat": "FCF/PAT ×", "roce_pct": "ROCE %", "de_ratio": "D/E ×",
+            })
+            st.dataframe(cf_df, hide_index=True, use_container_width=True)
+
+        if not tr["findings"]:
+            st.info("No fundamentals on file for this stock.")
+        else:
+            lq = tr["latest"]
+            if lq:
+                st.markdown(f"**Latest quarter ({lq['quarter']}):** sales ₹{f(lq['sales'], '{:,.0f}')} cr ({f(lq['sales_yoy'], '{:+.0f}')}% YoY), "
+                            f"net profit ₹{f(lq['np'], '{:,.0f}')} cr ({f(lq['np_yoy'], '{:+.0f}')}% YoY), net margin {f(lq['npm'])}%"
+                            + (f", OPM {f(lq['opm'], '{:.0f}')}%" if pd.notna(lq.get("opm")) else ""))
+            if tr.get("investing"):
+                st.info(f"🏗️ **Investment phase** — {tr['investing']['text']}. The fall in ROCE, net margin and asset turnover that a "
+                        "larger capital base causes is shown but not counted against the business; watch whether returns recover as new assets earn.")
+            cols = st.columns(len(tr["pillars"]) or 1)
+            arrow = lambda d: "improving" if d > 0.25 else "slipping" if d < -0.25 else "steady"
+            for col, (k, pv) in zip(cols, tr["pillars"].items()):
+                col.metric(f"{k} ({pv.get('weight', 0) * 100:.0f}%)", f"{pv['score']}/100", arrow(pv["dir"]), delta_color="off")
+                col.progress(int(pv["score"]))
+                col.markdown("\n".join(f"- {fund_trends.ICON[x['way']]} **{x['metric']}** — {x['text']}" + ("" if x["scored"] else " *(not scored)*")
+                                       for x in tr["findings"] if x["pillar"] == k))
+
+            # Smart Money, Ownership, 90d Bulk/Block Deals & Post-SHP Bear Bar Audit
+            st.markdown("#### Smart Money & Governance")
+            sm = s1["smart_money"]
+            if tr.get("ownership"):
+                st.markdown("**Ownership:** " + " · ".join(
+                    f"{fund_trends.ICON[x['way']]} {x['metric']} {x['text']}" for x in tr["ownership"]))
+            try:
+                im = fund_trends.inst_map().get(t)
+            except Exception:
+                im = None
+            if im and im.get("label"):
+                fq = lambda val_x: "—" if pd.isna(val_x) else f"{val_x:+.1f} pp"
+                badge = {"ACCUMULATING": "🟢 **Institutions accumulating**", "DISTRIBUTING": "🔴 **Institutions distributing**",
+                         "NEUTRAL": "⚪ **Institutions steady**"}[im["label"]]
+                st.markdown(f"{badge} ({im['period']} filing): FII + DII {fq(im['d_inst_q'])} QoQ "
+                            f"(FII {fq(im['d_fii_q'])}, DII {fq(im['d_dii_q'])}) · {fq(im['d_inst_y'])} YoY · "
+                            f"Delivery {f(sm.get('deliv_pct'), '{:.1f}')}% ({f(sm.get('deliv_ratio'), '{:.2f}')}× 20d avg)")
+            if sm.get("post_shp_bear_bars"):
+                st.warning(
+                    f"**Post-SHP Heavy BEAR Liquidation:** {len(sm['post_shp_bear_bars'])} bar(s) totaling "
+                    f"**₹{sm['post_shp_bear_turn_cr']:,.1f} Cr ({sm['post_shp_bear_turn_mult']:.1f}× daily turnover)** "
+                    f"with CLV < 0.35 occurred AFTER the {sm.get('shp_period') or 'latest'} SHP filing."
+                )
+            try:
+                from utils import nse_data as _nd
+                dl = _deals_90d().get(t)
+            except Exception:
+                dl = None
+            if dl:
+                fc = lambda val_x: f"{val_x:+,.1f}"
+                parts = " · ".join(f"{k} ₹{fc(dl[k])} cr" for k in ("FII", "MF", "Insurance", "Other") if abs(dl[k]) >= 0.05)
+                st.markdown(f"**Bulk / block deals** since {dl['since']:%d %b} ({dl['n']} prints, net buy − sell): {parts or 'flat'}")
+                with st.expander("Deal prints"):
+                    D = _nd.deals_for([t], days=90)
+                    if not D.empty:
+                        D = D.assign(bucket=D.client.map(_nd.deal_kind))
+                        st.dataframe(D[["date", "kind", "side", "client", "bucket", "qty", "price", "value_cr"]], hide_index=True,
+                                     use_container_width=True, column_config={
+                                         "date": st.column_config.DateColumn("Date", format="DD MMM YY"),
+                                         "value_cr": st.column_config.NumberColumn("₹ cr", format="%.2f"),
+                                         "price": st.column_config.NumberColumn("Price", format="%.2f")})
+
+            # Existing Plotly Business Charts & Tables
+            A, Q = R["annual"].tail(8), R["quarterly"].tail(12)
+            RT = R.get("roa_tree")
+            if RT is not None and not RT.empty:
+                st.markdown(f"**ROA tree** — every line as % of average assets ({tr.get('lender_kind', 'lender').title()})")
+                st.dataframe(sr.roa_tree_view(RT), use_container_width=True)
+                a_c, b_c = st.columns(2)
+                a_c.plotly_chart(_lines(RT.tail(8), {"nii": "Net interest income", "costs": "Costs (opex + provisions)", "other_income": "Other income",
+                                                     "roa": "ROA"}, "Yearly ROA tree, % of assets"), use_container_width=True)
+                b_c.plotly_chart(_bars(RT.tail(8), "roe", "leverage", "ROE %", "Leverage x", "Yearly ROE and leverage"), use_container_width=True)
+            elif not A.empty:
+                a_c, b_c = st.columns(2)
+                a_c.plotly_chart(_bars(A, "sales", "opm", "Sales ₹cr", "OPM %", "Yearly sales and operating margin"), use_container_width=True)
+                b_c.plotly_chart(_lines(A, {"roce": "ROCE %", "roe": "ROE %", "cash_conv_3y": "Cash conversion (3-yr) %"},
+                                        "Yearly returns and cash conversion"), use_container_width=True)
+                if any(c in A and A[c].notna().any() for c in ("ccc_days", "inventory_days", "debtor_days")):
+                    st.plotly_chart(_lines(A, {"inventory_days": "Inventory days", "debtor_days": "Debtor days", "payable_days": "Payable days",
+                                               "ccc_days": "Cash conversion cycle"}, "Yearly working-capital days"), use_container_width=True)
+            if not Q.empty:
+                a_c, b_c = st.columns(2)
+                a_c.plotly_chart(_bars(Q, "sales", "opm" if Q["opm"].notna().any() else "npm", "Sales ₹cr",
+                                       "OPM %" if Q["opm"].notna().any() else "Net margin %", "Quarterly sales and margin"), use_container_width=True)
+                b_c.plotly_chart(_lines(Q, {"promoters": "Promoters %", "fii": "FII %", "dii": "DII %"}, "Ownership by quarter"),
+                                 use_container_width=True)
+            with st.expander("Yearly and quarterly raw tables"):
+                st.dataframe(sr.annual_view(R["annual"]), use_container_width=True)
+                st.dataframe(sr.quarterly_view(R["quarterly"]), use_container_width=True)
+            missing = [x for x, ok in (("inventory / debtor / working-capital days", tr["has_wc_days"] or tr["financial"]),
+                                       ("quarterly operating margin", tr["has_q_opm"])) if not ok]
+            if missing:
+                st.caption("Not on file yet: " + " and ".join(missing) + ". Collected on the next weekly Screener refresh.")
+
+    # ================================================================= TAB 2
+    with tab2:
+        st.markdown(f"#### Best Potential Play: **{s2['play_label']}**")
+        getattr(st, R["verdict"]["tone"])(
+            f"**Strategy Fit:** {s2['strategy_fit']} · **Funnel:** {R['verdict']['tag']} — {R['verdict']['why']}"
+        )
+        p1, p2 = st.columns(2)
+        with p1:
+            st.markdown(f"- **Exact Entry Trigger:** {s2['entry_trigger']}")
+            st.markdown(f"- **Position Sizing:** {s2['sizing']}")
+        with p2:
+            st.markdown(f"- **Macro Scaling Condition:** {s2['macro_scaling']}")
+            st.markdown(f"- **ATR Gap Guard:** `{s2['gap_guard_pct']:.1f}%` (max `5%` or `1.5× ATR%` — never chase gap-ups beyond this cap)")
+
+        if s1["council"].get("playbooks"):
+            st.markdown("##### Split Mandate Playbooks (Momentum · Macro-Hybrid · Core GARP)")
+            pb_df = pd.DataFrame(s1["council"]["playbooks"]).rename(columns={
+                "mandate": "Mandate", "action_today": "Action Today", "triggers": "Triggers / Ladder",
+                "stop_rule": "Stop & Invalidation", "payoff_anchor": "Payoff Anchor",
+            })
+            st.dataframe(pb_df, hide_index=True, use_container_width=True)
+
+        st.markdown("#### Trend, Relative Strength & Forensics v6 Chart")
+        m = st.columns(6)
+        for col, (k, x) in zip(m, tech["ret"].items()):
+            col.metric(k.upper(), f"{f(x, '{:+.1f}')}%")
+        m[5].metric("From 52w high", f"{f(tech['dist_52w'], '{:.0f}')}%")
+        stage_lbl = {1: "1 · base", 2: "2 · advancing", 3: "3 · topping", 4: "4 · declining"}.get(
+            int(tech["stage"]) if pd.notna(tech["stage"]) else 0, "—")
+        st.markdown(
+            f"- **Chart stage** {stage_lbl}; price vs 50-day ₹{f(tech['ma50'], '{:,.0f}')} / 200-day ₹{f(tech['ma200'], '{:,.0f}')}\n"
+            f"- **Trend Scanner** {tech['scanner']} · trend score {f(tech['trend_score'], '{:.0f}')} · 3-month RS {f(tech['rs_3m'], '{:+.1f}')}\n"
+            f"- **Technicals** {p['action']} (state: {p['state']}; overhead supply: {p['supply']}) · RSI {f(tech['rsi'], '{:.0f}')} · ADX {f(tech['adx'], '{:.0f}')}\n"
+            f"- **SIMBA** Ghoomega {tech['g_bits'].count('1')}/7 · Machayega {tech['m_bits'].count('1')}/5 · timeframes aligned {f(tech['mtf'], '{:.0f}')}/3"
+            + (f" · caution level {f(tech['caution'], '{:.0f}')}" if pd.notna(tech["caution"]) and tech["caution"] > 0 else "")
+        )
+        _chart_analysis(t)
+
+    # ================================================================= TAB 3
+    with tab3:
+        st.markdown("#### Exact Stoploss & Zero-Collision Risk Architecture")
+        k = st.columns(4)
+        k[0].metric("Entry Reference", f"₹{s3['entry_ref']:,.1f}")
+        k[1].metric("Hard Technical Stop", f"₹{s3['hard_stop']:,.1f}", f"-{s3['risk_pct']:.1f}%", delta_color="inverse")
+        k[2].metric("14D ATR", f"₹{s3['atr']:,.1f}", f"{s3['atr_pct']:.1f}% of CMP", delta_color="off")
+        k[3].metric("Stop Buffer", f"{(s3['entry_ref'] - s3['hard_stop']) / max(s3['atr'], 1e-6):.1f}× ATR",
+                    "Zero-collision OK" if (s3["entry_ref"] - s3["hard_stop"]) >= 1.49 * s3["atr"] else "Tight", delta_color="off")
+
+        st.markdown(f"- **Stop Basis:** {s3['stop_basis']}")
+        if s3.get("stop_collision_note"):
+            st.warning(f"🛡️ **Zero-Collision ATR Guard:** {s3['stop_collision_note']}")
+        st.markdown(f"- {s3['v3_exit_rule']}")
+        st.markdown(f"- {s3['fundamental_invalidation']}")
+
+        st.markdown("#### Tiered Targets & Risk:Reward Ratios")
+        tgt_df = pd.DataFrame(s3["targets"]).rename(columns={
+            "tier": "Target Tier", "price": "Target (₹)", "upside": "Upside vs Entry",
+            "rr": "R:R Ratio", "basis": "Anchor / Quality Caveat",
+        })
+        st.dataframe(tgt_df, hide_index=True, use_container_width=True)
+
+        st.markdown("#### Valuation v4.1 Snapshot & Funnel Reference")
+        if v and v.get("status") == "OK":
+            m = st.columns(5)
+            m[0].metric("Low (P10)", f"₹{f(v['p10'], '{:,.0f}')}")
+            m[1].metric("Mid (P50)", f"₹{f(v['p50'], '{:,.0f}')}", f"{(float(v['p50']) / R['price'] - 1) * 100:+.0f}% vs price")
+            m[2].metric("High (P90)", f"₹{f(v['p90'], '{:,.0f}')}")
+            m[3].metric("Price percentile", f(v["cmp_pct"], "{:.0f}"))
+            m[4].metric("Rating", str(v.get("rating") or "—").split(" (")[0])
+            st.caption(f"Confidence {v.get('confidence')}; quality {v.get('q_grade')}. {v.get('q_note') or ''} "
+                       f"Valued {str(v.get('as_of'))[:10]}. Full workings: **Technicals → Valuation**.")
+        else:
+            st.info(f"The valuation model does not cover this stock ({(v or {}).get('status', 'no row')}"
+                    + (f": {v['reason']}" if v and isinstance(v.get("reason"), str) and v["reason"] else "") + ").")
+
+    # ================================================================= TAB 4
+    with tab4:
+        st.markdown("#### 12–24 Month Future Business Directions (Scenario Tree)")
+        sc_cols = st.columns(3)
+        tones = ("success", "info", "error")
+        for col, p_obj, tone in zip(sc_cols, s4["paths"], tones):
+            with col:
+                with st.container(border=True):
+                    getattr(st, tone)(f"**{p_obj['name']}**\n\n`{p_obj['target_zone']}`")
+                    st.markdown(p_obj["catalyst"])
+                    st.markdown("**Early Proof / Invalidation KPIs:**")
+                    for kpi in p_obj["early_kpis"]:
+                        st.markdown(f"- {kpi}")
+
+        st.markdown("#### Quarterly Monitoring Scorecard (Next 2 Quarters)")
+        st.dataframe(pd.DataFrame(s4["scorecard"]), hide_index=True, use_container_width=True)
+
+        if s4.get("diligence_questions"):
+            st.markdown("##### External / Concall Diligence Checklist (Not in Dashboard Numbers)")
+            for dq in s4["diligence_questions"]:
+                st.markdown(f"- {dq}")
+
+    st.caption("Built strictly from stored Nifty Dashboard telemetry (NSE OHLCV, weekly Screener fundamentals, Forensics v6, "
+               "Valuation v4.1, V3-Lean, Agreement, SIMBA, and 3-Expert Council). Not investment advice.")

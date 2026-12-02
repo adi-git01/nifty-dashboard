@@ -75,6 +75,7 @@ MAX_RHO1_63D = 0.35
 
 STATE_FILE = "data/v3_lean_state.json"
 SNAPSHOT_FILE = "data/v3_lean_snapshot.json"
+RANKS_FILE = "data/v3_lean_ranks.json"
 EQUITY_FILE = "data/v3_lean_equity_curve.csv"
 TRADE_LOG_FILE = "data/v3_lean_trade_log.csv"
 
@@ -426,6 +427,26 @@ def compute_signals_at_day(panel: dict, t: int, *, block_hard_surv: bool = True)
             "blocked_hard_surv": blocked,
         })
 
+    def _failed_filters_for(j: int) -> List[str]:
+        fails: List[str] = []
+        if IS_EQ[t, j] != 1:
+            fails.append("non-EQ")
+        if not np.isfinite(rc_now[j]) or rc_now[j] < MIN_PRICE_RS:
+            fails.append(f"px<₹{int(MIN_PRICE_RS)}")
+        if not np.isfinite(turn_20[j]) or turn_20[j] < MIN_TURN_20D_CR:
+            fails.append(f"turn<{MIN_TURN_20D_CR:.0f}Cr")
+        if not np.isfinite(vol_63[j]) or vol_63[j] < MIN_VOL_63D:
+            fails.append(f"vol<{int(MIN_VOL_63D*100)}%")
+        if locked_63[j] > MAX_LOCK_FRAC_63D:
+            fails.append(f"lock>{int(MAX_LOCK_FRAC_63D*100)}%")
+        if np.isfinite(rho1[j]) and rho1[j] > MAX_RHO1_63D:
+            fails.append(f"rho1>{MAX_RHO1_63D:.2f}")
+        if not np.isfinite(dma100[j]) or c_now[j] <= dma100[j]:
+            fails.append("C<=DMA100")
+        if block_hard_surv and hard_surv[j]:
+            fails.append("Hard-ASM/GSM")
+        return fails
+
     return {
         "date": str(panel["dates"][t])[:10],
         "v3b_ranks": v3b_ranks,
@@ -434,13 +455,23 @@ def compute_signals_at_day(panel: dict, t: int, *, block_hard_surv: bool = True)
         "v3a_order": v3a_order,
         "leaderboard": leaderboard,
         "eligible_count": int(elig.sum()),
+        "universe_ranked_count": len(v3b_ranks),
         "metrics_by_sym": {
             syms[j]: {
                 "close": round(float(c_now[j]), 2) if np.isfinite(c_now[j]) else None,
+                "v3b_rank": v3b_ranks.get(syms[j]),
+                "v3a_rank": v3a_ranks.get(syms[j]),
                 "ret_12m_10d_pct": round(float(ret_12_1[j]) * 100.0, 1) if np.isfinite(ret_12_1[j]) else None,
                 "fip_ppos_pct": round(float(ppos[j]) * 100.0, 1) if np.isfinite(ppos[j]) else None,
+                "fip_z": round(float(z_fip[j]), 2) if np.isfinite(z_fip[j]) else None,
+                "v3b_score": round(float(sc_v3b[j]), 3) if np.isfinite(sc_v3b[j]) else None,
                 "med_turn_20d_cr": round(float(turn_20[j]), 1) if np.isfinite(turn_20[j]) else None,
+                "vol_63d_pct": round(float(vol_63[j]) * 100.0, 1) if np.isfinite(vol_63[j]) else None,
+                "above_dma100": bool(np.isfinite(dma100[j]) and c_now[j] > dma100[j]),
+                "eligible": bool(elig[j]),
+                "failed_filters": _failed_filters_for(int(j)),
                 "surveillance": surv_map.get(syms[j], ""),
+                "blocked_hard_surv": bool(block_hard_surv and hard_surv[j]),
             }
             for j in np.flatnonzero(np.isfinite(c_now))
         },
@@ -886,12 +917,124 @@ def update_forward_ledger(root: str = ".", *, panel: Optional[dict] = None) -> d
         elif not os.path.exists(tr_path):
             atomic_to_csv(pd.DataFrame(columns=tr_cols), tr_path, index=False)
 
-    # Always write latest snapshot (safe even on idempotent rerun!)
+    # Always write latest snapshot & compact all-symbol ranks lookup (safe even on idempotent rerun!)
     t_last = int(np.searchsorted(cal, pd.Timestamp(state["last_date"]), side="left"))
     sig_last = compute_signals_at_day(panel, t_last, block_hard_surv=True)
     snap = _build_snapshot(state, panel, sym_to_j, t_last, sig_last)
     atomic_json_dump(snap, snap_path, indent=2)
+
+    ranks_path = os.path.join(root, RANKS_FILE)
+    ranks_payload = {
+        "as_of": snap["as_of"],
+        "rule_hash": RULE_HASH,
+        "eligible_count": sig_last["eligible_count"],
+        "universe_ranked_count": sig_last["universe_ranked_count"],
+        "exit_rank_max": EXIT_RANK_MAX,
+        "vix": snap["market_state"]["india_vix"],
+        "regime": snap["market_state"]["regime"],
+        "symbols": {
+            s: m
+            for s, m in sig_last["metrics_by_sym"].items()
+            if m.get("v3b_rank") is not None or m.get("surveillance")
+        },
+    }
+    atomic_json_dump(ranks_payload, ranks_path, indent=None)
     return snap
+
+
+def lookup_symbol(sym_or_ticker: str, root: str = ".") -> Dict[str, object]:
+    """Fast O(1) V3-Lean status lookup for any NSE symbol (reads cached snapshot + ranks JSON)."""
+    sym = str(sym_or_ticker or "").upper().replace(".NS", "").replace(".BO", "").strip()
+    out: Dict[str, object] = {
+        "symbol": sym,
+        "available": False,
+        "as_of": None,
+        "v3b_rank": None,
+        "v3a_rank": None,
+        "universe_ranked_count": None,
+        "exit_rank_max": EXIT_RANK_MAX,
+        "ret_12m_10d_pct": None,
+        "fip_ppos_pct": None,
+        "fip_z": None,
+        "v3b_score": None,
+        "eligible": None,
+        "failed_filters": [],
+        "surveillance": "",
+        "blocked_hard_surv": False,
+        "in_holdings": False,
+        "holding_info": None,
+        "in_top25": False,
+        "top25_elig_rank": None,
+        "pending_action": None,
+        "vix": None,
+        "regime": None,
+    }
+    if not sym:
+        return out
+
+    snap_path = os.path.join(root, SNAPSHOT_FILE)
+    if os.path.exists(snap_path):
+        try:
+            with open(snap_path, "r", encoding="utf-8") as fh:
+                snap = json.load(fh)
+            out["as_of"] = snap.get("as_of")
+            ms = snap.get("market_state") or {}
+            out["vix"] = ms.get("india_vix")
+            out["regime"] = ms.get("regime")
+            for h in snap.get("holdings") or []:
+                if str(h.get("symbol", "")).upper() == sym:
+                    out["in_holdings"] = True
+                    out["holding_info"] = h
+                    out["v3b_rank"] = h.get("v3b_rank")
+                    out["surveillance"] = h.get("surveillance") or ""
+                    out["available"] = True
+                    break
+            for lb in snap.get("leaderboard_top25") or []:
+                if str(lb.get("symbol", "")).upper() == sym:
+                    out["in_top25"] = True
+                    out["top25_elig_rank"] = lb.get("elig_rank")
+                    out["v3b_rank"] = lb.get("full_rank")
+                    out["ret_12m_10d_pct"] = lb.get("ret_12m_10d_pct")
+                    out["fip_ppos_pct"] = lb.get("fip_ppos_pct")
+                    out["v3b_score"] = lb.get("score")
+                    out["surveillance"] = lb.get("surveillance") or out["surveillance"]
+                    out["blocked_hard_surv"] = bool(lb.get("blocked_hard_surv"))
+                    out["eligible"] = not out["blocked_hard_surv"]
+                    out["available"] = True
+                    break
+            for aq in snap.get("action_queue") or []:
+                if str(aq.get("symbol", "")).upper() == sym:
+                    out["pending_action"] = aq
+                    break
+        except Exception:
+            pass
+
+    ranks_path = os.path.join(root, RANKS_FILE)
+    if os.path.exists(ranks_path):
+        try:
+            with open(ranks_path, "r", encoding="utf-8") as fh:
+                rk = json.load(fh)
+            out["as_of"] = rk.get("as_of") or out["as_of"]
+            out["universe_ranked_count"] = rk.get("universe_ranked_count")
+            m = (rk.get("symbols") or {}).get(sym)
+            if m:
+                out["available"] = True
+                for k in (
+                    "v3b_rank", "v3a_rank", "ret_12m_10d_pct", "fip_ppos_pct", "fip_z",
+                    "v3b_score", "med_turn_20d_cr", "vol_63d_pct", "above_dma100",
+                    "eligible", "failed_filters", "surveillance", "blocked_hard_surv",
+                ):
+                    if k in m and m[k] is not None:
+                        out[k] = m[k]
+        except Exception:
+            pass
+
+    if not out["surveillance"]:
+        surv = _load_surveillance_map(root)
+        if sym in surv:
+            out["surveillance"] = surv[sym]
+            out["blocked_hard_surv"] = is_hard_surveillance(surv[sym])
+    return out
 
 
 if __name__ == "__main__":

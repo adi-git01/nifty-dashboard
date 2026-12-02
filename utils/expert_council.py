@@ -62,6 +62,13 @@ def _fmt_inr(v: Any, decimals: int = 0) -> str:
     return f"₹{x:,.{decimals}f}"
 
 
+def _fmt_num(v: Any, spec: str = ".1f", na: str = "—") -> str:
+    x = _num(v)
+    if x is None:
+        return na
+    return format(x, spec)
+
+
 def _parse_period_end(label: Optional[str]) -> Optional[pd.Timestamp]:
     """Parse quarterly SHP labels like 'Sep 2026' -> 2026-09-30."""
     if not label:
@@ -714,7 +721,7 @@ def run_quant_council(dossier: Dict[str, Any]) -> Dict[str, Any]:
         mom_r1_w = 0.0
         mom_r1_max = 0.0
         mom_r1_stop = round(ma50, 1)
-        mom_r1_action = f"Hold 0% (Avoid); Stage-{stage} downtrend below MA200 ({_fmt_inr(ma200, 1)}) with weak RS ({comp_rs:+.1f} if comp_rs is not None else 'N/A')."
+        mom_r1_action = f"Hold 0% (Avoid); Stage-{stage} downtrend below MA200 ({_fmt_inr(ma200, 1)}) with weak RS ({_fmt_num(comp_rs, '+.1f', 'N/A')})."
         if comp_rs is None:
             mom_r1_action = f"Hold 0% (Avoid); Stage-{stage} breakdown below MA200 ({_fmt_inr(ma200, 1)}) and Gate-1=False."
         mom_r1_trig = f"No long setup until stock reclaims MA200 ({_fmt_inr(ma200, 1)}) and MA50 ({_fmt_inr(ma50, 1)}) with a clean {vol_req} bull anchor."
@@ -732,7 +739,7 @@ def run_quant_council(dossier: Dict[str, Any]) -> Dict[str, Any]:
         )
 
     mom_ev.append(
-        f"Tape & Forensics v6: Stage {stage}, CMP {_fmt_inr(px, 1)} ({pt.get('dist_ma50_pct'):+.1f}% vs MA50 {_fmt_inr(ma50, 1)}), "
+        f"Tape & Forensics v6: Stage {stage}, CMP {_fmt_inr(px, 1)} ({_fmt_num(pt.get('dist_ma50_pct'), '+.1f')}% vs MA50 {_fmt_inr(ma50, 1)}), "
         f"Gate-1={gate1}, State={fx_state}, Action={fx_action}, Funnel={ind.get('funnel_score')}/{ind.get('funnel_grade')}."
     )
     if has_post_shp_dump:
@@ -837,7 +844,7 @@ def run_quant_council(dossier: Dict[str, Any]) -> Dict[str, Any]:
         garp_r1_w = 2.0
         garp_r1_max = 6.0
         garp_r1_action = (
-            f"Initiate {garp_r1_w:.1f}% starter at CMP {_fmt_inr(px, 1)} (P{cmp_pct:.0f}, +{cmp_vs_bear:.1f}% vs Bear Blend) "
+            f"Initiate {garp_r1_w:.1f}% starter at CMP {_fmt_inr(px, 1)} (P{_fmt_num(cmp_pct, '.0f')}, {_fmt_num(cmp_vs_bear, '+.1f')}% vs Bear Blend) "
             f"and stage +4.0% across P10 {_fmt_inr(p10, 0)} and Bear Blend {_fmt_inr(bear_blend, 0)} (Stage-3/4 cap <= 10%)."
         )
         garp_r1_trig = (
@@ -849,7 +856,7 @@ def run_quant_council(dossier: Dict[str, Any]) -> Dict[str, Any]:
         garp_r1_conv = 8
         garp_r1_w = 0.0
         garp_r1_max = 0.0
-        garp_r1_action = f"Avoid / trim; Valuation v4.1 is {val_rating} (P{cmp_pct:.0f}, CMP {_fmt_inr(px, 1)} vs P50 {_fmt_inr(p50, 0)}) with zero margin of safety."
+        garp_r1_action = f"Avoid / trim; Valuation v4.1 is {val_rating} (P{_fmt_num(cmp_pct, '.0f')}, CMP {_fmt_inr(px, 1)} vs P50 {_fmt_inr(p50, 0)}) with zero margin of safety."
         garp_r1_trig = f"Revisit only on deep multiple reset toward P10 {_fmt_inr(p10, 0)} / Bear Blend {_fmt_inr(bear_blend, 0)}."
     else:
         garp_r1_verdict = "WAIT FOR TRIGGER (WATCHLIST)"
@@ -863,9 +870,9 @@ def run_quant_council(dossier: Dict[str, Any]) -> Dict[str, Any]:
         if cash["inflection_only_1y"]:
             garp_ev.append(
                 f"Cash-Flow Inflection Nuance: Automated funnel flags '{', '.join(biz_flags) or 'cash conversion'}' from {cash['neg_prior_years']} prior negative-CFO year(s), "
-                f"BUT {cash['latest_fy']} inflected sharply to CFO {_fmt_inr(cash['latest_cfo_cr'])} Cr (CFO/PAT {cash['latest_cfo_pat']:.2f}×, FCF/PAT {cash['latest_fcf_pat']:.2f}×, ROCE {cash['latest_roce']:.0f}%, D/E {cash['latest_de']:.2f})."
+                f"BUT {cash['latest_fy']} inflected sharply to CFO {_fmt_inr(cash['latest_cfo_cr'])} Cr (CFO/PAT {_fmt_num(cash['latest_cfo_pat'], '.2f')}×, FCF/PAT {_fmt_num(cash['latest_fcf_pat'], '.2f')}×, ROCE {_fmt_num(cash['latest_roce'], '.0f')}%, D/E {_fmt_num(cash['latest_de'], '.2f')})."
             )
-            garp_rf.append(f"Single-year cash proof only: {cash['latest_fy']} CFO/PAT {cash['latest_cfo_pat']:.2f}× followed {cash['neg_prior_years']} negative-CFO years—H1/FY27 working-capital verification is mandatory.")
+            garp_rf.append(f"Single-year cash proof only: {cash['latest_fy']} CFO/PAT {_fmt_num(cash['latest_cfo_pat'], '.2f')}× followed {cash['neg_prior_years']} negative-CFO years—H1/FY27 working-capital verification is mandatory.")
         else:
             garp_ev.append(
                 f"Cash-Flow Gate ({cash['latest_fy']}): CFO {_fmt_inr(cash['latest_cfo_cr'])} Cr, CFO/PAT {cash['latest_cfo_pat']}×, "
@@ -875,22 +882,22 @@ def run_quant_council(dossier: Dict[str, Any]) -> Dict[str, Any]:
                 garp_rf.append(f"Primary cash-flow gate FAILED: {cash['latest_fy']} CFO/PAT ({cash['latest_cfo_pat']}) < 0.80 threshold (HFCL exit rule).")
     if val_ok:
         garp_ev.append(
-            f"Valuation v4.1 ({val_rating}, P{cmp_pct:.1f}): Bear {_fmt_inr(bear_blend, 0)} ({cmp_vs_bear:+.1f}% vs CMP), "
-            f"P10 {_fmt_inr(p10, 0)}, P50 {_fmt_inr(p50, 0)} ({val.get('upside_p50_pct'):+.1f}%), zero-rerating Counterfactual {_fmt_inr(cf_px, 0)} ({cf_upside:+.1f}% vs CMP)."
+            f"Valuation v4.1 ({val_rating}, P{_fmt_num(cmp_pct, '.1f')}): Bear {_fmt_inr(bear_blend, 0)} ({_fmt_num(cmp_vs_bear, '+.1f')}% vs CMP), "
+            f"P10 {_fmt_inr(p10, 0)}, P50 {_fmt_inr(p50, 0)} ({_fmt_num(val.get('upside_p50_pct'), '+.1f')}%), zero-rerating Counterfactual {_fmt_inr(cf_px, 0)} ({_fmt_num(cf_upside, '+.1f')}% vs CMP)."
             if (cmp_vs_bear is not None and cf_upside is not None)
-            else f"Valuation v4.1 ({val_rating}, P{cmp_pct}): Bear {_fmt_inr(bear_blend, 0)}, P50 {_fmt_inr(p50, 0)}."
+            else f"Valuation v4.1 ({val_rating}, P{_fmt_num(cmp_pct, '.1f')}): Bear {_fmt_inr(bear_blend, 0)}, P50 {_fmt_inr(p50, 0)}."
         )
     if q_np_yoy is not None or q_sales_yoy is not None:
         garp_ev.append(
-            f"Earnings Velocity ({latest_q.get('qtr')}): Sales {_fmt_inr(latest_q.get('sales_cr'))} Cr ({q_sales_yoy:+.1f}% YoY), "
-            f"NP {_fmt_inr(latest_q.get('np_cr'))} Cr ({q_np_yoy:+.1f}% YoY), OPM {q_opm}%, Biz Score {biz_score} ({ff.get('biz_verdict')})."
+            f"Earnings Velocity ({latest_q.get('qtr')}): Sales {_fmt_inr(latest_q.get('sales_cr'))} Cr ({_fmt_num(q_sales_yoy, '+.1f')}% YoY), "
+            f"NP {_fmt_inr(latest_q.get('np_cr'))} Cr ({_fmt_num(q_np_yoy, '+.1f')}% YoY), OPM {q_opm}%, Biz Score {biz_score} ({ff.get('biz_verdict')})."
             if (q_sales_yoy is not None and q_np_yoy is not None)
             else f"Latest quarter ({latest_q.get('qtr')}): Biz Score {biz_score} ({ff.get('biz_verdict')})."
         )
     if d_inst_q is not None:
         garp_ev.append(
-            f"Ownership ({shp.get('period')}): Inst {d_inst_q:+.2f}pp QoQ (FII {shp.get('d_fii_q'):+.2f}pp, DII {shp.get('d_dii_q'):+.2f}pp) "
-            f"vs Promoters {d_prom_q:+.2f}pp ({shp.get('promoters')}%)."
+            f"Ownership ({shp.get('period')}): Inst {_fmt_num(d_inst_q, '+.2f')}pp QoQ (FII {_fmt_num(shp.get('d_fii_q'), '+.2f')}pp, DII {_fmt_num(shp.get('d_dii_q'), '+.2f')}pp) "
+            f"vs Promoters {_fmt_num(d_prom_q, '+.2f')}pp ({_fmt_num(shp.get('promoters'), '.2f')}%)."
         )
     if mult_caution:
         garp_rf.append(
@@ -981,22 +988,22 @@ def run_quant_council(dossier: Dict[str, Any]) -> Dict[str, Any]:
         hyb_r1_trig = f"Path A: 3.0% on Bear-Blend absorption ({_fmt_inr(bear_blend, 0)}); Path B: 3.0% on close > {_fmt_inr(ma50_reclaim_px, 0)} with VIX < 16."
 
     hyb_ev.append(
-        f"Macro Regime: Nifty {nifty_reg.get('regime')} ({nifty_reg.get('dd'):+.1f}% DD, MA200 rising={nifty_reg.get('ma200_rising')}), "
-        f"Breadth {breadth.get('regime')} ({breadth_pct:.1f}% >200D), Engine {engine_mode}, VIX {vix_close} (P{vix_pctile}), "
+        f"Macro Regime: Nifty {nifty_reg.get('regime')} ({_fmt_num(nifty_reg.get('dd'), '+.1f')}% DD, MA200 rising={nifty_reg.get('ma200_rising')}), "
+        f"Breadth {breadth.get('regime')} ({_fmt_num(breadth_pct, '.1f')}% >200D), Engine {engine_mode}, VIX {vix_close} (P{vix_pctile}), "
         f"FII+DII cash {inst_cash_cr:+,.0f} Cr, FII Long {fii_long}%, RECOVERY={rec_active}."
         if (nifty_reg.get("dd") is not None and breadth_pct is not None)
         else f"Macro Regime: Engine {engine_mode}, VIX {vix_close} (P{vix_pctile}), FII+DII cash {inst_cash_cr:+,.0f} Cr, RECOVERY={rec_active}."
     )
     if deliv_pct is not None:
         hyb_ev.append(
-            f"Tape & Delivery: Delivery {deliv_pct:.1f}% ({deliv_ratio:.2f}× 20d avg, ₹{deliv.get('abs_deliv_cr')} Cr/d), "
+            f"Tape & Delivery: Delivery {_fmt_num(deliv_pct, '.1f')}% ({_fmt_num(deliv_ratio, '.2f')}× 20d avg, ₹{deliv.get('abs_deliv_cr')} Cr/d), "
             f"Supply={fx.get('supply')}, Sector {ind.get('industry')}={ind.get('ind_group')} ({ind.get('ind_rank')})."
-            if deliv_ratio is not None else f"Delivery {deliv_pct:.1f}%, Supply={fx.get('supply')}."
+            if deliv_ratio is not None else f"Delivery {_fmt_num(deliv_pct, '.1f')}%, Supply={fx.get('supply')}."
         )
     if val_ok:
         hyb_ev.append(
-            f"Asymmetry check: CMP {_fmt_inr(px, 1)} vs Bear {_fmt_inr(bear_blend, 0)} ({cmp_vs_bear:+.1f}%), "
-            f"Counterfactual {_fmt_inr(cf_px, 0)} ({cf_upside:+.1f}%), P50 {_fmt_inr(p50, 0)} ({val.get('upside_p50_pct'):+.1f}%)."
+            f"Asymmetry check: CMP {_fmt_inr(px, 1)} vs Bear {_fmt_inr(bear_blend, 0)} ({_fmt_num(cmp_vs_bear, '+.1f')}%), "
+            f"Counterfactual {_fmt_inr(cf_px, 0)} ({_fmt_num(cf_upside, '+.1f')}%), P50 {_fmt_inr(p50, 0)} ({_fmt_num(val.get('upside_p50_pct'), '+.1f')}%)."
             if (cmp_vs_bear is not None and cf_upside is not None) else f"Valuation rating {val_rating}."
         )
     if has_post_shp_dump:
@@ -1115,7 +1122,7 @@ def run_quant_council(dossier: Dict[str, Any]) -> Dict[str, Any]:
             "Fundamental cash-flow invalidation (CFO/PAT < 0.80) outperforms arbitrary percentage stops for core compounders."
         ),
         "strongest_contra_statement": (
-            f"Against our own GARP case: {cash['latest_fy']} CFO/PAT ({cash['latest_cfo_pat']:.2f}×) follows {cash['neg_prior_years']} negative-CFO years with zero H1/FY27 cash verification yet; if working capital re-expands while OPM mean-reverts ({opm_dip_bps} bps slip already visible) and spot PE ({spot_mult}×) de-rates toward 25×, price can slice straight through Bear Blend {_fmt_inr(bear_blend, 0)} into a -35% air-pocket."
+            f"Against our own GARP case: {cash['latest_fy']} CFO/PAT ({_fmt_num(cash['latest_cfo_pat'], '.2f')}×) follows {cash['neg_prior_years']} negative-CFO years with zero H1/FY27 cash verification yet; if working capital re-expands while OPM mean-reverts ({opm_dip_bps} bps slip already visible) and spot PE ({spot_mult}×) de-rates toward 25×, price can slice straight through Bear Blend {_fmt_inr(bear_blend, 0)} into a -35% air-pocket."
             if (cash["inflection_only_1y"] and val_ok) else
             f"Against GARP value: Valuation quality is '{q_grade}' ({q_note or 'standard'}); if earnings growth decelerates below 20% or CFO/PAT slips < 0.80, even Bear Blend ({_fmt_inr(bear_blend, 0)}) will re-rate lower."
         ),
@@ -1199,8 +1206,8 @@ def run_quant_council(dossier: Dict[str, Any]) -> Dict[str, Any]:
     ])
     bull_contra = (
         f"Opportunity-Cost Contra (Against staying 0%): {dossier['name']} holds Biz Score {biz_score} ({ff.get('biz_verdict')}), "
-        f"latest quarterly PAT {q_np_yoy:+.1f}% YoY, {cash['latest_fy'] or 'latest'} ROCE {cash['latest_roce']}%, "
-        f"and {shp.get('period') or 'recent'} institutional flows {d_inst_q:+.2f}pp QoQ with delivery at {deliv_pct}% ({deliv_ratio}× avg). "
+        f"latest quarterly PAT {_fmt_num(q_np_yoy, '+.1f')}% YoY, {cash['latest_fy'] or 'latest'} ROCE {cash['latest_roce']}%, "
+        f"and {shp.get('period') or 'recent'} institutional flows {_fmt_num(d_inst_q, '+.2f')}pp QoQ with delivery at {deliv_pct}% ({deliv_ratio}× avg). "
         f"In a thin ₹{liq:.1f} Cr/d tape with FII index longs washed out at {fii_long}%, a single macro relief rally can gap price past the {gap_guard:.1f}% ATR gap guard ({_fmt_inr(gap_cap_px, 0)}), stranding 0%-weight traders."
         if (q_np_yoy is not None and d_inst_q is not None and deliv_pct is not None)
         else f"Opportunity-Cost Contra: If macro breadth turns into RECOVERY and Forensics flips to GO, thin liquidity (₹{liq:.1f} Cr/d) can gap past the {gap_guard:.1f}% ATR gap guard before strict buy-stops fill cleanly."

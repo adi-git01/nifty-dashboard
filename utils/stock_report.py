@@ -139,9 +139,21 @@ def _md_table(t: pd.DataFrame) -> str:
     return head + "".join(f"| {i} | " + " | ".join(_f(v, "{:,.1f}") for v in row) + " |\n" for i, row in zip(t.index, t.values))
 
 
-def markdown(R: Dict[str, Any]) -> str:
+def markdown(R: Dict[str, Any], brief: Optional[Dict[str, Any]] = None) -> str:
     if not R.get("ok"):
         return f"# {R['ticker']}\n\n{R.get('error', '')}\n"
+    if brief and brief.get("ok"):
+        from utils import stock_report_brief as srb
+        parts = [srb.brief_to_markdown(brief, R)]
+        if R.get("roa_tree") is not None and not R["roa_tree"].empty:
+            tr = R["trends"]
+            tv = roa_tree_view(R["roa_tree"])
+            parts.append(
+                f"\n## Appendix · ROA Tree ({tr.get('lender_kind', 'lender').title()}; % of average assets)\n"
+                + "| | " + " | ".join(tv.columns) + " |\n|---|" + "---:|" * len(tv.columns) + "\n"
+                + "".join(f"| {i} | " + " | ".join(_f(v, "{:.2f}") for v in row) + " |\n" for i, row in zip(tv.index, tv.values))
+            )
+        return "\n".join(parts)
     t, p, v, ind = R["tech"], R["plan"], R["val"], R["ind"]
     icon = {True: "✅", False: "❌", None: "➖"}
     L: List[str] = [f"# {R['name']} ({R['ticker'].replace('.NS', '')}) — ₹{R['price']:,.2f}",
