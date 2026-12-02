@@ -142,6 +142,55 @@ def test_manorama_post_shp_bear_and_valuation_caveat_flagged():
     assert any("Post-SHP Heavy BEAR" in t for t in titles)
 
 
+def test_run_llm_stock_brief_opencode_headers_and_think_strip(monkeypatch):
+    """Verify run_llm_stock_brief sends OpenCode routing headers, respects custom model, and strips <think> tags."""
+    captured = {}
+
+    class _DummyMsg:
+        content = "<think>internal chain of thought</think>\n# Institutional Memo\n- Verdict: **BUY**"
+        reasoning_content = None
+
+    class _DummyChoice:
+        message = _DummyMsg()
+
+    class _DummyResp:
+        choices = [_DummyChoice()]
+
+    class _DummyCompletions:
+        def create(self, **kwargs):
+            captured["create_kwargs"] = kwargs
+            return _DummyResp()
+
+    class _DummyChat:
+        completions = _DummyCompletions()
+
+    class _DummyOpenAI:
+        def __init__(self, **kwargs):
+            captured["client_kwargs"] = kwargs
+            self.chat = _DummyChat()
+
+    import openai
+    monkeypatch.setattr(openai, "OpenAI", _DummyOpenAI)
+
+    df, board, val = _load_snapshot()
+    R = sr.gather("COFORGE.NS", df, board, val, {"regime": "CAUTION", "breadth_regime": "WEAK"})
+    brief = srb.gather_institutional_brief(R, df=df, repo=REPO)
+    out = srb.run_llm_stock_brief(
+        brief,
+        provider="opencode_go",
+        api_key="test-key-123",
+        model="kimi-k2.6",
+        base_url="https://opencode.ai/zen/go/v1",
+    )
+    assert out["model"] == "kimi-k2.6"
+    assert "<think>" not in out["markdown"]
+    assert "# Institutional Memo" in out["markdown"]
+    hdrs = captured["client_kwargs"].get("default_headers") or {}
+    assert hdrs.get("x-opencode-session", "").startswith("stock-report-coforge-")
+    assert hdrs.get("User-Agent") == "nifty-dashboard/1.0"
+    assert captured["create_kwargs"]["model"] == "kimi-k2.6"
+
+
 def test_syntax_compile_stock_report_modules():
     for rel in (
         "utils/expert_council.py",

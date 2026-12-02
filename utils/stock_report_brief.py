@@ -1412,7 +1412,7 @@ def build_llm_master_prompt(brief: Dict[str, Any]) -> Tuple[str, str]:
     user_prompt = (
         f"Generate the executive 4-pillar Institutional Investment & Business Report for {brief['name']} ({brief['symbol']}) "
         f"as of {brief['as_of']} strictly from this grounded dashboard telemetry JSON:\n\n"
-        f"{json.dumps(payload, default=str)}"
+        f"{json.dumps(payload, separators=(',', ':'), default=str)}"
     )
     return LLM_MASTER_SYSTEM_PROMPT, user_prompt
 
@@ -1425,34 +1425,64 @@ def run_llm_stock_brief(
     model: Optional[str] = None,
     base_url: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Run optional live LLM polish via existing `expert_council.resolve_llm_config`."""
+    """Run optional live LLM polish via existing `expert_council` provider/header routing."""
+    import time as _time
+    import uuid as _uuid
     from utils import expert_council as ec
 
-    backend, desc = ec.llm_backend_status(provider=provider, api_key=api_key, model=model, base_url=base_url)
+    t0 = _time.perf_counter()
+    backend, desc = ec.llm_backend_status(
+        provider=provider, api_key=api_key, model=model, base_url=base_url
+    )
     if backend == "none":
         raise RuntimeError(desc)
-    cfg = ec.resolve_llm_config(provider=backend, api_key=api_key, model=model, base_url=base_url)
+    cfg = ec.resolve_llm_config(
+        provider=backend, api_key=api_key, model=model, base_url=base_url
+    )
     sys_p, usr_p = build_llm_master_prompt(brief)
 
     if cfg["provider"] == "gemini":
         import google.generativeai as genai
         genai.configure(api_key=cfg["api_key"])
-        mdl = genai.GenerativeModel(cfg["model"], system_instruction=sys_p)
+        mdl = genai.GenerativeModel(
+            model_name=cfg["model"],
+            system_instruction=sys_p,
+            generation_config={"temperature": 0.2, "max_output_tokens": 3200},
+        )
         resp = mdl.generate_content(usr_p)
-        text = (getattr(resp, "text", None) or "").strip()
+        raw_text = (getattr(resp, "text", None) or "").strip()
     else:
         from openai import OpenAI
-        client = OpenAI(base_url=cfg["base_url"], api_key=(cfg["api_key"] or "not-needed"), timeout=90, max_retries=1)
+        sym_slug = re.sub(r"[^a-z0-9]+", "-", str(brief.get("symbol", "stock")).lower()).strip("-")
+        sid = f"stock-report-{sym_slug}-{_uuid.uuid4().hex[:10]}"
+        headers = ec._opencode_headers(cfg, session_id=sid)
+        client = OpenAI(
+            base_url=cfg["base_url"],
+            api_key=(cfg["api_key"] or "not-needed"),
+            timeout=120,
+            max_retries=1,
+            default_headers=headers or None,
+        )
+        mdl_lo = cfg["model"].lower()
         kw: Dict[str, Any] = {
             "model": cfg["model"],
             "messages": [{"role": "system", "content": sys_p}, {"role": "user", "content": usr_p}],
-            "max_tokens": 2800,
+            "max_tokens": 3200,
         }
-        if not any(tok in cfg["model"].lower() for tok in ("reasoner", "o1", "o3")):
+        if "reasoner" not in mdl_lo and not mdl_lo.startswith(("o1", "o3")):
             kw["temperature"] = 0.2
         resp = client.chat.completions.create(**kw)
-        text = (resp.choices[0].message.content or "").strip()
+        msg = resp.choices[0].message if getattr(resp, "choices", None) else None
+        raw_text = (getattr(msg, "content", None) or "").strip()
+        if not raw_text and msg is not None:
+            raw_text = (getattr(msg, "reasoning_content", None) or "").strip()
 
+    text = re.sub(r"<think>.*?</think>", "", raw_text, flags=re.DOTALL | re.IGNORECASE).strip()
     if not text:
-        raise RuntimeError(f"Empty response from {desc}")
-    return {"markdown": text, "provider": desc, "model": cfg["model"]}
+        raise RuntimeError(f"Empty response from {cfg['label']} ({cfg['model']})")
+    return {
+        "markdown": text,
+        "provider": cfg["label"],
+        "model": cfg["model"],
+        "elapsed_sec": round(_time.perf_counter() - t0, 1),
+    }

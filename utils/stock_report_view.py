@@ -169,7 +169,7 @@ def _brief_pdf_bytes(key: str, ticker: str, _brief: dict, _R: dict) -> Optional[
 
 
 def render(df: pd.DataFrame):
-    from utils import extended, stock_report_brief as srb
+    from utils import expert_council as ec, extended, stock_report_brief as srb
     from utils.nifty1000_list import EXTENDED
     core = df["ticker"].dropna().tolist()
     have = set(core)
@@ -177,22 +177,43 @@ def render(df: pd.DataFrame):
     tickers = core + ext
     names = dict(zip(df["ticker"], df.get("name", df["ticker"]).astype(str)))
     names.update({t: f"{EXTENDED[t]['name']}  · extended" for t in ext})
+
+    # Only pre-select a stock when explicitly navigated here (never auto-load alphabetical #1 on tab switch)
     explicit = st.session_state.pop("report_ticker", None)
     if explicit in tickers:
         st.session_state["sr_pick"] = explicit
-    elif "sr_seeded" not in st.session_state:
-        want = st.session_state.get("quick_dive_ticker")
-        if want in tickers:
-            st.session_state["sr_pick"] = want
-    st.session_state["sr_seeded"] = True
+    elif "sr_pick" in st.session_state and st.session_state["sr_pick"] not in tickers:
+        st.session_state["sr_pick"] = None
+
     a, b = st.columns([3, 1.4])
-    t = a.selectbox("Stock", tickers, key="sr_pick", format_func=lambda x: f"{x.replace('.NS', '')} — {names.get(x, '')}",
-                    help=f"Type part of the name or ticker. {len(core):,} ranked stocks plus {len(ext):,} extended ones "
-                         f"(market cap ₹{extended.MIN_MCAP_CR:,} cr and above, analysed on request).")
-    other = b.text_input("…or any other NSE symbol", key="sr_any", placeholder="e.g. TATACAP",
-                         help="For a stock in neither list. Type the NSE symbol and press Enter. Clear this box to go back to the list.")
+    _sb_kw = {"index": None} if "sr_pick" not in st.session_state else {}
+    t = a.selectbox(
+        "Stock",
+        tickers,
+        key="sr_pick",
+        placeholder="Search & select a stock (e.g. COFORGE, MEDANTA, HDFCBANK)…",
+        format_func=lambda x: f"{x.replace('.NS', '')} — {names.get(x, '')}",
+        help=f"Type part of the name or ticker. {len(core):,} ranked stocks plus {len(ext):,} extended ones "
+             f"(market cap ₹{extended.MIN_MCAP_CR:,} cr and above, analysed on request).",
+        **_sb_kw,
+    )
+    other = b.text_input(
+        "…or any other NSE symbol",
+        key="sr_any",
+        placeholder="e.g. TATACAP",
+        help="For a stock in neither list. Type the NSE symbol and press Enter. Clear this box to go back to the list.",
+    )
     if other and other.strip():
         t = extended.norm(other)
+
+    if not t:
+        st.info(
+            f"📋 **Select a stock above to generate its 4-pillar Institutional Stock Report.**\n\n"
+            f"- Search across **{len(core):,} ranked NSE stocks** and **{len(ext):,} extended stocks** (or type any NSE symbol on the right).\n"
+            f"- Nothing is pre-loaded on tab switch so switching tabs stays instant."
+        )
+        return
+
     is_ext = t not in have
     val = fv.valuation()
     if is_ext:
@@ -273,7 +294,19 @@ def render(df: pd.DataFrame):
     # Action Bar: Markdown, PDF, Optional LLM Memo, Jump to Expert Council
     md_full = sr.markdown(R, brief=brief)
     pdf_bytes = _brief_pdf_bytes(snap_k, t, brief, R)
-    b1, b2, b3, b4 = st.columns([1.3, 1.2, 1.4, 1.3])
+
+    # Provider & Model selector (matches 🏛️ Expert Council LLM Backend selector)
+    prov_keys = ["opencode_go", "opencode", "deepseek", "gemini", "custom"]
+    auto_prov, _ = ec.llm_backend_status()
+    seed_prov = st.session_state.get("ec_llm_prov") if st.session_state.get("ec_llm_prov") in prov_keys else (
+        auto_prov if auto_prov in prov_keys else prov_keys[0]
+    )
+    if "sr_llm_prov" not in st.session_state or st.session_state["sr_llm_prov"] not in prov_keys:
+        st.session_state["sr_llm_prov"] = seed_prov
+    p_sel = st.session_state["sr_llm_prov"]
+    active_code, status_txt = ec.llm_backend_status(provider=p_sel)
+
+    b1, b2, b3, b4 = st.columns([1.3, 1.15, 1.45, 1.3])
     b1.download_button(
         "⬇️ Download Report (.md)",
         md_full,
@@ -293,25 +326,100 @@ def render(df: pd.DataFrame):
         )
     else:
         b2.button("📄 PDF Unavailable", disabled=True, key="sr_pdf_na", use_container_width=True)
-    run_llm_click = b3.button("✨ LLM Executive Memo", key="sr_llm_btn", use_container_width=True,
-                              help="Optional: polish this strictly grounded dossier via your configured LLM provider.")
+    run_llm_click = b3.button(
+        "✨ Generate LLM Memo",
+        key="sr_llm_btn",
+        use_container_width=True,
+        help="Generate a strictly grounded LLM Executive Memo using the provider & model selected below.",
+    )
     if b4.button("🏛️ Convene Expert Council", key="sr_to_ec", use_container_width=True):
         st.session_state["council_ticker"] = t
         st.session_state["nav_page"] = "🏛️ Expert Council"
         st.rerun()
 
+    llm_provider = p_sel
+    llm_model = None
+    llm_api_key = None
+    llm_base_url = None
+    with st.expander(f"🧠 LLM Memo Settings · {status_txt}", expanded=False):
+        lc1, lc2, lc3 = st.columns([1.4, 1.5, 1.7])
+        llm_provider = lc1.selectbox(
+            "Provider",
+            prov_keys,
+            key="sr_llm_prov",
+            format_func=lambda k: ec.LLM_PROVIDERS[k]["label"],
+        )
+        pspec = ec.LLM_PROVIDERS[llm_provider]
+        live_cache_k = f"sr_live_models_{llm_provider}"
+        ec_live_k = f"ec_live_models_{llm_provider}"
+        merged_models = list(dict.fromkeys(
+            list(pspec["models"])
+            + list(st.session_state.get(live_cache_k) or [])
+            + list(st.session_state.get(ec_live_k) or [])
+        ))
+        model_opts = merged_models + ["Custom model…"]
+        picked_m = lc2.selectbox("Model", model_opts, key=f"sr_model_{llm_provider}")
+        if picked_m == "Custom model…":
+            llm_model = lc2.text_input(
+                "Custom model ID",
+                value=pspec["default_model"],
+                key=f"sr_custom_m_{llm_provider}",
+            ).strip()
+        else:
+            llm_model = picked_m
+
+        _has_saved_key = ec.llm_backend_status(provider=llm_provider)[0] != "none"
+        llm_api_key = lc3.text_input(
+            f"{pspec['label']} API Key ({'✅ loaded from secrets' if _has_saved_key else 'optional if in secrets/env'})",
+            type="password",
+            key=f"sr_key_{llm_provider}",
+            placeholder=("Loaded from Streamlit secrets — leave blank" if _has_saved_key else f"Paste key or add {pspec['env_key']} in Secrets"),
+            help="Stored only in this browser session. Leave blank when already configured in Streamlit secrets or environment variables.",
+        ).strip() or None
+
+        if llm_provider in ("opencode_go", "opencode", "deepseek", "custom"):
+            u1, u2 = st.columns([3.2, 1.4])
+            llm_base_url = u1.text_input(
+                "Base URL (OpenAI-compatible /v1)",
+                value=ec.resolve_llm_config(provider=llm_provider).get("base_url") or pspec["base_url"],
+                key=f"sr_url_{llm_provider}",
+                help="OpenCode Go: https://opencode.ai/zen/go/v1 · OpenCode Zen: https://opencode.ai/zen/v1 · DeepSeek: https://api.deepseek.com/v1 · Local: http://localhost:4096/v1",
+            ).strip() or None
+            u2.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
+            if u2.button("🔄 Fetch Live Models", key=f"sr_fetch_m_{llm_provider}", use_container_width=True):
+                try:
+                    live_ids = ec.list_provider_models(llm_provider, api_key=llm_api_key, base_url=llm_base_url)
+                    if live_ids:
+                        st.session_state[live_cache_k] = live_ids
+                        st.toast(f"Loaded {len(live_ids)} live models from {pspec['label']}", icon="✅")
+                        st.rerun()
+                    else:
+                        st.warning("Endpoint returned an empty model list.")
+                except Exception as exc:
+                    st.warning(f"Could not fetch live models: {exc}")
+
     # Optional LLM Executive Memo execution
-    llm_key = f"sr_llm_memo::{t}::{snap_k}"
+    llm_key = f"sr_llm_memo::{t}::{snap_k}::{llm_provider}::{llm_model}"
     if run_llm_click:
-        with st.spinner("Generating strictly grounded LLM executive memo…"):
+        with st.spinner(f"Generating LLM Executive Memo via {ec.LLM_PROVIDERS[llm_provider]['label']} ({llm_model})…"):
             try:
-                res_llm = srb.run_llm_stock_brief(brief)
+                res_llm = srb.run_llm_stock_brief(
+                    brief,
+                    provider=llm_provider,
+                    api_key=llm_api_key,
+                    model=llm_model,
+                    base_url=llm_base_url,
+                )
                 st.session_state[llm_key] = res_llm
             except Exception as exc:
-                st.info(f"LLM synthesis skipped ({exc}). The deterministic 4-pillar report below is 100% live and grounded.")
+                st.error(
+                    f"LLM Executive Memo failed ({exc}). Open **🧠 LLM Memo Settings** above to switch provider/model or verify API key. "
+                    "The deterministic 4-pillar report below remains 100% live and grounded."
+                )
     if llm_key in st.session_state:
         llm_res = st.session_state[llm_key]
-        with st.expander(f"✨ LLM Executive Memo ({llm_res.get('provider')} · {llm_res.get('model')})", expanded=True):
+        el_s = f" · {llm_res['elapsed_sec']}s" if llm_res.get("elapsed_sec") else ""
+        with st.expander(f"✨ LLM Executive Memo ({llm_res.get('provider')} · {llm_res.get('model')}{el_s})", expanded=True):
             st.markdown(llm_res["markdown"])
             st.download_button(
                 "⬇️ Download LLM Memo (.md)",
