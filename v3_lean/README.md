@@ -2,12 +2,11 @@
 
 Frozen, strictly-forward 2-factor NSE equity momentum protocol running live inside the 4th banner tab of **Trend Scanner** (`⚡ V3-Lean`) from **Day-0 `2026-11-30` close → `2026-12-01` Open**.
 
-## Visual ELI5 Field Guide (PDF)
-- **[V3_Lean_Visual_ELI5_Guide_2026-12-02.pdf](./V3_Lean_Visual_ELI5_Guide_2026-12-02.pdf)** — 4-page visual guide covering:
-  1. **ELI5 Analogy & Evolution Proof:** Why wide exits (`Top-54` + `25%` drift) drove `+10.7 pp/yr` while stripping `~40` knobs down to `2` equal-weight academic factors.
-  2. **5-Step Recipe & Real NSE Proof:** Live 126-session comparison of smooth climber `SHREEJISPG` (`65.1%` green days) vs spiky rocket `MENONBE` (`50.0%` green days), plus the 4-week staggered bus and drift diagrams.
-  3. **Complete 16-Parameter Reference:** Every frozen filter, signal, sizing, exit, VIX brake, and execution friction rule decoded with zero black boxes.
-  4. **Honest Caveats & Permanent Name Shortlist:** Power-law winner concentration, VIX crash-brake limits, ASM Stage I small-cap tail risk, and permanent naming candidates (`STRIDE-12`, `CADENCE`, `DRIFT-12`, `SMOOTH-12`, `MARATHON`, `GLIDE-12`).
+## Visual Field Guides & Dossiers (PDFs)
+- **[V3_Lean_Visual_ELI5_Guide_2026-12-02.pdf](./V3_Lean_Visual_ELI5_Guide_2026-12-02.pdf)** — 4-page visual ELI5 guide (evolution proof, real NSE `SHREEJISPG` vs `MENONBE` Frog-in-the-Pan proof, 16-parameter glossary, caveats, and permanent naming shortlist).
+- **[Portfolio_24_V3Lean_PhD_Council_Analysis_2026-12-01.pdf](./Portfolio_24_V3Lean_PhD_Council_Analysis_2026-12-01.pdf)** — 7-page 24-holding portfolio audit & 3-sleeve restructuring blueprint (`50%` V3-Lean / `44%` Core / `6%` Low-Vol Ballast).
+- **[COFORGE_Business_Dossier_2026-12-02.pdf](./COFORGE_Business_Dossier_2026-12-02.pdf)** — 4-page Institutional Business & Signal Dossier (`3–0 WAIT FOR TRIGGER`, 5Y/6Q cash-flow & FII block audit, stops/targets, 3-scenario tree).
+- **[MEDANTA_Business_Dossier_2026-12-02.pdf](./MEDANTA_Business_Dossier_2026-12-02.pdf)** — 4-page Institutional Business & Signal Dossier (`2–1 STAGED BUY CAPPED`, capex-absorption → Sep26 25% OPM inflection, MF block handoff, stops/targets, 3-scenario tree).
 
 ## Production Code & Live Forward Ledger
 - Engine: [`utils/v3_lean.py`](../utils/v3_lean.py)
