@@ -110,7 +110,17 @@ def render(df: pd.DataFrame):
                 V3 = V3[V3["v3_state"].isin(pick_s)]
             if hide_thin:
                 V3 = V3[V3["members"] >= 4]
-            V3 = search_box(V3, "v3_q", cols=("industry", "leaders"), label="🔎 Search industry or leader")
+            from utils.nifty1000_list import SUB_INDUSTRY_MAP
+            _m_df = df.drop_duplicates("ticker")[["ticker"]].copy()
+            if "name" in df.columns:
+                _m_df["name"] = df.drop_duplicates("ticker")["name"].fillna("")
+            else:
+                _m_df["name"] = ""
+            _m_df["_ind"] = _m_df["ticker"].map(SUB_INDUSTRY_MAP)
+            _m_df["_tok"] = _m_df["ticker"].str.replace(".NS", "", regex=False) + " " + _m_df["name"].astype(str)
+            _mem_map = _m_df.groupby("_ind")["_tok"].apply(lambda s: " ".join(s)).to_dict()
+            V3["_all_members"] = V3["industry"].map(_mem_map).fillna("")
+            V3 = search_box(V3, "v3_q", cols=("industry", "leaders", "_all_members"), label="🔎 Search industry or any stock")
             V3 = V3.sort_values(["v3_rank", "score"], ascending=[True, False])
 
             T3 = pd.DataFrame({
