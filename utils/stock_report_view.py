@@ -429,16 +429,22 @@ def render(df: pd.DataFrame):
                 key="sr_llm_dl",
             )
 
-    # 5-Line Executive Cheat Sheet Banner
+    # 5-Line ELI12 Executive Cheat Sheet Banner
     with st.container(border=True):
         st.markdown("##### 📋 5-Line Executive Cheat Sheet")
+        if brief.get("cheat_sheet_tldr"):
+            getattr(st, R["verdict"]["tone"])(f"**In One Line:** {brief['cheat_sheet_tldr']}")
         st.markdown(
-            f"1. **Verdict:** `{cs['Verdict']}` · _Funnel: {R['verdict']['tag']}_\n"
+            f"1. **Verdict:** {cs['Verdict']}\n"
             f"2. **Best Play:** **{cs['Best Play']}**\n"
             f"3. **Entry:** {cs['Entry']}\n"
-            f"4. **Hard Stop:** **{cs['Hard Stop']}**\n"
-            f"5. **Base / CF Target:** **{cs['Base / CF Target']}**"
+            f"4. **Hard Stop:** {cs['Hard Stop']}\n"
+            f"5. **Targets:** {cs['Base / CF Target']}"
         )
+        cs_rows = brief.get("cheat_sheet_rows") or []
+        if cs_rows:
+            st.caption("Side-by-side price & Risk:Reward check (why waiting for an edge matters):")
+            st.dataframe(pd.DataFrame(cs_rows), hide_index=True, use_container_width=True)
 
     # Strict Grounding Caveats & Engine Disagreements Banner
     if brief["caveats"] or brief["disagreements"]:

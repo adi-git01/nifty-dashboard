@@ -134,12 +134,34 @@ def test_zero_collision_atr_stop_guard_and_disagreement_detector():
 
 
 def test_manorama_post_shp_bear_and_valuation_caveat_flagged():
-    """Verify Manorama surfaces both post-SHP heavy BEAR bars and Valuation Quality Caution."""
+    """Verify Manorama surfaces post-SHP BEAR bars, ELI12 plain-English cheat sheet, and separate Path A/B/CMP rows."""
     df, board, val = _load_snapshot()
     R = sr.gather("MANORAMA.NS", df, board, val, {"regime": "CAUTION", "breadth_regime": "WEAK"})
     brief = srb.gather_institutional_brief(R, df=df, repo=REPO)
     titles = [c["title"] for c in brief["caveats"]]
     assert any("Post-SHP Heavy BEAR" in t for t in titles)
+
+    # ELI12 Cheat Sheet checks: zero ATR/CLV jargon in top-line Entry/Stop, separate Path A & Path B stops, 3-row scenario math
+    cs = brief["cheat_sheet"]
+    assert brief["cheat_sheet_tldr"]
+    assert "ATR" not in cs["Entry"] and "CLV" not in cs["Entry"]
+    assert "ATR" not in cs["Hard Stop"] and "CLV" not in cs["Hard Stop"]
+    assert "Path A" in cs["Hard Stop"] and "Path B" in cs["Hard Stop"]
+    rows = brief["cheat_sheet_rows"]
+    assert len(rows) == 3
+    assert [r["Scenario"] for r in rows] == ["Buy Now (Impatient)", "Path A · Dip Buy", "Path B · Breakout"]
+
+    # Synthetic check: broken Anchor Low above CMP must appear as overhead resistance, NOT inside stop_basis
+    d_over = copy.deepcopy(brief["dossier"])
+    d_over["forensics_v6"]["anchor_low"] = round(float(d_over["price_and_trend"]["close"]) * 1.06, 1)
+    b_over = srb.gather_institutional_brief(R, df=df, dossier=d_over, council=brief["council_raw"], repo=REPO)
+    assert b_over["overhead_anchor_note"]
+    assert "overhead" in b_over["cheat_sheet"]["Hard Stop"].lower()
+    assert "Anchor Low" not in b_over["sec3_risk_targets"]["stop_basis"]
+
+    # PDF renders cleanly with the new ELI12 comparison table
+    pdf_bytes = srb.render_brief_pdf(brief, R)
+    assert pdf_bytes.startswith(b"%PDF-") and len(pdf_bytes) > 2500
 
 
 def test_run_llm_stock_brief_opencode_headers_and_think_strip(monkeypatch):

@@ -788,11 +788,20 @@ def gather_institutional_brief(
             stop_basis = f"1.5×ATR zero-collision floor (widened from raw {_inr(cand_stop, 1)})"
         else:
             tech_stop = round(cand_stop, 1)
-            stop_basis = (
-                f"Forensics structural stop ({dist_from_ent / max(atr, 1e-6):.1f}× ATR below entry"
-                + (f"; Anchor Low {_inr(anchor_low, 1)}" if anchor_low else "")
-                + ")"
+            anchor_support_txt = (
+                f"; Anchor Low floor {_inr(anchor_low, 1)}"
+                if (anchor_low and anchor_low < entry_ref)
+                else ""
             )
+            stop_basis = (
+                f"Structural stop ({dist_from_ent / max(atr, 1e-6):.1f}× ATR below entry{anchor_support_txt})"
+            )
+
+    overhead_anchor_note = (
+        f"Broken prior buyer floor at {_inr(anchor_low, 1)} ({(anchor_low / px - 1.0) * 100.0:+.1f}% above CMP) now sits overhead as resistance."
+        if (anchor_low and anchor_low >= px)
+        else ""
+    )
 
     risk_rupees = max(entry_ref - tech_stop, 0.01)
     risk_pct_eff = round(risk_rupees / max(entry_ref, 1e-6) * 100.0, 1)
@@ -951,14 +960,210 @@ def gather_institutional_brief(
     ]
 
     # ------------------------------------------------------------------
-    # 5-Line Executive Cheat Sheet
+    # 5-Line ELI12 Executive Cheat Sheet + Scenario Math Table (Pure ₹ & %, Zero ATR Jargon)
     # ------------------------------------------------------------------
+    base_vs_cf_pct = (
+        round((base_px / cons_px - 1.0) * 100.0, 1)
+        if (cons_px and cons_px > 0 and base_px and base_px > cons_px)
+        else None
+    )
+    rerating_warn = bool(base_vs_cf_pct is not None and base_vs_cf_pct >= 25.0)
+    rerating_tag = (
+        f" (⚠️ +{base_vs_cf_pct:.0f}% above Realistic — relies on P/E expansion)"
+        if rerating_warn
+        else ""
+    )
+
+    def _rr_pair(ent_p: float, stp_p: float, tgt_p: float) -> Tuple[str, str, str]:
+        rk_pct = max((1.0 - stp_p / max(ent_p, 1e-6)) * 100.0, 0.1)
+        up_pct = (tgt_p / max(ent_p, 1e-6) - 1.0) * 100.0
+        rr_val = (tgt_p - ent_p) / max(ent_p - stp_p, 0.01)
+        qual = "Strong edge" if rr_val >= 3.0 else ("Clean swing" if rr_val >= 2.0 else ("Modest" if rr_val >= 1.5 else "Poor / Coin flip"))
+        return f"-{rk_pct:.1f}%", f"{up_pct:+.1f}%", f"{rr_val:.1f} : 1 ({qual})"
+
+    is_dual_wait = play_label == "Watchlist — Wait for Trigger"
+    cheat_sheet_rows: List[Dict[str, str]] = []
+
+    if is_dual_wait:
+        pa_px = bear_blend if (bear_blend and bear_blend < px) else round(px * 0.92, 1)
+        pa_vs_cmp = (pa_px / px - 1.0) * 100.0
+        pa_stop = round(pa_px - two_atr_buf, 1)
+        pa_rk, pa_up, pa_rr = _rr_pair(pa_px, pa_stop, cons_px)
+
+        pb_px = ma50_reclaim
+        pb_vs_cmp = (pb_px / px - 1.0) * 100.0
+        pb_full = bear_clear_px if has_post_shp_dump else None
+        pb_max = round(pb_px * (1.0 + gap_guard_pct / 100.0), 1)
+        pb_max_vs_cmp = (pb_max / px - 1.0) * 100.0
+        pb_stop = round(pb_px - two_atr_buf, 1)
+        pb_rk, pb_up, pb_rr = _rr_pair(pb_px, pb_stop, cons_px)
+
+        now_stop = pa_stop if pa_stop < px else tech_stop
+        now_rk, now_up, now_rr = _rr_pair(px, now_stop, cons_px)
+
+        if (biz_score or 0) >= 65 and (stage != 2 or not gate1):
+            cs_tldr = (
+                f"Strong business ({_fmt(biz_score, '.0f')}/100), weak chart — {_inr(px, 1)} is no-man's-land. "
+                f"Wait for either a panic dip to {_inr(pa_px)} ({pa_vs_cmp:+.1f}%) or a high-volume breakout above {_inr(pb_px, 1)} ({pb_vs_cmp:+.1f}%)."
+            )
+        else:
+            cs_tldr = (
+                f"Stock is stuck in the middle at {_inr(px, 1)}. "
+                f"Wait for either a dip to {_inr(pa_px)} ({pa_vs_cmp:+.1f}%) or a high-volume breakout above {_inr(pb_px, 1)} ({pb_vs_cmp:+.1f}%)."
+            )
+
+        cs_verdict = (
+            f"{chair_verdict} — "
+            + (f"Council flipped to WAIT ({vote_traj}) because chart damage beat fundamentals" if vote_flipped else f"Council {vote_traj}")
+            + f" · Funnel: {R['verdict']['tag']}"
+        )
+        cs_play = f"Wait for one of two clear edges — don't buy in the middle at {_inr(px, 1)}"
+        cs_entry = (
+            f"**Path A (Dip Buy):** {_inr(pa_px)} ({pa_vs_cmp:+.1f}% below today) on a strong bounce closing in the day's upper half. "
+            f"**Path B (Breakout):** Close > {_inr(pb_px, 1)} ({pb_vs_cmp:+.1f}%)"
+            + (f", full resistance clears > {_inr(pb_full, 1)} ({(pb_full / px - 1.0) * 100.0:+.1f}%)" if pb_full else "")
+            + f" on {vol_req}+ normal volume; don't chase > {_inr(pb_max, 1)} ({pb_max_vs_cmp:+.1f}%)."
+        )
+        cs_stop = (
+            f"**If Path A ({_inr(pa_px)}):** Stop {_inr(pa_stop, 1)} ({pa_rk} risk) | "
+            f"**If Path B ({_inr(pb_px, 1)}):** Stop {_inr(pb_stop, 1)} ({pb_rk} risk)"
+            + (f" · ⚠️ {overhead_anchor_note}" if overhead_anchor_note else "")
+        )
+        cs_target = (
+            f"**Realistic Target** (earnings only, no P/E hype): **{_inr(cons_px)}** "
+            f"({pa_up} / {pa_rr.split(' (')[0]} on Path A · {pb_up} / {pb_rr.split(' (')[0]} on Path B) | "
+            f"**Base:** {_inr(base_px)}{rerating_tag} | **Stretch:** {_inr(stretch_px)}"
+        )
+        cheat_sheet_rows = [
+            {
+                "Scenario": "Buy Now (Impatient)",
+                "Entry Price": f"{_inr(px, 1)} (Today)",
+                "Stop Loss (% Risk)": f"{_inr(now_stop, 1)} ({now_rk})",
+                f"To Realistic ({_inr(cons_px)})": now_up,
+                "Risk : Reward": now_rr,
+                "What to Look For": (
+                    f"No confirmation — stuck under {_inr(anchor_low, 1)} broken supply"
+                    if overhead_anchor_note
+                    else "No confirmation — paying mid-range price"
+                ),
+            },
+            {
+                "Scenario": "Path A · Dip Buy",
+                "Entry Price": f"{_inr(pa_px)} ({pa_vs_cmp:+.1f}%)",
+                "Stop Loss (% Risk)": f"{_inr(pa_stop, 1)} ({pa_rk})",
+                f"To Realistic ({_inr(cons_px)})": pa_up,
+                "Risk : Reward": pa_rr,
+                "What to Look For": "Strong bounce closing in upper half of day's range (buyers defending floor)",
+            },
+            {
+                "Scenario": "Path B · Breakout",
+                "Entry Price": f"> {_inr(pb_px, 1)} ({pb_vs_cmp:+.1f}%)",
+                "Stop Loss (% Risk)": f"{_inr(pb_stop, 1)} ({pb_rk})",
+                f"To Realistic ({_inr(cons_px)})": pb_up,
+                "Risk : Reward": pb_rr,
+                "What to Look For": f"{vol_req}+ volume strong close; don't chase > {_inr(pb_max, 1)} ({pb_max_vs_cmp:+.1f}%)",
+            },
+        ]
+    elif play_label in ("Stage-2 Momentum Ride", "Tight-Squeeze Breakout"):
+        gap_cap = round(entry_ref * (1.0 + gap_guard_pct / 100.0), 1)
+        ent_rk, ent_up, ent_rr = _rr_pair(entry_ref, tech_stop, cons_px)
+        cs_tldr = (
+            f"Chart and setup aligned — actionable near {_inr(entry_ref, 1)} with a {ent_rk} stop at {_inr(tech_stop, 1)} "
+            f"(Realistic Target {_inr(cons_px)} -> {ent_rr.split(' (')[0]} R:R)."
+        )
+        cs_verdict = f"{chair_verdict} ({vote_traj}) · Funnel: {R['verdict']['tag']}"
+        cs_play = f"{play_label} — ride institutional trend with a clear hard stop"
+        cs_entry = (
+            f"Buy near {_inr(entry_ref, 1)} ({(entry_ref / px - 1.0) * 100.0:+.1f}% vs today) on {vol_req}+ volume & strong close; "
+            f"do not chase above {_inr(gap_cap, 1)} ({(gap_cap / px - 1.0) * 100.0:+.1f}%)."
+        )
+        cs_stop = f"{_inr(tech_stop, 1)} ({ent_rk} below entry — structural floor with normal volatility room)"
+        cs_target = (
+            f"**Realistic Target** (earnings only): **{_inr(cons_px)}** ({ent_up}, {ent_rr.split(' (')[0]}) | "
+            f"**Base:** {_inr(base_px)}{rerating_tag} | **Stretch:** {_inr(stretch_px)} (trail winners)"
+        )
+        cheat_sheet_rows = [
+            {
+                "Scenario": play_label,
+                "Entry Price": f"{_inr(entry_ref, 1)} ({(entry_ref / px - 1.0) * 100.0:+.1f}%)",
+                "Stop Loss (% Risk)": f"{_inr(tech_stop, 1)} ({ent_rk})",
+                f"To Realistic ({_inr(cons_px)})": ent_up,
+                "Risk : Reward": ent_rr,
+                "What to Look For": f"Keep entry <= {_inr(gap_cap, 1)} chase ceiling; trail once profitable",
+            }
+        ]
+    elif "GARP" in play_label:
+        ent_rk, ent_up, ent_rr = _rr_pair(entry_ref, tech_stop, cons_px)
+        cs_tldr = (
+            f"Quality compounder trading near/below its Bear floor ({_inr(bear_blend)}) — accumulate slowly in tranches, "
+            f"never all at once."
+        )
+        cs_verdict = f"{chair_verdict} ({vote_traj}) · Funnel: {R['verdict']['tag']}"
+        cs_play = f"{play_label} — stagger buys into value support"
+        cs_entry = (
+            f"Starter 1%–2% near today's {_inr(px, 1)}, add at P10 {_inr(p10)} ({((p10 or px) / px - 1.0) * 100.0:+.1f}%) "
+            f"and Bear floor {_inr(bear_blend)} ({((bear_blend or px) / px - 1.0) * 100.0:+.1f}%); stop adding above {_inr(cons_px)}."
+        )
+        cs_stop = (
+            f"Structural floor {_inr(tech_stop, 1)} ({ent_rk} below {_inr(entry_ref, 1)}) + fundamental exit if Q profit turns negative or cash flow drops < 80% of profit"
+            + (f" · ⚠️ {overhead_anchor_note}" if overhead_anchor_note else "")
+        )
+        cs_target = (
+            f"**Realistic Target** (earnings only): **{_inr(cons_px)}** ({ent_up}, {ent_rr.split(' (')[0]}) | "
+            f"**Base:** {_inr(base_px)}{rerating_tag} | **Stretch:** {_inr(stretch_px)}"
+        )
+        cheat_sheet_rows = [
+            {
+                "Scenario": "GARP Staged Buy",
+                "Entry Price": f"{_inr(entry_ref, 1)} (Ladder to {_inr(bear_blend)})",
+                "Stop Loss (% Risk)": f"{_inr(tech_stop, 1)} ({ent_rk})",
+                f"To Realistic ({_inr(cons_px)})": ent_up,
+                "Risk : Reward": ent_rr,
+                "What to Look For": "Verify Q profit YoY > 0% and cash flow >= 80% of profit; max <= 10% weight",
+            }
+        ]
+    elif "Hold & Trail" in play_label:
+        ent_rk, ent_up, ent_rr = _rr_pair(px, tech_stop, cons_px)
+        cs_tldr = (
+            f"Strong winner already extended at {_inr(px, 1)} — hold existing shares with a trailing stop, don't chase fresh buys here."
+        )
+        cs_verdict = f"{chair_verdict} ({vote_traj}) · Funnel: {R['verdict']['tag']}"
+        cs_play = "Hold & Trail existing winner — wait for a calm pullback before adding"
+        cs_entry = (
+            f"No fresh chase today at {_inr(px, 1)}; add only on a calm pullback toward {_inr(ma20, 1)} ({((ma20 or px) / px - 1.0) * 100.0:+.1f}%) "
+            f"or {_inr(ma50, 1)} ({((ma50 or px) / px - 1.0) * 100.0:+.1f}%)."
+        )
+        cs_stop = f"Trailing floor {_inr(tech_stop, 1)} ({ent_rk} below today) or exit if V3-Lean rank drops past #54"
+        cs_target = (
+            f"**Realistic:** {_inr(cons_px)} | **Base:** {_inr(base_px)}{rerating_tag} | **Stretch:** {_inr(stretch_px)} (uncapped drift; trim only if > 25% of portfolio)"
+        )
+    else:
+        # Avoid / Rotate Out
+        pb_px = ma50_reclaim
+        pb_vs_cmp = (pb_px / px - 1.0) * 100.0
+        cs_tldr = (
+            f"Broken trend / weak setup at {_inr(px, 1)} — keep 0% here and rotate capital into stronger uptrending leaders."
+        )
+        cs_verdict = f"{chair_verdict} ({vote_traj}) · Funnel: {R['verdict']['tag']}"
+        cs_play = "Avoid / Rotate Out — preserve capital until trend & earnings repair"
+        cs_entry = (
+            f"0% today. Only revisit if price reclaims {_inr(pb_px, 1)} ({pb_vs_cmp:+.1f}%) & 200-day avg ({_inr(ma200, 1)}) "
+            f"on {vol_req}+ volume with positive profit growth."
+        )
+        cs_stop = (
+            f"If already holding, protect below {_inr(tech_stop, 1)} ({(tech_stop / px - 1.0) * 100.0:+.1f}% vs today)"
+            + (f" · ⚠️ {overhead_anchor_note}" if overhead_anchor_note else "")
+        )
+        cs_target = (
+            f"Downside floor to watch: {_inr(downside_floor)} ({floor_dd:+.1f}% vs today) | Upside Realistic {_inr(cons_px)} only after trend repair"
+        )
+
     cheat_sheet = {
-        "Verdict": f"{chair_verdict} ({vote_traj})" if council else R["verdict"]["tag"],
-        "Best Play": f"{play_label} ({strategy_fit})",
-        "Entry": entry_trigger,
-        "Hard Stop": f"{_inr(tech_stop, 1)} (-{risk_pct_eff:.1f}% vs {_inr(entry_ref, 1)} ref · {stop_basis})",
-        "Base / CF Target": f"CF {_inr(cons_px)} ({cons_up}, {cons_rr}) | Base {_inr(base_px)} ({base_up}, {base_rr}) | Stretch {_inr(stretch_px)}",
+        "Verdict": cs_verdict,
+        "Best Play": cs_play,
+        "Entry": cs_entry,
+        "Hard Stop": cs_stop,
+        "Base / CF Target": cs_target,
     }
 
     return {
@@ -971,7 +1176,11 @@ def gather_institutional_brief(
         "mcap_cr": mcap_cr,
         "caveats": caveats,
         "disagreements": disagreements,
+        "cheat_sheet_tldr": cs_tldr,
         "cheat_sheet": cheat_sheet,
+        "cheat_sheet_rows": cheat_sheet_rows,
+        "overhead_anchor_note": overhead_anchor_note,
+        "base_vs_cf_pct": base_vs_cf_pct,
         "sec1_business": {
             "industry": ind_name,
             "ind_rank": f"{ind_r.get('rank')}/{ind_r.get('of')}" if ind_r and ind_r.get("rank") else None,
@@ -1067,12 +1276,26 @@ def brief_to_markdown(brief: Dict[str, Any], R: Optional[Dict[str, Any]] = None)
         + (f" · **MCap:** ₹{brief['mcap_cr']:,.0f} Cr" if brief.get("mcap_cr") else ""),
         "",
         "## Executive Cheat Sheet",
+    ]
+    if brief.get("cheat_sheet_tldr"):
+        L += [f"> **In One Line:** {brief['cheat_sheet_tldr']}", ""]
+    L += [
         f"- **Verdict:** {cs['Verdict']}",
         f"- **Best Play:** {cs['Best Play']}",
         f"- **Entry:** {cs['Entry']}",
         f"- **Hard Stop:** {cs['Hard Stop']}",
         f"- **Base / CF Target:** {cs['Base / CF Target']}",
     ]
+    cs_rows = brief.get("cheat_sheet_rows") or []
+    if cs_rows:
+        cols = list(cs_rows[0].keys())
+        L += [
+            "",
+            "| " + " | ".join(cols) + " |",
+            "|" + "|".join("---" for _ in cols) + "|",
+        ]
+        for cr in cs_rows:
+            L.append("| " + " | ".join(str(cr.get(k, "—")) for k in cols) + " |")
 
     if brief["caveats"]:
         L += ["", "### Data Gaps, Caveats & Surveillance Flags"]
@@ -1279,15 +1502,40 @@ def render_brief_pdf(brief: Dict[str, Any], R: Optional[Dict[str, Any]] = None) 
     pdf.set_fill_color(240, 246, 252)
     pdf.set_draw_color(180, 200, 224)
     pdf.set_font("Helvetica", "B", 9.2)
-    pdf.cell(W, 6.0, _pdf_safe("  5-LINE EXECUTIVE CHEAT SHEET"),
+    pdf.cell(W, 6.0, _pdf_safe("  5-LINE EXECUTIVE CHEAT SHEET (PLAIN-ENGLISH PLAN)"),
              new_x=XPos.LMARGIN, new_y=YPos.NEXT, fill=True, border="LTR")
-    pdf.set_font("Helvetica", "", 8.4)
+    if brief.get("cheat_sheet_tldr"):
+        pdf.set_x(pdf.l_margin)
+        pdf.set_font("Helvetica", "B", 8.4)
+        pdf.multi_cell(W, 4.5, _pdf_safe(f"  TL;DR: {brief['cheat_sheet_tldr']}"),
+                       fill=True, border="LR", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+    pdf.set_font("Helvetica", "", 8.3)
     for k in ("Verdict", "Best Play", "Entry", "Hard Stop", "Base / CF Target"):
         pdf.set_x(pdf.l_margin)
         clean_cs = re.sub(r"\*\*", "", str(cs[k]))
-        pdf.multi_cell(W, 4.5, _pdf_safe(f"  {k}: {clean_cs}"),
+        pdf.multi_cell(W, 4.4, _pdf_safe(f"  {k}: {clean_cs}"),
                        fill=True, border="LR", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
     pdf.cell(W, 1, "", new_x=XPos.LMARGIN, new_y=YPos.NEXT, border="T")
+
+    cs_rows = brief.get("cheat_sheet_rows") or []
+    if cs_rows:
+        pdf.ln(1.5)
+        pdf.set_font("Helvetica", "", 7.5)
+        cols = list(cs_rows[0].keys())
+        with pdf.table(
+            col_widths=(30, 28, 28, 22, 26, 56),
+            borders_layout="ALL",
+            cell_fill_color=245,
+            cell_fill_mode="ROWS",
+            line_height=4.0,
+        ) as tbl_cs:
+            hr_cs = tbl_cs.row()
+            for hc in cols:
+                hr_cs.cell(_pdf_safe(hc))
+            for cr in cs_rows:
+                rr_cs = tbl_cs.row()
+                for hc in cols:
+                    rr_cs.cell(_pdf_safe(cr.get(hc, "-")))
 
     if brief["caveats"] or brief["disagreements"]:
         _hdr("DATA GAPS, CAVEATS & ENGINE DISAGREEMENTS")
