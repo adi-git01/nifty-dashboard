@@ -90,14 +90,21 @@ def setup_labels(P: pd.DataFrame) -> list[str]:
 
 
 def _ind_labels(P: pd.DataFrame) -> list[str]:
+    from utils import cycle_pulse as cp
     out: list[str] = []
     for r in P.itertuples():
         grp = str(getattr(r, "ind_group", "") or "").strip().title()
         sc = getattr(r, "ind_score", None)
-        if grp and pd.notna(sc):
-            out.append(f"{grp} {float(sc):.0f}")
-        else:
-            out.append(grp or "—")
+        ind_name = str(getattr(r, "industry", "") or "")
+        tier = cp.get_tier(ind_name) if ind_name else ""
+        t_short = {"T1_CYCLE_TIMER": "T1", "T2_CRASH_SHIELD": "T2", "T3_SECULAR_HOLD": "T3", "T4_THIN": "T4"}.get(tier, "")
+        base = f"{grp} {float(sc):.0f}" if (grp and pd.notna(sc)) else (grp or "—")
+        if t_short:
+            base = f"{base} · {t_short}"
+        if pd.notna(sc) and float(sc) <= 20.0 and tier in ("T1_CYCLE_TIMER", "T2_CRASH_SHIELD"):
+            base = f"🛡️ {base}"
+        out.append(base)
+    return out
     return out
 
 

@@ -488,6 +488,13 @@ def main(argv=None) -> int:
                 return 1
             if not df.attrs.get("no_new_session"):
                 generate_sub_industry_rotation(df, db)
+                try:
+                    from utils import cycle_pulse, industry_board as ib
+                    _b = ib.board(df, ib.month_ago_snapshot(current_df=df))
+                    cycle_pulse.persist_eod_pulse_and_paper_log(df, _b)
+                    print("[ENGINE] V3.0 Cycle Pulse & prospective paper log updated.", flush=True)
+                except Exception as _ce:
+                    print(f"[ENGINE] Cycle Pulse update skipped: {_ce}", flush=True)
         else:
             # Just load existing parquet cache for fast ops if daily scan already ran
             parquet_path = get_parquet_cache_path()

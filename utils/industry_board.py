@@ -127,7 +127,16 @@ def board(df: pd.DataFrame, prev: Optional[pd.DataFrame] = None) -> pd.DataFrame
     now["group"] = np.select([strong & (ch > -10), strong, improving], ["LEADING", "WEAKENING", "IMPROVING"], "LAGGING")
     now["small"] = now["members"] < SMALL_GROUP
     now = now.drop(columns=[c for c in now.columns if c.startswith("_raw_")])
-    return now.sort_values(["score", "rs_3m"], ascending=False).reset_index(drop=True)
+    out = now.sort_values(["score", "rs_3m"], ascending=False).reset_index(drop=True)
+    try:
+        from utils import cycle_pulse
+        pulse, _ = cycle_pulse.load_pulse_cached(df)
+        if pulse is not None and not pulse.empty:
+            keep = [c for c in ["industry", "v3_tier", "v3_tier_label", "v3_state", "v3_rank", "v3_ew4_score", "v3_crash_shield", "throttle_pct", "mkt_regime"] if c in pulse.columns]
+            out = out.merge(pulse[keep].drop_duplicates("industry"), on="industry", how="left")
+    except Exception:
+        pass
+    return out
 
 
 def month_ago_snapshot(sessions: int = 21, current_df: Optional[pd.DataFrame] = None) -> Optional[pd.DataFrame]:
