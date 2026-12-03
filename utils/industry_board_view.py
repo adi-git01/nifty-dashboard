@@ -53,7 +53,10 @@ def render(df: pd.DataFrame):
         st.info("No industry data in the loaded snapshot.")
         return
 
-    _, meta = cp.load_pulse_cached(df)
+    pulse_df, meta = cp.load_pulse_cached(df)
+    if "v3_state" not in B.columns and pulse_df is not None and not pulse_df.empty:
+        keep = [c for c in ["industry", "v3_tier", "v3_tier_label", "v3_state", "v3_rank", "v3_ew4_score", "v3_crash_shield", "throttle_pct", "mkt_regime"] if c in pulse_df.columns]
+        B = B.merge(pulse_df[keep].drop_duplicates("industry"), on="industry", how="left")
     th_pct = float(meta.get("throttle_pct", 68.0))
     regime = str(meta.get("regime", "NORMAL"))
     cfg_h = str(meta.get("config_hash", cp.CONFIG_HASH))
