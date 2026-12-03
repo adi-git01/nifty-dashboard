@@ -179,7 +179,12 @@ def compute_cycle_pulse(df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, objec
         + grp["signed_dacc"].rank(pct=True).fillna(0.5) * 0.25
         + grp["b50"].rank(pct=True).fillna(0.5) * 0.25
     ) * 100.0
-    grp["v3_rank"] = grp["v3_ew4_score"].rank(ascending=False, method="min").astype(int)
+    # Rank strictly eligible buckets (n_liq >= 4 AND not HARD_EXIT), tie-broken cleanly by EW4 -> rs_63 -> b50
+    elig_mask = (grp["n_liq"] >= 4) & (grp["v3_state"] != "HARD_EXIT")
+    grp["v3_rank"] = pd.Series(pd.NA, index=grp.index, dtype="Int64")
+    if elig_mask.any():
+        elig_sorted = grp[elig_mask].sort_values(["v3_ew4_score", "rs_63", "b50"], ascending=[False, False, False])
+        grp.loc[elig_sorted.index, "v3_rank"] = np.arange(1, len(elig_sorted) + 1, dtype=int)
     grp["v3_tier"] = grp["industry"].map(get_tier)
     grp["v3_tier_label"] = grp["v3_tier"].map(TIER_BADGE)
     grp["v3_crash_shield"] = grp["v3_tier"].isin(["T1_CYCLE_TIMER", "T2_CRASH_SHIELD"]) & (grp["v3_state"] == "HARD_EXIT")
