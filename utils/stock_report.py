@@ -165,10 +165,18 @@ def markdown(R: Dict[str, Any], brief: Optional[Dict[str, Any]] = None) -> str:
         L += ["", "## Market", f"Nifty regime **{g['regime']}**" + (f", breadth {g['breadth_regime']}" if g.get("breadth_regime") else "")
               + (f": {g['guidance'].lower()}" if g.get("guidance") else "") + "."]
     if ind:
+        v3_line = ""
+        if ind.get("v3_state"):
+            shield_tag = " · 🛡️ **T1/T2 CRASH-SHIELD HARD_EXIT WARNING**" if ind.get("v3_crash_shield") else ""
+            v3_line = (
+                f" **V3.0 Cycle Pulse:** `{ind.get('v3_tier_label', '—')}` · State `{ind.get('v3_state')}` "
+                f"(V3 Rank #{_f(ind.get('v3_rank'), '{:.0f}')}, EW4 {_f(ind.get('v3_ew4_score'), '{:.0f}')}/100, "
+                f"Market Throttle {_f(ind.get('throttle_pct'), '{:.0f}')}%){shield_tag}."
+            )
         L += ["", "## Industry", f"**{ind['industry']}** ranks {ind['rank']} of {ind['of']} (score {_f(ind['score'], '{:.0f}')}, "
               f"{_f(ind['change'], '{:+.0f}')} in a month): {ind['group'].title()}, {ind['status'].title()}. "
               f"{_f(ind['above_50'], '{:.0f}')}% of its {ind['members']} stocks are above the 50-day, {_f(ind['above_200'], '{:.0f}')}% above the 200-day; "
-              f"median 3-month return vs Nifty {_f(ind['rs_3m'], '{:+.1f}')} pp. Strongest: {ind['leaders'] or '—'}."]
+              f"median 3-month return vs Nifty {_f(ind['rs_3m'], '{:+.1f}')} pp. Strongest: {ind['leaders'] or '—'}." + v3_line]
     L += ["", "## Trend and chart",
           "Returns: " + ", ".join(f"{k} {_f(x, '{:+.1f}')}%" for k, x in t["ret"].items()) + ".",
           f"RS vs Nifty {_f(t['comp_rs'], '{:+.1f}')} (3-month {_f(t['rs_3m'], '{:+.1f}')}); {_f(t['dist_52w'], '{:.0f}')}% from the 52-week high; "
