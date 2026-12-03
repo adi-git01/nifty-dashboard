@@ -1,0 +1,236 @@
+{
+  "temporal_lock": "2016-01-01 to 2023-12-31 (96 months; 2024-2026 UNTOUCHED)",
+  "clustering_method": "Ward agglomerative on 0.50*ex-COVID return corr distance + 0.50*macro-beta Euclidean distance + BFSI credit carve-out",
+  "silhouette_non_bfsi": 0.1151,
+  "ari_vs_nse_macro_sector": 0.1979,
+  "nmi_vs_nse_macro_sector": 0.4771,
+  "archetypes": [
+    {
+      "archetype_id": "A1_BFSI_Credit",
+      "archetype_name": "BFSI: Credit, Banks, Insurance & Capital Markets",
+      "n_sub_industries": 5,
+      "sub_industries": [
+        "Banks",
+        "Capital Markets",
+        "Finance",
+        "Financial Technology (Fintech)",
+        "Insurance"
+      ],
+      "min_liq_96m": 51,
+      "p10_liq_96m": 71.5,
+      "med_liq_96m": 86.0,
+      "max_liq_96m": 138,
+      "centroid_betas": {
+        "beta_nifty500": 1.135,
+        "beta_iip": -0.007,
+        "beta_rate_chg": -0.03,
+        "beta_term_spread": -0.008,
+        "beta_brent": 0.086,
+        "beta_metals": 0.086,
+        "beta_inr_usd": -1.783,
+        "ann_vol": 0.299
+      }
+    },
+    {
+      "archetype_id": "A2_Commodities_Deep_Cyclicals",
+      "archetype_name": "Deep Cyclicals, Metals & Upstream Energy",
+      "n_sub_industries": 7,
+      "sub_industries": [
+        "Consumable Fuels",
+        "Diversified Metals",
+        "Ferrous Metals",
+        "Non - Ferrous Metals",
+        "Oil",
+        "Paper, Forest & Jute Products",
+        "Telecom - Equipment & Accessories"
+      ],
+      "min_liq_96m": 18,
+      "p10_liq_96m": 25.0,
+      "med_liq_96m": 43.5,
+      "max_liq_96m": 76,
+      "centroid_betas": {
+        "beta_nifty500": 1.566,
+        "beta_iip": -0.048,
+        "beta_rate_chg": -0.014,
+        "beta_term_spread": -0.006,
+        "beta_brent": 0.3,
+        "beta_metals": 0.062,
+        "beta_inr_usd": -1.86,
+        "ann_vol": 0.351
+      }
+    },
+    {
+      "archetype_id": "A4_Export_Tech_Healthcare",
+      "archetype_name": "Export Tech, Pharma & Specialty Chemicals",
+      "n_sub_industries": 15,
+      "sub_industries": [
+        "Agricultural Food & other Products",
+        "Chemicals & Petrochemicals",
+        "Commercial Services & Supplies",
+        "Entertainment",
+        "Fertilizers & Agrochemicals",
+        "Food Products",
+        "Gas",
+        "Healthcare Equipment & Supplies",
+        "Healthcare Services",
+        "IT - Services",
+        "IT - Software",
+        "Metals & Minerals Trading",
+        "Minerals & Mining",
+        "Personal Products",
+        "Pharmaceuticals & Biotechnology"
+      ],
+      "min_liq_96m": 97,
+      "p10_liq_96m": 119.5,
+      "med_liq_96m": 167.5,
+      "max_liq_96m": 367,
+      "centroid_betas": {
+        "beta_nifty500": 1.061,
+        "beta_iip": 0.04,
+        "beta_rate_chg": -0.033,
+        "beta_term_spread": -0.005,
+        "beta_brent": 0.128,
+        "beta_metals": 0.074,
+        "beta_inr_usd": -1.28,
+        "ann_vol": 0.289
+      }
+    },
+    {
+      "archetype_id": "A3_Capex_Infra_Discretionary",
+      "archetype_name": "Domestic Capex, Infra & Discretionary Cyclicals",
+      "n_sub_industries": 22,
+      "sub_industries": [
+        "Aerospace & Defense",
+        "Agricultural, Commercial & Construction Vehicles",
+        "Auto Components",
+        "Automobiles",
+        "Cement & Cement Products",
+        "Construction",
+        "Consumer Durables",
+        "Diversified",
+        "Electrical Equipment",
+        "Industrial Manufacturing",
+        "Industrial Products",
+        "Leisure Services",
+        "Media",
+        "Other Construction Materials",
+        "Other Consumer Services",
+        "Petroleum Products",
+        "Power",
+        "Realty",
+        "Retailing",
+        "Textiles & Apparels",
+        "Transport Infrastructure",
+        "Transport Services"
+      ],
+      "min_liq_96m": 132,
+      "p10_liq_96m": 157.5,
+      "med_liq_96m": 233.0,
+      "max_liq_96m": 545,
+      "centroid_betas": {
+        "beta_nifty500": 1.342,
+        "beta_iip": -0.058,
+        "beta_rate_chg": -0.011,
+        "beta_term_spread": -0.002,
+        "beta_brent": 0.123,
+        "beta_metals": -0.035,
+        "beta_inr_usd": -2.239,
+        "ann_vol": 0.285
+      }
+    },
+    {
+      "archetype_id": "A5_Domestic_Staples_Telecom",
+      "archetype_name": "Domestic Staples, Tobacco & Telecom Defensives",
+      "n_sub_industries": 8,
+      "sub_industries": [
+        "Beverages",
+        "Cigarettes & Tobacco Products",
+        "Diversified FMCG",
+        "Household Products",
+        "IT - Hardware",
+        "Other Utilities",
+        "Printing & Publication",
+        "Telecom - Services"
+      ],
+      "min_liq_96m": 10,
+      "p10_liq_96m": 12.5,
+      "med_liq_96m": 18.0,
+      "max_liq_96m": 34,
+      "centroid_betas": {
+        "beta_nifty500": 1.065,
+        "beta_iip": -0.257,
+        "beta_rate_chg": 0.009,
+        "beta_term_spread": 0.002,
+        "beta_brent": 0.129,
+        "beta_metals": -0.262,
+        "beta_inr_usd": -0.799,
+        "ann_vol": 0.382
+      }
+    },
+    {
+      "archetype_id": "A0_Unclassified",
+      "archetype_name": "Unclassified Historical Control Bucket",
+      "n_sub_industries": 1,
+      "sub_industries": [
+        "Unclassified (Historical)"
+      ],
+      "min_liq_96m": 1,
+      "p10_liq_96m": 5.0,
+      "med_liq_96m": 15.5,
+      "max_liq_96m": 57,
+      "centroid_betas": {
+        "beta_nifty500": 1.593,
+        "beta_iip": 0.055,
+        "beta_rate_chg": 0.026,
+        "beta_term_spread": 0.006,
+        "beta_brent": 0.26,
+        "beta_metals": -0.011,
+        "beta_inr_usd": -1.998,
+        "ann_vol": 0.377
+      }
+    }
+  ],
+  "cycles_observed_2016_2023": {
+    "rate_cycle": {
+      "total_months": 96,
+      "raw_switches": 8,
+      "persistent_episodes_ge2m": 6,
+      "months_by_state": {
+        "EASING_STEEPENING": 71,
+        "TIGHTENING_FLAT": 20,
+        "NEUTRAL_RATES": 5
+      }
+    },
+    "commodity_cycle": {
+      "total_months": 96,
+      "raw_switches": 18,
+      "persistent_episodes_ge2m": 17,
+      "months_by_state": {
+        "COMMODITY_RANGE": 42,
+        "COMMODITY_UPCYCLE": 40,
+        "COMMODITY_DOWNCYCLE": 14
+      }
+    },
+    "fx_cycle": {
+      "total_months": 96,
+      "raw_switches": 27,
+      "persistent_episodes_ge2m": 16,
+      "months_by_state": {
+        "INR_STABLE": 50,
+        "INR_DEPRECIATION": 28,
+        "INR_APPRECIATION": 18
+      }
+    },
+    "macro_risk_cycle": {
+      "total_months": 96,
+      "raw_switches": 41,
+      "persistent_episodes_ge2m": 20,
+      "months_by_state": {
+        "RISK_ON_CALM": 43,
+        "RISK_OFF_STRESS": 34,
+        "NORMAL_EXPANSION": 19
+      }
+    }
+  },
+  "archetype_hash": "20fec8beadc83cf1"
+}

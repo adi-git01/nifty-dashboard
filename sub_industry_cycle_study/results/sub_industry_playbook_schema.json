@@ -1,0 +1,2177 @@
+{
+  "as_of_date": "2026-12-02",
+  "total_buckets": 63,
+  "family_templates": {
+    "Credit & Financial Cycles": {
+      "sub_industries": [
+        "Banks_Core",
+        "MFI_Microfinance",
+        "Finance",
+        "Capital Markets",
+        "Insurance",
+        "Financial Technology (Fintech)"
+      ],
+      "leading_kpis": [
+        "RBI Credit/Deposit Ratio & Net Interest Margin",
+        "PAR-30/GNPA & Credit Cost Inflection",
+        "MFs/Demat/ADTO Capital-Market Turnover & IRDAI Combined Ratio"
+      ],
+      "primary_sources": "RBI Fortnightly/FSR, MFIN Micrometer, NSE/AMFI/CDSL Monthly Flows",
+      "cycle_rule": "Dual Credit-Cycle + breadth_200 >= 50% (never catch PAR-30 knives below 200DMA)"
+    },
+    "Commodity & Raw-Material Cyclicals": {
+      "sub_industries": [
+        "Ferrous Metals",
+        "Non_Ferrous_Expanded",
+        "Non - Ferrous Metals",
+        "Diversified Metals",
+        "Minerals & Mining",
+        "Metals & Minerals Trading",
+        "Consumable Fuels",
+        "Oil",
+        "Gas",
+        "Petroleum Products"
+      ],
+      "leading_kpis": [
+        "Spot Product vs Input Spread (HRC-HCC, Alumina/LME Al, GRM/Crack, Brent)",
+        "Exchange/Dealer Inventories (LME+SHFE Weeks, Mill Stock)",
+        "DGTR Anti-Dumping / Safeguard Duties & China Capacity Utilization"
+      ],
+      "primary_sources": "LME/SHFE, BigMint/SteelMint, DGTR/Customs, PPAC/Brent",
+      "cycle_rule": "Classic boom-bust Stage-2 entry -> Stage-4 exit to T-Bills (cut 60-70% B&H drawdowns)"
+    },
+    "Chemicals, Agri & Materials Processing": {
+      "sub_industries": [
+        "Chemicals & Petrochemicals",
+        "Fertilizers & Agrochemicals",
+        "Paper, Forest & Jute Products",
+        "Cement & Cement Products",
+        "Other Construction Materials",
+        "Textiles & Apparels"
+      ],
+      "leading_kpis": [
+        "China Export Price/Dumping Index & Landed Parity",
+        "Channel Destocking Days & Plant Utilization %",
+        "Input-Output Spread (Cotton-Yarn, Pulp, Clinker-Fuel/PetCoke, Subsidy)"
+      ],
+      "primary_sources": "DGTR Trade Remedies, China Customs / ICIS / PPAC, Department of Fertilizers",
+      "cycle_rule": "Sub-segment differentiated: trade-remedy/moat leaders only; avoid broad index chases in oversupply"
+    },
+    "Capex, Infrastructure, Defense & Industrials": {
+      "sub_industries": [
+        "Defense_Expanded",
+        "Aerospace & Defense",
+        "Electrical Equipment",
+        "Industrial Manufacturing",
+        "Industrial Products",
+        "Construction",
+        "Power",
+        "Engineering Services",
+        "Other Utilities",
+        "Commercial Services & Supplies"
+      ],
+      "leading_kpis": [
+        "Union/State Capex & MoD AoN / T&D CEA Tender Pipeline",
+        "Book-to-Bill (OB/TTM Rev) & Working Capital / DSO Days",
+        "T&D Transformer/Power Peak Deficit & Capacity Utilization"
+      ],
+      "primary_sources": "MoD/DAC, CEA/POSOCO, Controller General of Accounts Capex, BSE/NSE Order Wins",
+      "cycle_rule": "Long-duration Stage-2 trend follow, trimmed strictly at valuation blow-offs (>=60-70x) + breadth_50 <50%"
+    },
+    "Autos, Mobility & Transport": {
+      "sub_industries": [
+        "Automobiles",
+        "Auto Components",
+        "Agricultural, Commercial & Construction Vehicles",
+        "Transport Services",
+        "Transport Infrastructure"
+      ],
+      "leading_kpis": [
+        "FADA Retail Registrations & Dealer Inventory Days",
+        "EV/CV Freight Rates, Toll/Port/Cargo Container TEU Volumes",
+        "Steel/Al/Rubber RM Basket Lag (1-2Q)"
+      ],
+      "primary_sources": "FADA/Vahan, SIAM, Baltic/WCI Freight Index, IPA Port Traffic, NHAI Toll",
+      "cycle_rule": "Enter post dealer-destocking + Stage-2 breadth thrust; exit when retail < wholesale inventory spikes"
+    },
+    "Pharma, Healthcare & Tech Exports": {
+      "sub_industries": [
+        "Pharmaceuticals & Biotechnology",
+        "Healthcare Services",
+        "Healthcare Equipment & Supplies",
+        "IT - Services",
+        "IT - Software",
+        "IT - Hardware"
+      ],
+      "leading_kpis": [
+        "USFDA OAI/VAI & Biosecure CDMO CWIP-Turn",
+        "Hospital ARPOB & Occupancy % (Healthcare Services)",
+        "US BFSI/Discretionary ACV Book-to-Bill, GenAI Deal TCV & Attrition (IT)"
+      ],
+      "primary_sources": "USFDA Inspection Dashboard, ASHP Shortages, ISG/Gartner/Company TCV, Pharmarack",
+      "cycle_rule": "Sub-engine rotation (DO NOT whipsaw secular chronic/hospital compounders; trend-time US generics & IT discretionary)"
+    },
+    "Real Estate & Consumer Discretionary": {
+      "sub_industries": [
+        "Realty",
+        "Consumer Durables",
+        "Retailing",
+        "Leisure Services",
+        "Entertainment",
+        "Media",
+        "Printing & Publication",
+        "Other Consumer Services"
+      ],
+      "leading_kpis": [
+        "Unsold Housing Months of Inventory & Pre-Sales / Launches (Realty)",
+        "Cooling-Degree Days / Channel Inventory / SSSG (Durables & Retail)",
+        "Hotel RevPAR / Occupancy & Multiplex ATP/Footfalls"
+      ],
+      "primary_sources": "Liases Foras/PropEquity, IMD Weather/RERA Filings, Quarterly SSSG & RevPAR",
+      "cycle_rule": "Pre-sales/inventory absorption leads P&L by 4-8Q in Realty; Stage-2 breadth works cleanly on discretionary swings"
+    },
+    "Dairy, Staples, Telecom & Diversified": {
+      "sub_industries": [
+        "Dairy_Products",
+        "Food Products",
+        "Agricultural Food & other Products",
+        "Beverages",
+        "Diversified FMCG",
+        "Personal Products",
+        "Household Products",
+        "Cigarettes & Tobacco Products",
+        "Telecom - Services",
+        "Telecom - Equipment & Accessories",
+        "Diversified"
+      ],
+      "leading_kpis": [
+        "Agri/Dairy Input Basket (SMP, Raw Milk, Palm Oil, Sugar, Barley, Copra)",
+        "Nielsen Rural vs Urban Volume Growth & Gross Margin Spread",
+        "Telecom ARPU Trajectory, 5G Capex-to-Sales Peak & FCF Inflection"
+      ],
+      "primary_sources": "NCDFI/GDT, Solvent Extractors/Agri Mandis, TRAI Subscription/AGR Reports, Nielsen/Kantar",
+      "cycle_rule": "Dairy & Agri-Food behave as raw-material spread cyclicals (high timing alpha); Telecom/FMCG track ARPU/volume compounder trends"
+    }
+  },
+  "target_8_playbooks": {
+    "Banks_Core": {
+      "kpis": [
+        "SCB Credit vs Deposit Growth & System CD Ratio (RBI Fortnightly)",
+        "System GNPA & Credit Cost (RBI FSR)",
+        "Repo/CRR Stance & System NIM (RBI MPC)"
+      ],
+      "entry_trigger": "SCB Credit >=15% YoY & Deposits >=14% (or GNPA inflecting down w/ CD <78%) + breadth_200 >=60%, breadth_50 >=65%, dist_dma200 >3%, rs_126d >0%",
+      "exit_trigger": "SCB GNPA <2.0% & Credit Cost <0.45% floor with CD >82% and NIM rolling over <=3.1% + breadth_50 <45% or dist_dma200 <0%",
+      "live_action": "ENTER / SELECTIVE RIDE (NIM & Asset-Quality Turnarounds + Deposit Compounders)",
+      "top_names": [
+        "PNB",
+        "SOUTHBANK",
+        "ESAFSFB",
+        "MAHABANK",
+        "UNIONBANK",
+        "KOTAKBANK",
+        "ICICIBANK"
+      ],
+      "avoid_names": [
+        "YESBANK",
+        "AUBANK",
+        "INDUSINDBK"
+      ],
+      "key_falsifier": "CD ratio >84% forcing renewed deposit war OR system credit cost >0.65% OR breadth_50 <50%"
+    },
+    "MFI_Microfinance": {
+      "kpis": [
+        "Industry PAR 31-90 / PAR 31-180 & X-Bucket CE (MFIN Micrometer)",
+        "GLP QoQ/YoY Growth & Guardrails 2.0 Compliance (MFIN)",
+        "Bank Funding Lines & NIM/Yield Spread (RBI/Results)"
+      ],
+      "entry_trigger": "PAR 31-90 <=1.0% & sequential GLP QoQ >0% & Guardrails >90% + breadth_200 >=40-50%, dist_dma200 >0%, rs_63d >0%",
+      "exit_trigger": "GLP >25-30% YoY overheating or defensive yield cuts >=50 bps + breadth_200 <40% & dist_dma200 <0% & rs_63d <-5%",
+      "live_action": "AVOID / WAIT ON WATCHLIST (Fundamentals inflected, tape in -20.1% 3M bleed; do NOT catch knife early)",
+      "top_names": [
+        "SATIN",
+        "UJJIVANSFB",
+        "ARMANFIN",
+        "CREDITACC"
+      ],
+      "avoid_names": [
+        "SPANDANA",
+        "FUSION",
+        "EQUITASBNK"
+      ],
+      "key_falsifier": "Trigger to upgrade: breadth_200 crosses >=40% with UJJIVANSFB, ARMANFIN & CREDITACC reclaiming 200-DMA & H2 NIM stabilizing"
+    },
+    "Dairy_Products": {
+      "kpis": [
+        "Domestic SMP Rs/kg & Global GDT SMP USD/MT (NCDFI/CLAL)",
+        "Flush vs Lean Raw Milk Procurement & Feed Cost (State Co-ops)",
+        "VAP Mix % & Consolidated EBITDA Margin"
+      ],
+      "entry_trigger": "Domestic SMP >Rs 245-260/kg + retail price pass-through catching peaking flush procurement + breadth_200 >=60-80% & rs_126d >0%",
+      "exit_trigger": "SMP glut <=Rs 220-230/kg OR lean procurement shock compressing EBITDA >200 bps YoY + breadth_200 <50% & rs_63d <-5%",
+      "live_action": "OVERWEIGHT / ACCUMULATE PULLBACKS (H2 FY27 margin recovery + GDT >$4,160/MT export parity)",
+      "top_names": [
+        "PARAGMILK",
+        "VADILALIND",
+        "HATSUN"
+      ],
+      "avoid_names": [
+        "DODLA (watch until 200DMA reclaim)",
+        "HERITGFOOD (wait margin >6.5%)"
+      ],
+      "key_falsifier": "Dec 2026-Feb 2027 flush fails to cool TN/MH/AP milk prices OR breadth_200 breaks <50%"
+    },
+    "Ferrous Metals": {
+      "kpis": [
+        "Raw-Material Spread (HRC - 0.85*HCC - 1.6*IronOre)",
+        "Mill EBITDA/tonne vs Trough/Normalized",
+        "China FOB HRC & BF Utilization + DGTR Safeguard Duty"
+      ],
+      "entry_trigger": "HRC-RM spread expanding WoW (HCC <$200/t or demand-led HRC restocking) + breadth_200 >50%, dist_dma200 >0%, 2+ of top-4 primaries >200DMA",
+      "exit_trigger": "HCC >$220-250/t squeezing flat HRC OR China HRC <$500/t dumping OR GoI export duty + dist_dma200 <0% & breadth_200 <40%",
+      "live_action": "AVOID BROAD PRIMARIES / HOLD DECOUPLED BACKLOG LONGS ONLY",
+      "top_names": [
+        "WELCORP",
+        "SHYAMMETL",
+        "JSWSTEEL (watchlist)"
+      ],
+      "avoid_names": [
+        "TATASTEEL",
+        "SAIL",
+        "GPIL",
+        "APLAPOLLO"
+      ],
+      "key_falsifier": "Bullish flip needs HCC <$200/t or China HRC >$515/t + breadth_200 >50%; bearish worsening if 11.5% safeguard diluted"
+    },
+    "Non_Ferrous_Expanded": {
+      "kpis": [
+        "LME Al/Zn/Cu vs 90th-pct Cost Curve & Ex-China Stocks",
+        "Alumina-to-Aluminium Ratio & Copper/Zinc Spot TCs",
+        "DXY & Fed/China Industrial Stimulus Impulse"
+      ],
+      "entry_trigger": "LME Al >$2,650/t (90th pct floor) with <2.5wk stocks + DXY <101 + breadth_200 >=50% off washout <=25% & rs_63d >0%",
+      "exit_trigger": "Wave-5 Stage2 ends with breadth_200 <40%, rs_63d <-5%, 4+ of top-6 majors <200DMA OR LME stocks rebuilding >3.5wk on DXY >103",
+      "live_action": "REDUCE / TRIM / UNDERWEIGHT (Wave 5 terminated 2026-11-25; all 6 liquid majors below 200DMA)",
+      "top_names": [
+        "HINDZINC",
+        "HINDALCO",
+        "GRAVITA (defensive/relative holds only)"
+      ],
+      "avoid_names": [
+        "HINDCOPPER",
+        "NATIONALUM",
+        "VEDL"
+      ],
+      "key_falsifier": "Upgrade if HINDZINC/HINDALCO/GRAVITA lift breadth_200 >=50% & DXY falls <101"
+    },
+    "Chemicals & Petrochemicals": {
+      "kpis": [
+        "China Chemical Export Price Pressure & Soda Ash/Naphtha Spreads",
+        "DGTR Anti-Dumping / Safeguard Duty Calendar (R-134a, HFC, Soda Ash, Phenol)",
+        "Global Agrochem Inventory Days & Plant Utilization"
+      ],
+      "entry_trigger": "breadth_200 >45-50% off <20% trough ONLY inside ADD-protected Fluorochem / CDMO / Battery Tech with RS_6m >+15% & dist_dma200 >+10%",
+      "exit_trigger": "Bulk commodities w/o ADD (AVOID) OR leader close <200DMA / margin -300 bps YoY / sector breadth_200 <40%",
+      "live_action": "SELECTIVE BUY MOAT LEADERS ONLY \u2014 AVOID COMMODITY BETA",
+      "top_names": [
+        "NAVINFLUOR",
+        "ACUTAAS",
+        "AETHER",
+        "NEOGEN",
+        "FLUOROCHEM",
+        "GRWRHITECH"
+      ],
+      "avoid_names": [
+        "TATACHEM",
+        "DEEPAKNTR",
+        "AARTIIND",
+        "SRF",
+        "HSCL"
+      ],
+      "key_falsifier": "Crude >$92/bbl squeeze, China export price leg-down into CDMOs, OR breadth_200 <40%"
+    },
+    "Pharmaceuticals & Biotechnology": {
+      "kpis": [
+        "US Generic Price Erosion % & ASHP Active Drug Shortages",
+        "BIOSECURE/GLP-1 CDMO RFPs & CWIP-to-Asset-Turn Inflection",
+        "China KSM Price Deflation + USFDA OAI/VAI Resolution + Pharmarack Chronic MAT"
+      ],
+      "entry_trigger": "CDMO asset turn rising >=1.0x + Biosecure/peptide commercial ramp (DO NOT exit chronic compounders on sector breadth dips)",
+      "exit_trigger": "9-12m prior to single-molecule LOE cliffs (e.g., gRevlimid Jan 2026) OR USFDA OAI/Import Alert escalation OR CDMO RFP stall + stock <200DMA",
+      "live_action": "OVERWEIGHT / ROTATE INTO CDMO, PEPTIDES & CHRONIC LEADERS",
+      "top_names": [
+        "LAURUSLABS",
+        "DIVISLAB",
+        "SAILIFE",
+        "GLAND",
+        "PPLPHARMA",
+        "NEULANDLAB",
+        "TORNTPHARM"
+      ],
+      "avoid_names": [
+        "BIOCON",
+        "LUPIN",
+        "ALKEM",
+        "CIPLA (post-gRevlimid US drag)"
+      ],
+      "key_falsifier": "US Section 232 tariff escalation without grace exemption, FDA OAI wave, OR China KSM/solvent spike"
+    },
+    "Defense_Expanded": {
+      "kpis": [
+        "MoD Capital Outlay YoY Growth & Domestic Procurement Earmark",
+        "DAC AoN Cumulative Pipeline & Export Growth",
+        "Order Book / TTM Revenue & GE F404 Physical Engine Delivery Cadence"
+      ],
+      "entry_trigger": "Prior 180d min_b200 <=25%, breadth_200 reclaims >50%, breadth_50 >60%, MoD capex growth >=12% YoY, RS_126d >0%",
+      "exit_trigger": "Index P/E >=70x OR capex YoY drops <8% / OEM delivery slippages OR breadth_50 <50% & breadth_200 <60% divergence",
+      "live_action": "OVERWEIGHT / ACCUMULATE LIQUID ELECTRONICS & ENGINE-RAMP COMPOUNDERS",
+      "top_names": [
+        "HAL",
+        "DATAPATTNS",
+        "SOLARINDS",
+        "BEL",
+        "UNIMECH (pullbacks)",
+        "CYIENTDLM (pullbacks)"
+      ],
+      "avoid_names": [
+        "COCHINSHIP",
+        "MAZDOCK",
+        "GRSE",
+        "BDL (below 200DMA)"
+      ],
+      "key_falsifier": "GE F404 batch/Tejas Mk1A Q4 FY27 delivery delays, FY28 budget capex <+10% YoY, OR breadth_200 <55%"
+    }
+  },
+  "all_63_sub_industries": [
+    {
+      "sub_industry": "Pharmaceuticals & Biotechnology",
+      "value_chain_family": "Pharma, Healthcare & Tech Exports",
+      "is_target_8": true,
+      "n_liq2_now": 79,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 15.9,
+      "breadth_200_pct": 75.3,
+      "breadth_50_pct": 54.2,
+      "rs_63d_pct": 1.6,
+      "rs_126d_pct": 13.9,
+      "is_sharpe_delta": -0.079,
+      "lb_sharpe_delta": -0.387,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "AHCL, INDSWFTLAB, SYNCOMF",
+      "leading_kpis": [
+        "US Generic Price Erosion % & ASHP Active Drug Shortages",
+        "BIOSECURE/GLP-1 CDMO RFPs & CWIP-to-Asset-Turn Inflection",
+        "China KSM Price Deflation + USFDA OAI/VAI Resolution + Pharmarack Chronic MAT"
+      ],
+      "primary_sources": "USFDA Inspection Dashboard, ASHP Shortages, ISG/Gartner/Company TCV, Pharmarack",
+      "deep_desk": {
+        "kpis": [
+          "US Generic Price Erosion % & ASHP Active Drug Shortages",
+          "BIOSECURE/GLP-1 CDMO RFPs & CWIP-to-Asset-Turn Inflection",
+          "China KSM Price Deflation + USFDA OAI/VAI Resolution + Pharmarack Chronic MAT"
+        ],
+        "entry_trigger": "CDMO asset turn rising >=1.0x + Biosecure/peptide commercial ramp (DO NOT exit chronic compounders on sector breadth dips)",
+        "exit_trigger": "9-12m prior to single-molecule LOE cliffs (e.g., gRevlimid Jan 2026) OR USFDA OAI/Import Alert escalation OR CDMO RFP stall + stock <200DMA",
+        "live_action": "OVERWEIGHT / ROTATE INTO CDMO, PEPTIDES & CHRONIC LEADERS",
+        "top_names": [
+          "LAURUSLABS",
+          "DIVISLAB",
+          "SAILIFE",
+          "GLAND",
+          "PPLPHARMA",
+          "NEULANDLAB",
+          "TORNTPHARM"
+        ],
+        "avoid_names": [
+          "BIOCON",
+          "LUPIN",
+          "ALKEM",
+          "CIPLA (post-gRevlimid US drag)"
+        ],
+        "key_falsifier": "US Section 232 tariff escalation without grace exemption, FDA OAI wave, OR China KSM/solvent spike"
+      }
+    },
+    {
+      "sub_industry": "Chemicals & Petrochemicals",
+      "value_chain_family": "Chemicals, Agri & Materials Processing",
+      "is_target_8": true,
+      "n_liq2_now": 72,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 4.1,
+      "breadth_200_pct": 51.5,
+      "breadth_50_pct": 36.4,
+      "rs_63d_pct": -8.2,
+      "rs_126d_pct": -1.7,
+      "is_sharpe_delta": 0.051,
+      "lb_sharpe_delta": -0.772,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "BHAGERIA, AETHER, YASHO",
+      "leading_kpis": [
+        "China Chemical Export Price Pressure & Soda Ash/Naphtha Spreads",
+        "DGTR Anti-Dumping / Safeguard Duty Calendar (R-134a, HFC, Soda Ash, Phenol)",
+        "Global Agrochem Inventory Days & Plant Utilization"
+      ],
+      "primary_sources": "DGTR Trade Remedies, China Customs / ICIS / PPAC, Department of Fertilizers",
+      "deep_desk": {
+        "kpis": [
+          "China Chemical Export Price Pressure & Soda Ash/Naphtha Spreads",
+          "DGTR Anti-Dumping / Safeguard Duty Calendar (R-134a, HFC, Soda Ash, Phenol)",
+          "Global Agrochem Inventory Days & Plant Utilization"
+        ],
+        "entry_trigger": "breadth_200 >45-50% off <20% trough ONLY inside ADD-protected Fluorochem / CDMO / Battery Tech with RS_6m >+15% & dist_dma200 >+10%",
+        "exit_trigger": "Bulk commodities w/o ADD (AVOID) OR leader close <200DMA / margin -300 bps YoY / sector breadth_200 <40%",
+        "live_action": "SELECTIVE BUY MOAT LEADERS ONLY \u2014 AVOID COMMODITY BETA",
+        "top_names": [
+          "NAVINFLUOR",
+          "ACUTAAS",
+          "AETHER",
+          "NEOGEN",
+          "FLUOROCHEM",
+          "GRWRHITECH"
+        ],
+        "avoid_names": [
+          "TATACHEM",
+          "DEEPAKNTR",
+          "AARTIIND",
+          "SRF",
+          "HSCL"
+        ],
+        "key_falsifier": "Crude >$92/bbl squeeze, China export price leg-down into CDMOs, OR breadth_200 <40%"
+      }
+    },
+    {
+      "sub_industry": "Unclassified (Historical)",
+      "value_chain_family": "Control / Other",
+      "is_target_8": false,
+      "n_liq2_now": 72,
+      "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING",
+      "dist_dma200_pct": -0.9,
+      "breadth_200_pct": 66.2,
+      "breadth_50_pct": 61.7,
+      "rs_63d_pct": -5.5,
+      "rs_126d_pct": -10.1,
+      "is_sharpe_delta": 1.323,
+      "lb_sharpe_delta": -0.164,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "SPECTRUM, AMANTA, SUDEEPPHRM",
+      "leading_kpis": [],
+      "primary_sources": "NSE/BSE Filings",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Consumer Durables",
+      "value_chain_family": "Real Estate & Consumer Discretionary",
+      "is_target_8": false,
+      "n_liq2_now": 66,
+      "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING",
+      "dist_dma200_pct": 4.6,
+      "breadth_200_pct": 45.1,
+      "breadth_50_pct": 37.9,
+      "rs_63d_pct": -4.9,
+      "rs_126d_pct": 1.9,
+      "is_sharpe_delta": 0.242,
+      "lb_sharpe_delta": 0.246,
+      "timing_beats_bh_both": true,
+      "top3_live_leaders": "SHALPAINTS, KALYANKJIL, PGIL",
+      "leading_kpis": [
+        "Unsold Housing Months of Inventory & Pre-Sales / Launches (Realty)",
+        "Cooling-Degree Days / Channel Inventory / SSSG (Durables & Retail)",
+        "Hotel RevPAR / Occupancy & Multiplex ATP/Footfalls"
+      ],
+      "primary_sources": "Liases Foras/PropEquity, IMD Weather/RERA Filings, Quarterly SSSG & RevPAR",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Finance",
+      "value_chain_family": "Credit & Financial Cycles",
+      "is_target_8": false,
+      "n_liq2_now": 66,
+      "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE",
+      "dist_dma200_pct": -3.1,
+      "breadth_200_pct": 28.6,
+      "breadth_50_pct": 38.4,
+      "rs_63d_pct": -11.6,
+      "rs_126d_pct": -8.8,
+      "is_sharpe_delta": 0.105,
+      "lb_sharpe_delta": -0.365,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "TFCILTD, FEDDERSHOL, PAISALO",
+      "leading_kpis": [
+        "RBI Credit/Deposit Ratio & Net Interest Margin",
+        "PAR-30/GNPA & Credit Cost Inflection",
+        "MFs/Demat/ADTO Capital-Market Turnover & IRDAI Combined Ratio"
+      ],
+      "primary_sources": "RBI Fortnightly/FSR, MFIN Micrometer, NSE/AMFI/CDSL Monthly Flows",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Auto Components",
+      "value_chain_family": "Autos, Mobility & Transport",
+      "is_target_8": false,
+      "n_liq2_now": 64,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 9.3,
+      "breadth_200_pct": 60.5,
+      "breadth_50_pct": 56.4,
+      "rs_63d_pct": -4.0,
+      "rs_126d_pct": 7.6,
+      "is_sharpe_delta": 0.431,
+      "lb_sharpe_delta": -0.401,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "MENONBE, SSWL, SANSERA",
+      "leading_kpis": [
+        "FADA Retail Registrations & Dealer Inventory Days",
+        "EV/CV Freight Rates, Toll/Port/Cargo Container TEU Volumes",
+        "Steel/Al/Rubber RM Basket Lag (1-2Q)"
+      ],
+      "primary_sources": "FADA/Vahan, SIAM, Baltic/WCI Freight Index, IPA Port Traffic, NHAI Toll",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Industrial Products",
+      "value_chain_family": "Capex, Infrastructure, Defense & Industrials",
+      "is_target_8": false,
+      "n_liq2_now": 64,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 8.9,
+      "breadth_200_pct": 58.5,
+      "breadth_50_pct": 44.9,
+      "rs_63d_pct": -6.4,
+      "rs_126d_pct": 5.3,
+      "is_sharpe_delta": 0.835,
+      "lb_sharpe_delta": -0.146,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "RATNAVEER, RPEL, HEGAM",
+      "leading_kpis": [
+        "Union/State Capex & MoD AoN / T&D CEA Tender Pipeline",
+        "Book-to-Bill (OB/TTM Rev) & Working Capital / DSO Days",
+        "T&D Transformer/Power Peak Deficit & Capacity Utilization"
+      ],
+      "primary_sources": "MoD/DAC, CEA/POSOCO, Controller General of Accounts Capex, BSE/NSE Order Wins",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Industrial Manufacturing",
+      "value_chain_family": "Capex, Infrastructure, Defense & Industrials",
+      "is_target_8": false,
+      "n_liq2_now": 60,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 11.1,
+      "breadth_200_pct": 55.4,
+      "breadth_50_pct": 43.5,
+      "rs_63d_pct": -3.3,
+      "rs_126d_pct": 7.8,
+      "is_sharpe_delta": 0.585,
+      "lb_sharpe_delta": -0.24,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "SETL, MACPOWER, RAYMOND",
+      "leading_kpis": [
+        "Union/State Capex & MoD AoN / T&D CEA Tender Pipeline",
+        "Book-to-Bill (OB/TTM Rev) & Working Capital / DSO Days",
+        "T&D Transformer/Power Peak Deficit & Capacity Utilization"
+      ],
+      "primary_sources": "MoD/DAC, CEA/POSOCO, Controller General of Accounts Capex, BSE/NSE Order Wins",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Electrical Equipment",
+      "value_chain_family": "Capex, Infrastructure, Defense & Industrials",
+      "is_target_8": false,
+      "n_liq2_now": 49,
+      "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE",
+      "dist_dma200_pct": -3.3,
+      "breadth_200_pct": 27.1,
+      "breadth_50_pct": 27.4,
+      "rs_63d_pct": -14.2,
+      "rs_126d_pct": -16.2,
+      "is_sharpe_delta": 0.588,
+      "lb_sharpe_delta": -0.264,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "QPOWER, RAMRAT, FINCABLES",
+      "leading_kpis": [
+        "Union/State Capex & MoD AoN / T&D CEA Tender Pipeline",
+        "Book-to-Bill (OB/TTM Rev) & Working Capital / DSO Days",
+        "T&D Transformer/Power Peak Deficit & Capacity Utilization"
+      ],
+      "primary_sources": "MoD/DAC, CEA/POSOCO, Controller General of Accounts Capex, BSE/NSE Order Wins",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Construction",
+      "value_chain_family": "Capex, Infrastructure, Defense & Industrials",
+      "is_target_8": false,
+      "n_liq2_now": 46,
+      "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE",
+      "dist_dma200_pct": -8.8,
+      "breadth_200_pct": 23.2,
+      "breadth_50_pct": 33.3,
+      "rs_63d_pct": -13.5,
+      "rs_126d_pct": -20.3,
+      "is_sharpe_delta": 0.43,
+      "lb_sharpe_delta": 0.062,
+      "timing_beats_bh_both": true,
+      "top3_live_leaders": "ARIS, ENGINERSIN, CEMPRO",
+      "leading_kpis": [
+        "Union/State Capex & MoD AoN / T&D CEA Tender Pipeline",
+        "Book-to-Bill (OB/TTM Rev) & Working Capital / DSO Days",
+        "T&D Transformer/Power Peak Deficit & Capacity Utilization"
+      ],
+      "primary_sources": "MoD/DAC, CEA/POSOCO, Controller General of Accounts Capex, BSE/NSE Order Wins",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Power",
+      "value_chain_family": "Capex, Infrastructure, Defense & Industrials",
+      "is_target_8": false,
+      "n_liq2_now": 35,
+      "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE",
+      "dist_dma200_pct": -10.3,
+      "breadth_200_pct": 12.1,
+      "breadth_50_pct": 25.0,
+      "rs_63d_pct": -13.2,
+      "rs_126d_pct": -26.0,
+      "is_sharpe_delta": 0.32,
+      "lb_sharpe_delta": 0.006,
+      "timing_beats_bh_both": true,
+      "top3_live_leaders": "ACMESOLAR, CLEANMAX, NHPC",
+      "leading_kpis": [
+        "Union/State Capex & MoD AoN / T&D CEA Tender Pipeline",
+        "Book-to-Bill (OB/TTM Rev) & Working Capital / DSO Days",
+        "T&D Transformer/Power Peak Deficit & Capacity Utilization"
+      ],
+      "primary_sources": "MoD/DAC, CEA/POSOCO, Controller General of Accounts Capex, BSE/NSE Order Wins",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Banks_Core",
+      "value_chain_family": "Credit & Financial Cycles",
+      "is_target_8": true,
+      "n_liq2_now": 34,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 9.5,
+      "breadth_200_pct": 75.0,
+      "breadth_50_pct": 75.0,
+      "rs_63d_pct": 0.7,
+      "rs_126d_pct": 8.1,
+      "is_sharpe_delta": 0.494,
+      "lb_sharpe_delta": -0.261,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "PNB, ESAFSFB, SOUTHBANK",
+      "leading_kpis": [
+        "SCB Credit vs Deposit Growth & System CD Ratio (RBI Fortnightly)",
+        "System GNPA & Credit Cost (RBI FSR)",
+        "Repo/CRR Stance & System NIM (RBI MPC)"
+      ],
+      "primary_sources": "RBI Fortnightly/FSR, MFIN Micrometer, NSE/AMFI/CDSL Monthly Flows",
+      "deep_desk": {
+        "kpis": [
+          "SCB Credit vs Deposit Growth & System CD Ratio (RBI Fortnightly)",
+          "System GNPA & Credit Cost (RBI FSR)",
+          "Repo/CRR Stance & System NIM (RBI MPC)"
+        ],
+        "entry_trigger": "SCB Credit >=15% YoY & Deposits >=14% (or GNPA inflecting down w/ CD <78%) + breadth_200 >=60%, breadth_50 >=65%, dist_dma200 >3%, rs_126d >0%",
+        "exit_trigger": "SCB GNPA <2.0% & Credit Cost <0.45% floor with CD >82% and NIM rolling over <=3.1% + breadth_50 <45% or dist_dma200 <0%",
+        "live_action": "ENTER / SELECTIVE RIDE (NIM & Asset-Quality Turnarounds + Deposit Compounders)",
+        "top_names": [
+          "PNB",
+          "SOUTHBANK",
+          "ESAFSFB",
+          "MAHABANK",
+          "UNIONBANK",
+          "KOTAKBANK",
+          "ICICIBANK"
+        ],
+        "avoid_names": [
+          "YESBANK",
+          "AUBANK",
+          "INDUSINDBK"
+        ],
+        "key_falsifier": "CD ratio >84% forcing renewed deposit war OR system credit cost >0.65% OR breadth_50 <50%"
+      }
+    },
+    {
+      "sub_industry": "IT - Services",
+      "value_chain_family": "Pharma, Healthcare & Tech Exports",
+      "is_target_8": false,
+      "n_liq2_now": 34,
+      "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING",
+      "dist_dma200_pct": 3.2,
+      "breadth_200_pct": 38.1,
+      "breadth_50_pct": 34.1,
+      "rs_63d_pct": -7.5,
+      "rs_126d_pct": -5.8,
+      "is_sharpe_delta": 0.187,
+      "lb_sharpe_delta": -0.23,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "COFORGE, JUSTDIAL, INDGN",
+      "leading_kpis": [
+        "USFDA OAI/VAI & Biosecure CDMO CWIP-Turn",
+        "Hospital ARPOB & Occupancy % (Healthcare Services)",
+        "US BFSI/Discretionary ACV Book-to-Bill, GenAI Deal TCV & Attrition (IT)"
+      ],
+      "primary_sources": "USFDA Inspection Dashboard, ASHP Shortages, ISG/Gartner/Company TCV, Pharmarack",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Realty",
+      "value_chain_family": "Real Estate & Consumer Discretionary",
+      "is_target_8": false,
+      "n_liq2_now": 33,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 6.1,
+      "breadth_200_pct": 66.7,
+      "breadth_50_pct": 63.8,
+      "rs_63d_pct": -2.6,
+      "rs_126d_pct": 0.7,
+      "is_sharpe_delta": 0.038,
+      "lb_sharpe_delta": 0.064,
+      "timing_beats_bh_both": true,
+      "top3_live_leaders": "LOTUSDEV, LODHA, MAXESTATES",
+      "leading_kpis": [
+        "Unsold Housing Months of Inventory & Pre-Sales / Launches (Realty)",
+        "Cooling-Degree Days / Channel Inventory / SSSG (Durables & Retail)",
+        "Hotel RevPAR / Occupancy & Multiplex ATP/Footfalls"
+      ],
+      "primary_sources": "Liases Foras/PropEquity, IMD Weather/RERA Filings, Quarterly SSSG & RevPAR",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Capital Markets",
+      "value_chain_family": "Credit & Financial Cycles",
+      "is_target_8": false,
+      "n_liq2_now": 33,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 5.1,
+      "breadth_200_pct": 64.3,
+      "breadth_50_pct": 62.8,
+      "rs_63d_pct": -2.8,
+      "rs_126d_pct": -0.9,
+      "is_sharpe_delta": 0.02,
+      "lb_sharpe_delta": -0.414,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "GCSL, SMCGLOBAL, MOTILALOFS",
+      "leading_kpis": [
+        "RBI Credit/Deposit Ratio & Net Interest Margin",
+        "PAR-30/GNPA & Credit Cost Inflection",
+        "MFs/Demat/ADTO Capital-Market Turnover & IRDAI Combined Ratio"
+      ],
+      "primary_sources": "RBI Fortnightly/FSR, MFIN Micrometer, NSE/AMFI/CDSL Monthly Flows",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "IT - Software",
+      "value_chain_family": "Pharma, Healthcare & Tech Exports",
+      "is_target_8": false,
+      "n_liq2_now": 33,
+      "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE",
+      "dist_dma200_pct": -1.9,
+      "breadth_200_pct": 36.8,
+      "breadth_50_pct": 43.6,
+      "rs_63d_pct": -8.6,
+      "rs_126d_pct": -12.2,
+      "is_sharpe_delta": 0.078,
+      "lb_sharpe_delta": 0.636,
+      "timing_beats_bh_both": true,
+      "top3_live_leaders": "SUBEXLTD, 63MOONS, AMAGI",
+      "leading_kpis": [
+        "USFDA OAI/VAI & Biosecure CDMO CWIP-Turn",
+        "Hospital ARPOB & Occupancy % (Healthcare Services)",
+        "US BFSI/Discretionary ACV Book-to-Bill, GenAI Deal TCV & Attrition (IT)"
+      ],
+      "primary_sources": "USFDA Inspection Dashboard, ASHP Shortages, ISG/Gartner/Company TCV, Pharmarack",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Healthcare Services",
+      "value_chain_family": "Pharma, Healthcare & Tech Exports",
+      "is_target_8": false,
+      "n_liq2_now": 32,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 11.3,
+      "breadth_200_pct": 67.6,
+      "breadth_50_pct": 72.2,
+      "rs_63d_pct": -4.1,
+      "rs_126d_pct": 4.7,
+      "is_sharpe_delta": -0.194,
+      "lb_sharpe_delta": -0.36,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "SHILPAMED, ENTERO, YATHARTH",
+      "leading_kpis": [
+        "USFDA OAI/VAI & Biosecure CDMO CWIP-Turn",
+        "Hospital ARPOB & Occupancy % (Healthcare Services)",
+        "US BFSI/Discretionary ACV Book-to-Bill, GenAI Deal TCV & Attrition (IT)"
+      ],
+      "primary_sources": "USFDA Inspection Dashboard, ASHP Shortages, ISG/Gartner/Company TCV, Pharmarack",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Food Products",
+      "value_chain_family": "Dairy, Staples, Telecom & Diversified",
+      "is_target_8": false,
+      "n_liq2_now": 31,
+      "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING",
+      "dist_dma200_pct": 5.8,
+      "breadth_200_pct": 40.0,
+      "breadth_50_pct": 53.7,
+      "rs_63d_pct": -4.0,
+      "rs_126d_pct": -2.2,
+      "is_sharpe_delta": 0.152,
+      "lb_sharpe_delta": -1.217,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "HMAAGRO, DALMIASUG, VADILALIND",
+      "leading_kpis": [
+        "Agri/Dairy Input Basket (SMP, Raw Milk, Palm Oil, Sugar, Barley, Copra)",
+        "Nielsen Rural vs Urban Volume Growth & Gross Margin Spread",
+        "Telecom ARPU Trajectory, 5G Capex-to-Sales Peak & FCF Inflection"
+      ],
+      "primary_sources": "NCDFI/GDT, Solvent Extractors/Agri Mandis, TRAI Subscription/AGR Reports, Nielsen/Kantar",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Textiles & Apparels",
+      "value_chain_family": "Chemicals, Agri & Materials Processing",
+      "is_target_8": false,
+      "n_liq2_now": 27,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 10.8,
+      "breadth_200_pct": 52.2,
+      "breadth_50_pct": 51.1,
+      "rs_63d_pct": 4.0,
+      "rs_126d_pct": 6.9,
+      "is_sharpe_delta": 0.58,
+      "lb_sharpe_delta": -0.571,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "FILATEX, WELSPUNLIV, SBC",
+      "leading_kpis": [
+        "China Export Price/Dumping Index & Landed Parity",
+        "Channel Destocking Days & Plant Utilization %",
+        "Input-Output Spread (Cotton-Yarn, Pulp, Clinker-Fuel/PetCoke, Subsidy)"
+      ],
+      "primary_sources": "DGTR Trade Remedies, China Customs / ICIS / PPAC, Department of Fertilizers",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Ferrous Metals",
+      "value_chain_family": "Commodity & Raw-Material Cyclicals",
+      "is_target_8": true,
+      "n_liq2_now": 25,
+      "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE",
+      "dist_dma200_pct": -3.3,
+      "breadth_200_pct": 25.8,
+      "breadth_50_pct": 25.0,
+      "rs_63d_pct": -13.6,
+      "rs_126d_pct": -14.0,
+      "is_sharpe_delta": 0.611,
+      "lb_sharpe_delta": -0.362,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "WELCORP, SHYAMMETL, AEROENTER",
+      "leading_kpis": [
+        "Raw-Material Spread (HRC - 0.85*HCC - 1.6*IronOre)",
+        "Mill EBITDA/tonne vs Trough/Normalized",
+        "China FOB HRC & BF Utilization + DGTR Safeguard Duty"
+      ],
+      "primary_sources": "LME/SHFE, BigMint/SteelMint, DGTR/Customs, PPAC/Brent",
+      "deep_desk": {
+        "kpis": [
+          "Raw-Material Spread (HRC - 0.85*HCC - 1.6*IronOre)",
+          "Mill EBITDA/tonne vs Trough/Normalized",
+          "China FOB HRC & BF Utilization + DGTR Safeguard Duty"
+        ],
+        "entry_trigger": "HRC-RM spread expanding WoW (HCC <$200/t or demand-led HRC restocking) + breadth_200 >50%, dist_dma200 >0%, 2+ of top-4 primaries >200DMA",
+        "exit_trigger": "HCC >$220-250/t squeezing flat HRC OR China HRC <$500/t dumping OR GoI export duty + dist_dma200 <0% & breadth_200 <40%",
+        "live_action": "AVOID BROAD PRIMARIES / HOLD DECOUPLED BACKLOG LONGS ONLY",
+        "top_names": [
+          "WELCORP",
+          "SHYAMMETL",
+          "JSWSTEEL (watchlist)"
+        ],
+        "avoid_names": [
+          "TATASTEEL",
+          "SAIL",
+          "GPIL",
+          "APLAPOLLO"
+        ],
+        "key_falsifier": "Bullish flip needs HCC <$200/t or China HRC >$515/t + breadth_200 >50%; bearish worsening if 11.5% safeguard diluted"
+      }
+    },
+    {
+      "sub_industry": "Defense_Expanded",
+      "value_chain_family": "Capex, Infrastructure, Defense & Industrials",
+      "is_target_8": true,
+      "n_liq2_now": 23,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 18.9,
+      "breadth_200_pct": 68.2,
+      "breadth_50_pct": 77.3,
+      "rs_63d_pct": 3.0,
+      "rs_126d_pct": 12.0,
+      "is_sharpe_delta": 0.306,
+      "lb_sharpe_delta": -0.423,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "SIGMAADV, UNIMECH, CYIENTDLM",
+      "leading_kpis": [
+        "MoD Capital Outlay YoY Growth & Domestic Procurement Earmark",
+        "DAC AoN Cumulative Pipeline & Export Growth",
+        "Order Book / TTM Revenue & GE F404 Physical Engine Delivery Cadence"
+      ],
+      "primary_sources": "MoD/DAC, CEA/POSOCO, Controller General of Accounts Capex, BSE/NSE Order Wins",
+      "deep_desk": {
+        "kpis": [
+          "MoD Capital Outlay YoY Growth & Domestic Procurement Earmark",
+          "DAC AoN Cumulative Pipeline & Export Growth",
+          "Order Book / TTM Revenue & GE F404 Physical Engine Delivery Cadence"
+        ],
+        "entry_trigger": "Prior 180d min_b200 <=25%, breadth_200 reclaims >50%, breadth_50 >60%, MoD capex growth >=12% YoY, RS_126d >0%",
+        "exit_trigger": "Index P/E >=70x OR capex YoY drops <8% / OEM delivery slippages OR breadth_50 <50% & breadth_200 <60% divergence",
+        "live_action": "OVERWEIGHT / ACCUMULATE LIQUID ELECTRONICS & ENGINE-RAMP COMPOUNDERS",
+        "top_names": [
+          "HAL",
+          "DATAPATTNS",
+          "SOLARINDS",
+          "BEL",
+          "UNIMECH (pullbacks)",
+          "CYIENTDLM (pullbacks)"
+        ],
+        "avoid_names": [
+          "COCHINSHIP",
+          "MAZDOCK",
+          "GRSE",
+          "BDL (below 200DMA)"
+        ],
+        "key_falsifier": "GE F404 batch/Tejas Mk1A Q4 FY27 delivery delays, FY28 budget capex <+10% YoY, OR breadth_200 <55%"
+      }
+    },
+    {
+      "sub_industry": "Leisure Services",
+      "value_chain_family": "Real Estate & Consumer Discretionary",
+      "is_target_8": false,
+      "n_liq2_now": 23,
+      "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING",
+      "dist_dma200_pct": 5.7,
+      "breadth_200_pct": 45.7,
+      "breadth_50_pct": 55.6,
+      "rs_63d_pct": -2.9,
+      "rs_126d_pct": 3.9,
+      "is_sharpe_delta": 0.372,
+      "lb_sharpe_delta": -0.329,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "ORIENTHOT, THELEELA, WESTLIFE",
+      "leading_kpis": [
+        "Unsold Housing Months of Inventory & Pre-Sales / Launches (Realty)",
+        "Cooling-Degree Days / Channel Inventory / SSSG (Durables & Retail)",
+        "Hotel RevPAR / Occupancy & Multiplex ATP/Footfalls"
+      ],
+      "primary_sources": "Liases Foras/PropEquity, IMD Weather/RERA Filings, Quarterly SSSG & RevPAR",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Retailing",
+      "value_chain_family": "Real Estate & Consumer Discretionary",
+      "is_target_8": false,
+      "n_liq2_now": 22,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 2.7,
+      "breadth_200_pct": 55.6,
+      "breadth_50_pct": 48.3,
+      "rs_63d_pct": -9.4,
+      "rs_126d_pct": -1.6,
+      "is_sharpe_delta": 0.149,
+      "lb_sharpe_delta": -0.362,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "STYLEBAAZA, URBANCO, ETERNAL",
+      "leading_kpis": [
+        "Unsold Housing Months of Inventory & Pre-Sales / Launches (Realty)",
+        "Cooling-Degree Days / Channel Inventory / SSSG (Durables & Retail)",
+        "Hotel RevPAR / Occupancy & Multiplex ATP/Footfalls"
+      ],
+      "primary_sources": "Liases Foras/PropEquity, IMD Weather/RERA Filings, Quarterly SSSG & RevPAR",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Fertilizers & Agrochemicals",
+      "value_chain_family": "Chemicals, Agri & Materials Processing",
+      "is_target_8": false,
+      "n_liq2_now": 22,
+      "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE",
+      "dist_dma200_pct": -6.7,
+      "breadth_200_pct": 16.2,
+      "breadth_50_pct": 32.4,
+      "rs_63d_pct": -13.2,
+      "rs_126d_pct": -15.6,
+      "is_sharpe_delta": -0.15,
+      "lb_sharpe_delta": -0.132,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "MBAPL, KRISHANA, GSPCROP",
+      "leading_kpis": [
+        "China Export Price/Dumping Index & Landed Parity",
+        "Channel Destocking Days & Plant Utilization %",
+        "Input-Output Spread (Cotton-Yarn, Pulp, Clinker-Fuel/PetCoke, Subsidy)"
+      ],
+      "primary_sources": "DGTR Trade Remedies, China Customs / ICIS / PPAC, Department of Fertilizers",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Aerospace & Defense",
+      "value_chain_family": "Capex, Infrastructure, Defense & Industrials",
+      "is_target_8": false,
+      "n_liq2_now": 21,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 20.9,
+      "breadth_200_pct": 70.0,
+      "breadth_50_pct": 80.0,
+      "rs_63d_pct": 4.8,
+      "rs_126d_pct": 14.7,
+      "is_sharpe_delta": 0.117,
+      "lb_sharpe_delta": -0.341,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "SIGMAADV, UNIMECH, CYIENTDLM",
+      "leading_kpis": [
+        "Union/State Capex & MoD AoN / T&D CEA Tender Pipeline",
+        "Book-to-Bill (OB/TTM Rev) & Working Capital / DSO Days",
+        "T&D Transformer/Power Peak Deficit & Capacity Utilization"
+      ],
+      "primary_sources": "MoD/DAC, CEA/POSOCO, Controller General of Accounts Capex, BSE/NSE Order Wins",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Commercial Services & Supplies",
+      "value_chain_family": "Capex, Infrastructure, Defense & Industrials",
+      "is_target_8": false,
+      "n_liq2_now": 21,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 8.5,
+      "breadth_200_pct": 60.7,
+      "breadth_50_pct": 56.7,
+      "rs_63d_pct": -4.4,
+      "rs_126d_pct": 2.9,
+      "is_sharpe_delta": 0.431,
+      "lb_sharpe_delta": 0.399,
+      "timing_beats_bh_both": true,
+      "top3_live_leaders": "BLUSPRING, MSTCLTD, IGIL",
+      "leading_kpis": [
+        "Union/State Capex & MoD AoN / T&D CEA Tender Pipeline",
+        "Book-to-Bill (OB/TTM Rev) & Working Capital / DSO Days",
+        "T&D Transformer/Power Peak Deficit & Capacity Utilization"
+      ],
+      "primary_sources": "MoD/DAC, CEA/POSOCO, Controller General of Accounts Capex, BSE/NSE Order Wins",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Transport Services",
+      "value_chain_family": "Autos, Mobility & Transport",
+      "is_target_8": false,
+      "n_liq2_now": 21,
+      "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING",
+      "dist_dma200_pct": 3.0,
+      "breadth_200_pct": 46.7,
+      "breadth_50_pct": 54.8,
+      "rs_63d_pct": -6.3,
+      "rs_126d_pct": -1.4,
+      "is_sharpe_delta": -0.118,
+      "lb_sharpe_delta": -0.539,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "SHREEJISPG, NECCLTD, VRLLOG",
+      "leading_kpis": [
+        "FADA Retail Registrations & Dealer Inventory Days",
+        "EV/CV Freight Rates, Toll/Port/Cargo Container TEU Volumes",
+        "Steel/Al/Rubber RM Basket Lag (1-2Q)"
+      ],
+      "primary_sources": "FADA/Vahan, SIAM, Baltic/WCI Freight Index, IPA Port Traffic, NHAI Toll",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Other Construction Materials",
+      "value_chain_family": "Chemicals, Agri & Materials Processing",
+      "is_target_8": false,
+      "n_liq2_now": 16,
+      "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE",
+      "dist_dma200_pct": -3.3,
+      "breadth_200_pct": 28.6,
+      "breadth_50_pct": 45.5,
+      "rs_63d_pct": -11.9,
+      "rs_126d_pct": -11.9,
+      "is_sharpe_delta": 0.149,
+      "lb_sharpe_delta": -0.159,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "CPPLUS, KAJARIACER, BLUESTARCO",
+      "leading_kpis": [
+        "China Export Price/Dumping Index & Landed Parity",
+        "Channel Destocking Days & Plant Utilization %",
+        "Input-Output Spread (Cotton-Yarn, Pulp, Clinker-Fuel/PetCoke, Subsidy)"
+      ],
+      "primary_sources": "DGTR Trade Remedies, China Customs / ICIS / PPAC, Department of Fertilizers",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Automobiles",
+      "value_chain_family": "Autos, Mobility & Transport",
+      "is_target_8": false,
+      "n_liq2_now": 14,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 3.8,
+      "breadth_200_pct": 53.3,
+      "breadth_50_pct": 53.3,
+      "rs_63d_pct": -8.6,
+      "rs_126d_pct": 0.0,
+      "is_sharpe_delta": 0.424,
+      "lb_sharpe_delta": -0.343,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "ATHERENERG, TVSMOTOR, FORCEMOT",
+      "leading_kpis": [
+        "FADA Retail Registrations & Dealer Inventory Days",
+        "EV/CV Freight Rates, Toll/Port/Cargo Container TEU Volumes",
+        "Steel/Al/Rubber RM Basket Lag (1-2Q)"
+      ],
+      "primary_sources": "FADA/Vahan, SIAM, Baltic/WCI Freight Index, IPA Port Traffic, NHAI Toll",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Diversified Metals",
+      "value_chain_family": "Commodity & Raw-Material Cyclicals",
+      "is_target_8": false,
+      "n_liq2_now": 14,
+      "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE",
+      "dist_dma200_pct": -7.9,
+      "breadth_200_pct": 30.8,
+      "breadth_50_pct": 7.1,
+      "rs_63d_pct": -13.1,
+      "rs_126d_pct": -22.8,
+      "is_sharpe_delta": 0.488,
+      "lb_sharpe_delta": -0.097,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "INDIAGLYCO, JSWCEMENT, SUNFLAG",
+      "leading_kpis": [
+        "Spot Product vs Input Spread (HRC-HCC, Alumina/LME Al, GRM/Crack, Brent)",
+        "Exchange/Dealer Inventories (LME+SHFE Weeks, Mill Stock)",
+        "DGTR Anti-Dumping / Safeguard Duties & China Capacity Utilization"
+      ],
+      "primary_sources": "LME/SHFE, BigMint/SteelMint, DGTR/Customs, PPAC/Brent",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Insurance",
+      "value_chain_family": "Credit & Financial Cycles",
+      "is_target_8": false,
+      "n_liq2_now": 13,
+      "live_stage_2026_12_02": "STAGE_1_TROUGH_BASE",
+      "dist_dma200_pct": -4.0,
+      "breadth_200_pct": 30.8,
+      "breadth_50_pct": 61.5,
+      "rs_63d_pct": -7.5,
+      "rs_126d_pct": -11.5,
+      "is_sharpe_delta": -0.179,
+      "lb_sharpe_delta": 0.023,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "STARHEALTH, LICI, SBILIFE",
+      "leading_kpis": [
+        "RBI Credit/Deposit Ratio & Net Interest Margin",
+        "PAR-30/GNPA & Credit Cost Inflection",
+        "MFs/Demat/ADTO Capital-Market Turnover & IRDAI Combined Ratio"
+      ],
+      "primary_sources": "RBI Fortnightly/FSR, MFIN Micrometer, NSE/AMFI/CDSL Monthly Flows",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Petroleum Products",
+      "value_chain_family": "Commodity & Raw-Material Cyclicals",
+      "is_target_8": false,
+      "n_liq2_now": 12,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 10.3,
+      "breadth_200_pct": 71.4,
+      "breadth_50_pct": 35.7,
+      "rs_63d_pct": -5.6,
+      "rs_126d_pct": 15.2,
+      "is_sharpe_delta": -0.102,
+      "lb_sharpe_delta": -0.273,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "AEGISLOG, GANDHAR, PANAMAPET",
+      "leading_kpis": [
+        "Spot Product vs Input Spread (HRC-HCC, Alumina/LME Al, GRM/Crack, Brent)",
+        "Exchange/Dealer Inventories (LME+SHFE Weeks, Mill Stock)",
+        "DGTR Anti-Dumping / Safeguard Duties & China Capacity Utilization"
+      ],
+      "primary_sources": "LME/SHFE, BigMint/SteelMint, DGTR/Customs, PPAC/Brent",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Agricultural Food & other Products",
+      "value_chain_family": "Dairy, Staples, Telecom & Diversified",
+      "is_target_8": false,
+      "n_liq2_now": 11,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 9.0,
+      "breadth_200_pct": 58.3,
+      "breadth_50_pct": 54.2,
+      "rs_63d_pct": -5.1,
+      "rs_126d_pct": 1.9,
+      "is_sharpe_delta": 0.406,
+      "lb_sharpe_delta": -0.453,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "AVADHSUGAR, AEROPLANE, UTTAMSUGAR",
+      "leading_kpis": [
+        "Agri/Dairy Input Basket (SMP, Raw Milk, Palm Oil, Sugar, Barley, Copra)",
+        "Nielsen Rural vs Urban Volume Growth & Gross Margin Spread",
+        "Telecom ARPU Trajectory, 5G Capex-to-Sales Peak & FCF Inflection"
+      ],
+      "primary_sources": "NCDFI/GDT, Solvent Extractors/Agri Mandis, TRAI Subscription/AGR Reports, Nielsen/Kantar",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Personal Products",
+      "value_chain_family": "Dairy, Staples, Telecom & Diversified",
+      "is_target_8": false,
+      "n_liq2_now": 11,
+      "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING",
+      "dist_dma200_pct": 5.2,
+      "breadth_200_pct": 33.3,
+      "breadth_50_pct": 83.3,
+      "rs_63d_pct": 2.1,
+      "rs_126d_pct": -1.9,
+      "is_sharpe_delta": -0.004,
+      "lb_sharpe_delta": -0.47,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "CUPID, HONASA, EMAMILTD",
+      "leading_kpis": [
+        "Agri/Dairy Input Basket (SMP, Raw Milk, Palm Oil, Sugar, Barley, Copra)",
+        "Nielsen Rural vs Urban Volume Growth & Gross Margin Spread",
+        "Telecom ARPU Trajectory, 5G Capex-to-Sales Peak & FCF Inflection"
+      ],
+      "primary_sources": "NCDFI/GDT, Solvent Extractors/Agri Mandis, TRAI Subscription/AGR Reports, Nielsen/Kantar",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Telecom - Services",
+      "value_chain_family": "Dairy, Staples, Telecom & Diversified",
+      "is_target_8": false,
+      "n_liq2_now": 11,
+      "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE",
+      "dist_dma200_pct": -2.9,
+      "breadth_200_pct": 27.3,
+      "breadth_50_pct": 36.4,
+      "rs_63d_pct": -6.7,
+      "rs_126d_pct": -16.1,
+      "is_sharpe_delta": 0.218,
+      "lb_sharpe_delta": -0.45,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "STLNETWORK, BHARTIARTL, BHARTIHEXA",
+      "leading_kpis": [
+        "Agri/Dairy Input Basket (SMP, Raw Milk, Palm Oil, Sugar, Barley, Copra)",
+        "Nielsen Rural vs Urban Volume Growth & Gross Margin Spread",
+        "Telecom ARPU Trajectory, 5G Capex-to-Sales Peak & FCF Inflection"
+      ],
+      "primary_sources": "NCDFI/GDT, Solvent Extractors/Agri Mandis, TRAI Subscription/AGR Reports, Nielsen/Kantar",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Oil",
+      "value_chain_family": "Commodity & Raw-Material Cyclicals",
+      "is_target_8": false,
+      "n_liq2_now": 10,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 8.8,
+      "breadth_200_pct": 63.6,
+      "breadth_50_pct": 33.3,
+      "rs_63d_pct": -2.0,
+      "rs_126d_pct": 2.5,
+      "is_sharpe_delta": 0.161,
+      "lb_sharpe_delta": 0.015,
+      "timing_beats_bh_both": true,
+      "top3_live_leaders": "AEGISVOPAK, HINDOILEXP, DEEPINDS",
+      "leading_kpis": [
+        "Spot Product vs Input Spread (HRC-HCC, Alumina/LME Al, GRM/Crack, Brent)",
+        "Exchange/Dealer Inventories (LME+SHFE Weeks, Mill Stock)",
+        "DGTR Anti-Dumping / Safeguard Duties & China Capacity Utilization"
+      ],
+      "primary_sources": "LME/SHFE, BigMint/SteelMint, DGTR/Customs, PPAC/Brent",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Telecom - Equipment & Accessories",
+      "value_chain_family": "Dairy, Staples, Telecom & Diversified",
+      "is_target_8": false,
+      "n_liq2_now": 10,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 10.0,
+      "breadth_200_pct": 60.0,
+      "breadth_50_pct": 27.3,
+      "rs_63d_pct": -7.0,
+      "rs_126d_pct": -3.7,
+      "is_sharpe_delta": 0.389,
+      "lb_sharpe_delta": -0.245,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "OPTIEMUS, BIRLACABLE, ASTRAMICRO",
+      "leading_kpis": [
+        "Agri/Dairy Input Basket (SMP, Raw Milk, Palm Oil, Sugar, Barley, Copra)",
+        "Nielsen Rural vs Urban Volume Growth & Gross Margin Spread",
+        "Telecom ARPU Trajectory, 5G Capex-to-Sales Peak & FCF Inflection"
+      ],
+      "primary_sources": "NCDFI/GDT, Solvent Extractors/Agri Mandis, TRAI Subscription/AGR Reports, Nielsen/Kantar",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Beverages",
+      "value_chain_family": "Dairy, Staples, Telecom & Diversified",
+      "is_target_8": false,
+      "n_liq2_now": 10,
+      "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE",
+      "dist_dma200_pct": -3.5,
+      "breadth_200_pct": 23.1,
+      "breadth_50_pct": 46.2,
+      "rs_63d_pct": -8.9,
+      "rs_126d_pct": -11.1,
+      "is_sharpe_delta": 0.409,
+      "lb_sharpe_delta": -0.599,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "ABDL, RADICO, UNITDSPR",
+      "leading_kpis": [
+        "Agri/Dairy Input Basket (SMP, Raw Milk, Palm Oil, Sugar, Barley, Copra)",
+        "Nielsen Rural vs Urban Volume Growth & Gross Margin Spread",
+        "Telecom ARPU Trajectory, 5G Capex-to-Sales Peak & FCF Inflection"
+      ],
+      "primary_sources": "NCDFI/GDT, Solvent Extractors/Agri Mandis, TRAI Subscription/AGR Reports, Nielsen/Kantar",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Financial Technology (Fintech)",
+      "value_chain_family": "Credit & Financial Cycles",
+      "is_target_8": false,
+      "n_liq2_now": 9,
+      "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING",
+      "dist_dma200_pct": -3.5,
+      "breadth_200_pct": 44.4,
+      "breadth_50_pct": 41.7,
+      "rs_63d_pct": -15.7,
+      "rs_126d_pct": -7.1,
+      "is_sharpe_delta": -0.055,
+      "lb_sharpe_delta": -0.278,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "PAYTM, NPST, PINELABS",
+      "leading_kpis": [
+        "RBI Credit/Deposit Ratio & Net Interest Margin",
+        "PAR-30/GNPA & Credit Cost Inflection",
+        "MFs/Demat/ADTO Capital-Market Turnover & IRDAI Combined Ratio"
+      ],
+      "primary_sources": "RBI Fortnightly/FSR, MFIN Micrometer, NSE/AMFI/CDSL Monthly Flows",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Diversified",
+      "value_chain_family": "Dairy, Staples, Telecom & Diversified",
+      "is_target_8": false,
+      "n_liq2_now": 9,
+      "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING",
+      "dist_dma200_pct": -0.3,
+      "breadth_200_pct": 45.5,
+      "breadth_50_pct": 54.5,
+      "rs_63d_pct": -10.1,
+      "rs_126d_pct": -7.2,
+      "is_sharpe_delta": 0.178,
+      "lb_sharpe_delta": -0.334,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "BEML, CYIENT, CARBORUNIV",
+      "leading_kpis": [
+        "Agri/Dairy Input Basket (SMP, Raw Milk, Palm Oil, Sugar, Barley, Copra)",
+        "Nielsen Rural vs Urban Volume Growth & Gross Margin Spread",
+        "Telecom ARPU Trajectory, 5G Capex-to-Sales Peak & FCF Inflection"
+      ],
+      "primary_sources": "NCDFI/GDT, Solvent Extractors/Agri Mandis, TRAI Subscription/AGR Reports, Nielsen/Kantar",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Cement & Cement Products",
+      "value_chain_family": "Chemicals, Agri & Materials Processing",
+      "is_target_8": false,
+      "n_liq2_now": 9,
+      "live_stage_2026_12_02": "STAGE_1_TROUGH_BASE",
+      "dist_dma200_pct": -1.7,
+      "breadth_200_pct": 33.3,
+      "breadth_50_pct": 46.7,
+      "rs_63d_pct": -4.6,
+      "rs_126d_pct": -8.7,
+      "is_sharpe_delta": -0.293,
+      "lb_sharpe_delta": -0.537,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "ULTRACEMCO, JKCEMENT, NUVOCO",
+      "leading_kpis": [
+        "China Export Price/Dumping Index & Landed Parity",
+        "Channel Destocking Days & Plant Utilization %",
+        "Input-Output Spread (Cotton-Yarn, Pulp, Clinker-Fuel/PetCoke, Subsidy)"
+      ],
+      "primary_sources": "DGTR Trade Remedies, China Customs / ICIS / PPAC, Department of Fertilizers",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Non_Ferrous_Expanded",
+      "value_chain_family": "Commodity & Raw-Material Cyclicals",
+      "is_target_8": true,
+      "n_liq2_now": 9,
+      "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING",
+      "dist_dma200_pct": 3.9,
+      "breadth_200_pct": 30.0,
+      "breadth_50_pct": 41.7,
+      "rs_63d_pct": -6.1,
+      "rs_126d_pct": -9.2,
+      "is_sharpe_delta": 0.421,
+      "lb_sharpe_delta": -0.286,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "ARFIN, GRAVITA, HINDZINC",
+      "leading_kpis": [
+        "LME Al/Zn/Cu vs 90th-pct Cost Curve & Ex-China Stocks",
+        "Alumina-to-Aluminium Ratio & Copper/Zinc Spot TCs",
+        "DXY & Fed/China Industrial Stimulus Impulse"
+      ],
+      "primary_sources": "LME/SHFE, BigMint/SteelMint, DGTR/Customs, PPAC/Brent",
+      "deep_desk": {
+        "kpis": [
+          "LME Al/Zn/Cu vs 90th-pct Cost Curve & Ex-China Stocks",
+          "Alumina-to-Aluminium Ratio & Copper/Zinc Spot TCs",
+          "DXY & Fed/China Industrial Stimulus Impulse"
+        ],
+        "entry_trigger": "LME Al >$2,650/t (90th pct floor) with <2.5wk stocks + DXY <101 + breadth_200 >=50% off washout <=25% & rs_63d >0%",
+        "exit_trigger": "Wave-5 Stage2 ends with breadth_200 <40%, rs_63d <-5%, 4+ of top-6 majors <200DMA OR LME stocks rebuilding >3.5wk on DXY >103",
+        "live_action": "REDUCE / TRIM / UNDERWEIGHT (Wave 5 terminated 2026-11-25; all 6 liquid majors below 200DMA)",
+        "top_names": [
+          "HINDZINC",
+          "HINDALCO",
+          "GRAVITA (defensive/relative holds only)"
+        ],
+        "avoid_names": [
+          "HINDCOPPER",
+          "NATIONALUM",
+          "VEDL"
+        ],
+        "key_falsifier": "Upgrade if HINDZINC/HINDALCO/GRAVITA lift breadth_200 >=50% & DXY falls <101"
+      }
+    },
+    {
+      "sub_industry": "MFI_Microfinance",
+      "value_chain_family": "Credit & Financial Cycles",
+      "is_target_8": true,
+      "n_liq2_now": 9,
+      "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE",
+      "dist_dma200_pct": -11.1,
+      "breadth_200_pct": 10.0,
+      "breadth_50_pct": 10.0,
+      "rs_63d_pct": -20.1,
+      "rs_126d_pct": -19.7,
+      "is_sharpe_delta": 0.038,
+      "lb_sharpe_delta": 0.081,
+      "timing_beats_bh_both": true,
+      "top3_live_leaders": "UJJIVANSFB, SATIN, ARMANFIN",
+      "leading_kpis": [
+        "Industry PAR 31-90 / PAR 31-180 & X-Bucket CE (MFIN Micrometer)",
+        "GLP QoQ/YoY Growth & Guardrails 2.0 Compliance (MFIN)",
+        "Bank Funding Lines & NIM/Yield Spread (RBI/Results)"
+      ],
+      "primary_sources": "RBI Fortnightly/FSR, MFIN Micrometer, NSE/AMFI/CDSL Monthly Flows",
+      "deep_desk": {
+        "kpis": [
+          "Industry PAR 31-90 / PAR 31-180 & X-Bucket CE (MFIN Micrometer)",
+          "GLP QoQ/YoY Growth & Guardrails 2.0 Compliance (MFIN)",
+          "Bank Funding Lines & NIM/Yield Spread (RBI/Results)"
+        ],
+        "entry_trigger": "PAR 31-90 <=1.0% & sequential GLP QoQ >0% & Guardrails >90% + breadth_200 >=40-50%, dist_dma200 >0%, rs_63d >0%",
+        "exit_trigger": "GLP >25-30% YoY overheating or defensive yield cuts >=50 bps + breadth_200 <40% & dist_dma200 <0% & rs_63d <-5%",
+        "live_action": "AVOID / WAIT ON WATCHLIST (Fundamentals inflected, tape in -20.1% 3M bleed; do NOT catch knife early)",
+        "top_names": [
+          "SATIN",
+          "UJJIVANSFB",
+          "ARMANFIN",
+          "CREDITACC"
+        ],
+        "avoid_names": [
+          "SPANDANA",
+          "FUSION",
+          "EQUITASBNK"
+        ],
+        "key_falsifier": "Trigger to upgrade: breadth_200 crosses >=40% with UJJIVANSFB, ARMANFIN & CREDITACC reclaiming 200-DMA & H2 NIM stabilizing"
+      }
+    },
+    {
+      "sub_industry": "Agricultural, Commercial & Construction Vehicles",
+      "value_chain_family": "Autos, Mobility & Transport",
+      "is_target_8": false,
+      "n_liq2_now": 8,
+      "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING",
+      "dist_dma200_pct": 6.2,
+      "breadth_200_pct": 40.0,
+      "breadth_50_pct": 50.0,
+      "rs_63d_pct": -4.0,
+      "rs_126d_pct": 12.5,
+      "is_sharpe_delta": -0.022,
+      "lb_sharpe_delta": -0.156,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "EIMCOELECO, ACE, SMLMAH",
+      "leading_kpis": [
+        "FADA Retail Registrations & Dealer Inventory Days",
+        "EV/CV Freight Rates, Toll/Port/Cargo Container TEU Volumes",
+        "Steel/Al/Rubber RM Basket Lag (1-2Q)"
+      ],
+      "primary_sources": "FADA/Vahan, SIAM, Baltic/WCI Freight Index, IPA Port Traffic, NHAI Toll",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Gas",
+      "value_chain_family": "Commodity & Raw-Material Cyclicals",
+      "is_target_8": false,
+      "n_liq2_now": 7,
+      "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING",
+      "dist_dma200_pct": 0.1,
+      "breadth_200_pct": 42.9,
+      "breadth_50_pct": 62.5,
+      "rs_63d_pct": -4.1,
+      "rs_126d_pct": -12.2,
+      "is_sharpe_delta": -0.434,
+      "lb_sharpe_delta": -0.532,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "PETRONET, GAIL, MGL",
+      "leading_kpis": [
+        "Spot Product vs Input Spread (HRC-HCC, Alumina/LME Al, GRM/Crack, Brent)",
+        "Exchange/Dealer Inventories (LME+SHFE Weeks, Mill Stock)",
+        "DGTR Anti-Dumping / Safeguard Duties & China Capacity Utilization"
+      ],
+      "primary_sources": "LME/SHFE, BigMint/SteelMint, DGTR/Customs, PPAC/Brent",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Diversified FMCG",
+      "value_chain_family": "Dairy, Staples, Telecom & Diversified",
+      "is_target_8": false,
+      "n_liq2_now": 6,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 1.9,
+      "breadth_200_pct": 57.1,
+      "breadth_50_pct": 42.9,
+      "rs_63d_pct": -7.8,
+      "rs_126d_pct": -2.2,
+      "is_sharpe_delta": -0.178,
+      "lb_sharpe_delta": -0.596,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "TI, MANORAMA, KRBL",
+      "leading_kpis": [
+        "Agri/Dairy Input Basket (SMP, Raw Milk, Palm Oil, Sugar, Barley, Copra)",
+        "Nielsen Rural vs Urban Volume Growth & Gross Margin Spread",
+        "Telecom ARPU Trajectory, 5G Capex-to-Sales Peak & FCF Inflection"
+      ],
+      "primary_sources": "NCDFI/GDT, Solvent Extractors/Agri Mandis, TRAI Subscription/AGR Reports, Nielsen/Kantar",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Non - Ferrous Metals",
+      "value_chain_family": "Commodity & Raw-Material Cyclicals",
+      "is_target_8": false,
+      "n_liq2_now": 6,
+      "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING",
+      "dist_dma200_pct": 8.0,
+      "breadth_200_pct": 42.9,
+      "breadth_50_pct": 44.4,
+      "rs_63d_pct": -2.5,
+      "rs_126d_pct": -2.9,
+      "is_sharpe_delta": 0.123,
+      "lb_sharpe_delta": -0.201,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "ARFIN, HINDALCO, HINDCOPPER",
+      "leading_kpis": [
+        "Spot Product vs Input Spread (HRC-HCC, Alumina/LME Al, GRM/Crack, Brent)",
+        "Exchange/Dealer Inventories (LME+SHFE Weeks, Mill Stock)",
+        "DGTR Anti-Dumping / Safeguard Duties & China Capacity Utilization"
+      ],
+      "primary_sources": "LME/SHFE, BigMint/SteelMint, DGTR/Customs, PPAC/Brent",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Consumable Fuels",
+      "value_chain_family": "Commodity & Raw-Material Cyclicals",
+      "is_target_8": false,
+      "n_liq2_now": 6,
+      "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE",
+      "dist_dma200_pct": -7.2,
+      "breadth_200_pct": 0.0,
+      "breadth_50_pct": 14.3,
+      "rs_63d_pct": -8.7,
+      "rs_126d_pct": -24.7,
+      "is_sharpe_delta": 0.149,
+      "lb_sharpe_delta": 0.076,
+      "timing_beats_bh_both": true,
+      "top3_live_leaders": "ADANIENT, COALINDIA, GMRP&UI",
+      "leading_kpis": [
+        "Spot Product vs Input Spread (HRC-HCC, Alumina/LME Al, GRM/Crack, Brent)",
+        "Exchange/Dealer Inventories (LME+SHFE Weeks, Mill Stock)",
+        "DGTR Anti-Dumping / Safeguard Duties & China Capacity Utilization"
+      ],
+      "primary_sources": "LME/SHFE, BigMint/SteelMint, DGTR/Customs, PPAC/Brent",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "IT - Hardware",
+      "value_chain_family": "Pharma, Healthcare & Tech Exports",
+      "is_target_8": false,
+      "n_liq2_now": 5,
+      "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING",
+      "dist_dma200_pct": 10.7,
+      "breadth_200_pct": 40.0,
+      "breadth_50_pct": 40.0,
+      "rs_63d_pct": -15.2,
+      "rs_126d_pct": 19.4,
+      "is_sharpe_delta": 0.302,
+      "lb_sharpe_delta": -0.768,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "CNL, RPTECH, EBGNG",
+      "leading_kpis": [
+        "USFDA OAI/VAI & Biosecure CDMO CWIP-Turn",
+        "Hospital ARPOB & Occupancy % (Healthcare Services)",
+        "US BFSI/Discretionary ACV Book-to-Bill, GenAI Deal TCV & Attrition (IT)"
+      ],
+      "primary_sources": "USFDA Inspection Dashboard, ASHP Shortages, ISG/Gartner/Company TCV, Pharmarack",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Dairy_Products",
+      "value_chain_family": "Dairy, Staples, Telecom & Diversified",
+      "is_target_8": true,
+      "n_liq2_now": 5,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 19.2,
+      "breadth_200_pct": 80.0,
+      "breadth_50_pct": 80.0,
+      "rs_63d_pct": 3.7,
+      "rs_126d_pct": 18.2,
+      "is_sharpe_delta": 0.499,
+      "lb_sharpe_delta": -0.045,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "VADILALIND, PARAGMILK, HATSUN",
+      "leading_kpis": [
+        "Domestic SMP Rs/kg & Global GDT SMP USD/MT (NCDFI/CLAL)",
+        "Flush vs Lean Raw Milk Procurement & Feed Cost (State Co-ops)",
+        "VAP Mix % & Consolidated EBITDA Margin"
+      ],
+      "primary_sources": "NCDFI/GDT, Solvent Extractors/Agri Mandis, TRAI Subscription/AGR Reports, Nielsen/Kantar",
+      "deep_desk": {
+        "kpis": [
+          "Domestic SMP Rs/kg & Global GDT SMP USD/MT (NCDFI/CLAL)",
+          "Flush vs Lean Raw Milk Procurement & Feed Cost (State Co-ops)",
+          "VAP Mix % & Consolidated EBITDA Margin"
+        ],
+        "entry_trigger": "Domestic SMP >Rs 245-260/kg + retail price pass-through catching peaking flush procurement + breadth_200 >=60-80% & rs_126d >0%",
+        "exit_trigger": "SMP glut <=Rs 220-230/kg OR lean procurement shock compressing EBITDA >200 bps YoY + breadth_200 <50% & rs_63d <-5%",
+        "live_action": "OVERWEIGHT / ACCUMULATE PULLBACKS (H2 FY27 margin recovery + GDT >$4,160/MT export parity)",
+        "top_names": [
+          "PARAGMILK",
+          "VADILALIND",
+          "HATSUN"
+        ],
+        "avoid_names": [
+          "DODLA (watch until 200DMA reclaim)",
+          "HERITGFOOD (wait margin >6.5%)"
+        ],
+        "key_falsifier": "Dec 2026-Feb 2027 flush fails to cool TN/MH/AP milk prices OR breadth_200 breaks <50%"
+      }
+    },
+    {
+      "sub_industry": "Entertainment",
+      "value_chain_family": "Real Estate & Consumer Discretionary",
+      "is_target_8": false,
+      "n_liq2_now": 5,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 10.9,
+      "breadth_200_pct": 50.0,
+      "breadth_50_pct": 38.5,
+      "rs_63d_pct": 3.3,
+      "rs_126d_pct": 9.8,
+      "is_sharpe_delta": 0.431,
+      "lb_sharpe_delta": 0.147,
+      "timing_beats_bh_both": true,
+      "top3_live_leaders": "PVRINOX, NAZARA, SAREGAMA",
+      "leading_kpis": [
+        "Unsold Housing Months of Inventory & Pre-Sales / Launches (Realty)",
+        "Cooling-Degree Days / Channel Inventory / SSSG (Durables & Retail)",
+        "Hotel RevPAR / Occupancy & Multiplex ATP/Footfalls"
+      ],
+      "primary_sources": "Liases Foras/PropEquity, IMD Weather/RERA Filings, Quarterly SSSG & RevPAR",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Transport Infrastructure",
+      "value_chain_family": "Autos, Mobility & Transport",
+      "is_target_8": false,
+      "n_liq2_now": 5,
+      "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING",
+      "dist_dma200_pct": 6.3,
+      "breadth_200_pct": 42.9,
+      "breadth_50_pct": 71.4,
+      "rs_63d_pct": 2.9,
+      "rs_126d_pct": -3.5,
+      "is_sharpe_delta": -0.207,
+      "lb_sharpe_delta": 0.424,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "JSWINFRA, TEXRAIL, GMRAIRPORT",
+      "leading_kpis": [
+        "FADA Retail Registrations & Dealer Inventory Days",
+        "EV/CV Freight Rates, Toll/Port/Cargo Container TEU Volumes",
+        "Steel/Al/Rubber RM Basket Lag (1-2Q)"
+      ],
+      "primary_sources": "FADA/Vahan, SIAM, Baltic/WCI Freight Index, IPA Port Traffic, NHAI Toll",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Healthcare Equipment & Supplies",
+      "value_chain_family": "Pharma, Healthcare & Tech Exports",
+      "is_target_8": false,
+      "n_liq2_now": 4,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 5.9,
+      "breadth_200_pct": 60.0,
+      "breadth_50_pct": 33.3,
+      "rs_63d_pct": -6.3,
+      "rs_126d_pct": 7.6,
+      "is_sharpe_delta": 0.032,
+      "lb_sharpe_delta": -0.106,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "POLYMED, AGARWALEYE, FISCHER",
+      "leading_kpis": [
+        "USFDA OAI/VAI & Biosecure CDMO CWIP-Turn",
+        "Hospital ARPOB & Occupancy % (Healthcare Services)",
+        "US BFSI/Discretionary ACV Book-to-Bill, GenAI Deal TCV & Attrition (IT)"
+      ],
+      "primary_sources": "USFDA Inspection Dashboard, ASHP Shortages, ISG/Gartner/Company TCV, Pharmarack",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Paper, Forest & Jute Products",
+      "value_chain_family": "Chemicals, Agri & Materials Processing",
+      "is_target_8": false,
+      "n_liq2_now": 4,
+      "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE",
+      "dist_dma200_pct": -3.1,
+      "breadth_200_pct": 14.3,
+      "breadth_50_pct": 21.4,
+      "rs_63d_pct": -7.3,
+      "rs_126d_pct": -8.9,
+      "is_sharpe_delta": 0.015,
+      "lb_sharpe_delta": -0.753,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "WSTCSTPAPR, GREENPLY, JKPAPER",
+      "leading_kpis": [
+        "China Export Price/Dumping Index & Landed Parity",
+        "Channel Destocking Days & Plant Utilization %",
+        "Input-Output Spread (Cotton-Yarn, Pulp, Clinker-Fuel/PetCoke, Subsidy)"
+      ],
+      "primary_sources": "DGTR Trade Remedies, China Customs / ICIS / PPAC, Department of Fertilizers",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Media",
+      "value_chain_family": "Real Estate & Consumer Discretionary",
+      "is_target_8": false,
+      "n_liq2_now": 4,
+      "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING",
+      "dist_dma200_pct": -13.4,
+      "breadth_200_pct": 42.9,
+      "breadth_50_pct": 42.9,
+      "rs_63d_pct": -6.0,
+      "rs_126d_pct": -29.7,
+      "is_sharpe_delta": 0.226,
+      "lb_sharpe_delta": 0.476,
+      "timing_beats_bh_both": true,
+      "top3_live_leaders": "SUNTV, AFFLE, NETWORK18",
+      "leading_kpis": [
+        "Unsold Housing Months of Inventory & Pre-Sales / Launches (Realty)",
+        "Cooling-Degree Days / Channel Inventory / SSSG (Durables & Retail)",
+        "Hotel RevPAR / Occupancy & Multiplex ATP/Footfalls"
+      ],
+      "primary_sources": "Liases Foras/PropEquity, IMD Weather/RERA Filings, Quarterly SSSG & RevPAR",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Metals & Minerals Trading",
+      "value_chain_family": "Commodity & Raw-Material Cyclicals",
+      "is_target_8": false,
+      "n_liq2_now": 3,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 15.2,
+      "breadth_200_pct": 75.0,
+      "breadth_50_pct": 50.0,
+      "rs_63d_pct": -0.3,
+      "rs_126d_pct": 11.7,
+      "is_sharpe_delta": -0.067,
+      "lb_sharpe_delta": -0.217,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "SGMART, MWL, MMTC",
+      "leading_kpis": [
+        "Spot Product vs Input Spread (HRC-HCC, Alumina/LME Al, GRM/Crack, Brent)",
+        "Exchange/Dealer Inventories (LME+SHFE Weeks, Mill Stock)",
+        "DGTR Anti-Dumping / Safeguard Duties & China Capacity Utilization"
+      ],
+      "primary_sources": "LME/SHFE, BigMint/SteelMint, DGTR/Customs, PPAC/Brent",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Minerals & Mining",
+      "value_chain_family": "Commodity & Raw-Material Cyclicals",
+      "is_target_8": false,
+      "n_liq2_now": 2,
+      "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE",
+      "dist_dma200_pct": -10.0,
+      "breadth_200_pct": 0.0,
+      "breadth_50_pct": 0.0,
+      "rs_63d_pct": -20.2,
+      "rs_126d_pct": -25.1,
+      "is_sharpe_delta": -0.096,
+      "lb_sharpe_delta": -0.162,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "HINDZINC, ASHAPURMIN",
+      "leading_kpis": [
+        "Spot Product vs Input Spread (HRC-HCC, Alumina/LME Al, GRM/Crack, Brent)",
+        "Exchange/Dealer Inventories (LME+SHFE Weeks, Mill Stock)",
+        "DGTR Anti-Dumping / Safeguard Duties & China Capacity Utilization"
+      ],
+      "primary_sources": "LME/SHFE, BigMint/SteelMint, DGTR/Customs, PPAC/Brent",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Engineering Services",
+      "value_chain_family": "Capex, Infrastructure, Defense & Industrials",
+      "is_target_8": false,
+      "n_liq2_now": 1,
+      "live_stage_2026_12_02": "STAGE_2B_MID_UPCYCLE",
+      "dist_dma200_pct": 50.9,
+      "breadth_200_pct": 100.0,
+      "breadth_50_pct": 100.0,
+      "rs_63d_pct": 21.5,
+      "rs_126d_pct": 96.9,
+      "is_sharpe_delta": null,
+      "lb_sharpe_delta": null,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "KMEW",
+      "leading_kpis": [
+        "Union/State Capex & MoD AoN / T&D CEA Tender Pipeline",
+        "Book-to-Bill (OB/TTM Rev) & Working Capital / DSO Days",
+        "T&D Transformer/Power Peak Deficit & Capacity Utilization"
+      ],
+      "primary_sources": "MoD/DAC, CEA/POSOCO, Controller General of Accounts Capex, BSE/NSE Order Wins",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Other Utilities",
+      "value_chain_family": "Capex, Infrastructure, Defense & Industrials",
+      "is_target_8": false,
+      "n_liq2_now": 1,
+      "live_stage_2026_12_02": "STAGE_1_TROUGH_BASE",
+      "dist_dma200_pct": -0.7,
+      "breadth_200_pct": 0.0,
+      "breadth_50_pct": 33.3,
+      "rs_63d_pct": 2.5,
+      "rs_126d_pct": -2.5,
+      "is_sharpe_delta": null,
+      "lb_sharpe_delta": 0.184,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "",
+      "leading_kpis": [
+        "Union/State Capex & MoD AoN / T&D CEA Tender Pipeline",
+        "Book-to-Bill (OB/TTM Rev) & Working Capital / DSO Days",
+        "T&D Transformer/Power Peak Deficit & Capacity Utilization"
+      ],
+      "primary_sources": "MoD/DAC, CEA/POSOCO, Controller General of Accounts Capex, BSE/NSE Order Wins",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Household Products",
+      "value_chain_family": "Dairy, Staples, Telecom & Diversified",
+      "is_target_8": false,
+      "n_liq2_now": 1,
+      "live_stage_2026_12_02": "STAGE_1_TROUGH_BASE",
+      "dist_dma200_pct": -4.8,
+      "breadth_200_pct": 0.0,
+      "breadth_50_pct": 50.0,
+      "rs_63d_pct": -6.4,
+      "rs_126d_pct": -10.6,
+      "is_sharpe_delta": 0.162,
+      "lb_sharpe_delta": 0.161,
+      "timing_beats_bh_both": true,
+      "top3_live_leaders": "JYOTHYLAB",
+      "leading_kpis": [
+        "Agri/Dairy Input Basket (SMP, Raw Milk, Palm Oil, Sugar, Barley, Copra)",
+        "Nielsen Rural vs Urban Volume Growth & Gross Margin Spread",
+        "Telecom ARPU Trajectory, 5G Capex-to-Sales Peak & FCF Inflection"
+      ],
+      "primary_sources": "NCDFI/GDT, Solvent Extractors/Agri Mandis, TRAI Subscription/AGR Reports, Nielsen/Kantar",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Printing & Publication",
+      "value_chain_family": "Real Estate & Consumer Discretionary",
+      "is_target_8": false,
+      "n_liq2_now": 1,
+      "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE",
+      "dist_dma200_pct": -10.8,
+      "breadth_200_pct": 25.0,
+      "breadth_50_pct": 25.0,
+      "rs_63d_pct": -26.8,
+      "rs_126d_pct": -12.8,
+      "is_sharpe_delta": 0.79,
+      "lb_sharpe_delta": -0.139,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "MPSLTD",
+      "leading_kpis": [
+        "Unsold Housing Months of Inventory & Pre-Sales / Launches (Realty)",
+        "Cooling-Degree Days / Channel Inventory / SSSG (Durables & Retail)",
+        "Hotel RevPAR / Occupancy & Multiplex ATP/Footfalls"
+      ],
+      "primary_sources": "Liases Foras/PropEquity, IMD Weather/RERA Filings, Quarterly SSSG & RevPAR",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Other Consumer Services",
+      "value_chain_family": "Real Estate & Consumer Discretionary",
+      "is_target_8": false,
+      "n_liq2_now": 1,
+      "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE",
+      "dist_dma200_pct": -10.9,
+      "breadth_200_pct": 14.3,
+      "breadth_50_pct": 14.3,
+      "rs_63d_pct": -20.0,
+      "rs_126d_pct": -24.4,
+      "is_sharpe_delta": -0.302,
+      "lb_sharpe_delta": -0.403,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "PWL",
+      "leading_kpis": [
+        "Unsold Housing Months of Inventory & Pre-Sales / Launches (Realty)",
+        "Cooling-Degree Days / Channel Inventory / SSSG (Durables & Retail)",
+        "Hotel RevPAR / Occupancy & Multiplex ATP/Footfalls"
+      ],
+      "primary_sources": "Liases Foras/PropEquity, IMD Weather/RERA Filings, Quarterly SSSG & RevPAR",
+      "deep_desk": null
+    },
+    {
+      "sub_industry": "Cigarettes & Tobacco Products",
+      "value_chain_family": "Dairy, Staples, Telecom & Diversified",
+      "is_target_8": false,
+      "n_liq2_now": 1,
+      "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE",
+      "dist_dma200_pct": -12.3,
+      "breadth_200_pct": 0.0,
+      "breadth_50_pct": 0.0,
+      "rs_63d_pct": -17.6,
+      "rs_126d_pct": -27.3,
+      "is_sharpe_delta": -0.408,
+      "lb_sharpe_delta": 0.005,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "GODFRYPHLP",
+      "leading_kpis": [
+        "Agri/Dairy Input Basket (SMP, Raw Milk, Palm Oil, Sugar, Barley, Copra)",
+        "Nielsen Rural vs Urban Volume Growth & Gross Margin Spread",
+        "Telecom ARPU Trajectory, 5G Capex-to-Sales Peak & FCF Inflection"
+      ],
+      "primary_sources": "NCDFI/GDT, Solvent Extractors/Agri Mandis, TRAI Subscription/AGR Reports, Nielsen/Kantar",
+      "deep_desk": null
+    }
+  ],
+  "portfolio_engine_benchmarks": {
+    "is_2017_2023": {
+      "window": "2017-01-02..2023-12-29 (1731d)",
+      "B1_V3_Lean": {
+        "total_ret_pct": 465.66,
+        "cagr_pct": 28.71,
+        "excess_vs_n500_pct": 11.29,
+        "ann_vol_pct": 22.41,
+        "sharpe_rf6": 1.013,
+        "sortino_rf6": 1.207,
+        "max_dd_pct": -42.1,
+        "calmar": 0.682,
+        "ulcer_idx": 17.86,
+        "one_way_ann_to_x": 2.82,
+        "end_nav_cr": 5.6566
+      },
+      "C1_Trough_Thrust_Cycle": {
+        "total_ret_pct": 166.48,
+        "cagr_pct": 15.35,
+        "excess_vs_n500_pct": -2.08,
+        "ann_vol_pct": 19.78,
+        "sharpe_rf6": 0.472,
+        "sortino_rf6": 0.6,
+        "max_dd_pct": -47.71,
+        "calmar": 0.322,
+        "ulcer_idx": 24.68,
+        "one_way_ann_to_x": 1.02,
+        "end_nav_cr": 2.6648,
+        "entries": 135,
+        "daily_corr_vs_b1": 0.691,
+        "monthly_corr_vs_b1": 0.746,
+        "down_month_corr_vs_b1": 0.79
+      },
+      "C2_Top5_Stage2_Rotator": {
+        "total_ret_pct": 428.73,
+        "cagr_pct": 27.45,
+        "excess_vs_n500_pct": 10.03,
+        "ann_vol_pct": 23.78,
+        "sharpe_rf6": 0.902,
+        "sortino_rf6": 1.073,
+        "max_dd_pct": -37.93,
+        "calmar": 0.724,
+        "ulcer_idx": 11.63,
+        "one_way_ann_to_x": 2.1,
+        "end_nav_cr": 5.2873,
+        "entries": 233,
+        "daily_corr_vs_b1": 0.746,
+        "monthly_corr_vs_b1": 0.73,
+        "down_month_corr_vs_b1": 0.746
+      },
+      "Blend_70B1_30C1": {
+        "total_ret_pct": 360.57,
+        "cagr_pct": 24.92,
+        "excess_vs_n500_pct": 7.49,
+        "ann_vol_pct": 20.25,
+        "sharpe_rf6": 0.934,
+        "sortino_rf6": 1.104,
+        "max_dd_pct": -42.1,
+        "calmar": 0.592,
+        "ulcer_idx": 19.33,
+        "one_way_ann_to_x": 0.0,
+        "end_nav_cr": 4.6057
+      },
+      "Blend_70B1_30C2": {
+        "total_ret_pct": 465.27,
+        "cagr_pct": 28.7,
+        "excess_vs_n500_pct": 11.28,
+        "ann_vol_pct": 21.54,
+        "sharpe_rf6": 1.054,
+        "sortino_rf6": 1.221,
+        "max_dd_pct": -40.14,
+        "calmar": 0.715,
+        "ulcer_idx": 14.99,
+        "one_way_ann_to_x": 0.0,
+        "end_nav_cr": 5.6527
+      },
+      "Blend_50B1_50C2": {
+        "total_ret_pct": 459.77,
+        "cagr_pct": 28.52,
+        "excess_vs_n500_pct": 11.09,
+        "ann_vol_pct": 21.58,
+        "sharpe_rf6": 1.043,
+        "sortino_rf6": 1.202,
+        "max_dd_pct": -39.38,
+        "calmar": 0.724,
+        "ulcer_idx": 13.72,
+        "one_way_ann_to_x": 0.0,
+        "end_nav_cr": 5.5977
+      },
+      "Nifty500_TRI": {
+        "total_ret_pct": 201.23,
+        "cagr_pct": 17.42,
+        "excess_vs_n500_pct": 0.0,
+        "ann_vol_pct": 16.76,
+        "sharpe_rf6": 0.681,
+        "sortino_rf6": 0.778,
+        "max_dd_pct": -38.16,
+        "calmar": 0.457,
+        "ulcer_idx": 7.45,
+        "one_way_ann_to_x": 0.0,
+        "end_nav_cr": 3.0123
+      }
+    },
+    "lb_2024_2026": {
+      "window": "2024-01-01..2026-12-02 (725d)",
+      "B1_V3_Lean": {
+        "total_ret_pct": 65.28,
+        "cagr_pct": 19.11,
+        "excess_vs_n500_pct": 10.26,
+        "ann_vol_pct": 26.31,
+        "sharpe_rf6": 0.498,
+        "sortino_rf6": 0.631,
+        "max_dd_pct": -40.83,
+        "calmar": 0.468,
+        "ulcer_idx": 21.39,
+        "one_way_ann_to_x": 3.73,
+        "end_nav_cr": 1.6528
+      },
+      "C1_Trough_Thrust_Cycle": {
+        "total_ret_pct": 14.13,
+        "cagr_pct": 4.71,
+        "excess_vs_n500_pct": -4.15,
+        "ann_vol_pct": 26.0,
+        "sharpe_rf6": -0.05,
+        "sortino_rf6": -0.053,
+        "max_dd_pct": -34.77,
+        "calmar": 0.135,
+        "ulcer_idx": 17.4,
+        "one_way_ann_to_x": 1.48,
+        "end_nav_cr": 1.1413,
+        "entries": 79,
+        "daily_corr_vs_b1": 0.648,
+        "monthly_corr_vs_b1": 0.455,
+        "down_month_corr_vs_b1": 0.721
+      },
+      "C2_Top5_Stage2_Rotator": {
+        "total_ret_pct": -10.97,
+        "cagr_pct": -3.96,
+        "excess_vs_n500_pct": -12.82,
+        "ann_vol_pct": 28.21,
+        "sharpe_rf6": -0.353,
+        "sortino_rf6": -0.439,
+        "max_dd_pct": -39.69,
+        "calmar": -0.1,
+        "ulcer_idx": 25.92,
+        "one_way_ann_to_x": 2.28,
+        "end_nav_cr": 0.8903,
+        "entries": 106,
+        "daily_corr_vs_b1": 0.775,
+        "monthly_corr_vs_b1": 0.735,
+        "down_month_corr_vs_b1": 0.692
+      },
+      "Blend_70B1_30C1": {
+        "total_ret_pct": 50.14,
+        "cagr_pct": 15.19,
+        "excess_vs_n500_pct": 6.34,
+        "ann_vol_pct": 24.21,
+        "sharpe_rf6": 0.38,
+        "sortino_rf6": 0.453,
+        "max_dd_pct": -36.39,
+        "calmar": 0.418,
+        "ulcer_idx": 18.73,
+        "one_way_ann_to_x": 0.0,
+        "end_nav_cr": 1.5014
+      },
+      "Blend_70B1_30C2": {
+        "total_ret_pct": 38.68,
+        "cagr_pct": 12.06,
+        "excess_vs_n500_pct": 3.2,
+        "ann_vol_pct": 25.54,
+        "sharpe_rf6": 0.237,
+        "sortino_rf6": 0.287,
+        "max_dd_pct": -38.14,
+        "calmar": 0.316,
+        "ulcer_idx": 20.54,
+        "one_way_ann_to_x": 0.0,
+        "end_nav_cr": 1.3868
+      },
+      "Blend_50B1_50C2": {
+        "total_ret_pct": 22.78,
+        "cagr_pct": 7.4,
+        "excess_vs_n500_pct": -1.45,
+        "ann_vol_pct": 25.68,
+        "sharpe_rf6": 0.055,
+        "sortino_rf6": 0.066,
+        "max_dd_pct": -36.4,
+        "calmar": 0.203,
+        "ulcer_idx": 20.2,
+        "one_way_ann_to_x": 0.0,
+        "end_nav_cr": 1.2278
+      },
+      "Nifty500_TRI": {
+        "total_ret_pct": 27.6,
+        "cagr_pct": 8.85,
+        "excess_vs_n500_pct": 0.0,
+        "ann_vol_pct": 14.65,
+        "sharpe_rf6": 0.195,
+        "sortino_rf6": 0.25,
+        "max_dd_pct": -18.45,
+        "calmar": 0.48,
+        "ulcer_idx": 6.27,
+        "one_way_ann_to_x": 0.0,
+        "end_nav_cr": 1.276
+      }
+    }
+  }
+}

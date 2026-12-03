@@ -1,0 +1,294 @@
+{
+  "taxonomy_audit": {
+    "total_entities": 3274,
+    "disappeared_liq2cr_op_equities": 61,
+    "disappeared_mapped": 61,
+    "disappeared_mapped_pct": 100.0,
+    "sub_industries_total": 61,
+    "sub_industries_ge8_liq_median_2016_2023": 27,
+    "sub_industries_ge8_liq_min_2016_2023": 11,
+    "coverage_by_year": [
+      {
+        "year": 2016,
+        "op_liq_ge_2cr": 418,
+        "mapped_count": 396,
+        "mapped_pct": 94.7
+      },
+      {
+        "year": 2017,
+        "op_liq_ge_2cr": 591,
+        "mapped_count": 552,
+        "mapped_pct": 93.4
+      },
+      {
+        "year": 2018,
+        "op_liq_ge_2cr": 514,
+        "mapped_count": 492,
+        "mapped_pct": 95.7
+      },
+      {
+        "year": 2019,
+        "op_liq_ge_2cr": 412,
+        "mapped_count": 409,
+        "mapped_pct": 99.3
+      },
+      {
+        "year": 2020,
+        "op_liq_ge_2cr": 535,
+        "mapped_count": 530,
+        "mapped_pct": 99.1
+      },
+      {
+        "year": 2021,
+        "op_liq_ge_2cr": 863,
+        "mapped_count": 846,
+        "mapped_pct": 98.0
+      },
+      {
+        "year": 2022,
+        "op_liq_ge_2cr": 874,
+        "mapped_count": 860,
+        "mapped_pct": 98.4
+      },
+      {
+        "year": 2023,
+        "op_liq_ge_2cr": 1037,
+        "mapped_count": 1025,
+        "mapped_pct": 98.8
+      },
+      {
+        "year": 2024,
+        "op_liq_ge_2cr": 1293,
+        "mapped_count": 1274,
+        "mapped_pct": 98.5
+      },
+      {
+        "year": 2025,
+        "op_liq_ge_2cr": 1239,
+        "mapped_count": 1217,
+        "mapped_pct": 98.2
+      },
+      {
+        "year": 2026,
+        "op_liq_ge_2cr": 1377,
+        "mapped_count": 1305,
+        "mapped_pct": 94.8
+      }
+    ]
+  },
+  "ca_audit": {
+    "ca_ledger_rows": 15226,
+    "by_source": {
+      "parsed_dividend_rs": 14302,
+      "nse_corp_actions": 854,
+      "inferred_demerger_open": 69,
+      "nse_prev_close_ca_patch": 1
+    },
+    "remaining_unexplained_ca_jumps_on_op_equities": 2,
+    "div_tr_vs_yahoo": [
+      {
+        "symbol": "INFY",
+        "start": "2016-01-01",
+        "end": "2026-12-02",
+        "pit_pr_cagr_pct": 6.99,
+        "pit_tr_cagr_pct": 10.12,
+        "yf_tr_cagr_pct": 10.12,
+        "diff_tr_vs_yf_cagr_pp": 0.0
+      },
+      {
+        "symbol": "TCS",
+        "start": "2016-01-01",
+        "end": "2026-12-02",
+        "pit_pr_cagr_pct": 6.97,
+        "pit_tr_cagr_pct": 9.46,
+        "yf_tr_cagr_pct": 9.56,
+        "diff_tr_vs_yf_cagr_pp": -0.1
+      },
+      {
+        "symbol": "ITC",
+        "start": "2016-01-01",
+        "end": "2026-12-02",
+        "pit_pr_cagr_pct": 3.59,
+        "pit_tr_cagr_pct": 7.26,
+        "yf_tr_cagr_pct": 7.14,
+        "diff_tr_vs_yf_cagr_pp": 0.12
+      },
+      {
+        "symbol": "RELIANCE",
+        "start": "2016-01-01",
+        "end": "2026-12-02",
+        "pit_pr_cagr_pct": 17.57,
+        "pit_tr_cagr_pct": 18.16,
+        "yf_tr_cagr_pct": 18.12,
+        "diff_tr_vs_yf_cagr_pp": 0.04
+      },
+      {
+        "symbol": "HDFCBANK",
+        "start": "2016-01-01",
+        "end": "2026-12-02",
+        "pit_pr_cagr_pct": 11.09,
+        "pit_tr_cagr_pct": 12.11,
+        "yf_tr_cagr_pct": 12.11,
+        "diff_tr_vs_yf_cagr_pp": 0.0
+      },
+      {
+        "symbol": "BAJFINANCE",
+        "start": "2016-01-01",
+        "end": "2026-12-02",
+        "pit_pr_cagr_pct": 30.17,
+        "pit_tr_cagr_pct": 30.63,
+        "yf_tr_cagr_pct": 30.63,
+        "diff_tr_vs_yf_cagr_pp": 0.0
+      },
+      {
+        "symbol": "COFORGE",
+        "start": "2016-01-01",
+        "end": "2026-12-02",
+        "pit_pr_cagr_pct": 30.21,
+        "pit_tr_cagr_pct": 31.93,
+        "yf_tr_cagr_pct": 31.93,
+        "diff_tr_vs_yf_cagr_pp": 0.0
+      }
+    ]
+  },
+  "sector_tri_reconciliation": [
+    {
+      "nse_index": "Nifty IT",
+      "n_entities": 121,
+      "sessions": 2694,
+      "nse_pr_cagr": 10.81,
+      "nse_est_tri_cagr": 13.26,
+      "rebuilt_tw_tr_cagr": 13.07,
+      "rebuilt_ew_tr_cagr": 20.82,
+      "corr_tw_vs_tri": 0.94,
+      "ann_te_tw_vs_tri_pct": 7.34
+    },
+    {
+      "nse_index": "Nifty Bank",
+      "n_entities": 45,
+      "sessions": 2694,
+      "nse_pr_cagr": 13.76,
+      "nse_est_tri_cagr": 14.5,
+      "rebuilt_tw_tr_cagr": 9.44,
+      "rebuilt_ew_tr_cagr": 8.8,
+      "corr_tw_vs_tri": 0.914,
+      "ann_te_tw_vs_tri_pct": 10.3
+    },
+    {
+      "nse_index": "Nifty Pharma",
+      "n_entities": 113,
+      "sessions": 2694,
+      "nse_pr_cagr": 9.29,
+      "nse_est_tri_cagr": 10.01,
+      "rebuilt_tw_tr_cagr": 12.22,
+      "rebuilt_ew_tr_cagr": 19.48,
+      "corr_tw_vs_tri": 0.951,
+      "ann_te_tw_vs_tri_pct": 6.0
+    },
+    {
+      "nse_index": "Nifty Auto",
+      "n_entities": 115,
+      "sessions": 2694,
+      "nse_pr_cagr": 12.88,
+      "nse_est_tri_cagr": 14.07,
+      "rebuilt_tw_tr_cagr": 15.19,
+      "rebuilt_ew_tr_cagr": 21.38,
+      "corr_tw_vs_tri": 0.956,
+      "ann_te_tw_vs_tri_pct": 6.95
+    },
+    {
+      "nse_index": "Nifty Metal",
+      "n_entities": 71,
+      "sessions": 2694,
+      "nse_pr_cagr": 19.68,
+      "nse_est_tri_cagr": 23.72,
+      "rebuilt_tw_tr_cagr": 29.26,
+      "rebuilt_ew_tr_cagr": 36.24,
+      "corr_tw_vs_tri": 0.96,
+      "ann_te_tw_vs_tri_pct": 9.66
+    },
+    {
+      "nse_index": "Nifty FMCG",
+      "n_entities": 141,
+      "sessions": 2694,
+      "nse_pr_cagr": 9.11,
+      "nse_est_tri_cagr": 10.94,
+      "rebuilt_tw_tr_cagr": 12.75,
+      "rebuilt_ew_tr_cagr": 18.31,
+      "corr_tw_vs_tri": 0.877,
+      "ann_te_tw_vs_tri_pct": 8.12
+    },
+    {
+      "nse_index": "Nifty Realty",
+      "n_entities": 65,
+      "sessions": 2694,
+      "nse_pr_cagr": 17.9,
+      "nse_est_tri_cagr": 18.39,
+      "rebuilt_tw_tr_cagr": 15.03,
+      "rebuilt_ew_tr_cagr": 18.29,
+      "corr_tw_vs_tri": 0.938,
+      "ann_te_tw_vs_tri_pct": 11.42
+    },
+    {
+      "nse_index": "Nifty Energy",
+      "n_entities": 81,
+      "sessions": 2694,
+      "nse_pr_cagr": 14.85,
+      "nse_est_tri_cagr": 17.73,
+      "rebuilt_tw_tr_cagr": 16.21,
+      "rebuilt_ew_tr_cagr": 23.34,
+      "corr_tw_vs_tri": 0.933,
+      "ann_te_tw_vs_tri_pct": 8.03
+    }
+  ],
+  "macro_lag_audit": [
+    {
+      "series": "fx_inr_usd",
+      "non_null_sessions": 2699,
+      "pct_2016_2026": 100.0,
+      "first_date": "2016-01-01",
+      "last_date": "2026-12-02",
+      "lookahead_leaks": 0
+    },
+    {
+      "series": "cmd_brent_usd",
+      "non_null_sessions": 2699,
+      "pct_2016_2026": 100.0,
+      "first_date": "2016-01-01",
+      "last_date": "2026-12-02",
+      "lookahead_leaks": 0
+    },
+    {
+      "series": "india_10y_gsec",
+      "non_null_sessions": 2699,
+      "pct_2016_2026": 100.0,
+      "first_date": "2016-01-01",
+      "last_date": "2026-12-02",
+      "lookahead_leaks": 0
+    },
+    {
+      "series": "india_short_rate",
+      "non_null_sessions": 2699,
+      "pct_2016_2026": 100.0,
+      "first_date": "2016-01-01",
+      "last_date": "2026-12-02",
+      "lookahead_leaks": 0
+    },
+    {
+      "series": "india_iip",
+      "non_null_sessions": 1807,
+      "pct_2016_2026": 67.0,
+      "first_date": "2016-01-01",
+      "last_date": "2023-04-28",
+      "lookahead_leaks": 0
+    },
+    {
+      "series": "india_cpi",
+      "non_null_sessions": 2328,
+      "pct_2016_2026": 86.3,
+      "first_date": "2016-01-01",
+      "last_date": "2025-06-04",
+      "lookahead_leaks": 0
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+paper_start_date,signal_close_date,sleeve,rank,symbol,entity_id,archetype_id,sub_industry,close_rs,med_turn_20d_cr,v3_score_z,within_arch_z
+2026-12-03,2026-12-02,B1_V3_Lean_Live,1,CUPID,CUPID,A4_Export_Tech_Healthcare,Personal Products,431.15,288.61,2.874,2.745
+2026-12-03,2026-12-02,B1_V3_Lean_Live,2,SIGMAADV,SIGMAADV,A3_Capex_Infra_Discretionary,Aerospace & Defense,1055.05,17.32,2.578,2.787
+2026-12-03,2026-12-02,B1_V3_Lean_Live,3,SHREEJISPG,SHREEJISPG,A3_Capex_Infra_Discretionary,Transport Services,929.7,61.94,2.485,2.717
+2026-12-03,2026-12-02,B1_V3_Lean_Live,4,SANSERA,SANSERA,A3_Capex_Infra_Discretionary,Auto Components,5003.2,88.62,2.121,2.328
+2026-12-03,2026-12-02,B1_V3_Lean_Live,5,NEOGEN,NEOGEN,A4_Export_Tech_Healthcare,Chemicals & Petrochemicals,2993.2,23.88,1.918,2.172
+2026-12-03,2026-12-02,B1_V3_Lean_Live,6,GHCLTEXTIL,GHCLTEXTIL,A3_Capex_Infra_Discretionary,Textiles & Apparels,153.35,8.58,1.786,2.008
+2026-12-03,2026-12-02,B1_V3_Lean_Live,7,SHILPAMED,SHILPAMED,A4_Export_Tech_Healthcare,Healthcare Services,902.2,63.66,1.772,2.071
+2026-12-03,2026-12-02,B1_V3_Lean_Live,8,SETL,SETL,A3_Capex_Infra_Discretionary,Industrial Manufacturing,383.9,13.52,1.769,2.068
+2026-12-03,2026-12-02,B1_V3_Lean_Live,9,TFCILTD,TFCILTD,A1_BFSI_Credit,Finance,174.02,145.25,1.746,2.062
+2026-12-03,2026-12-02,B1_V3_Lean_Live,10,GCSL,GCSL,A1_BFSI_Credit,Capital Markets,860.65,21.01,1.712,1.969
+2026-12-03,2026-12-02,B1_V3_Lean_Live,11,LAURUSLABS,LAURUSLABS,A4_Export_Tech_Healthcare,Pharmaceuticals & Biotechnology,2571.4,550.8,1.649,1.977
+2026-12-03,2026-12-02,B1_V3_Lean_Live,12,WELCORP,WELCORP,A2_Commodities_Deep_Cyclicals,Ferrous Metals,2364.2,211.13,1.584,1.844
+2026-12-03,2026-12-02,B1_V3_Lean_Live,13,KRISHANA,KRISHANA,A4_Export_Tech_Healthcare,Fertilizers & Agrochemicals,247.23,22.98,1.579,1.905
+2026-12-03,2026-12-02,B1_V3_Lean_Live,14,LENSKART,LENSKART,A3_Capex_Infra_Discretionary,Retailing,720.25,258.24,1.559,1.78
+2026-12-03,2026-12-02,B1_V3_Lean_Live,15,CPPLUS,CPPLUS,A3_Capex_Infra_Discretionary,Other Construction Materials,4274.3,69.94,1.536,1.824
+2026-12-03,2026-12-02,S3_Overlay_Shadow,1,CUPID,CUPID,A4_Export_Tech_Healthcare,Personal Products,431.15,288.61,2.874,2.745
+2026-12-03,2026-12-02,S3_Overlay_Shadow,2,SIGMAADV,SIGMAADV,A3_Capex_Infra_Discretionary,Aerospace & Defense,1055.05,17.32,2.578,2.787
+2026-12-03,2026-12-02,S3_Overlay_Shadow,3,SHREEJISPG,SHREEJISPG,A3_Capex_Infra_Discretionary,Transport Services,929.7,61.94,2.485,2.717
+2026-12-03,2026-12-02,S3_Overlay_Shadow,4,SANSERA,SANSERA,A3_Capex_Infra_Discretionary,Auto Components,5003.2,88.62,2.121,2.328
+2026-12-03,2026-12-02,S3_Overlay_Shadow,5,NEOGEN,NEOGEN,A4_Export_Tech_Healthcare,Chemicals & Petrochemicals,2993.2,23.88,1.918,2.172
+2026-12-03,2026-12-02,S3_Overlay_Shadow,6,GHCLTEXTIL,GHCLTEXTIL,A3_Capex_Infra_Discretionary,Textiles & Apparels,153.35,8.58,1.786,2.008
+2026-12-03,2026-12-02,S3_Overlay_Shadow,7,SHILPAMED,SHILPAMED,A4_Export_Tech_Healthcare,Healthcare Services,902.2,63.66,1.772,2.071
+2026-12-03,2026-12-02,S3_Overlay_Shadow,8,SETL,SETL,A3_Capex_Infra_Discretionary,Industrial Manufacturing,383.9,13.52,1.769,2.068
+2026-12-03,2026-12-02,S3_Overlay_Shadow,9,LAURUSLABS,LAURUSLABS,A4_Export_Tech_Healthcare,Pharmaceuticals & Biotechnology,2571.4,550.8,1.649,1.977
+2026-12-03,2026-12-02,S3_Overlay_Shadow,10,KRISHANA,KRISHANA,A4_Export_Tech_Healthcare,Fertilizers & Agrochemicals,247.23,22.98,1.579,1.905
+2026-12-03,2026-12-02,S3_Overlay_Shadow,11,LENSKART,LENSKART,A3_Capex_Infra_Discretionary,Retailing,720.25,258.24,1.559,1.78
+2026-12-03,2026-12-02,S3_Overlay_Shadow,12,CPPLUS,CPPLUS,A3_Capex_Infra_Discretionary,Other Construction Materials,4274.3,69.94,1.536,1.824
