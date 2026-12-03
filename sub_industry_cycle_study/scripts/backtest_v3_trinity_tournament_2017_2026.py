@@ -20,8 +20,11 @@ import pandas as pd
 
 warnings.filterwarnings("ignore")
 
-STORE = r"C:\Users\adity\.gemini\antigravity\brain\40c6abb7-9cd2-4dc5-b585-90209394eacd\scratch\sub_industry_pit_store"
-
+import sys as _sys
+from pathlib import Path as _Path
+if str(_Path(__file__).resolve().parent) not in _sys.path:
+    _sys.path.insert(0, str(_Path(__file__).resolve().parent))
+from _paths import STORE, resolve_replay_csv  # noqa: E402
 TYPE_A_FAMILIES = {
     "Commodity & Raw-Material Cyclicals",
     "Capex, Infrastructure, Defense & Industrials",
@@ -433,7 +436,7 @@ def simulate_top3_stock_execution(holdings_log: Dict[str, List[Tuple[str, float]
 
 def main() -> None:
     print("=== PRE-REGISTERED V3.0 HOLY-TRINITY 10-YEAR PIT TOURNAMENT (2017-2026) ===")
-    p = pd.read_csv(os.path.join(STORE, "pit_replay_2017_2026_v20_vs_v21.csv"))
+    p = pd.read_csv(resolve_replay_csv())
     p4 = p[p["n_liq"] >= 4].copy()
 
     df, mkt = compute_trinity_signals(p4)

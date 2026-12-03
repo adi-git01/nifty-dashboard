@@ -5,8 +5,11 @@ import json
 import os
 import pandas as pd
 
-PIT_DIR = r"C:\Users\adity\.gemini\antigravity\brain\40c6abb7-9cd2-4dc5-b585-90209394eacd\scratch\sub_industry_pit_store"
-
+import sys as _sys
+from pathlib import Path as _Path
+if str(_Path(__file__).resolve().parent) not in _sys.path:
+    _sys.path.insert(0, str(_Path(__file__).resolve().parent))
+from _paths import PIT_DIR  # noqa: E402
 DESK_8_SUMMARIES = {
     "Banks_Core": {
         "kpis": ["SCB Credit vs Deposit Growth & System CD Ratio (RBI Fortnightly)", "System GNPA & Credit Cost (RBI FSR)", "Repo/CRR Stance & System NIM (RBI MPC)"],

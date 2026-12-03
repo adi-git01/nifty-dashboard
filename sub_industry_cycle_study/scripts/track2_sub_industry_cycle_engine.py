@@ -27,7 +27,11 @@ import pandas as pd
 from scipy.special import ndtri
 from scipy.stats import rankdata
 
-PIT_DIR = r"C:\Users\adity\.gemini\antigravity\brain\40c6abb7-9cd2-4dc5-b585-90209394eacd\scratch\sub_industry_pit_store"
+import sys as _sys
+from pathlib import Path as _Path
+if str(_Path(__file__).resolve().parent) not in _sys.path:
+    _sys.path.insert(0, str(_Path(__file__).resolve().parent))
+from _paths import PIT_DIR  # noqa: E402
 TBILL_DAILY = (1.06 ** (1.0 / 252.0)) - 1.0
 INIT_CAP = 10_000_000.0
 

@@ -1,5 +1,11 @@
+import os
+import sys as _sys
+from pathlib import Path as _Path
+if str(_Path(__file__).resolve().parent) not in _sys.path:
+    _sys.path.insert(0, str(_Path(__file__).resolve().parent))
+from _paths import STORE
 import pandas as pd, numpy as np
-p = pd.read_csv(r"C:\Users\adity\.gemini\antigravity\brain\40c6abb7-9cd2-4dc5-b585-90209394eacd\scratch\sub_industry_pit_store\pit_replay_2024_2026_v2_locked.csv")
+p = pd.read_csv(os.path.join(STORE, "pit_replay_2024_2026_v2_locked.csv"))
 p4 = p[p["n_liq"] >= 4].copy()
 s4_share = p4.groupby("date")["stage"].apply(lambda s: (s == "STAGE_4_DOWNCYCLE").mean() * 100.0).rename("mkt_s4_pct")
 p4 = p4.merge(s4_share, on="date")

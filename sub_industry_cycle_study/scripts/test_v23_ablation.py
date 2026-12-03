@@ -2,8 +2,12 @@ import math
 import pandas as pd
 import numpy as np
 
-STORE = r"C:\Users\adity\.gemini\antigravity\brain\40c6abb7-9cd2-4dc5-b585-90209394eacd\scratch\sub_industry_pit_store"
-p = pd.read_csv(f"{STORE}\\pit_replay_2017_2026_v20_vs_v21.csv")
+import sys as _sys
+from pathlib import Path as _Path
+if str(_Path(__file__).resolve().parent) not in _sys.path:
+    _sys.path.insert(0, str(_Path(__file__).resolve().parent))
+from _paths import STORE  # noqa: E402
+p = pd.read_csv(os.path.join(STORE, "pit_replay_2017_2026_v20_vs_v21.csv"))
 p4 = p[p["n_liq"] >= 4].copy()
 
 # Check Equal-Weight ALL-63 Sub-Industry Benchmark vs Cap-Weighted Nifty 500 in each regime!

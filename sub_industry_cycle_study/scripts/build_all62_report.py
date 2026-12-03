@@ -1,7 +1,11 @@
 import os
 import pandas as pd
 
-STORE = r"C:\Users\adity\.gemini\antigravity\brain\40c6abb7-9cd2-4dc5-b585-90209394eacd\scratch\sub_industry_pit_store"
+import sys as _sys
+from pathlib import Path as _Path
+if str(_Path(__file__).resolve().parent) not in _sys.path:
+    _sys.path.insert(0, str(_Path(__file__).resolve().parent))
+from _paths import STORE  # noqa: E402
 sc = pd.read_csv(os.path.join(STORE, "all_62_subindustries_v3_scorecard.csv"))
 tl = pd.read_csv(os.path.join(STORE, "v3a_chronological_trade_ledger_2017_2026.csv"))
 yr = pd.read_csv(os.path.join(STORE, "v3_year_by_year_attribution_2017_2026.csv"))
@@ -43,7 +47,7 @@ lines.append("---")
 lines.append("")
 lines.append("## 2. Complete All-62 Sub-Industry V3.0 Scorecard (`2024–26`, `2017–19`, `2021–23`, `ALL 10Y`)")
 lines.append("")
-lines.append("*(Standalone V3.0 timing per sub-industry net of `0.10%*w + 0.30%*TO` monthly cost, `6%` T-Bill when exited. Buckets marked `*` are tactical splits or extra NSE buckets outside the raw 54-row `sub_industry_rotation.csv` table; `Banks_Core` represents `Banks` minus 3 SFBs moved to `MFI_Microfinance`. Full CSV: [all_62_subindustries_v3_scorecard.csv](file:///C:/Users/adity/.gemini/antigravity/brain/40c6abb7-9cd2-4dc5-b585-90209394eacd/scratch/sub_industry_pit_store/all_62_subindustries_v3_scorecard.csv).)*")
+lines.append("*(Standalone V3.0 timing per sub-industry net of `0.10%*w + 0.30%*TO` monthly cost, `6%` T-Bill when exited. Buckets marked `*` are tactical splits or extra NSE buckets outside the raw 54-row `sub_industry_rotation.csv` table; `Banks_Core` represents `Banks` minus 3 SFBs moved to `MFI_Microfinance`. Full CSV: [all_62_subindustries_v3_scorecard.csv](../results/all_62_subindustries_v3_scorecard.csv).)*")
 lines.append("")
 
 tier_defs = [
@@ -77,7 +81,7 @@ lines.append("---")
 lines.append("")
 lines.append("## 3. Period-by-Period Playbook: Which Sub-Industries to Invest In, When to Enter, When to Exit & Returns")
 lines.append("")
-lines.append("*(Extracted verbatim from frozen `V3_A` portfolio + `V3-Lean Top-3/Hold-6` real stock execution. Full 230-trade CSV: [v3a_chronological_trade_ledger_2017_2026.csv](file:///C:/Users/adity/.gemini/antigravity/brain/40c6abb7-9cd2-4dc5-b585-90209394eacd/scratch/sub_industry_pit_store/v3a_chronological_trade_ledger_2017_2026.csv) and `V3_E` ledger: [v3e_chronological_trade_ledger_2017_2026.csv](file:///C:/Users/adity/.gemini/antigravity/brain/40c6abb7-9cd2-4dc5-b585-90209394eacd/scratch/sub_industry_pit_store/v3e_chronological_trade_ledger_2017_2026.csv).)*")
+lines.append("*(Extracted verbatim from frozen `V3_A` portfolio + `V3-Lean Top-3/Hold-6` real stock execution. Full 230-trade CSV: [v3a_chronological_trade_ledger_2017_2026.csv](../results/v3a_chronological_trade_ledger_2017_2026.csv) and `V3_E` ledger: [v3e_chronological_trade_ledger_2017_2026.csv](../results/v3e_chronological_trade_ledger_2017_2026.csv).)*")
 lines.append("")
 
 per_defs = [

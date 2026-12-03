@@ -25,8 +25,12 @@ from scipy.stats import norm
 
 warnings.filterwarnings("ignore")
 
-STORE = r"C:\Users\adity\.gemini\antigravity\brain\40c6abb7-9cd2-4dc5-b585-90209394eacd\scratch\sub_industry_pit_store"
-sys.path.insert(0, STORE)
+import sys as _sys
+from pathlib import Path as _Path
+if str(_Path(__file__).resolve().parent) not in _sys.path:
+    _sys.path.insert(0, str(_Path(__file__).resolve().parent))
+from _paths import STORE  # noqa: E402
+sys.path.insert(0, str(_Path(__file__).resolve().parent))
 
 from backtest_v3_trinity_tournament_2017_2026 import (  # noqa: E402
     DAIRY_SYMBOLS,
