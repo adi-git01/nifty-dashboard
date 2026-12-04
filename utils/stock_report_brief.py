@@ -1166,7 +1166,7 @@ def gather_institutional_brief(
         "Base / CF Target": cs_target,
     }
 
-    return {
+    out_brief = {
         "ok": True,
         "ticker": ticker,
         "symbol": sym,
@@ -1255,6 +1255,12 @@ def gather_institutional_brief(
         "dossier": dossier,
         "council_raw": council,
     }
+    try:
+        from utils import business_levers as _bl
+        out_brief["business_levers"] = _bl.build_quantitative_levers(ticker, R, out_brief, df=df)
+    except Exception:
+        out_brief["business_levers"] = None
+    return out_brief
 
 
 # ---------------------------------------------------------------------------
@@ -1310,13 +1316,44 @@ def brief_to_markdown(brief: Dict[str, Any], R: Optional[Dict[str, Any]] = None)
     # Section 1
     L += [
         "",
-        "## 1. Comprehensive Business Understanding",
+        "## 1. Comprehensive Business Understanding & Core Levers",
         f"- **Business & Industry Cycle:** {s1['industry']} is **{s1['ind_group']}** ({s1['ind_status']}"
         + (f", Rank #{s1['ind_rank']}" if s1.get("ind_rank") else "")
         + f"). Business Score: **{_fmt(s1['biz_score'], '.0f')}/100 ({s1['biz_verdict']}, {s1['biz_direction']})**."
         + (f" **Investing Phase Active:** {s1['investing_phase'].get('text', 'elevated capex')}." if s1.get("investing_phase") else " Operating phase (no abnormal capex distortion flagged)."),
         f"- **Cash-Flow Reality Check:** {s1['cashflow_verdict']}",
     ]
+
+    bl_data = brief.get("business_levers") or {}
+    if bl_data.get("mismatch_tag"):
+        L += [
+            "",
+            f"### Fundamental-vs-Chart Read: `{bl_data['mismatch_tag']}`",
+            f"> {bl_data.get('mismatch_summary', '')}",
+        ]
+    if bl_data.get("levers"):
+        L += [
+            "",
+            f"### Business Levers ({bl_data.get('archetype_label', '')})",
+            "| Business Lever | Current Telemetry | Status | Business Read |",
+            "|---|---|---|---|",
+        ]
+        for lv in bl_data["levers"]:
+            L.append(
+                f"| **{lv.get('Business Lever', '')}** | {lv.get('Current Telemetry', '')} | "
+                f"{lv.get('Status', '')} | {lv.get('Business Read', '')} |"
+            )
+    peer_rows = (bl_data.get("peers") or {}).get("rows") or []
+    if peer_rows:
+        pcols = list(peer_rows[0].keys())
+        L += [
+            "",
+            f"### Peer Comparison ({(bl_data.get('peers') or {}).get('industry', '')})",
+            "| " + " | ".join(pcols) + " |",
+            "|" + "|".join("---" for _ in pcols) + "|",
+        ]
+        for pr in peer_rows:
+            L.append("| " + " | ".join("—" if pr.get(k) is None else str(pr.get(k)) for k in pcols) + " |")
 
     if s1["cashflow_rows"]:
         L += [
@@ -1656,6 +1693,7 @@ def build_llm_master_prompt(brief: Dict[str, Any]) -> Tuple[str, str]:
         "v3_lean": brief["v3_lean"],
         "agreement": brief["agreement"],
         "dna3": brief["dna3"],
+        "business_levers": brief.get("business_levers"),
     }
     user_prompt = (
         f"Generate the executive 4-pillar Institutional Investment & Business Report for {brief['name']} ({brief['symbol']}) "

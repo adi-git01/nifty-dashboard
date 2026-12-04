@@ -462,7 +462,7 @@ def render(df: pd.DataFrame):
 
     # 4-Pillar Institutional Tabs (with all existing charts & widgets preserved inside!)
     tab1, tab2, tab3, tab4 = st.tabs([
-        "1 · Business & Multi-Engine",
+        "1 · Business Levers & Quality",
         "2 · Best Play & Chart",
         "3 · Stops, Invalidation & Targets",
         "4 · Future Directions & Scorecard",
@@ -470,6 +470,81 @@ def render(df: pd.DataFrame):
 
     # ================================================================= TAB 1
     with tab1:
+        bl = brief.get("business_levers") or {}
+        if bl:
+            st.markdown(f"#### ⚙️ Business Levers & Fundamental-Chart Mismatch ({bl.get('archetype_label', '')})")
+            mm_fn = {"error": st.error, "warning": st.warning, "success": st.success}.get(bl.get("mismatch_tone"), st.info)
+            mm_fn(f"**{bl.get('mismatch_tag', '')}** — {bl.get('mismatch_summary', '')}")
+            if bl.get("levers"):
+                st.dataframe(pd.DataFrame(bl["levers"]), hide_index=True, use_container_width=True)
+
+            # Layer 2: 1-Click Live Grounded Operational Business Levers & Concall Forensics
+            l_col1, l_col2 = st.columns([2.2, 2.0])
+            use_web = l_col2.checkbox(
+                "🌐 Live Google Search Grounding (Gemini)",
+                value=(llm_provider == "gemini"),
+                disabled=(llm_provider != "gemini"),
+                key=f"sr_bl_web_{t}",
+                help="When provider is Gemini, searches latest concalls, filings & news for product-mix %, OEM share, capex pivots, and management events.",
+            )
+            run_levers_click = l_col1.button(
+                "🔎 Generate Operational Levers & Concall Forensics (AI)",
+                key=f"sr_bl_ai_{t}",
+                type="primary",
+                use_container_width=True,
+                help="Locks all local dashboard telemetry and enriches it with operational business levers (switch to Gemini in LLM Settings above for live web search).",
+            )
+            bl_ai_key = f"sr_bl_ai_res::{t}::{snap_k}::{llm_provider}::{llm_model}::{use_web}"
+            if run_levers_click:
+                from utils import business_levers as _bl_mod
+                with st.spinner(
+                    f"Researching operational business levers for {R['name']} via {ec.LLM_PROVIDERS[llm_provider]['label']}"
+                    + (" + live Google Search…" if (llm_provider == "gemini" and use_web) else "…")
+                ):
+                    try:
+                        st.session_state[bl_ai_key] = _bl_mod.run_business_levers_ai(
+                            brief, bl,
+                            provider=llm_provider, api_key=llm_api_key, model=llm_model,
+                            base_url=llm_base_url, enable_web_search=bool(use_web),
+                        )
+                    except Exception as exc:
+                        st.error(f"Business Levers AI failed ({exc}). Check **🧠 LLM Memo Settings** above.")
+            if bl_ai_key in st.session_state:
+                ai_r = st.session_state[bl_ai_key]
+                badge = "🌐 Web-Grounded" if ai_r.get("web_grounded") else "📊 Telemetry-Only"
+                el_s = f" · {ai_r['elapsed_sec']}s" if ai_r.get("elapsed_sec") else ""
+                with st.expander(f"🔎 Operational Levers & Concall Forensics ({badge} · {ai_r.get('provider')} · {ai_r.get('model')}{el_s})", expanded=True):
+                    st.markdown(ai_r["markdown"])
+                    srcs = ai_r.get("sources") or []
+                    if srcs:
+                        st.caption("**Grounded Web Sources:** " + " · ".join(f"[{s['title']}]({s['url']})" for s in srcs[:8]))
+                    st.download_button(
+                        "⬇️ Download Business Levers Brief (.md)",
+                        ai_r["markdown"],
+                        file_name=f"{t.replace('.NS', '')}_business_levers.md",
+                        mime="text/markdown",
+                        key=f"sr_bl_dl_{t}",
+                    )
+
+            # Auto Top-5 Sub-Industry Peer Comparison Matrix
+            pr = bl.get("peers") or {}
+            if pr.get("rows"):
+                rank_bits = []
+                if pr.get("roce_rank"):
+                    rank_bits.append(f"ROCE Rank **{pr['roce_rank']}**")
+                if pr.get("pe_rank"):
+                    rank_bits.append(f"P/E Rank **{pr['pe_rank']}**")
+                if pr.get("peer_median_pe"):
+                    rank_bits.append(f"Peer Median P/E **{pr['peer_median_pe']}×**")
+                st.markdown(f"#### Peer Comparison — {pr.get('industry', '')}")
+                if rank_bits:
+                    st.caption(" · ".join(rank_bits))
+                st.dataframe(pd.DataFrame(pr["rows"]), hide_index=True, use_container_width=True)
+
+            if bl.get("bull_bear_tracker"):
+                with st.expander("🧭 What Flips This Stock (Bull Confirms vs. Bear Warns)", expanded=False):
+                    st.dataframe(pd.DataFrame(bl["bull_bear_tracker"]), hide_index=True, use_container_width=True)
+
         st.markdown("#### Multi-Engine Alignment Table")
         st.dataframe(pd.DataFrame(s1["multi_engine_table"]), hide_index=True, use_container_width=True)
 
