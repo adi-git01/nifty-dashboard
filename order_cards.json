@@ -47,6 +47,28 @@
         "ts": "2026-12-04T17:08:58+05:30",
         "event": "edited (\u2264 \u20b950.40, qty 800)"
       }
-    ]
+    ],
+    "last_eval": {
+      "ts": "2026-12-04T20:39:58+05:30",
+      "all_pass": false,
+      "results": [
+        {
+          "label": "Composite RS >= 0",
+          "passed": false,
+          "value": -15.17
+        },
+        {
+          "label": "Price \u20b9 <= 50",
+          "passed": false,
+          "value": 54.3
+        },
+        {
+          "label": "Chart event state is GO",
+          "passed": false,
+          "value": "BEAR anchor"
+        }
+      ],
+      "price": 54.3
+    }
   }
 ]
