@@ -7,7 +7,7 @@
     "trigger_op": "LESS_THAN_EQUAL",
     "stop": 40.7,
     "target": 66.4,
-    "qty": 206,
+    "qty": 800,
     "buffer": 0.01,
     "conditions": [
       {
@@ -42,6 +42,10 @@
       {
         "ts": "2026-12-04T17:08:37+05:30",
         "event": "edited (\u2264 \u20b950.40, qty 206)"
+      },
+      {
+        "ts": "2026-12-04T17:08:58+05:30",
+        "event": "edited (\u2264 \u20b950.40, qty 800)"
       }
     ]
   }
