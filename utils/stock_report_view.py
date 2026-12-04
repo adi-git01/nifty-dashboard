@@ -478,40 +478,127 @@ def render(df: pd.DataFrame):
             if bl.get("levers"):
                 st.dataframe(pd.DataFrame(bl["levers"]), hide_index=True, use_container_width=True)
 
-            # Layer 2: 1-Click Live Grounded Operational Business Levers & Concall Forensics
-            l_col1, l_col2 = st.columns([2.2, 2.0])
-            use_web = l_col2.checkbox(
-                "🌐 Live Google Search Grounding (Gemini)",
-                value=(llm_provider == "gemini"),
-                disabled=(llm_provider != "gemini"),
-                key=f"sr_bl_web_{t}",
-                help="When provider is Gemini, searches latest concalls, filings & news for product-mix %, OEM share, capex pivots, and management events.",
-            )
-            run_levers_click = l_col1.button(
-                "🔎 Generate Operational Levers & Concall Forensics (AI)",
-                key=f"sr_bl_ai_{t}",
-                type="primary",
-                use_container_width=True,
-                help="Locks all local dashboard telemetry and enriches it with operational business levers (switch to Gemini in LLM Settings above for live web search).",
-            )
-            bl_ai_key = f"sr_bl_ai_res::{t}::{snap_k}::{llm_provider}::{llm_model}::{use_web}"
+            # Layer 2: 1-Click Live Search-Grounded Operational Levers & Concall Forensics (choose any LLM inline)
+            with st.container(border=True):
+                st.markdown("##### 🔎 Live Search-Grounded Operational Levers & Concall Forensics (AI)")
+                if "sr_bl_llm_prov" not in st.session_state or st.session_state["sr_bl_llm_prov"] not in prov_keys:
+                    st.session_state["sr_bl_llm_prov"] = llm_provider
+
+                bl_c1, bl_c2, bl_c3 = st.columns([1.35, 1.55, 1.35])
+                bl_prov = bl_c1.selectbox(
+                    "LLM Provider",
+                    prov_keys,
+                    key="sr_bl_llm_prov",
+                    format_func=lambda k: ec.LLM_PROVIDERS[k]["label"],
+                )
+                bl_pspec = ec.LLM_PROVIDERS[bl_prov]
+                bl_live_k = f"sr_live_models_{bl_prov}"
+                bl_ec_live_k = f"ec_live_models_{bl_prov}"
+                bl_merged_models = list(dict.fromkeys(
+                    list(bl_pspec["models"])
+                    + list(st.session_state.get(bl_live_k) or [])
+                    + list(st.session_state.get(bl_ec_live_k) or [])
+                ))
+                bl_model_opts = bl_merged_models + ["Custom model…"]
+                bl_picked_m = bl_c2.selectbox("Model", bl_model_opts, key=f"sr_bl_model_{bl_prov}")
+                if bl_picked_m == "Custom model…":
+                    bl_model = bl_c2.text_input(
+                        "Custom model ID",
+                        value=bl_pspec["default_model"],
+                        key=f"sr_bl_custom_m_{bl_prov}",
+                    ).strip() or bl_pspec["default_model"]
+                else:
+                    bl_model = bl_picked_m
+
+                bl_c3.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
+                use_web = bl_c3.checkbox(
+                    "🌐 Live Web Search Grounding",
+                    value=True,
+                    key="sr_bl_web_global",
+                    help=(
+                        "Gemini uses native Google Search Grounding. OpenCode / DeepSeek / Custom fetch live "
+                        "concall, quarterly results & news snippets (DuckDuckGo + Google News India RSS) and cite them."
+                    ),
+                )
+
+                _bl_has_key = (
+                    ec.llm_backend_status(provider=bl_prov)[0] != "none"
+                    or bool(st.session_state.get(f"sr_bl_key_{bl_prov}"))
+                    or (bl_prov == llm_provider and bool(llm_api_key))
+                )
+                _search_note = (
+                    "Native Google Search Grounding" if (bl_prov == "gemini" and use_web)
+                    else ("Live DuckDuckGo + Google News India RSS grounding" if use_web else "Telemetry-only (web search off)")
+                )
+                _key_badge = "✅ Ready" if _bl_has_key else f"⚠️ Add {bl_pspec['env_key']}"
+                with st.expander(f"⚙️ {bl_pspec['label']} Key / Base URL / Fetch Models · {_key_badge} · {_search_note}", expanded=not _bl_has_key):
+                    bk1, bk2 = st.columns([1.8, 2.2])
+                    bl_key_in = bk1.text_input(
+                        f"{bl_pspec['label']} API Key",
+                        type="password",
+                        key=f"sr_bl_key_{bl_prov}",
+                        placeholder=("Loaded from secrets / settings — leave blank" if _bl_has_key else f"Paste key or set {bl_pspec['env_key']} in Secrets"),
+                        help="Session-only override. Leave blank when configured in Streamlit secrets or LLM Memo Settings.",
+                    ).strip() or None
+                    bl_url_in = None
+                    if bl_prov in ("opencode_go", "opencode", "deepseek", "custom"):
+                        bu1, bu2 = bk2.columns([2.1, 1.1])
+                        bl_url_in = bu1.text_input(
+                            "Base URL (/v1)",
+                            value=ec.resolve_llm_config(provider=bl_prov).get("base_url") or bl_pspec["base_url"],
+                            key=f"sr_bl_url_{bl_prov}",
+                        ).strip() or None
+                        bu2.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
+                        if bu2.button("🔄 Live Models", key=f"sr_bl_fetch_m_{bl_prov}", use_container_width=True):
+                            try:
+                                _eff_k = bl_key_in or (llm_api_key if bl_prov == llm_provider else None)
+                                live_ids = ec.list_provider_models(bl_prov, api_key=_eff_k, base_url=bl_url_in)
+                                if live_ids:
+                                    st.session_state[bl_live_k] = live_ids
+                                    st.toast(f"Loaded {len(live_ids)} live models from {bl_pspec['label']}", icon="✅")
+                                    st.rerun()
+                                else:
+                                    st.warning("Endpoint returned an empty model list.")
+                            except Exception as exc:
+                                st.warning(f"Could not fetch live models: {exc}")
+                    else:
+                        bk2.caption("Gemini uses Google's v1beta REST endpoint directly with native `google_search` grounding — no Base URL needed.")
+
+                eff_bl_api_key = bl_key_in or (llm_api_key if bl_prov == llm_provider else None)
+                eff_bl_base_url = bl_url_in or (llm_base_url if bl_prov == llm_provider else None)
+
+                run_levers_click = st.button(
+                    f"🔎 Generate Operational Levers & Concall Forensics ({bl_pspec['label']} · {bl_model})",
+                    key=f"sr_bl_ai_{t}",
+                    type="primary",
+                    use_container_width=True,
+                    help="Locks all local dashboard telemetry and enriches it with live search-grounded operational business levers using the LLM selected above.",
+                )
+
+            bl_ai_key = f"sr_bl_ai_res::{t}::{snap_k}::{bl_prov}::{bl_model}::{use_web}"
             if run_levers_click:
                 from utils import business_levers as _bl_mod
                 with st.spinner(
-                    f"Researching operational business levers for {R['name']} via {ec.LLM_PROVIDERS[llm_provider]['label']}"
-                    + (" + live Google Search…" if (llm_provider == "gemini" and use_web) else "…")
+                    f"Researching operational business levers for {R['name']} via {bl_pspec['label']} ({bl_model})"
+                    + (" + live Google Search…" if (bl_prov == "gemini" and use_web) else (" + live web search…" if use_web else "…"))
                 ):
                     try:
                         st.session_state[bl_ai_key] = _bl_mod.run_business_levers_ai(
                             brief, bl,
-                            provider=llm_provider, api_key=llm_api_key, model=llm_model,
-                            base_url=llm_base_url, enable_web_search=bool(use_web),
+                            provider=bl_prov, api_key=eff_bl_api_key, model=bl_model,
+                            base_url=eff_bl_base_url, enable_web_search=bool(use_web),
                         )
                     except Exception as exc:
-                        st.error(f"Business Levers AI failed ({exc}). Check **🧠 LLM Memo Settings** above.")
+                        st.error(f"Business Levers AI failed ({exc}). Open the ⚙️ settings row above to switch LLM provider/model or check API key.")
             if bl_ai_key in st.session_state:
                 ai_r = st.session_state[bl_ai_key]
-                badge = "🌐 Web-Grounded" if ai_r.get("web_grounded") else "📊 Telemetry-Only"
+                g_mode = ai_r.get("grounding_mode")
+                if g_mode == "google_search":
+                    badge = "🌐 Google Search Grounded"
+                elif ai_r.get("web_grounded"):
+                    badge = f"🌐 Web-Grounded ({len(ai_r.get('sources') or [])} sources)"
+                else:
+                    badge = "📊 Telemetry-Only"
                 el_s = f" · {ai_r['elapsed_sec']}s" if ai_r.get("elapsed_sec") else ""
                 with st.expander(f"🔎 Operational Levers & Concall Forensics ({badge} · {ai_r.get('provider')} · {ai_r.get('model')}{el_s})", expanded=True):
                     st.markdown(ai_r["markdown"])

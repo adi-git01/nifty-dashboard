@@ -584,7 +584,115 @@ NON-NEGOTIABLE GROUNDING RULES:
 """
 
 
-def build_levers_prompt(brief: Dict[str, Any], quant_levers: Dict[str, Any]) -> Tuple[str, str]:
+def _strip_html(raw: str) -> str:
+    txt = re.sub(r"<[^>]+>", " ", str(raw or ""))
+    txt = re.sub(r"\s+", " ", txt).strip()
+    return txt
+
+
+def _fetch_web_concall_context(
+    name: str,
+    symbol: str,
+    industry: str = "",
+    max_items: int = 8,
+    timeout: int = 10,
+) -> List[Dict[str, str]]:
+    """Lightweight zero-key web retriever for non-Gemini LLMs (DuckDuckGo + Google News India RSS fallback).
+
+    Returns up to `max_items` deduplicated dicts: `{title, url, date, source, snippet}`.
+    Never raises — returns `[]` cleanly if offline or blocked.
+    """
+    clean_name = re.sub(r"\b(limited|ltd\.?|india|industries)\b", "", str(name or ""), flags=re.IGNORECASE).strip()
+    base_q = f"{clean_name or name} {symbol}".strip()
+    queries = [
+        f"{base_q} concall OR quarterly results OR investor presentation",
+        f"{base_q} management OR capex OR guidance OR margin India",
+    ]
+
+    items: List[Dict[str, str]] = []
+    seen_urls: set = set()
+    seen_titles: set = set()
+
+    def _add(title: str, url: str, snippet: str = "", date: str = "", source: str = "") -> None:
+        t = _strip_html(title)[:140]
+        u = str(url or "").strip()
+        if not t or not u or not u.startswith(("http://", "https://")):
+            return
+        t_key = re.sub(r"[^a-z0-9]+", "", t.lower())[:50]
+        if u in seen_urls or (t_key and t_key in seen_titles):
+            return
+        seen_urls.add(u)
+        if t_key:
+            seen_titles.add(t_key)
+        items.append({
+            "title": t,
+            "url": u,
+            "date": str(date or "")[:24],
+            "source": str(source or "")[:50],
+            "snippet": _strip_html(snippet)[:360],
+        })
+
+    # 1. DuckDuckGo text + news (already in requirements.txt)
+    try:
+        from duckduckgo_search import DDGS
+        with DDGS(timeout=timeout) as ddgs:
+            for q in queries:
+                if len(items) >= max_items:
+                    break
+                try:
+                    for r in ddgs.text(q, region="in-en", safesearch="off", max_results=4) or []:
+                        _add(r.get("title", ""), r.get("href", ""), r.get("body", ""), "", "Web")
+                        if len(items) >= max_items:
+                            break
+                except Exception:
+                    pass
+            if len(items) < max_items:
+                try:
+                    for r in ddgs.news(f"{base_q} earnings OR concall OR results", region="in-en", safesearch="off", max_results=5) or []:
+                        _add(r.get("title", ""), r.get("url", ""), r.get("body", ""), r.get("date", ""), r.get("source", "News"))
+                        if len(items) >= max_items:
+                            break
+                except Exception:
+                    pass
+    except Exception:
+        pass
+
+    # 2. Google News India RSS fallback / top-up (standard XML, zero API key, India-focused)
+    if len(items) < 4:
+        try:
+            import requests
+            import xml.etree.ElementTree as ET
+            from urllib.parse import quote_plus
+
+            for q in (f"{base_q} results OR concall OR guidance", f"{base_q} NSE stock"):
+                if len(items) >= max_items:
+                    break
+                rss_url = f"https://news.google.com/rss/search?q={quote_plus(q)}&hl=en-IN&gl=IN&ceid=IN:en"
+                resp = requests.get(rss_url, timeout=timeout, headers={"User-Agent": "nifty-dashboard/1.0"})
+                if resp.status_code != 200 or not resp.text:
+                    continue
+                root = ET.fromstring(resp.text)
+                for it in root.findall(".//item")[:6]:
+                    title = (it.findtext("title") or "").strip()
+                    link = (it.findtext("link") or "").strip()
+                    pub = (it.findtext("pubDate") or "").strip()
+                    desc = (it.findtext("description") or "").strip()
+                    src_el = it.find("source")
+                    src = (src_el.text or "").strip() if src_el is not None else "Google News"
+                    _add(title, link, desc, pub, src)
+                    if len(items) >= max_items:
+                        break
+        except Exception:
+            pass
+
+    return items[:max_items]
+
+
+def build_levers_prompt(
+    brief: Dict[str, Any],
+    quant_levers: Dict[str, Any],
+    web_context: Optional[List[Dict[str, str]]] = None,
+) -> Tuple[str, str]:
     s1 = brief.get("sec1_business") or {}
     dossier = brief.get("dossier") or {}
     payload = {
@@ -615,11 +723,30 @@ def build_levers_prompt(brief: Dict[str, Any], quant_levers: Dict[str, Any]) -> 
         "quant_levers": quant_levers.get("levers"),
         "caveats": brief.get("caveats"),
     }
+    if web_context:
+        web_block = (
+            "\n\nLIVE_WEB_SEARCH_CONTEXT (retrieved just now — use these dated concall/results/news snippets "
+            "to extract operational levers, segment mix, capex pivots, and management updates; cite them with "
+            "[Concall]/[Filing]/[News] and never invent figures missing from these snippets or telemetry):\n"
+            + json.dumps(web_context, separators=(",", ":"), default=str)
+        )
+        lead_in = (
+            f"Analyze **{brief.get('name')} ({brief.get('symbol')}, NSE)** as of {brief.get('as_of')}. "
+            f"Use the LIVE_WEB_SEARCH_CONTEXT below for its latest quarterly earnings concall, investor presentation, "
+            f"product/segment mix, management/CEO news, and industry macro drivers, and combine with this LOCKED DASHBOARD_TELEMETRY JSON:\n\n"
+        )
+    else:
+        web_block = ""
+        lead_in = (
+            f"Analyze **{brief.get('name')} ({brief.get('symbol')}, NSE)** as of {brief.get('as_of')}. "
+            f"Search the web (when Google Search tool is enabled) for its latest quarterly earnings concall, "
+            f"investor presentation, product/segment mix, management/CEO news, and industry macro drivers, and combine "
+            f"with this LOCKED DASHBOARD_TELEMETRY JSON:\n\n"
+        )
     user_prompt = (
-        f"Analyze **{brief.get('name')} ({brief.get('symbol')}, NSE)** as of {brief.get('as_of')}. "
-        f"Search the web for its latest quarterly earnings concall, investor presentation, product/segment mix, "
-        f"management/CEO news, and industry macro drivers, and combine with this LOCKED DASHBOARD_TELEMETRY JSON:\n\n"
-        f"{json.dumps(payload, separators=(',', ':'), default=str)}"
+        lead_in
+        + json.dumps(payload, separators=(",", ":"), default=str)
+        + web_block
     )
     return LEVERS_SYSTEM_PROMPT, user_prompt
 
@@ -680,7 +807,12 @@ def run_business_levers_ai(
     base_url: Optional[str] = None,
     enable_web_search: bool = True,
 ) -> Dict[str, Any]:
-    """Generate Layer-2 Operational Business Levers & Concall Forensics via Gemini (with Search Grounding) or OpenAI-compat LLM."""
+    """Generate Layer-2 Operational Business Levers & Concall Forensics via any selected LLM.
+
+    - Gemini: uses native Google Search Grounding (`tools: [{"google_search": {}}]`).
+    - OpenCode Go / OpenCode Zen / DeepSeek / Custom: when `enable_web_search=True`, fetches live
+      concall/results/news snippets (DuckDuckGo + Google News India RSS) and grounds the chosen LLM.
+    """
     from utils import expert_council as ec
 
     t0 = time.perf_counter()
@@ -688,15 +820,33 @@ def run_business_levers_ai(
     if backend == "none":
         raise RuntimeError(desc)
     cfg = ec.resolve_llm_config(provider=backend, api_key=api_key, model=model, base_url=base_url)
-    sys_p, usr_p = build_levers_prompt(brief, quant_levers)
 
     sources: List[Dict[str, str]] = []
     grounded = False
+    grounding_mode = "none"
+
     if cfg["provider"] == "gemini":
+        sys_p, usr_p = build_levers_prompt(brief, quant_levers)
         raw_text, sources, grounded = _gemini_rest_grounded(
             cfg["api_key"], cfg["model"], sys_p, usr_p, use_search=enable_web_search
         )
+        if grounded:
+            grounding_mode = "google_search"
     else:
+        web_ctx: List[Dict[str, str]] = []
+        if enable_web_search:
+            s1 = brief.get("sec1_business") or {}
+            web_ctx = _fetch_web_concall_context(
+                str(brief.get("name") or ""),
+                str(brief.get("symbol") or ""),
+                str(s1.get("industry") or ""),
+            )
+            if web_ctx:
+                sources = [{"title": w["title"][:80], "url": w["url"]} for w in web_ctx]
+                grounded = True
+                grounding_mode = "web_search"
+        sys_p, usr_p = build_levers_prompt(brief, quant_levers, web_context=web_ctx or None)
+
         from openai import OpenAI
         sym_slug = re.sub(r"[^a-z0-9]+", "-", str(brief.get("symbol", "stock")).lower()).strip("-")
         sid = f"levers-{sym_slug}-{uuid.uuid4().hex[:10]}"
@@ -727,6 +877,7 @@ def run_business_levers_ai(
         "provider": cfg["label"],
         "model": cfg["model"],
         "web_grounded": grounded,
+        "grounding_mode": grounding_mode,
         "sources": sources,
         "elapsed_sec": round(time.perf_counter() - t0, 1),
     }

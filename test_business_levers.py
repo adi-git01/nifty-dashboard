@@ -84,5 +84,68 @@ def test_gemini_rest_google_search_grounding_and_citations(monkeypatch):
     assert "gemini-2.5-flash:generateContent" in captured["url"]
     assert captured["body"]["tools"] == [{"google_search": {}}]
     assert out["web_grounded"] is True
+    assert out["grounding_mode"] == "google_search"
     assert len(out["sources"]) == 1 and out["sources"][0]["url"] == "https://example.com/fiem-q2"
     assert "Operational Levers" in out["markdown"]
+
+
+def test_non_gemini_llm_with_live_web_grounding(monkeypatch):
+    import types
+    import openai
+
+    captured = {}
+
+    monkeypatch.setattr(
+        bl,
+        "_fetch_web_concall_context",
+        lambda name, symbol, industry="", max_items=8, timeout=10: [
+            {
+                "title": "Fiem Industries Q2 FY27 Concall Highlights",
+                "url": "https://example.com/fiem-concall-news",
+                "date": "2026-11-14",
+                "source": "Moneycontrol",
+                "snippet": "LED share reached 63%; 4W ramp guided to FY28.",
+            }
+        ],
+    )
+
+    class _DummyCompletions:
+        def create(self, **kw):
+            captured["kw"] = kw
+            return types.SimpleNamespace(
+                choices=[types.SimpleNamespace(message=types.SimpleNamespace(
+                    content="<think>internal</think>### 1. The 5–6 Operational Levers That Move Fiem\nLED mix 63% [Concall]."
+                ))]
+            )
+
+    class _DummyOpenAI:
+        def __init__(self, **init_kw):
+            captured["init"] = init_kw
+            self.chat = types.SimpleNamespace(completions=_DummyCompletions())
+
+    monkeypatch.setattr(openai, "OpenAI", _DummyOpenAI)
+
+    brief = {"ticker": "FIEMIND.NS", "symbol": "FIEMIND", "name": "Fiem Industries", "as_of": "2026-12-03", "price": 2042.0, "mcap_cr": 5532.0}
+    ql = {"archetype_label": "Auto, Industrial & Manufacturing", "mismatch_tag": "EARNINGS UP", "mismatch_summary": "test", "levers": [], "peers": {"rows": []}}
+
+    # 1. With live web search ON (e.g., OpenCode Go + glm-5.3)
+    out = bl.run_business_levers_ai(
+        brief, ql, provider="opencode_go", api_key="oc-key", model="glm-5.3", enable_web_search=True
+    )
+    assert captured["kw"]["model"] == "glm-5.3"
+    assert "LIVE_WEB_SEARCH_CONTEXT" in captured["kw"]["messages"][1]["content"]
+    assert "LED share reached 63%" in captured["kw"]["messages"][1]["content"]
+    assert out["web_grounded"] is True
+    assert out["grounding_mode"] == "web_search"
+    assert out["sources"][0]["url"] == "https://example.com/fiem-concall-news"
+    assert "<think>" not in out["markdown"]
+
+    # 2. With live web search OFF (e.g., DeepSeek telemetry-only)
+    out_off = bl.run_business_levers_ai(
+        brief, ql, provider="deepseek", api_key="ds-key", model="deepseek-chat", enable_web_search=False
+    )
+    assert captured["kw"]["model"] == "deepseek-chat"
+    assert "LIVE_WEB_SEARCH_CONTEXT" not in captured["kw"]["messages"][1]["content"]
+    assert out_off["web_grounded"] is False
+    assert out_off["grounding_mode"] == "none"
+    assert out_off["sources"] == []
