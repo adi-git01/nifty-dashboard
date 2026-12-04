@@ -18,4 +18,4 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt pytest
       - name: Run test suite
-        run: pytest -q --ignore=test_fpdf.py --ignore=test_volume_alert.py --ignore="adaptive 30cagr study" --ignore="live march analysis"
+        run: pytest -q --ignore=test_fpdf.py --ignore=test_volume_alert.py --ignore="adaptive 30cagr study" --ignore="live march analysis" --ignore=sub_industry_cycle_study

@@ -297,6 +297,9 @@ def replay_queued_commits(batch_path: str) -> int:
             elif kind == "price_alerts_patch":
                 from utils.alerts import STORE as ALERTS_STORE
                 ALERTS_STORE.commit({"patches": sp["patches"]}, sp.get("reason", "price alerts sent"))
+            elif kind == "order_cards_patch":
+                from utils.order_cards import STORE as CARDS_STORE
+                CARDS_STORE.commit({"patches": sp["patches"]}, sp.get("reason", "order cards announced"))
             elif kind == "rs_persist":
                 from utils.rs_alerts import check_rs_alerts
                 df = pd.read_parquet(sp["snapshot"])
