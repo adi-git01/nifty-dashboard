@@ -163,7 +163,17 @@ def handle_broker_redirect() -> bool:
             rows = bs.dhan_holdings(tok)
         st.session_state[f"{kind}_token"] = tok                      # this browser session only
         st.session_state.setdefault("sync_rows", {})[label] = rows
-        st.session_state["sync_note"] = f"{label}: {len(rows)} holding(s) fetched. Check the preview below and press Apply."
+        extra_note = ""
+        if kind == "dhan":
+            try:
+                from utils import dhan_alert_orders as dao
+                held_map, n_rec, _ = dao.sync_after_dhan_login(tok, holdings_df=rows)
+                st.session_state["oc_dhan_held"] = held_map
+                if n_rec:
+                    extra_note = f" · Synced {n_rec} conditional order card(s) on 🧾 Orders."
+            except Exception:
+                pass
+        st.session_state["sync_note"] = f"{label}: {len(rows)} holding(s) fetched. Check the preview below and press Apply.{extra_note}"
     except Exception as e:
         st.session_state["sync_error"] = str(e) if isinstance(e, bs.BrokerError) else f"{label} sync failed: {type(e).__name__}"
     for k in ("request_token", "tokenId", "status", "action", "type"):
@@ -188,7 +198,17 @@ def _sync_panel():
     def fetch(label, fn):
         try:
             got[label] = fn()
-            st.session_state["sync_note"] = f"{label}: {len(got[label])} holding(s) fetched. Check the preview below and press Apply."
+            extra_note = ""
+            if label == "Dhan" and st.session_state.get("dhan_token"):
+                try:
+                    from utils import dhan_alert_orders as dao
+                    held_map, n_rec, _ = dao.sync_after_dhan_login(st.session_state["dhan_token"], holdings_df=got[label])
+                    st.session_state["oc_dhan_held"] = held_map
+                    if n_rec:
+                        extra_note = f" · Synced {n_rec} conditional order card(s) on 🧾 Orders."
+                except Exception:
+                    pass
+            st.session_state["sync_note"] = f"{label}: {len(got[label])} holding(s) fetched. Check the preview below and press Apply.{extra_note}"
         except Exception as e:
             st.session_state["sync_error"] = str(e) if isinstance(e, bs.BrokerError) else f"{label} sync failed: {type(e).__name__}"
         st.rerun()

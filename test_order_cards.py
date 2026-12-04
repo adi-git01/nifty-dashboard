@@ -57,14 +57,12 @@ def test_conditions_numeric_choice_flag_missing():
     ev = oc.evaluate(dict(conditions=[dict(field="rs_1m", op=">=", value=0), dict(field="dist_200dma", op=">", value=0)]), ROW)
     assert ev["all_pass"] is False
     assert oc.evaluate(dict(conditions=[]), None)["all_pass"] is False
-    # Real parquet fx_state values must be in CHOICE catalogue
     assert "WAIT (running)" in oc.CHOICE["fx_state"][1] and "FADE" in oc.CHOICE["fx_state"][1]
 
 
 def test_prefill_and_risk_sizing_tick_aligned():
     p = oc.prefill(ROW)
-    assert p["stop"] == 92.0 and p["entry"] == 100.5 and p["target"] == 118.0
-    # Non-tick inputs snap cleanly to ₹0.05 ticks
+    assert p["stop"] == 92.0 and p["entry"] == 100.5 and p["dip"] == 96.0 and p["target"] == 118.0
     r2 = pd.Series(dict(ticker="XYZ.NS", price=1878.4, fx_stop=1706.33, fx_entry=1878.4, fx_t1=2100.0))
     p2 = oc.prefill(r2)
     assert round((p2["entry"] * 100) % 5, 6) == 0.0
@@ -80,23 +78,18 @@ def test_transitions_ready_retry_waiting_disarm_retry_expired():
     passed = dict(all_pass=True, results=[dict(label="x", passed=True, value=1)])
     failed = dict(all_pass=False, results=[dict(label="RS 1M >= 0", passed=False, value=-1)])
 
-    # WAITING -> READY announces once
     f, msg, fk = oc.transition(card, passed, "2026-12-04")
     assert f["status"] == "READY" and f["notified_ready"] is False and "ORDER READY" in msg and fk == "notified_ready"
 
-    # If Telegram failed on evening 1 (still READY with notified_ready=False), evening 2 MUST retry!
     f2, msg2, fk2 = oc.transition({**card, "status": "READY", "notified_ready": False}, passed, "2026-12-04")
     assert msg2 is not None and "ORDER READY" in msg2 and fk2 == "notified_ready"
 
-    # Once delivered (notified_ready=True), do NOT re-announce
     f3, msg3, fk3 = oc.transition({**card, "status": "READY", "notified_ready": True}, passed, "2026-12-04")
     assert msg3 is None and fk3 is None
 
-    # READY -> WAITING when a condition fails
     f, msg, fk = oc.transition({**card, "status": "READY", "notified_ready": True}, failed, "2026-12-04")
     assert f["status"] == "WAITING" and f["notified_ready"] is False and msg is None
 
-    # ARMED -> disarm suggested (never auto-cancels); retries if Telegram failed (notified_disarm=False)
     f, msg, fk = oc.transition({**card, "status": "ARMED"}, failed, "2026-12-04")
     assert "RS 1M" in f["disarm_suggested"] and "DISARM" in msg and "status" not in f and fk == "notified_disarm"
     _, msg_retry, _ = oc.transition({**card, "status": "ARMED", "disarm_suggested": "x", "notified_disarm": False}, failed, "2026-12-04")
@@ -104,46 +97,60 @@ def test_transitions_ready_retry_waiting_disarm_retry_expired():
     _, msg_done, _ = oc.transition({**card, "status": "ARMED", "disarm_suggested": "x", "notified_disarm": True}, failed, "2026-12-04")
     assert msg_done is None
 
-    # Expired card
     f, _, _ = oc.transition({**card, "valid_until": "2026-12-01"}, passed, "2026-12-04")
     assert f["status"] == "EXPIRED"
 
 
-def test_leg_partial_sell_preview_and_dhan_v2_payload():
-    card = dict(ticker="ABC.NS", side="BUY", qty=10, trigger=100.03, buffer=0.01)
-    leg = oc.dhan_leg(card, ltp=101.0)
-    assert leg["side"] == "BUY" and leg["trigger"] == 100.05 and leg["operator"] == "GREATER_THAN_EQUAL"
-    assert "already at or above" in leg["warn"]
+def test_all_four_trigger_modes_and_dhan_v2_payload():
+    # 1. BUY >= Breakout
+    c_bo = dict(ticker="ABC.NS", side="BUY", trigger_op="GREATER_THAN_EQUAL", qty=10, trigger=100.03, buffer=0.01)
+    l_bo = oc.dhan_leg(c_bo, ltp=101.0)
+    assert l_bo["leg"] == "BUY" and l_bo["trigger"] == 100.05 and l_bo["operator"] == "GREATER_THAN_EQUAL"
+    assert "already at or above" in l_bo["warn"]
 
-    # SELL all held vs partial sell + custom buffer + preview when held_qty=0
+    # 2. BUY <= Pullback Dip
+    c_dip = dict(ticker="ABC.NS", side="BUY", trigger_op="LESS_THAN_EQUAL", qty=10, trigger=95.03, buffer=0.01)
+    l_dip = oc.dhan_leg(c_dip, ltp=94.0)
+    assert l_dip["leg"] == "BUY" and l_dip["trigger"] == 95.0 and l_dip["limit"] == 95.95 and l_dip["operator"] == "LESS_THAN_EQUAL"
+    assert "≤ ₹95.00" in l_dip["text"] and "already at or below" in l_dip["warn"]
+
+    # 3. SELL <= Stop-Loss (all held + partial + preview)
     sl_all = oc.dhan_leg(dict(ticker="ABC.NS", side="SELL", trigger=90.03, buffer=0.02), held_qty=7, ltp=89.0)
-    assert sl_all["qty"] == 7 and sl_all["trigger"] == 90.0 and sl_all["limit"] == 88.2 and "already at or below" in sl_all["warn"]
+    assert sl_all["leg"] == "SL" and sl_all["qty"] == 7 and sl_all["trigger"] == 90.0 and sl_all["limit"] == 88.2
+    assert "already at or below" in sl_all["warn"]
     sl_part = oc.dhan_leg(dict(ticker="ABC.NS", side="SELL", trigger=90.0, qty=3, buffer=0.01), held_qty=7)
     assert sl_part["qty"] == 3 and sl_part["limit"] == 89.1
     assert oc.dhan_leg(dict(ticker="ABC.NS", side="SELL", trigger=90.0), held_qty=0) == {}
     prev = oc.dhan_leg(dict(ticker="ABC.NS", side="SELL", trigger=90.0), held_qty=0, preview=True)
     assert "SELL all Dhan-held" in prev["text"] and prev["limit"] == 88.2
 
-    # Payload MUST include dhanClientId and expDate matching DhanHTTP + ConditionalOrder spec
-    body = dao.payload(leg, "1333", note="note", client_id="10000001", exp_date="2027-01-03")
-    assert body["dhanClientId"] == "10000001"
-    assert body["condition"]["comparisonType"] == "PRICE_WITH_VALUE" and body["condition"]["frequency"] == "ONCE"
-    assert body["condition"]["expDate"] == "2027-01-03"
+    # 4. SELL >= Target Trim
+    c_tgt = dict(ticker="ABC.NS", side="SELL", trigger_op="GREATER_THAN_EQUAL", trigger=120.02, qty=4, buffer=0.01)
+    l_tgt = oc.dhan_leg(c_tgt, held_qty=10, ltp=121.0)
+    assert l_tgt["leg"] == "TGT" and l_tgt["trigger"] == 120.05 and l_tgt["qty"] == 4 and l_tgt["operator"] == "GREATER_THAN_EQUAL"
+    assert "≥ ₹120.05" in l_tgt["text"] and "already at or above" in l_tgt["warn"]
+
+    # Payload shape with dhanClientId, expDate, alertId
+    body = dao.payload(l_dip, "1333", note="note", client_id="10000001", exp_date="2027-01-03", alert_id="A55")
+    assert body["dhanClientId"] == "10000001" and body["alertId"] == "A55"
+    assert body["condition"]["operator"] == "LESS_THAN_EQUAL" and body["condition"]["expDate"] == "2027-01-03"
     o = body["orders"][0]
-    assert (o["productType"], o["orderType"], o["exchangeSegment"], o["quantity"], o["price"]) == ("CNC", "LIMIT", "NSE_EQ", 10, leg["limit"])
+    assert (o["productType"], o["orderType"], o["exchangeSegment"], o["quantity"], o["price"]) == ("CNC", "LIMIT", "NSE_EQ", 10, 95.95)
 
 
 def test_check_caps_expiry_and_switch():
     rec = dict(id="1", ticker="ABC.NS", valid_until="2099-01-01")
-    big = dict(leg="BUY", side="BUY", qty=1000, trigger=100.0, limit=101.0)
+    big = dict(leg="BUY", side="BUY", operator="GREATER_THAN_EQUAL", qty=1000, trigger=100.0, limit=101.0)
     assert "per-order cap" in dao.check(rec, big, 0, [], CFG, now=OPEN)
-    assert "switched off" in dao.check(rec, dict(leg="BUY", side="BUY", qty=1, trigger=1.0, limit=1.0), 0, [], {**CFG, "alerts_enabled": False}, now=OPEN)
-    assert "more shares" in dao.check(rec, dict(leg="SL", side="SELL", qty=5, trigger=92.0, limit=90.0), 3, [], CFG, now=OPEN)
-    assert "expired" in dao.check({**rec, "valid_until": "2026-12-01"}, dict(leg="BUY", side="BUY", qty=1, trigger=10.0, limit=10.1), 0, [], CFG, now=OPEN)
-    armed = [dict(dhan={"BUY": dict(status="ARMED", qty=1900, limit=100.0)})]
-    assert "armed buys" in dao.check(rec, dict(leg="BUY", side="BUY", qty=200, trigger=99.0, limit=100.0), 0, armed, CFG, now=OPEN)
-    assert "already armed" in dao.check(dict(id="1", ticker="ABC.NS", dhan={"BUY": dict(status="ARMED")}),
-                                       dict(leg="BUY", side="BUY", qty=1, trigger=1.0, limit=1.0), 0, [], CFG, now=OPEN)
+    assert "switched off" in dao.check(rec, dict(leg="BUY", side="BUY", operator="GREATER_THAN_EQUAL", qty=1, trigger=1.0, limit=1.0), 0, [], {**CFG, "alerts_enabled": False}, now=OPEN)
+    assert "more shares" in dao.check(rec, dict(leg="SL", side="SELL", operator="LESS_THAN_EQUAL", qty=5, trigger=92.0, limit=90.0), 3, [], CFG, now=OPEN)
+    assert "expired" in dao.check({**rec, "valid_until": "2026-12-01"}, dict(leg="BUY", side="BUY", operator="GREATER_THAN_EQUAL", qty=1, trigger=10.0, limit=10.1), 0, [], CFG, now=OPEN)
+    armed = [dict(id="other", dhan={"BUY": dict(status="ARMED", qty=1900, limit=100.0)})]
+    assert "armed buys" in dao.check(rec, dict(leg="BUY", side="BUY", operator="GREATER_THAN_EQUAL", qty=200, trigger=99.0, limit=100.0), 0, armed, CFG, now=OPEN)
+    # Self-exclusion during live modify must not double-count this card's existing armed value
+    self_card = dict(id="1", ticker="ABC.NS", valid_until="2099-01-01", dhan={"BUY": dict(status="ARMED", qty=1800, limit=100.0)})
+    assert dao.check(self_card, dict(leg="BUY", side="BUY", operator="GREATER_THAN_EQUAL", qty=400, trigger=99.0, limit=100.0),
+                     0, [self_card], CFG, now=OPEN, allow_live_modify=True) is None
 
 
 def _card_store():
@@ -171,6 +178,41 @@ def test_arm_locks_before_call_sends_client_id_and_expdate(monkeypatch):
     assert st["status"] == "ARMED" and st["dhan_alert_id"] == "A42" and card["status"] == "ARMED"
 
 
+def test_modify_armed_live_trail_stop_and_timeout(monkeypatch):
+    card = dict(id="c1", ticker="ABC.NS", side="SELL", qty=0, trigger=92.0, stop=92.0, buffer=0.02,
+                status="ARMED", valid_until="2027-01-03",
+                dhan={"SL": dict(status="ARMED", dhan_alert_id="A42", side="SELL", qty=10, trigger=92.0, limit=90.15)})
+    store = FakeStore([card])
+    seen = {}
+
+    class H:
+        @staticmethod
+        def put(url, json, headers, timeout, proxies):
+            seen["url"] = url
+            seen["alertId"] = json.get("alertId")
+            seen["dhanClientId"] = json.get("dhanClientId")
+            seen["client_hdr"] = headers.get("client-id")
+            seen["val"] = json["condition"]["comparingValue"]
+            return Resp(200, {"alertId": "A42", "alertStatus": "ACTIVE"})
+    monkeypatch.setattr(dao, "_http", lambda: H)
+    draft = {**card, "trigger": 96.0}
+    leg = oc.dhan_leg(draft, held_qty=10)
+    st = dao.modify_armed(draft, leg, "tok", CFG, {"ABC": "1333"}, 10, [card], now=OPEN, store=store,
+                          on_done=lambda s: dict(trigger=leg["trigger"]))
+    assert seen["url"].endswith("/alerts/orders/A42") and seen["alertId"] == "A42"
+    assert seen["dhanClientId"] == "10000001" and seen["client_hdr"] == "10000001" and seen["val"] == 96.0
+    assert st["status"] == "ARMED" and card["trigger"] == 96.0
+
+    # Timeout during modify flips to UNCERTAIN cleanly
+    class Slow:
+        @staticmethod
+        def put(*a, **k):
+            raise requests.Timeout("slow")
+    monkeypatch.setattr(dao, "_http", lambda: Slow)
+    st2 = dao.modify_armed(draft, leg, "tok", CFG, {"ABC": "1333"}, 10, [card], now=OPEN, store=store)
+    assert st2["status"] == "UNCERTAIN" and card["status"] == "UNCERTAIN"
+
+
 def test_arm_timeout_is_uncertain_and_never_resent(monkeypatch):
     card, store = _card_store()
     calls = []
@@ -192,18 +234,15 @@ def test_arm_preflight_blocks_before_lock_and_rolls_back_failed_lock(monkeypatch
     card, store = _card_store()
     monkeypatch.setattr(dao, "_http", lambda: pytest.fail("must not call Dhan"))
 
-    # Pre-open MUST raise BEFORE taking SENDING lock (0 commits!)
     with pytest.raises(dao.BrokerError, match="pre-open"):
         dao.arm(card, oc.dhan_leg(card), "tok", CFG, {"ABC": "1333"}, 0, [card],
                 now=datetime(2026, 12, 4, 9, 5, tzinfo=IST), store=store)
     assert len(store.commits) == 0
 
-    # Missing client_id MUST raise BEFORE lock
     with pytest.raises(dao.BrokerError, match="client_id"):
         dao.arm(card, oc.dhan_leg(card), "tok", {**CFG, "client_id": ""}, {"ABC": "1333"}, 0, [card], now=OPEN, store=store)
     assert len(store.commits) == 0
 
-    # Failed GitHub lock rolls back local outbox so no poisoned SENDING lock remains
     card2, store2 = _card_store()
     store2.ok = False
     from utils import repo_store
@@ -213,7 +252,7 @@ def test_arm_preflight_blocks_before_lock_and_rolls_back_failed_lock(monkeypatch
     assert card2.get("dhan", {}) == {}
 
 
-def test_reconcile_recovers_uncertain_and_syncs_triggered(monkeypatch):
+def test_reconcile_and_sync_after_dhan_login(monkeypatch):
     c_unc = dict(id="u1", ticker="ABC.NS", side="BUY", status="UNCERTAIN",
                  dhan={"BUY": dict(status="UNCERTAIN", side="BUY", qty=10, trigger=100.0, limit=101.0)})
     c_arm = dict(id="a1", ticker="XYZ.NS", side="SELL", status="ARMED", disarm_suggested="expired",
@@ -229,10 +268,49 @@ def test_reconcile_recovers_uncertain_and_syncs_triggered(monkeypatch):
                 {"alertId": "A99", "alertStatus": "TRIGGERED", "condition": {"userNote": "dash a1 SL", "securityId": "2222"}},
             ]})
     monkeypatch.setattr(dao, "_http", lambda: H)
-    n, notes = dao.reconcile([c_unc, c_arm], "tok", CFG, store=store, hist_fn=oc._hist)
-    assert n == 2 and len(notes) == 2
+    hdf = pd.DataFrame([dict(symbol="ABC", qty=12), dict(symbol="XYZ", qty=0)])
+    held, n, notes = dao.sync_after_dhan_login("tok", holdings_df=hdf, cfg=CFG, store=store)
+    assert held == {"ABC": 12.0} and n == 2 and len(notes) == 2
     assert c_unc["status"] == "ARMED" and c_unc["dhan"]["BUY"]["dhan_alert_id"] == "A77"
     assert c_arm["status"] == "DONE" and c_arm["dhan"]["SL"]["status"] == "DONE" and c_arm["disarm_suggested"] is None
+
+
+def test_duplicates_risk_unprotected_handoff_and_edit():
+    c1 = dict(id="1", ticker="ABC.NS", side="BUY", qty=10, trigger=100.0, stop=90.0, status="READY")
+    c2 = dict(id="2", ticker="ABC.NS", side="BUY", qty=5, trigger=96.0, stop=90.0, status="ARMED", trigger_op="LESS_THAN_EQUAL")
+    c_done = dict(id="3", ticker="DEF.NS", side="BUY", qty=20, trigger=200.0, stop=185.0, target=240.0, status="DONE")
+    c_prot = dict(id="4", ticker="ABC.NS", side="SELL", qty=0, trigger=90.0, stop=90.0, status="ARMED", trigger_op="LESS_THAN_EQUAL")
+    cards = [c1, c2, c_done, c_prot]
+
+    # Duplicate check
+    assert len(dao.duplicate_open(c1, cards)) == 1
+    assert len(dao.duplicate_open(c_prot, cards)) == 0
+
+    # Portfolio risk
+    r = oc.portfolio_risk(cards)
+    assert r == dict(armed=30.0, ready=100.0, waiting=0.0, total=130.0)
+
+    # Distance chip
+    pct, chip = oc.distance_to_trigger(90.0, 100.0)
+    assert pct == -10.0 and "-10.0%" in chip
+
+    # Unprotected holdings (ABC is protected by c_prot; DEF is unprotected and gets My Book stop)
+    df = pd.DataFrame([ROW, pd.Series(dict(ticker="DEF.NS", price=210.0, fx_stop=190.0))])
+    pos = [dict(ticker="DEF.NS", status="active", stop_loss=188.0)]
+    unp = oc.unprotected_holdings({"ABC": 10, "DEF": 20}, cards, pos, df)
+    assert len(unp) == 1 and unp[0]["symbol"] == "DEF" and unp[0]["stop"] == 188.0 and unp[0]["stop_source"] == "My Book"
+
+    # Buy-fill -> Stop-Loss handoff
+    sp = oc.stop_card_spec_from_buy(c_done, cards)
+    assert sp is not None and sp["ticker"] == "DEF.NS" and sp["stop"] == 185.0 and sp["trigger_op"] == "LESS_THAN_EQUAL"
+    # Once a SELL <= stop exists, handoff disappears
+    assert oc.stop_card_spec_from_buy(c_done, cards + [dict(id="5", ticker="DEF.NS", side="SELL", status="READY")]) is None
+
+    # In-place edit on READY card
+    st = FakeStore([c1])
+    upd = oc.update_card(c1, trigger=98.03, stop=91.02, target=120.0, qty=12, buffer=0.015,
+                         valid_until="2027-02-01", notes="dipped", trigger_op="LESS_THAN_EQUAL", store=st)
+    assert upd["trigger"] == 98.0 and upd["stop"] == 91.0 and upd["trigger_op"] == "LESS_THAN_EQUAL" and upd["qty"] == 12
 
 
 def test_disarm_cancels_or_raises(monkeypatch):
@@ -265,7 +343,7 @@ def test_needs_resize_all_vs_partial():
     c_all = dict(qty=0, dhan={"SL": dict(status="ARMED", qty=10)})
     assert dao.needs_resize(c_all, 10) is False
     assert dao.needs_resize(c_all, 15) is True
-    c_part = dict(qty=5, dhan={"SL": dict(status="ARMED", qty=5)})
+    c_part = dict(qty=5, dhan={"TGT": dict(status="ARMED", qty=5)})
     assert dao.needs_resize(c_part, 10) is False
     assert dao.needs_resize(c_part, 3) is True
 
@@ -282,12 +360,10 @@ def test_evaluate_all_marks_notified_only_after_delivery_and_retries(monkeypatch
     out = oc.evaluate_all(pd.DataFrame([ROW]))
     assert out["ready"] == 1 and card["status"] == "READY" and card["notified_ready"] is False
 
-    # Next evening while STILL READY (without resetting to WAITING!): MUST retry and succeed!
     monkeypatch.setattr(tn, "send_telegram_message", lambda m: (True, "ok"))
     out2 = oc.evaluate_all(pd.DataFrame([ROW]))
     assert out2["messages"] == 1 and card["notified_ready"] is True
 
-    # Third evening: already notified -> 0 messages
     out3 = oc.evaluate_all(pd.DataFrame([ROW]))
     assert out3["messages"] == 0
 
