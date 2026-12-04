@@ -97,9 +97,18 @@ def render(df: pd.DataFrame, *, alert_sync_banner, rerun_fragment, rs_fired) -> 
     # key + on_change: the selected tab is kept in session state, so saving or
     # deleting an alert (which reruns the script) no longer drops you back on
     # Active Positions.
-    tab_book, tab_import, tab_journal, tab_orders, tab_active, tab_watchlist, tab_add, tab_settings = st.tabs(
-        ["📒 My Book", "📥 Import", "📓 Journal", "🎫 Model Orders", "📋 Positions (classic)", "🔔 Alerts", "➕ Add (classic)",
-         "⚙️ Settings"], key="desk_tab", on_change="rerun")
+    tab_book, tab_import, tab_journal, tab_orders, tab_cards, tab_active, tab_watchlist, tab_add, tab_settings = st.tabs(
+        ["📒 My Book", "📥 Import", "📓 Journal", "🎫 Model Orders", "🧾 Orders", "📋 Positions (classic)", "🔔 Alerts",
+         "➕ Add (classic)", "⚙️ Settings"], key="desk_tab", on_change="rerun")
+
+    # Conditional order cards: evening condition checks -> Telegram -> one confirmed tap arms a Dhan conditional order
+    with tab_cards:
+        if getattr(tab_cards, "open", True):
+            try:
+                from utils import order_cards_view as _ocv
+                _ocv.render(df)
+            except Exception as _e:
+                st.error(f"Orders failed to load: {_e}")
 
     # Real-money copy of the model portfolio: order ticket, confirmation, fills (utils/model_orders_view.py)
     with tab_orders:

@@ -32,6 +32,7 @@ STEPS: Tuple[str, ...] = (
     "dna3_morning_alert",
     "alert_daemon",
     "run_daily_signals",
+    "order_cards",
     "valuation_run",
     "rs_alert_daemon",
     "industry_alert_daemon",
@@ -147,6 +148,11 @@ def _run_step(name: str, keep_snapshots: int = 30, retry_sleep: int = 180) -> bo
         with _argv(["run_daily_signals.py"]):
             import run_daily_signals
             run_daily_signals.main([])
+        return True
+
+    if name == "order_cards":
+        from utils import order_cards
+        print(f"[order cards] {order_cards.evaluate_all()}")
         return True
 
     if name == "valuation_run":
