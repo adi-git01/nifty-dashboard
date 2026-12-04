@@ -4,7 +4,7 @@
     "ticker": "UJJIVANSFB.NS",
     "side": "BUY",
     "trigger": 50.4,
-    "trigger_op": "GREATER_THAN_EQUAL",
+    "trigger_op": "LESS_THAN_EQUAL",
     "stop": 40.7,
     "target": 66.4,
     "qty": 206,
@@ -38,6 +38,10 @@
       {
         "ts": "2026-12-04T17:03:53+05:30",
         "event": "created"
+      },
+      {
+        "ts": "2026-12-04T17:08:37+05:30",
+        "event": "edited (\u2264 \u20b950.40, qty 206)"
       }
     ]
   }
