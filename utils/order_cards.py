@@ -131,13 +131,28 @@ def size(capital: float, risk_pct: float, entry: float, stop: float, max_order: 
     from utils import dhan_alert_orders as dao
     limit = dao.tick_up(entry * (1 + buffer)) if entry > 0 else 0.0
     per = entry - stop
+    stop_pct = round((per / entry) * 100.0, 1) if entry > 0 and stop > 0 and per > 0 else 0.0
     if per <= 0 or entry <= 0 or limit <= 0:
-        return dict(qty=0, limit=limit, risk_rs=0.0, value=0.0, note="stop must be below entry")
+        return dict(qty=0, limit=limit, risk_rs=0.0, value=0.0, stop_pct=stop_pct, note="stop must be below entry")
     q_risk = int((capital * risk_pct / 100.0) // per)
     q_cap = int(max_order // limit) if max_order > 0 else q_risk
     q = max(0, min(q_risk, q_cap))
-    return dict(qty=q, limit=limit, risk_rs=round(q * per, 0), value=round(q * limit, 0),
+    return dict(qty=q, limit=limit, risk_rs=round(q * per, 0), value=round(q * limit, 0), stop_pct=stop_pct,
                 note="capped by the per-order ₹ limit" if q_cap < q_risk else "")
+
+
+def size_by_amount(amount: float, entry: float, stop: float, max_order: float, buffer: float = 0.01) -> Dict[str, Any]:
+    """Fixed-rupee allocation sizing: qty = floor(min(amount, max_order) / limit); derives stop-loss risk automatically."""
+    from utils import dhan_alert_orders as dao
+    limit = dao.tick_up(entry * (1 + buffer)) if entry > 0 else 0.0
+    if entry <= 0 or limit <= 0 or amount <= 0:
+        return dict(qty=0, limit=limit, risk_rs=0.0, value=0.0, stop_pct=0.0, note="enter an amount and trigger price")
+    eff = min(float(amount), float(max_order)) if max_order > 0 else float(amount)
+    q = max(0, int(eff // limit))
+    per = max(0.0, entry - stop) if stop > 0 else 0.0
+    stop_pct = round((per / entry) * 100.0, 1) if entry > 0 and stop > 0 and per > 0 else 0.0
+    return dict(qty=q, limit=limit, risk_rs=round(q * per, 0), value=round(q * limit, 0), stop_pct=stop_pct,
+                note="capped by the per-order ₹ limit" if (max_order > 0 and amount > max_order) else "")
 
 
 def card_operator(card: Dict[str, Any]) -> str:

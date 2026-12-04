@@ -285,22 +285,47 @@ def _new_card(df: pd.DataFrame, cfg: dict, cards: list, nav: float) -> None:
     b_default = 1.0 if side == "BUY" else 2.0
     qty = 0
     if side == "BUY":
-        s1, s2, s3, s4 = st.columns([2.2, 1.5, 1.5, 1.5])
-        cap = s1.number_input("Capital ₹", value=float(nav), min_value=1000.0, step=50_000.0, key=f"oc_cap_{t}")
-        risk = s2.number_input("Risk %", value=1.0, min_value=0.1, max_value=5.0, step=0.25, key=f"oc_risk_{t}")
-        buf_pct = s3.number_input("Limit buf %", value=b_default, min_value=0.25, max_value=5.0, step=0.25,
-                                  key=f"oc_buf_{t}_BUY", help="Limit price = trigger + buffer%")
-        sz = oc.size(cap, risk, trig, stop, cfg["max_order"], buffer=buf_pct / 100.0)
-        sig = (round(cap, 2), round(risk, 3), round(trig, 2), round(stop, 2), round(buf_pct, 2))
-        sig_key, qty_key = f"oc_sig_{t}", f"oc_qty_{t}"
-        if st.session_state.get(sig_key) != sig:
-            st.session_state[sig_key] = sig
-            st.session_state[qty_key] = int(sz["qty"])
-        qty = int(s4.number_input("Quantity", min_value=0, step=1, key=qty_key))
+        sz_mode = st.radio("Position sizing", ["AMOUNT", "RISK"], horizontal=True, key=f"oc_szmode_{t}",
+                           format_func=lambda m: "Fixed ₹ Amount (auto risk from SL)" if m == "AMOUNT" else "Portfolio Risk % (equal-risk)")
+        if sz_mode == "AMOUNT":
+            s1, s2, s3 = st.columns([2.2, 1.3, 1.3])
+            default_amt = min(25_000.0, float(cfg["max_order"]))
+            amt = s1.number_input("Order amount ₹", value=default_amt, min_value=500.0, step=5_000.0,
+                                  format="%.0f", key=f"oc_amt_{t}")
+            buf_pct = s2.number_input("Limit buf %", value=b_default, min_value=0.25, max_value=5.0, step=0.25,
+                                      key=f"oc_buf_{t}_BUY", help="Limit price = trigger + buffer%")
+            sz = oc.size_by_amount(amt, trig, stop, cfg["max_order"], buffer=buf_pct / 100.0)
+            sig = ("AMT", round(amt, 0), round(trig, 2), round(stop, 2), round(buf_pct, 2))
+            sig_key, qty_key = f"oc_sig_{t}", f"oc_qty_{t}"
+            if st.session_state.get(sig_key) != sig:
+                st.session_state[sig_key] = sig
+                st.session_state[qty_key] = int(sz["qty"])
+            qty = int(s3.number_input("Quantity", min_value=0, step=1, key=qty_key))
+        else:
+            r1, r2 = st.columns([2.0, 1.4])
+            cap = r1.number_input("Total portfolio ₹", value=float(nav), min_value=10_000.0, step=50_000.0,
+                                  format="%.0f", key=f"oc_cap_{t}", help="Your total portfolio capital (not this single trade)")
+            risk = r2.number_input("Max portfolio risk %", value=1.0, min_value=0.1, max_value=5.0, step=0.25,
+                                   key=f"oc_risk_{t}", help="Max % of total portfolio lost if stop hits")
+            r3, r4 = st.columns([1.7, 1.7])
+            buf_pct = r3.number_input("Limit buf %", value=b_default, min_value=0.25, max_value=5.0, step=0.25,
+                                      key=f"oc_buf_{t}_BUY", help="Limit price = trigger + buffer%")
+            sz = oc.size(cap, risk, trig, stop, cfg["max_order"], buffer=buf_pct / 100.0)
+            sig = ("RISK", round(cap, 0), round(risk, 3), round(trig, 2), round(stop, 2), round(buf_pct, 2))
+            sig_key, qty_key = f"oc_sig_{t}", f"oc_qty_{t}"
+            if st.session_state.get(sig_key) != sig:
+                st.session_state[sig_key] = sig
+                st.session_state[qty_key] = int(sz["qty"])
+            qty = int(r4.number_input("Quantity", min_value=0, step=1, key=qty_key))
+
         eff_val = qty * sz["limit"]
-        st.caption(f"Risk-sized: {sz['qty']} sh · order ₹{eff_val:,.0f} at limit ₹{sz['limit']:,.2f} · risk "
-                   f"₹{sz['risk_rs']:,.0f}" + (f" · {sz['note']}" if sz.get("note") else "") +
-                   f" · cap ₹{cfg['max_order']:,.0f}")
+        eff_risk = max(0.0, (trig - stop) * qty) if stop > 0 and trig > stop else 0.0
+        nav_risk_pct = (eff_risk / nav * 100.0) if nav > 0 and eff_risk > 0 else 0.0
+        st.caption(
+            f"Order: **₹{eff_val:,.0f}** ({qty} sh @ limit ₹{sz['limit']:,.2f}) · "
+            f"Stop risk: **−₹{eff_risk:,.0f}** (−{sz['stop_pct']:.1f}% on trade · {nav_risk_pct:.2f}% of NAV)"
+            + (f" · {sz['note']}" if sz.get("note") else "") + f" · cap ₹{cfg['max_order']:,.0f}"
+        )
     else:
         s1, s2 = st.columns([2, 2])
         qty = int(s1.number_input("Sell qty (0 = all Dhan-held)", value=0, min_value=0, step=1, key=f"oc_sqty_{t}",

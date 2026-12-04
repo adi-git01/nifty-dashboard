@@ -68,9 +68,14 @@ def test_prefill_and_risk_sizing_tick_aligned():
     assert round((p2["entry"] * 100) % 5, 6) == 0.0
     assert round((p2["stop"] * 100) % 5, 6) == 0.0
     s = oc.size(1_000_000, 1.0, 100.0, 92.0, max_order=50_000)
-    assert s["qty"] == 495 and s["limit"] == 101.0 and "capped" in s["note"]          # 1,250 by risk, 495 by the cap
+    assert s["qty"] == 495 and s["limit"] == 101.0 and s["stop_pct"] == 8.0 and "capped" in s["note"]
     assert oc.size(100_000, 1.0, 100.0, 92.0, max_order=50_000)["qty"] == 125
     assert oc.size(100_000, 1.0, 100.0, 101.0, max_order=50_000)["qty"] == 0
+    # Fixed-rupee allocation mode automatically computes qty and stop-loss risk
+    sa = oc.size_by_amount(40_000, 50.40, 40.70, max_order=50_000)
+    assert sa["limit"] == 50.95 and sa["qty"] == 785 and sa["stop_pct"] == 19.2 and sa["risk_rs"] == 7614.0
+    sa_cap = oc.size_by_amount(80_000, 100.0, 90.0, max_order=50_000)
+    assert sa_cap["qty"] == 495 and "capped" in sa_cap["note"]
 
 
 def test_transitions_ready_retry_waiting_disarm_retry_expired():
