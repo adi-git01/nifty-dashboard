@@ -549,149 +549,354 @@ def build_quantitative_levers(
 
 
 # ---------------------------------------------------------------------------
-# 6. Layer 2 — Live Web-Search-Grounded Business Levers & Concall Forensics AI
+# 6. Layer 2 — Primary BSE Concall PDF + Live Search-Grounded Forensics AI
 # ---------------------------------------------------------------------------
-LEVERS_SYSTEM_PROMPT = """You are a Senior Buy-Side Equity Research Analyst specializing in Indian NSE equities.
-Your job is to uncover **THE 5–6 SPECIFIC OPERATIONAL LEVERS THAT MOVE THIS COMPANY'S BUSINESS & VALUATION MULTIPLE** and explain any **Fundamental-vs-Chart Mismatch**.
+LEVERS_SYSTEM_PROMPT = """You are a Senior Buy-Side Institutional Equity Analyst specializing in Indian NSE equities.
+Your job is to diagnose **Fundamental-vs-Chart Mismatches** and uncover **THE 6 SPECIFIC OPERATIONAL LEVERS THAT MOVE THIS COMPANY'S P&L AND VALUATION MULTIPLE** — written with the crisp, numbers-dense, catalyst-driven clarity of an elite hedge-fund investment memo.
 
-NON-NEGOTIABLE GROUNDING RULES:
-1. All numeric financials, chart levels (MA50, MA200, Anchor Low, Stop, Bear Bars), working-capital days, and peer ratios in the user's `DASHBOARD_TELEMETRY` JSON are LOCKED FACTS. NEVER alter or contradict them.
-2. When Google Search is available, actively search the latest quarterly earnings concall transcripts, investor presentations, exchange filings, broker notes, and news (2025–2026) for this exact company to extract:
-   - Exact product/segment mix % (e.g., LED %, 4W vs 2W %, export %, CDMO %, CASA %, ARPU, occupancy/ARPOB)
-   - Key customer/OEM/geography wallet-share shifts or new vertical ramps
-   - Capacity expansion, capex/pivot timelines (what is accelerating vs delayed!)
-   - Leadership / CEO / promoter changes or governance events
-   - Raw-material pass-through, regulatory/USFDA/RBI/macro tailwinds or headwinds
-3. Tag qualitative/concall facts with concise source tags like `[Concall]`, `[Filing]`, `[Broker Note]`, or `[News]`. If a specific operational figure is NOT found in search or telemetry, write `Not disclosed` — NEVER fabricate a percentage or date.
-4. Keep the report razor-sharp, scannable, and executive-ready using this EXACT Markdown layout:
+NON-NEGOTIABLE GROUNDING & QUALITY RULES:
+1. LOCKED TELEMETRY: Price, Market Cap, 50-DMA/200-DMA, 52W High/Low, Forensics v6 Anchor/Stop/Gate-1/Bear Bars, 5Y financials, Working-Capital days, SHP, and Peer Table in `DASHBOARD_TELEMETRY` are LOCKED FACTS. Never alter or contradict them.
+2. PRIMARY CONCALL & LIVE NEWS MINING: Mine the provided `PRIMARY_BSE_CONCALL_TRANSCRIPT` excerpt, `INDIA_EQUITY_NEWS`, `INDIA_MACRO_CONTEXT` (e.g. RBI repo rate), and live Google Search (when enabled) for:
+   - Exact unit economics & segment mix (e.g., wire-rope %, EBITDA/tonne, tonnage/volume, EHV vs B2C dealer %, TCV/ACV, utilization %, ARPU/ARPOB, retained vs discontinued revenue, LED/4W mix %)
+   - Specific named plants, commissioning timelines, M&A/divestment payment schedules, and guidance targets (exact months/quarters & ₹ Cr figures!)
+   - Exact market overhangs explaining WHY the chart lags (e.g., new competitor launch like Ultravolt, US import tariffs, Middle East volume drop, Ind AS discontinued-ops accounting fog, bridge debt / equity raise dilution, SAST promoter stake trims, inventory bulge, RBI rate-hike sensitivity)
+3. STRICT ANTI-GENERIC RULE: Layer 1 ALREADY shows generic accounting buckets. NEVER use generic lever titles like "Growth Velocity", "Valuation Multiple vs. Peers", "Smart Money & Governance", or "Margin Ceiling". Every single one of the 6 rows MUST name a **company-specific operational, product-mix, capex/M&A, balance-sheet, or supply-chain lever** (e.g., *Specialty Rope Mix & EBITDA/Tonne*, *Sanand Greenfield & EHV Mix-Shift Pivot*, *Akkodis Divestment Cash Schedule*, *Total & Net-New TCV / ACV Bookings*, *Nagarro Deal Financing (Debt + Equity Dilution)*, *Net Cash & Rate-Cycle Insulation*).
+4. ZERO HALLUCINATION: Tag concall/filing/news numbers concisely (`[Concall]`, `[Filing]`, `[News]`) where helpful. If a specific figure is genuinely absent from BOTH the concall transcript/news AND telemetry, write `Not disclosed` — NEVER fabricate a percentage, order value, or date.
+5. EXACT OUTPUT STRUCTURE (follow this crisp, high-conviction layout):
 
-### 1. The 5–6 Operational Levers That Move <Company>
-| Business Lever | Current Metric / Concall Reality | Status | Why It Moves Earnings & Multiple |
-|---|---|---|---|
-(5–6 company-specific rows; Status = **STRONG PASS** / **PASS** / **WATCH** / **FAIL**)
+**<Company> (`<SYMBOL>`)** is a **"<3–8 word razor-sharp mismatch archetype>"** mismatch — <1 crisp clause contrasting valuation multiple vs execution reality>.
+
+At ₹<Price> (<as_of>; <X>% off its ₹<52W High> 52-week high), <Company> sits <above/below 50-DMA & 200-DMA + recent return/trend>, even though it just delivered <exact latest quarter/H1 revenue, EBITDA/margin, PAT, OCF, order book, ROCE, or net cash facts>.
+
+Why is the chart hesitant / falling / capped? Because <name the 3–4 concrete operational, competitive, accounting, tariff, M&A/financing, promoter, or RBI-macro overhangs with exact numbers and dates>. The market isn't doubting <core business strength> — it is waiting for **<2–3 concrete dated catalysts / proof points>** before paying more than ₹<Mcap> Cr (~<P/E>x TTM P/E).
+
+### 1. The 6 Levers That Move <Company>
+
+<Company>'s P&L and valuation multiple are driven by six core <industry-specific> levers. Here is how each is faring right now:
+
+| <Company> Business Lever | Current Metric (<Latest Qtr / H1>) | Status & Macro Read |
+|---|---|---|
+| **<Specific Lever 1>** | <Exact bolded operational metrics, volumes, mix %, dates, ₹ Cr from Concall + Telemetry> | **STRONG PASS / PASS / WATCH / FAIL (<Optional short tag e.g. Primary Chart Drag / Rate-Hike Insulated / Re-Rating Trigger>).** <1–2 punchy sentences linking this lever to earnings, multiple, and macro/RBI rate cycle.> |
+(EXACTLY 6 company-specific rows covering: core product/unit economics, volume/demand engine, new vertical/capex/M&A pivot, competitive/tariff/execution bottleneck, balance-sheet/rate-cycle insulation, and cash conversion/working capital.)
 
 ### 2. Business Pivot Stage & Why the Valuation Multiple Sits Here
-- **Lifecycle / Pivot Stage:** (e.g., Core engine plateauing vs. new vertical pivot — is the mix-shift above or below the 15–30% re-rating tipping point?)
-- **Why the Multiple Gap vs. Peers Exists:** Connect directly to the locked peer table (`P/E`, `ROCE`, `OPM`) and explain the exact 2–3 overhangs or catalysts.
+- **Lifecycle / Pivot Stage:** Name exact stage (e.g. Core plateauing vs. new vertical/divestment/capex pivot — above or below the 15–30% re-rating tipping point, and exact quarter the clean financials land).
+- **Why the Multiple Gap vs. Peers Exists:** Connect directly to the locked peer table (`P/E`, `ROCE`, `OPM`) and the 2–3 exact overhangs or catalysts above.
 
 ### 3. Explaining the Fundamental-vs-Chart Deviation
-- 2–3 tight bullets synthesizing WHY the chart (`Stage`, `Gate-1`, `MA200`, `Anchor`, `Bear Bars`, `SHP`) is behaving the way it is relative to the latest earnings & concall reality.
+- 2–3 tight bullets synthesizing how the locked Forensics v6 tape (`Stage`, `Gate-1`, `MA50/MA200`, `Anchor`, `Stop`, `Bear Bars`, `SHP`) maps directly onto the real-world concall & news overhangs.
 
 ### 4. What Flips the Stock Next (Bull Confirms vs. Bear Warns)
 | Dimension | Bull Confirms (Re-Rating Trigger) | Bear Warns (De-Rating / Trap Trigger) |
 |---|---|---|
-(3 concrete company-specific rows)
+(3 concrete, dated, company-specific rows with exact ₹ price / margin / milestone triggers.)
 """
+
+_MACRO_CACHE: Dict[str, Any] = {"ts": 0.0, "items": []}
+
+_SPAM_DOMAIN_OR_TITLE = (
+    "stockinvest.us", "walletinvestor", "simplywall.st", "tipranks",
+    "gov.capital", "coincodex", "marketbeat", "alphaspread", "kalkine",
+    "should you buy", "should you be adding", "price forecast", "prediction for 202",
+    "share price target 203", "before it goes ex-dividend", "rta kfin", "office change",
+    "trading window", "esop trust", "intimation of loss of share", "duplicate share certificate",
+    "annual secretarial compliance", "postal ballot notice", "newspaper publication",
+)
+
+_TRUSTED_MEDIA_BOOST = (
+    "reuters", "bloomberg", "economic times", "business standard", "cnbc",
+    "livemint", "moneycontrol", "ndtv profit", "financial express", "investing.com",
+    "icici direct", "motilal oswal", "hdfc securities", "scanx", "multibagg", "trendlyne",
+    "bse", "nse", "the hindu businessline", "businessline",
+)
+
+_CONCALL_QA_KEYWORDS = (
+    "margin", "ebitda", "guidance", "capex", "commission", "tariff", "export",
+    "competit", "inventory", "debt", "net cash", "acquisit", "divest", "slump",
+    "order book", "tcv", "acv", "utiliz", "delay", "overhang", "fy27", "fy28",
+    "volume", "tonne", "realization", "mix", "pricing", "esop", "promoter",
+    "working capital", "ocf", "cash flow", "roce", "plant", "phase", "turnaround",
+    "supply chain", "lead time", "middle east", "us ", "europe", "dealer", "ehv",
+)
 
 
 def _strip_html(raw: str) -> str:
     txt = re.sub(r"<[^>]+>", " ", str(raw or ""))
+    txt = re.sub(r"&amp;", "&", txt)
+    txt = re.sub(r"&quot;", '"', txt)
+    txt = re.sub(r"&#39;|&apos;", "'", txt)
+    txt = re.sub(r"&nbsp;", " ", txt)
     txt = re.sub(r"\s+", " ", txt).strip()
     return txt
+
+
+def _clean_company_query_name(name: str, symbol: str) -> str:
+    """Strip only corporate suffixes (Limited/Ltd.) — NEVER strip Industries/Technologies/India!"""
+    raw = str(name or "").strip()
+    cleaned = re.sub(r"\b(limited|ltd\.?|plc|inc\.?)\b", "", raw, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" ,.-")
+    return cleaned if len(cleaned) >= 4 else (raw or symbol)
+
+
+def _select_high_signal_transcript(pages_text: List[str], max_chars: int = 14000) -> str:
+    """Keep management opening remarks (~7.5k chars) + highest-signal Q&A chunks (~6.5k chars)."""
+    if not pages_text:
+        return ""
+    # Drop page 0 if it is purely the BSE/NSE Regulation 30 cover letter
+    start_idx = 0
+    if len(pages_text) > 1:
+        p0_lo = (pages_text[0] or "").lower()
+        if ("regulation 30" in p0_lo or "dear sir" in p0_lo) and len(p0_lo) < 2600:
+            start_idx = 1
+
+    cleaned_pages = [re.sub(r"\s+", " ", p or "").strip() for p in pages_text[start_idx:] if (p or "").strip()]
+    full = "\n\n".join(cleaned_pages)
+    if len(full) <= max_chars:
+        return full
+
+    opening_budget = int(max_chars * 0.54)
+    qa_budget = max_chars - opening_budget
+    opening = full[:opening_budget].rstrip()
+    rest = full[opening_budget:]
+
+    # Split remaining Q&A into ~650-char slices and score by high-signal operational keywords + numeric density
+    chunk_size = 650
+    chunks = [rest[i:i + chunk_size].strip() for i in range(0, len(rest), chunk_size) if rest[i:i + chunk_size].strip()]
+    scored = []
+    for idx, ch in enumerate(chunks):
+        lo = ch.lower()
+        kw_hits = sum(2 if k in lo else 0 for k in _CONCALL_QA_KEYWORDS)
+        num_hits = min(6, len(re.findall(r"(?:\d+(?:\.\d+)?%|\b\d{2,}\s*(?:cr|crore|mt|mw|mn|million|billion|bps|days))", lo)))
+        scored.append((kw_hits + num_hits, idx, ch))
+    scored.sort(key=lambda x: (-x[0], x[1]))
+
+    picked = []
+    used = 0
+    for sc, idx, ch in scored:
+        if sc <= 1 and picked:
+            continue
+        if used + len(ch) + 6 > qa_budget:
+            continue
+        picked.append((idx, ch))
+        used += len(ch) + 6
+    picked.sort(key=lambda x: x[0])
+
+    qa_text = "\n[...]\n".join(ch for _, ch in picked)
+    return f"{opening}\n\n--- KEY Q&A EXCERPTS ---\n{qa_text}" if qa_text else opening
+
+
+def _extract_bse_concall_evidence(symbol: str, timeout: int = 10) -> Dict[str, Any]:
+    """Fetch public Screener.in business profile + latest official BSE Concall Transcript (or PPT) PDF."""
+    import io
+    import requests
+
+    sym = str(symbol or "").upper().replace(".NS", "").replace(".BO", "").strip()
+    if not sym:
+        return {}
+
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+    html = ""
+    screener_url = ""
+    for suffix in ("consolidated/", ""):
+        u = f"https://www.screener.in/company/{sym}/{suffix}"
+        try:
+            r = requests.get(u, timeout=timeout, headers=headers)
+            if r.status_code == 200 and len(r.text) > 5000:
+                html = r.text
+                screener_url = u
+                break
+        except Exception:
+            continue
+    if not html:
+        return {}
+
+    # Business profile & key points
+    about_parts: List[str] = []
+    for pat in (
+        r'class="sub show-more-box about"[^>]*>(.*?)</div>',
+        r'class="sub commentary[^"]*"[^>]*>(.*?)</div>',
+    ):
+        m = re.search(pat, html, re.S)
+        if m:
+            t = _strip_html(m.group(1))
+            if t:
+                about_parts.append(t[:700])
+    about_txt = " | ".join(about_parts)[:1300]
+
+    # Locate latest Concall row (Transcript PDF preferred, else Investor PPT PDF)
+    idx = html.find("Concalls</h3>")
+    block = html[idx:idx + 3500] if idx != -1 else html
+    m_date = re.search(r'<div[^>]*nowrap[^>]*>([^<]+)</div>', block)
+    cc_date = m_date.group(1).strip() if m_date else ""
+
+    t_m = re.search(r'href="(https://www\.bseindia\.com/stockinfo/AnnPdfOpen\.aspx\?Pname=[^"]+)"[^>]*>\s*Transcript\s*<', block, re.I)
+    p_m = re.search(r'href="(https://www\.bseindia\.com/stockinfo/AnnPdfOpen\.aspx\?Pname=[^"]+)"[^>]*>\s*PPT\s*<', block, re.I)
+    pdf_url = t_m.group(1) if t_m else (p_m.group(1) if p_m else "")
+    pdf_kind = "Concall Transcript" if t_m else ("Investor Presentation" if p_m else "")
+
+    excerpt = ""
+    pages = 0
+    if pdf_url:
+        try:
+            from pypdf import PdfReader
+            pr = requests.get(
+                pdf_url,
+                timeout=max(timeout, 12),
+                headers={**headers, "Referer": "https://www.bseindia.com/"},
+            )
+            if pr.status_code == 200 and pr.content[:4] == b"%PDF" and len(pr.content) <= 18_000_000:
+                reader = PdfReader(io.BytesIO(pr.content))
+                pages = len(reader.pages)
+                max_p = min(pages, 28)
+                page_texts = [(reader.pages[i].extract_text() or "") for i in range(max_p)]
+                excerpt = _select_high_signal_transcript(page_texts, max_chars=14000)
+        except Exception:
+            pass
+
+    return {
+        "symbol": sym,
+        "date": cc_date,
+        "kind": pdf_kind,
+        "url": pdf_url,
+        "screener_url": screener_url,
+        "pages": pages,
+        "about": about_txt,
+        "excerpt": excerpt,
+    }
+
+
+def _fetch_gnews_rss(query: str, max_items: int = 10, timeout: int = 8) -> List[Dict[str, str]]:
+    import requests
+    import xml.etree.ElementTree as ET
+    from urllib.parse import quote_plus
+
+    rss_url = f"https://news.google.com/rss/search?q={quote_plus(query)}&hl=en-IN&gl=IN&ceid=IN:en"
+    out: List[Dict[str, str]] = []
+    try:
+        resp = requests.get(rss_url, timeout=timeout, headers={"User-Agent": "Mozilla/5.0"})
+        if resp.status_code != 200 or not resp.text:
+            return []
+        root = ET.fromstring(resp.text)
+        for it in root.findall(".//item")[:max_items * 2]:
+            title = _strip_html(it.findtext("title") or "")[:160]
+            link = (it.findtext("link") or "").strip()
+            pub = (it.findtext("pubDate") or "").strip()[:22]
+            src_el = it.find("source")
+            src = _strip_html(src_el.text if src_el is not None else "")[:50] or "Google News"
+            if title and link.startswith(("http://", "https://")):
+                out.append({"title": title, "url": link, "date": pub, "source": src})
+            if len(out) >= max_items:
+                break
+    except Exception:
+        pass
+    return out
+
+
+def _fetch_india_macro_context(timeout: int = 6) -> List[Dict[str, str]]:
+    """Fetch top 2 recent RBI repo-rate / monetary policy headlines (cached 30 min)."""
+    now = time.time()
+    if _MACRO_CACHE["items"] and (now - _MACRO_CACHE["ts"]) < 1800:
+        return list(_MACRO_CACHE["items"])
+    raw = _fetch_gnews_rss('"RBI" "repo rate" India', max_items=4, timeout=timeout)
+    items = [x for x in raw if "rbi" in x["title"].lower() or "repo" in x["title"].lower()][:2]
+    if items:
+        _MACRO_CACHE["ts"] = now
+        _MACRO_CACHE["items"] = items
+    return items
 
 
 def _fetch_web_concall_context(
     name: str,
     symbol: str,
     industry: str = "",
-    max_items: int = 8,
+    max_items: int = 10,
     timeout: int = 10,
-) -> List[Dict[str, str]]:
-    """Lightweight zero-key web retriever for non-Gemini LLMs (DuckDuckGo + Google News India RSS fallback).
+) -> Dict[str, Any]:
+    """Primary Evidence Retriever: Official BSE Concall Transcript PDF + spam-filtered India Equity News + RBI Macro.
 
-    Returns up to `max_items` deduplicated dicts: `{title, url, date, source, snippet}`.
-    Never raises — returns `[]` cleanly if offline or blocked.
+    Runs in parallel (~1.5–2.5s), requires ZERO external API keys, and eliminates off-topic/SEO spam.
+    Never raises — degrades cleanly if offline.
     """
-    clean_name = re.sub(r"\b(limited|ltd\.?|india|industries)\b", "", str(name or ""), flags=re.IGNORECASE).strip()
-    base_q = f"{clean_name or name} {symbol}".strip()
-    queries = [
-        f"{base_q} concall OR quarterly results OR investor presentation",
-        f"{base_q} management OR capex OR guidance OR margin India",
-    ]
+    from concurrent.futures import ThreadPoolExecutor
 
-    items: List[Dict[str, str]] = []
+    q_name = _clean_company_query_name(name, symbol)
+    sym = str(symbol or "").upper().replace(".NS", "").replace(".BO", "").strip()
+
+    q_results = f'"{q_name}" (Q2 OR Q1 OR Q3 OR Q4 OR concall OR EBITDA OR margin OR capex OR "order book" OR competition OR results)'
+    q_events = f'"{q_name}" (promoter OR sells OR "block deal" OR acquisition OR divestment OR "slump sale" OR tariff OR SEBI OR CEO OR debt OR rating OR stake)'
+
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        f_cc = ex.submit(_extract_bse_concall_evidence, sym, timeout)
+        f_n1 = ex.submit(_fetch_gnews_rss, q_results, 12, min(timeout, 8))
+        f_n2 = ex.submit(_fetch_gnews_rss, q_events, 10, min(timeout, 8))
+        f_mac = ex.submit(_fetch_india_macro_context, 6)
+        concall = f_cc.result()
+        raw_news = (f_n1.result() or []) + (f_n2.result() or [])
+        macro = f_mac.result() or []
+
+    # Distinctive tokens for strict company relevance filtering (eliminates Japanese kei cars / WhatsApp noise)
+    name_tokens = [
+        tok.lower() for tok in re.split(r"[^A-Za-z0-9]+", q_name)
+        if len(tok) >= 3 and tok.lower() not in ("the", "and", "for", "india", "limited", "ltd", "industries", "technologies", "systems", "enterprises", "motors", "finance")
+    ]
+    if not name_tokens:
+        name_tokens = [q_name.lower()]
+    sym_lo = sym.lower()
+
+    clean_news: List[Dict[str, str]] = []
     seen_urls: set = set()
     seen_titles: set = set()
 
-    def _add(title: str, url: str, snippet: str = "", date: str = "", source: str = "") -> None:
-        t = _strip_html(title)[:140]
-        u = str(url or "").strip()
-        if not t or not u or not u.startswith(("http://", "https://")):
-            return
-        t_key = re.sub(r"[^a-z0-9]+", "", t.lower())[:50]
-        if u in seen_urls or (t_key and t_key in seen_titles):
-            return
-        seen_urls.add(u)
+    for it in raw_news:
+        title = it.get("title", "")
+        url = it.get("url", "")
+        src = it.get("source", "")
+        blob = f"{title} {url} {src}".lower()
+        if any(bad in blob for bad in _SPAM_DOMAIN_OR_TITLE):
+            continue
+        if not (any(tok in title.lower() for tok in name_tokens) or (len(sym_lo) >= 3 and sym_lo in title.lower())):
+            continue
+        t_key = re.sub(r"[^a-z0-9]+", "", title.lower())[:55]
+        if url in seen_urls or (t_key and t_key in seen_titles):
+            continue
+        seen_urls.add(url)
         if t_key:
             seen_titles.add(t_key)
-        items.append({
-            "title": t,
-            "url": u,
-            "date": str(date or "")[:24],
-            "source": str(source or "")[:50],
-            "snippet": _strip_html(snippet)[:360],
-        })
-
-    # 1. DuckDuckGo text + news (already in requirements.txt)
-    try:
-        from duckduckgo_search import DDGS
-        with DDGS(timeout=timeout) as ddgs:
-            for q in queries:
-                if len(items) >= max_items:
-                    break
-                try:
-                    for r in ddgs.text(q, region="in-en", safesearch="off", max_results=4) or []:
-                        _add(r.get("title", ""), r.get("href", ""), r.get("body", ""), "", "Web")
-                        if len(items) >= max_items:
-                            break
-                except Exception:
-                    pass
-            if len(items) < max_items:
-                try:
-                    for r in ddgs.news(f"{base_q} earnings OR concall OR results", region="in-en", safesearch="off", max_results=5) or []:
-                        _add(r.get("title", ""), r.get("url", ""), r.get("body", ""), r.get("date", ""), r.get("source", "News"))
-                        if len(items) >= max_items:
-                            break
-                except Exception:
-                    pass
-    except Exception:
-        pass
-
-    # 2. Google News India RSS fallback / top-up (standard XML, zero API key, India-focused)
-    if len(items) < 4:
+        trust = 1 if any(m in blob for m in _TRUSTED_MEDIA_BOOST) else 0
+        # Parse RFC-2822 pubDate timestamp for recency sorting
+        ts = 0.0
         try:
-            import requests
-            import xml.etree.ElementTree as ET
-            from urllib.parse import quote_plus
-
-            for q in (f"{base_q} results OR concall OR guidance", f"{base_q} NSE stock"):
-                if len(items) >= max_items:
-                    break
-                rss_url = f"https://news.google.com/rss/search?q={quote_plus(q)}&hl=en-IN&gl=IN&ceid=IN:en"
-                resp = requests.get(rss_url, timeout=timeout, headers={"User-Agent": "nifty-dashboard/1.0"})
-                if resp.status_code != 200 or not resp.text:
-                    continue
-                root = ET.fromstring(resp.text)
-                for it in root.findall(".//item")[:6]:
-                    title = (it.findtext("title") or "").strip()
-                    link = (it.findtext("link") or "").strip()
-                    pub = (it.findtext("pubDate") or "").strip()
-                    desc = (it.findtext("description") or "").strip()
-                    src_el = it.find("source")
-                    src = (src_el.text or "").strip() if src_el is not None else "Google News"
-                    _add(title, link, desc, pub, src)
-                    if len(items) >= max_items:
-                        break
+            from email.utils import parsedate_to_datetime
+            ts = parsedate_to_datetime(it.get("date", "")).timestamp()
         except Exception:
             pass
+        clean_news.append({**it, "_trust": trust, "_ts": ts})
 
-    return items[:max_items]
+    clean_news.sort(key=lambda x: (-x["_trust"], -x["_ts"]))
+    news_out = [
+        {"title": x["title"], "date": x["date"], "source": x["source"], "url": x["url"]}
+        for x in clean_news[:max_items]
+    ]
+
+    sources: List[Dict[str, str]] = []
+    if concall.get("url"):
+        lbl = f"{sym} {concall.get('date') or 'Latest'} Official BSE {concall.get('kind') or 'Concall'} (PDF)".strip()
+        sources.append({"title": lbl[:85], "url": concall["url"]})
+    for n in news_out[:7]:
+        sources.append({"title": n["title"][:85], "url": n["url"]})
+
+    return {
+        "concall": concall,
+        "news": news_out,
+        "macro": [{"title": m["title"], "date": m["date"], "source": m["source"]} for m in macro],
+        "sources": sources,
+    }
 
 
 def build_levers_prompt(
     brief: Dict[str, Any],
     quant_levers: Dict[str, Any],
-    web_context: Optional[List[Dict[str, str]]] = None,
+    web_context: Optional[Any] = None,
 ) -> Tuple[str, str]:
     s1 = brief.get("sec1_business") or {}
     dossier = brief.get("dossier") or {}
@@ -723,25 +928,51 @@ def build_levers_prompt(
         "quant_levers": quant_levers.get("levers"),
         "caveats": brief.get("caveats"),
     }
-    if web_context:
-        web_block = (
-            "\n\nLIVE_WEB_SEARCH_CONTEXT (retrieved just now — use these dated concall/results/news snippets "
-            "to extract operational levers, segment mix, capex pivots, and management updates; cite them with "
-            "[Concall]/[Filing]/[News] and never invent figures missing from these snippets or telemetry):\n"
+
+    evidence_blocks: List[str] = []
+    if isinstance(web_context, dict):
+        cc = web_context.get("concall") or {}
+        if cc.get("about"):
+            evidence_blocks.append(f"COMPANY_BUSINESS_PROFILE:\n{cc['about']}")
+        if cc.get("excerpt"):
+            hdr = f"PRIMARY_BSE_{str(cc.get('kind') or 'CONCALL').upper().replace(' ', '_')}"
+            evidence_blocks.append(
+                f"{hdr} ({cc.get('date') or 'Latest'}, {cc.get('pages') or '?'} pages — OFFICIAL EXCHANGE FILING):\n"
+                f"{cc['excerpt']}"
+            )
+        news_list = web_context.get("news") or []
+        if news_list:
+            compact_news = [{"date": n.get("date"), "source": n.get("source"), "headline": n.get("title")} for n in news_list]
+            evidence_blocks.append(
+                "INDIA_EQUITY_NEWS (recent headlines — check for promoter SAST sales, new competitors, M&A/divestment updates, tariffs):\n"
+                + json.dumps(compact_news, separators=(",", ":"), default=str)
+            )
+        macro_list = web_context.get("macro") or []
+        if macro_list:
+            evidence_blocks.append(
+                "INDIA_MACRO_CONTEXT (RBI repo rate / monetary policy):\n"
+                + json.dumps(macro_list, separators=(",", ":"), default=str)
+            )
+    elif isinstance(web_context, list) and web_context:
+        evidence_blocks.append(
+            "LIVE_WEB_SEARCH_CONTEXT (retrieved just now — cite with [Concall]/[Filing]/[News] and never invent figures):\n"
             + json.dumps(web_context, separators=(",", ":"), default=str)
         )
+
+    if evidence_blocks:
+        web_block = "\n\n" + "\n\n".join(evidence_blocks)
         lead_in = (
             f"Analyze **{brief.get('name')} ({brief.get('symbol')}, NSE)** as of {brief.get('as_of')}. "
-            f"Use the LIVE_WEB_SEARCH_CONTEXT below for its latest quarterly earnings concall, investor presentation, "
-            f"product/segment mix, management/CEO news, and industry macro drivers, and combine with this LOCKED DASHBOARD_TELEMETRY JSON:\n\n"
+            f"Synthesize the PRIMARY BSE CONCALL TRANSCRIPT, INDIA EQUITY NEWS, INDIA MACRO CONTEXT (plus live Google Search if enabled) "
+            f"with this LOCKED DASHBOARD_TELEMETRY JSON to deliver the exact 3-paragraph mismatch diagnosis + 6 company-specific operational levers:\n\n"
         )
     else:
         web_block = ""
         lead_in = (
             f"Analyze **{brief.get('name')} ({brief.get('symbol')}, NSE)** as of {brief.get('as_of')}. "
             f"Search the web (when Google Search tool is enabled) for its latest quarterly earnings concall, "
-            f"investor presentation, product/segment mix, management/CEO news, and industry macro drivers, and combine "
-            f"with this LOCKED DASHBOARD_TELEMETRY JSON:\n\n"
+            f"investor presentation, product/segment mix, competitor threats, promoter/M&A filings, and RBI macro context, "
+            f"and combine with this LOCKED DASHBOARD_TELEMETRY JSON:\n\n"
         )
     user_prompt = (
         lead_in
@@ -761,7 +992,7 @@ def _gemini_rest_grounded(api_key: str, model: str, sys_prompt: str, user_prompt
     body: Dict[str, Any] = {
         "systemInstruction": {"parts": [{"text": sys_prompt}]},
         "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
-        "generationConfig": {"temperature": 0.3, "maxOutputTokens": 3500},
+        "generationConfig": {"temperature": 0.25, "maxOutputTokens": 4500},
     }
     if use_search:
         body["tools"] = [{"google_search": {}}]
@@ -793,7 +1024,7 @@ def _gemini_rest_grounded(api_key: str, model: str, sys_prompt: str, user_prompt
         web = ch.get("web") if isinstance(ch, dict) else None
         if isinstance(web, dict) and web.get("uri") and web["uri"] not in seen_urls:
             seen_urls.add(web["uri"])
-            sources.append({"title": str(web.get("title") or web["uri"])[:80], "url": str(web["uri"])})
+            sources.append({"title": str(web.get("title") or web["uri"])[:85], "url": str(web["uri"])})
     return text, sources, bool(use_search and (sources or gm.get("webSearchQueries")))
 
 
@@ -809,9 +1040,10 @@ def run_business_levers_ai(
 ) -> Dict[str, Any]:
     """Generate Layer-2 Operational Business Levers & Concall Forensics via any selected LLM.
 
-    - Gemini: uses native Google Search Grounding (`tools: [{"google_search": {}}]`).
-    - OpenCode Go / OpenCode Zen / DeepSeek / Custom: when `enable_web_search=True`, fetches live
-      concall/results/news snippets (DuckDuckGo + Google News India RSS) and grounds the chosen LLM.
+    When `enable_web_search=True`:
+    - Fetches the official BSE Concall Transcript / Investor PPT PDF + spam-filtered India Equity News + RBI macro context.
+    - Gemini ALSO activates native Google Search Grounding (`tools: [{"google_search": {}}]`) on top of the primary concall PDF.
+    - OpenCode Go / OpenCode Zen / DeepSeek / Custom synthesize the full primary BSE Concall PDF + India News + Macro + Telemetry.
     """
     from utils import expert_council as ec
 
@@ -824,28 +1056,44 @@ def run_business_levers_ai(
     sources: List[Dict[str, str]] = []
     grounded = False
     grounding_mode = "none"
+    concall_pdf_used = False
+
+    web_ctx: Optional[Any] = None
+    if enable_web_search:
+        s1 = brief.get("sec1_business") or {}
+        web_ctx = _fetch_web_concall_context(
+            str(brief.get("name") or ""),
+            str(brief.get("symbol") or ""),
+            str(s1.get("industry") or ""),
+        )
+        if isinstance(web_ctx, dict):
+            concall_pdf_used = bool((web_ctx.get("concall") or {}).get("excerpt"))
+            sources = list(web_ctx.get("sources") or [])
+        elif isinstance(web_ctx, list) and web_ctx:
+            sources = [{"title": str(w.get("title") or "")[:85], "url": str(w.get("url") or "")} for w in web_ctx if w.get("url")]
+
+    sys_p, usr_p = build_levers_prompt(brief, quant_levers, web_context=web_ctx if enable_web_search else None)
 
     if cfg["provider"] == "gemini":
-        sys_p, usr_p = build_levers_prompt(brief, quant_levers)
-        raw_text, sources, grounded = _gemini_rest_grounded(
+        raw_text, g_sources, g_used = _gemini_rest_grounded(
             cfg["api_key"], cfg["model"], sys_p, usr_p, use_search=enable_web_search
         )
-        if grounded:
+        seen_u = {s["url"] for s in sources}
+        for gs in g_sources:
+            if gs["url"] not in seen_u:
+                seen_u.add(gs["url"])
+                sources.append(gs)
+        grounded = bool(g_used or concall_pdf_used or sources)
+        if g_used and concall_pdf_used:
+            grounding_mode = "google_search+concall_pdf"
+        elif g_used:
             grounding_mode = "google_search"
+        elif concall_pdf_used:
+            grounding_mode = "concall_pdf+news"
     else:
-        web_ctx: List[Dict[str, str]] = []
-        if enable_web_search:
-            s1 = brief.get("sec1_business") or {}
-            web_ctx = _fetch_web_concall_context(
-                str(brief.get("name") or ""),
-                str(brief.get("symbol") or ""),
-                str(s1.get("industry") or ""),
-            )
-            if web_ctx:
-                sources = [{"title": w["title"][:80], "url": w["url"]} for w in web_ctx]
-                grounded = True
-                grounding_mode = "web_search"
-        sys_p, usr_p = build_levers_prompt(brief, quant_levers, web_context=web_ctx or None)
+        if enable_web_search and (concall_pdf_used or sources):
+            grounded = True
+            grounding_mode = "concall_pdf+news" if concall_pdf_used else "web_search"
 
         from openai import OpenAI
         sym_slug = re.sub(r"[^a-z0-9]+", "-", str(brief.get("symbol", "stock")).lower()).strip("-")
@@ -854,14 +1102,14 @@ def run_business_levers_ai(
         client = OpenAI(
             base_url=cfg["base_url"],
             api_key=(cfg["api_key"] or "not-needed"),
-            timeout=120,
+            timeout=150,
             max_retries=1,
             default_headers=headers or None,
         )
         kw: Dict[str, Any] = {
             "model": cfg["model"],
             "messages": [{"role": "system", "content": sys_p}, {"role": "user", "content": usr_p}],
-            "max_tokens": 3500,
+            "max_tokens": 4500,
         }
         if "reasoner" not in cfg["model"].lower() and not cfg["model"].lower().startswith(("o1", "o3")):
             kw["temperature"] = 0.25
@@ -878,6 +1126,7 @@ def run_business_levers_ai(
         "model": cfg["model"],
         "web_grounded": grounded,
         "grounding_mode": grounding_mode,
+        "concall_pdf_used": concall_pdf_used,
         "sources": sources,
         "elapsed_sec": round(time.perf_counter() - t0, 1),
     }

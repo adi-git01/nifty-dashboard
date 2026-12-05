@@ -512,13 +512,17 @@ def render(df: pd.DataFrame):
 
                 bl_c3.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
                 use_web = bl_c3.checkbox(
-                    "🌐 Live Web Search Grounding",
+                    "📄 BSE Concall PDF + 🌐 Live Search",
                     value=True,
                     key="sr_bl_web_global",
                     help=(
-                        "Gemini uses native Google Search Grounding. OpenCode / DeepSeek / Custom fetch live "
-                        "concall, quarterly results & news snippets (DuckDuckGo + Google News India RSS) and cite them."
+                        "Downloads the latest official BSE Concall Transcript / PPT PDF + spam-filtered India equity news "
+                        "& RBI macro context for ALL models. Gemini additionally runs live Google Search Grounding."
                     ),
+                )
+                st.caption(
+                    "Recommended models for concall synthesis: **Gemini API** → `gemini-2.5-pro` / `gemini-2.5-flash` · "
+                    "**OpenCode Go** → `kimi-k3` / `kimi-k2.6` (best long-context narrative) or `deepseek-v4-pro` / `glm-5.3` (deep accounting/M&A forensics). Avoid `-code`/`-flash` for concalls."
                 )
 
                 _bl_has_key = (
@@ -527,8 +531,8 @@ def render(df: pd.DataFrame):
                     or (bl_prov == llm_provider and bool(llm_api_key))
                 )
                 _search_note = (
-                    "Native Google Search Grounding" if (bl_prov == "gemini" and use_web)
-                    else ("Live DuckDuckGo + Google News India RSS grounding" if use_web else "Telemetry-only (web search off)")
+                    "Official BSE Concall PDF + Native Google Search" if (bl_prov == "gemini" and use_web)
+                    else ("Official BSE Concall PDF + India Equity News & RBI Macro" if use_web else "Telemetry-only (concall/news off)")
                 )
                 _key_badge = "✅ Ready" if _bl_has_key else f"⚠️ Add {bl_pspec['env_key']}"
                 with st.expander(f"⚙️ {bl_pspec['label']} Key / Base URL / Fetch Models · {_key_badge} · {_search_note}", expanded=not _bl_has_key):
@@ -562,7 +566,7 @@ def render(df: pd.DataFrame):
                             except Exception as exc:
                                 st.warning(f"Could not fetch live models: {exc}")
                     else:
-                        bk2.caption("Gemini uses Google's v1beta REST endpoint directly with native `google_search` grounding — no Base URL needed.")
+                        bk2.caption("Gemini uses Google's v1beta REST endpoint directly with native `google_search` grounding + official BSE Concall PDF — no Base URL needed.")
 
                 eff_bl_api_key = bl_key_in or (llm_api_key if bl_prov == llm_provider else None)
                 eff_bl_base_url = bl_url_in or (llm_base_url if bl_prov == llm_provider else None)
@@ -572,15 +576,15 @@ def render(df: pd.DataFrame):
                     key=f"sr_bl_ai_{t}",
                     type="primary",
                     use_container_width=True,
-                    help="Locks all local dashboard telemetry and enriches it with live search-grounded operational business levers using the LLM selected above.",
+                    help="Locks all local dashboard telemetry and enriches it with the latest official BSE concall PDF, India equity news, and RBI macro context using the LLM selected above.",
                 )
 
             bl_ai_key = f"sr_bl_ai_res::{t}::{snap_k}::{bl_prov}::{bl_model}::{use_web}"
             if run_levers_click:
                 from utils import business_levers as _bl_mod
                 with st.spinner(
-                    f"Researching operational business levers for {R['name']} via {bl_pspec['label']} ({bl_model})"
-                    + (" + live Google Search…" if (bl_prov == "gemini" and use_web) else (" + live web search…" if use_web else "…"))
+                    f"Mining BSE concall transcript & operational levers for {R['name']} via {bl_pspec['label']} ({bl_model})"
+                    + (" + Google Search…" if (bl_prov == "gemini" and use_web) else (" + India news…" if use_web else "…"))
                 ):
                     try:
                         st.session_state[bl_ai_key] = _bl_mod.run_business_levers_ai(
@@ -593,7 +597,11 @@ def render(df: pd.DataFrame):
             if bl_ai_key in st.session_state:
                 ai_r = st.session_state[bl_ai_key]
                 g_mode = ai_r.get("grounding_mode")
-                if g_mode == "google_search":
+                if g_mode == "google_search+concall_pdf":
+                    badge = "🌐 Google Search + 📄 BSE Concall PDF"
+                elif g_mode == "concall_pdf+news":
+                    badge = f"📄 BSE Concall PDF + 🌐 News ({len(ai_r.get('sources') or [])} sources)"
+                elif g_mode == "google_search":
                     badge = "🌐 Google Search Grounded"
                 elif ai_r.get("web_grounded"):
                     badge = f"🌐 Web-Grounded ({len(ai_r.get('sources') or [])} sources)"
@@ -604,7 +612,7 @@ def render(df: pd.DataFrame):
                     st.markdown(ai_r["markdown"])
                     srcs = ai_r.get("sources") or []
                     if srcs:
-                        st.caption("**Grounded Web Sources:** " + " · ".join(f"[{s['title']}]({s['url']})" for s in srcs[:8]))
+                        st.caption("**Primary Filings & Grounded Sources:** " + " · ".join(f"[{s['title']}]({s['url']})" for s in srcs[:8]))
                     st.download_button(
                         "⬇️ Download Business Levers Brief (.md)",
                         ai_r["markdown"],

@@ -76,6 +76,7 @@ def test_gemini_rest_google_search_grounding_and_citations(monkeypatch):
             }
 
     import requests
+    monkeypatch.setattr(bl, "_fetch_web_concall_context", lambda name, symbol, industry="", max_items=10, timeout=10: {"concall": {}, "news": [], "macro": [], "sources": []})
     monkeypatch.setattr(requests, "post", lambda url, params=None, json=None, timeout=None: (captured.update(url=url, body=json) or _Resp()))
     brief = {"ticker": "FIEMIND.NS", "symbol": "FIEMIND", "name": "Fiem Industries", "as_of": "2026-12-03", "price": 2042.0, "mcap_cr": 5532.0}
     ql = {"archetype_label": "Auto, Industrial & Manufacturing", "mismatch_tag": "EARNINGS UP", "mismatch_summary": "test", "levers": [], "peers": {"rows": []}}
@@ -89,7 +90,7 @@ def test_gemini_rest_google_search_grounding_and_citations(monkeypatch):
     assert "Operational Levers" in out["markdown"]
 
 
-def test_non_gemini_llm_with_live_web_grounding(monkeypatch):
+def test_non_gemini_llm_with_concall_pdf_and_news_grounding(monkeypatch):
     import types
     import openai
 
@@ -98,15 +99,25 @@ def test_non_gemini_llm_with_live_web_grounding(monkeypatch):
     monkeypatch.setattr(
         bl,
         "_fetch_web_concall_context",
-        lambda name, symbol, industry="", max_items=8, timeout=10: [
-            {
-                "title": "Fiem Industries Q2 FY27 Concall Highlights",
-                "url": "https://example.com/fiem-concall-news",
-                "date": "2026-11-14",
-                "source": "Moneycontrol",
-                "snippet": "LED share reached 63%; 4W ramp guided to FY28.",
-            }
-        ],
+        lambda name, symbol, industry="", max_items=10, timeout=10: {
+            "concall": {
+                "symbol": "USHAMART",
+                "date": "Nov 2026",
+                "kind": "Concall Transcript",
+                "url": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=test.pdf",
+                "pages": 18,
+                "about": "Specialty steel wire ropes leader.",
+                "excerpt": "H1 FY27 total volume 101,000 MT; net cash Rs 415 Cr; elevator rope expansion March 2027.",
+            },
+            "news": [
+                {"title": "Peterhouse Investments sells 200,000 shares of Usha Martin", "date": "Thu, 03 Dec 2026", "source": "scanx.trade", "url": "https://example.com/sast"}
+            ],
+            "macro": [{"title": "RBI hikes repo rate by 50 bps to 6.00%", "date": "Fri, 04 Dec 2026", "source": "Reuters"}],
+            "sources": [
+                {"title": "USHAMART Nov 2026 Official BSE Concall Transcript (PDF)", "url": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=test.pdf"},
+                {"title": "Peterhouse Investments sells 200,000 shares of Usha Martin", "url": "https://example.com/sast"},
+            ],
+        },
     )
 
     class _DummyCompletions:
@@ -114,7 +125,7 @@ def test_non_gemini_llm_with_live_web_grounding(monkeypatch):
             captured["kw"] = kw
             return types.SimpleNamespace(
                 choices=[types.SimpleNamespace(message=types.SimpleNamespace(
-                    content="<think>internal</think>### 1. The 5–6 Operational Levers That Move Fiem\nLED mix 63% [Concall]."
+                    content="<think>internal</think>**Usha Martin (`USHAMART`)** is a **Cash-Flow Compounder** mismatch.\n### 1. The 6 Levers That Move Usha Martin\nNet cash ₹415 Cr [Concall]."
                 ))]
             )
 
@@ -125,27 +136,46 @@ def test_non_gemini_llm_with_live_web_grounding(monkeypatch):
 
     monkeypatch.setattr(openai, "OpenAI", _DummyOpenAI)
 
-    brief = {"ticker": "FIEMIND.NS", "symbol": "FIEMIND", "name": "Fiem Industries", "as_of": "2026-12-03", "price": 2042.0, "mcap_cr": 5532.0}
+    brief = {"ticker": "USHAMART.NS", "symbol": "USHAMART", "name": "Usha Martin", "as_of": "2026-12-04", "price": 449.6, "mcap_cr": 13770.0}
     ql = {"archetype_label": "Auto, Industrial & Manufacturing", "mismatch_tag": "EARNINGS UP", "mismatch_summary": "test", "levers": [], "peers": {"rows": []}}
 
-    # 1. With live web search ON (e.g., OpenCode Go + glm-5.3)
+    # 1. OpenCode Go + kimi-k2.6 with BSE Concall PDF + News + RBI Macro ON
     out = bl.run_business_levers_ai(
-        brief, ql, provider="opencode_go", api_key="oc-key", model="glm-5.3", enable_web_search=True
+        brief, ql, provider="opencode_go", api_key="oc-key", model="kimi-k2.6", enable_web_search=True
     )
-    assert captured["kw"]["model"] == "glm-5.3"
-    assert "LIVE_WEB_SEARCH_CONTEXT" in captured["kw"]["messages"][1]["content"]
-    assert "LED share reached 63%" in captured["kw"]["messages"][1]["content"]
+    user_msg = captured["kw"]["messages"][1]["content"]
+    assert captured["kw"]["model"] == "kimi-k2.6"
+    assert "PRIMARY_BSE_CONCALL_TRANSCRIPT" in user_msg
+    assert "101,000 MT" in user_msg
+    assert "INDIA_EQUITY_NEWS" in user_msg
+    assert "INDIA_MACRO_CONTEXT" in user_msg
     assert out["web_grounded"] is True
-    assert out["grounding_mode"] == "web_search"
-    assert out["sources"][0]["url"] == "https://example.com/fiem-concall-news"
+    assert out["concall_pdf_used"] is True
+    assert out["grounding_mode"] == "concall_pdf+news"
+    assert "bseindia.com" in out["sources"][0]["url"]
     assert "<think>" not in out["markdown"]
 
-    # 2. With live web search OFF (e.g., DeepSeek telemetry-only)
+    # 2. DeepSeek with search/concall OFF (telemetry-only)
     out_off = bl.run_business_levers_ai(
         brief, ql, provider="deepseek", api_key="ds-key", model="deepseek-chat", enable_web_search=False
     )
     assert captured["kw"]["model"] == "deepseek-chat"
-    assert "LIVE_WEB_SEARCH_CONTEXT" not in captured["kw"]["messages"][1]["content"]
+    assert "PRIMARY_BSE_CONCALL_TRANSCRIPT" not in captured["kw"]["messages"][1]["content"]
     assert out_off["web_grounded"] is False
+    assert out_off["concall_pdf_used"] is False
     assert out_off["grounding_mode"] == "none"
     assert out_off["sources"] == []
+
+
+def test_live_bse_concall_and_clean_news_retriever_kei_and_ushamart():
+    # Live end-to-end check that KEI Industries never gets Japanese kei cars and Usha Martin never gets Kalkine/SimplyWallSt spam
+    kei = bl._fetch_web_concall_context("KEI Industries", "KEI", "Cables - Electricals")
+    assert kei["concall"].get("url", "").startswith("https://www.bseindia.com/")
+    assert len(kei["concall"].get("excerpt", "")) > 4000
+    assert any("kei" in n["title"].lower() for n in kei["news"])
+    assert not any("kei car" in n["title"].lower() or "simplywall" in n["url"].lower() or "kalkine" in n["title"].lower() for n in kei["news"])
+
+    um = bl._fetch_web_concall_context("Usha Martin", "USHAMART", "Iron & Steel Products")
+    assert um["concall"].get("url", "").startswith("https://www.bseindia.com/")
+    assert len(um["concall"].get("excerpt", "")) > 4000
+    assert not any("rta kfin" in n["title"].lower() or "kalkine" in n["title"].lower() or "stockinvest" in n["title"].lower() for n in um["news"])
