@@ -179,3 +179,47 @@ def test_live_bse_concall_and_clean_news_retriever_kei_and_ushamart():
     assert um["concall"].get("url", "").startswith("https://www.bseindia.com/")
     assert len(um["concall"].get("excerpt", "")) > 4000
     assert not any("rta kfin" in n["title"].lower() or "kalkine" in n["title"].lower() or "stockinvest" in n["title"].lower() for n in um["news"])
+
+
+def test_bfsi_subsector_prompt_routing():
+    assert bl._classify_bfsi_subsector("Private Sector Bank", "ICICI Bank Ltd") == "BANK"
+    assert bl._classify_bfsi_subsector("Non Banking Financial Company (NBFC)", "Bajaj Finance Ltd") == "NBFC_HFC"
+    assert bl._classify_bfsi_subsector("Housing Finance Company", "PNB Housing Finance") == "NBFC_HFC"
+    assert bl._classify_bfsi_subsector("Asset Management Company", "HDFC AMC") == "FINANCIAL_NON_LENDER"
+    assert bl._classify_bfsi_subsector("Life Insurance", "SBI Life Insurance") == "FINANCIAL_NON_LENDER"
+    assert bl._classify_bfsi_subsector("Stockbroking & Allied", "Angel One Ltd") == "FINANCIAL_NON_LENDER"
+    assert bl._classify_bfsi_subsector("Cables - Electricals", "KEI Industries") == "NON_FINANCIAL"
+
+    # Bank gets native 3-col banking scorecard (CASA, EBLR, CD Ratio, GNPA/RoA)
+    sys_b, usr_b = bl.build_levers_prompt(
+        {"symbol": "ICICIBANK", "name": "ICICI Bank", "as_of": "2026-12-05", "sec1_business": {"industry": "Private Sector Bank"}},
+        {"archetype": "BFSI_LENDER", "levers": [], "peers": {"rows": []}},
+    )
+    assert "CASA Ratio & Cost of Deposits" in sys_b
+    assert "EBLR / MCLR Repricing" in sys_b
+    assert "3-column Native BANK" in usr_b
+
+    # NBFC gets native 3-col NBFC scorecard (CoB, AUM, GS3/NS3, ALM)
+    sys_n, usr_n = bl.build_levers_prompt(
+        {"symbol": "BAJFINANCE", "name": "Bajaj Finance", "as_of": "2026-12-05", "sec1_business": {"industry": "NBFC"}},
+        {"archetype": "BFSI_LENDER", "levers": [], "peers": {"rows": []}},
+    )
+    assert "Cost of Borrowings (CoB)" in sys_n
+    assert "GS3/NS3" in sys_n
+    assert "3-column Native NBFC/HFC" in usr_n
+
+    # Non-Lending Financial gets VNB / SIP / ADTO / SEBI scorecard
+    sys_f, usr_f = bl.build_levers_prompt(
+        {"symbol": "HDFCAMC", "name": "HDFC AMC", "as_of": "2026-12-05", "sec1_business": {"industry": "Asset Management Company"}},
+        {"archetype": "GENERAL_MFG", "levers": [], "peers": {"rows": []}},
+    )
+    assert "VNB Margin" in sys_f and "SEBI F&O" in sys_f
+    assert "3-column Native FINANCIAL/NON/LENDER" in usr_f
+
+    # Non-Financial gets 4-col Bank-Anchor table
+    sys_nf, usr_nf = bl.build_levers_prompt(
+        {"symbol": "USHAMART", "name": "Usha Martin", "as_of": "2026-12-05", "sec1_business": {"industry": "Iron & Steel Products"}},
+        {"archetype": "AUTO_INDUSTRIAL_MFG", "levers": [], "peers": {"rows": []}},
+    )
+    assert "| Bank Lever Equivalent |" in sys_nf
+    assert "4-column Bank-Anchor" in usr_nf

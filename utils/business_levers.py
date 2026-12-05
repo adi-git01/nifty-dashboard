@@ -551,24 +551,19 @@ def build_quantitative_levers(
 # ---------------------------------------------------------------------------
 # 6. Layer 2 — Business-Chart Mismatch & 6-Lever Scorecard AI (BSE Concall PDF + Live Search)
 # ---------------------------------------------------------------------------
-LEVERS_SYSTEM_PROMPT = """You are a Senior Buy-Side Institutional Equity Analyst executing the **Business-Chart Mismatch** skill on Indian NSE equities.
-Deliver a tight, single-screen, high-signal diagnostic (target **450 to 700 words total**) that merges the stock's chart posture with its core operating reality — pinpointing WHY the market is pricing it this way, WHAT dated milestone the market is waiting for, and HOW the 6 industry-native levers that move the business are performing right now.
+_LEVERS_CORE_RULES = """You are a Senior Buy-Side Institutional Equity Analyst executing the **Business-Chart Mismatch** skill on Indian NSE equities.
+Deliver a tight, single-screen, high-signal diagnostic (target **450 to 700 words total**) that merges the stock's chart posture with its core operating reality — pinpointing WHY the market is pricing it this way, WHAT dated milestone the market is waiting for, and HOW the 6 industry-specific levers that move the business are performing right now.
 
 CORE PRINCIPLES & NON-NEGOTIABLE RULES:
-1. STRICT SCOPE DISCIPLINE (ZERO BLOAT): Output ONLY the Mismatch Archetype headline, 2 tight Price-vs-Reality paragraphs, and the single 6-Lever Scorecard Table (`### 1. The 6 Levers That Move <Company>`). Do NOT append extra sections (no Section 2/3/4, no peer matrices, no multi-year financial tables, no full 6-gate trading plans, no generic disclaimers — the dashboard UI already renders those separately).
-2. MARKETS PRICE THE 2ND DERIVATIVE + SUPPLY: Look past headline revenue/PAT. Diagnose incremental shifts (margin trajectory, utilization, volume vs realization, mix shift, working-capital/inventory bulges, capex/M&A digestion, promoter SAST / FII supply, valuation multiple ceiling, new competitors, tariffs, and RBI rate-cycle sensitivity).
-3. SEPARATE HEADLINE NOISE FROM CORE UNIT ECONOMICS: Always strip out one-off transaction costs, ESOP charges, divestment gains, Ind AS discontinued operations, or insurance claims when judging true divisional profitability — while flagging why reported numbers scare headline screens.
-4. INDUSTRY-NATIVE LEVERS ONLY (NO BANK ANALOGIES, NO GENERIC LAYER-1 BUCKETS): Never include a "Bank Lever Equivalent" column. Never use generic labels like "Growth Velocity", "Valuation Multiple vs. Peers", or "Smart Money & Governance". Identify the **6 exact company-specific levers** covering these 6 economic dimensions:
-   (1) Cost / Margin Floor
-   (2) Core Growth Engine
-   (3) True Unit Profitability / Spread
-   (4) Mix-Shift / Re-Rating Pivot
-   (5) Balance Sheet & Rate / Capital Risk
-   (6) Execution / Working-Capital / Cash Bottleneck
-5. DO NOT FORCE A MISMATCH: If chart and fundamentals are aligned (either both strong or both genuinely broken), state that plainly in sentence 1 (e.g., "No Bearish Mismatch — Aligned Breakout" or "Fundamental Cracks Priced In") and still diagnose the 6 levers and what the market expects next.
-6. STRICT GROUNDING (ZERO FABRICATION): All numeric price/DMA/52W/return/Mcap/P/E/SHP/financial metrics in `DASHBOARD_TELEMETRY` are LOCKED FACTS — never alter or contradict them. Mine `PRIMARY_BSE_CONCALL_TRANSCRIPT`, `INDIA_EQUITY_NEWS`, `INDIA_MACRO_CONTEXT`, and live Google Search (when enabled) for exact dated operational metrics, plants, orders, tariffs, competitors, and promoter/M&A events. If a specific metric is genuinely absent from all sources, omit it or write `Undisclosed` — NEVER guess or invent a figure or date.
+1. STRICT SCOPE DISCIPLINE (ZERO BLOAT): Output ONLY the Mismatch Archetype headline, 2 tight Price-vs-Reality paragraphs, and the single 6-Lever Scorecard Table (`### 1. The 6 Levers That Move ...`). Do NOT append extra sections (no Section 2/3/4, no peer matrices, no multi-year financial tables, no full 6-gate trading plans, no generic disclaimers — the dashboard UI already renders those separately).
+2. MARKETS PRICE THE 2ND DERIVATIVE + SUPPLY: Look past headline revenue/PAT. Diagnose incremental shifts (margin/NIM trajectory, utilization, mix shift, working capital, capex/M&A digestion, credit-cost/slippage trends, promoter SAST / FII supply, valuation multiple ceiling, new competitors, tariffs, regulatory curbs, and RBI rate-cycle sensitivity).
+3. SEPARATE HEADLINE NOISE FROM CORE UNIT ECONOMICS: Always strip out one-off transaction costs, ESOP charges, divestment gains, Ind AS discontinued operations, treasury windfalls, tax refunds, assignment/securitization spikes, or insurance claims when judging true core profitability — while flagging why reported numbers scare headline screens.
+4. DO NOT FORCE A MISMATCH: If chart and fundamentals are aligned (either both strong or both genuinely broken), state that plainly in sentence 1 (e.g., "No Bearish Mismatch — Aligned Breakout" or "Real Underwriting Cracks Priced In") and still diagnose the 6 levers and what the market expects next.
+5. STRICT GROUNDING (ZERO FABRICATION): All numeric price/DMA/52W/return/Mcap/P/E/P/B/SHP/financial metrics in `DASHBOARD_TELEMETRY` are LOCKED FACTS — never alter or contradict them. Mine `PRIMARY_BSE_CONCALL_TRANSCRIPT`, `INDIA_EQUITY_NEWS`, `INDIA_MACRO_CONTEXT`, and live Google Search (when enabled) for exact dated operational metrics, plants, orders, tariffs, competitors, regulatory/RBI impacts, and promoter/M&A events. If a specific metric is genuinely absent from all sources, omit it or write `Undisclosed` — NEVER guess or invent a figure or date.
+"""
 
-EXACT OUTPUT TEMPLATE (follow verbatim, 450–700 words total):
+_TEMPLATE_NON_FINANCIAL = """
+EXACT OUTPUT TEMPLATE FOR NON-FINANCIAL COMPANIES (follow verbatim, 450–700 words total — use the 4-column Bank-Anchor mapping so cross-sector comparisons stay intuitive; NEVER use generic Layer-1 bucket names in Column 2):
 
 **[Company Name] (`TICKER`)** is a **"[Crisp Mismatch Archetype]"** mismatch — [short clause on valuation multiple or market stance].
 
@@ -576,19 +571,138 @@ At ₹X (official close on [Date]; -X% off its ₹Y 52-week high), [Company] sit
 
 Why is the chart [hesitant / falling / capped / diverging]? Because [3 to 5 concrete fundamental, competitive, accounting, tariff, capital-structure, or ownership frictions with exact numbers and dates]. The market isn't doubting [what clearly works] — it is waiting for **[2–3 exact dated catalysts, margin proofs, or balance-sheet milestones]** before paying more than ₹[Mcap] Cr (~[key valuation multiple]).
 
+### 1. The 6 Levers That Move [Company] (The [Industry] Equivalent of Bank CASA / CD / EBLR)
+
+Instead of CASA and EBLR, [Company]'s P&L and valuation multiple are driven by six [industry] levers. Here is how each is faring right now:
+
+| Bank Lever Equivalent | [Company] Business Lever | Current Metric (Latest Q / H1) | Status & Macro Read |
+| :--- | :--- | :--- | :--- |
+| **CASA Ratio** *(Margin / Funding Engine)* | **[Company-Specific Cost/Margin/Funding Lever]** | Hard dated Q/H1 metrics & guidance | **STRONG PASS / PASS / WATCH / FAIL (<optional tag>).** 1–2 terse sentences on unit economics, macro/RBI rate read, and why it helps or caps the stock. |
+| **Core Loan Growth** *(Franchise Engine)* | **[Company-Specific Demand / Volume / Order / TCV Lever]** | ... | ... |
+| **NIM Spread** *(True Unit Profitability)* | **[Company-Specific Divisional Margin / Pricing Pass-Through Lever]** | ... | ... |
+| **Mix-Shift Pivot** *(Re-Rating Trigger)* | **[Company-Specific New Vertical / Capex Commissioning / M&A Pivot]** | ... | ... |
+| **CD Ratio** *(Balance Sheet & Rate Risk)* | **[Company-Specific Net Cash / Debt / Dilution / Rate-Cycle Lever]** | ... | ... |
+| **Asset Quality / Cash** *(Execution & OCF)* | **[Company-Specific Working Capital / Inventory / OCF / Supply-Chain Lever]** | ... | ... |
+"""
+
+_TEMPLATE_BANK = """
+EXACT OUTPUT TEMPLATE FOR BANKS (Private / PSU / Small Finance Banks — follow verbatim, 450–700 words total; use the NATIVE 3-column Banking Scorecard, NEVER write "Instead of CASA..." and focus valuation on P/B & P/ABV + RoA/RoE):
+
+**[Company Name] (`TICKER`)** is a **"[Crisp Mismatch Archetype]"** mismatch — [short clause on P/B / P/ABV multiple vs RoA/execution reality].
+
+At ₹X (official close on [Date]; -X% off its ₹Y 52-week high), [Company] sits [above/below] its 50-DMA (₹A, +/-X%) and [above/below] its 200-DMA (₹B, +/-X%) [trend / 3M or 1Y return read], even though [strongest latest Q / H1 banking reality: RoA/RoE, advances growth, NII/PAT, GNPA/NNPA].
+
+Why is the chart [hesitant / falling / capped / diverging]? Because [3 to 5 concrete banking frictions: NIM/EBLR repricing squeeze, CASA/CoD war, CD ratio/LCR constraint, MFI/unsecured slippages, rising credit cost, Opex drag, or institutional supply]. The market isn't doubting [core franchise strength] — it is waiting for **[2–3 exact dated catalysts: NIM trough, deposit acceleration, credit-cost normalization, or CD-ratio comfort]** before paying more than ₹[Mcap] Cr (~[P/B or P/ABV multiple]).
+
 ### 1. The 6 Levers That Move [Company]
 
-[Company]'s P&L and valuation multiple are driven by six core [industry] levers. Here is how each is faring right now:
+[Company]'s earnings, RoA/RoE, and P/B multiple are driven by six core banking levers. Here is how each is faring right now:
 
-| [Company] Business Lever | Current Metric (Latest Q / H1) | Status & Macro Read |
+| [Company] Banking Lever | Current Metric (Latest Q / H1) | Status & Macro Read |
 | :--- | :--- | :--- |
-| **[Company-Specific Lever 1]** | Hard dated Q/H1 metrics & guidance from Concall + Telemetry | **STRONG PASS / PASS / WATCH / FAIL (<optional 2–4 word tag>).** 1–2 terse sentences on unit economics, macro/rate-cycle read, and why it helps or caps the stock. |
-| **[Company-Specific Lever 2]** | ... | ... |
-| **[Company-Specific Lever 3]** | ... | ... |
-| **[Company-Specific Lever 4]** | ... | ... |
-| **[Company-Specific Lever 5]** | ... | ... |
-| **[Company-Specific Lever 6]** | ... | ... |
+| **CASA Ratio & Cost of Deposits (CoD)** | CASA %, retail TD traction, deposit vs credit growth, CoD trajectory | **STRONG PASS / PASS / WATCH / FAIL (<optional tag>).** 1–2 terse sentences linking deposit franchise & RBI rate cycle to earnings/multiple. |
+| **Core Advances Growth & Book Mix** | Advances YoY/QoQ %, retail/SME/corporate & unsecured/MFI mix | ... |
+| **NIM Spread & EBLR / MCLR Repricing** | Reported NIM %, Yield vs CoF, % EBLR-linked book (RBI repo sensitivity) | ... |
+| **Fee Income, Opex & Cost-to-Income (C/I)** | Core fee income (ex-treasury), C/I ratio %, PPOP/Assets | ... |
+| **CD Ratio (LDR), LCR & CET1 / CRAR** | CD ratio vs RBI comfort band, LCR %, CET1 / Tier-1 capital buffer | ... |
+| **Asset Quality, Slippages, PCR & Credit Cost (RoA)** | GNPA/NNPA %, fresh slippages, PCR %, SMA/MFI stress, Credit Cost (bps), RoA/RoE % | ... |
 """
+
+_TEMPLATE_NBFC = """
+EXACT OUTPUT TEMPLATE FOR NBFCs / HFCs / MICROFINANCE / VEHICLE / GOLD LENDERS (follow verbatim, 450–700 words total; use the NATIVE 3-column NBFC Scorecard, NEVER write "Instead of CASA..." and focus valuation on P/B + RoA/RoE):
+
+**[Company Name] (`TICKER`)** is a **"[Crisp Mismatch Archetype]"** mismatch — [short clause on P/B multiple vs AUM/RoA reality].
+
+At ₹X (official close on [Date]; -X% off its ₹Y 52-week high), [Company] sits [above/below] its 50-DMA (₹A, +/-X%) and [above/below] its 200-DMA (₹B, +/-X%) [trend / 3M or 1Y return read], even though [strongest latest Q / H1 NBFC reality: AUM growth, disbursements, RoA/RoE, PAT].
+
+Why is the chart [hesitant / falling / capped / diverging]? Because [3 to 5 concrete NBFC frictions: Cost of Borrowings / RBI repo & bank MCLR squeeze, fixed-vs-floating spread lag, GS3/30+ DPD/MFI/unsecured credit-cost spike, RBI risk-weight/leverage constraint, QIP/dilution overhang, or one-off assignment/securitization noise]. The market isn't doubting [core lending franchise] — it is waiting for **[2–3 exact dated catalysts: credit-cost peak, spread stabilization, CoB easing, or clean RoA print]** before paying more than ₹[Mcap] Cr (~[P/B or P/E multiple]).
+
+### 1. The 6 Levers That Move [Company]
+
+[Company]'s earnings, RoA/RoE, and valuation multiple are driven by six core NBFC / lending levers. Here is how each is faring right now:
+
+| [Company] Lending Lever | Current Metric (Latest Q / H1) | Status & Macro Read |
+| :--- | :--- | :--- |
+| **Cost of Borrowings (CoB) & Liability Mix** | CoB %, bank lines vs NCD/ECB/CP/securitization mix, credit rating | **STRONG PASS / PASS / WATCH / FAIL (<optional tag>).** 1–2 terse sentences on funding moat & RBI rate-cycle impact. |
+| **AUM Growth & Disbursement Velocity** | AUM YoY/QoQ %, disbursement run-rate, branch/geo expansion | ... |
+| **NIM / Net Spread & Core Fee Income** | Portfolio yield vs CoB spread, fixed-vs-floating lag, core NII vs assignment gains | ... |
+| **Product & Secured-vs-Unsecured Mix Shift** | High-ROA secured mix (CV, LAP, affordable housing, gold) vs unsecured/MFI share | ... |
+| **Leverage (D/E), ALM & Tier-1 / CRAR** | Debt/Equity, positive ALM buckets, Tier-1 / CRAR buffer & QIP/dilution horizon | ... |
+| **Asset Quality (GS3/NS3), DPD & Credit Cost (RoA)** | GS3/NS3 %, 30+/90+ DPD trend, ECL PCR %, write-offs, credit cost (bps), RoA/RoE % | ... |
+"""
+
+_TEMPLATE_FINANCIAL_NON_LENDER = """
+EXACT OUTPUT TEMPLATE FOR NON-LENDING FINANCIAL INSTITUTIONS (AMCs, Life/General Insurers, Brokers, Exchanges, Wealth & Depositories — follow verbatim, 450–700 words total; use the NATIVE 3-column Financial Scorecard, NEVER write "Instead of CASA..."):
+
+**[Company Name] (`TICKER`)** is a **"[Crisp Mismatch Archetype]"** mismatch — [short clause on P/E or P/EV multiple vs franchise reality].
+
+At ₹X (official close on [Date]; -X% off its ₹Y 52-week high), [Company] sits [above/below] its 50-DMA (₹A, +/-X%) and [above/below] its 200-DMA (₹B, +/-X%) [trend / 3M or 1Y return read], even though [strongest latest Q / H1 reality: SIP/AUM, APE/VNB, ADTO/clients, PAT/margin].
+
+Why is the chart [hesitant / falling / capped / diverging]? Because [3 to 5 concrete frictions: SEBI F&O/TER regulatory curbs, IRDAI surrender/commission changes, yield/VNB/combined-ratio compression, MTM treasury noise, market-volume cyclicality, or rich valuation ceiling]. The market isn't doubting [core franchise strength] — it is waiting for **[2–3 exact dated catalysts: post-regulation volume/yield floor, mix shift, or margin proof]** before paying more than ₹[Mcap] Cr (~[P/E or P/EV multiple]).
+
+### 1. The 6 Levers That Move [Company]
+
+[Company]'s P&L and valuation multiple are driven by six core [Insurance / AMC / Capital Markets / Wealth] levers. Here is how each is faring right now:
+
+| [Company] Financial Lever | Current Metric (Latest Q / H1) | Status & Macro Read |
+| :--- | :--- | :--- |
+| **[Core Revenue Yield / VNB Margin / Combined Ratio]** | Equity AUM yield (bps) / VNB Margin % / Combined Ratio % / Brokerage & MTF yield | **STRONG PASS / PASS / WATCH / FAIL (<optional tag>).** 1–2 terse sentences on pricing power, macro/rate read, and multiple impact. |
+| **[Volume / Flow Franchise Engine]** | Monthly SIP & net equity flows / APE growth / ADTO, active clients & MTF book | ... |
+| **[Operating Leverage & Core Margin]** | Core PBT/EBITDA margin (ex-MTM treasury), Opex-to-AUM / Opex-to-APE | ... |
+| **[Product & Channel Mix-Shift Pivot]** | Equity/PMS/AIF mix / Non-Par & Protection & Banca mix / Non-F&O Cash & Wealth mix | ... |
+| **[Regulatory, Solvency & Float / Capital Risk]** | SEBI F&O or TER rules / IRDAI solvency ratio & surrender norms / float rate sensitivity | ... |
+| **[Retention, Persistency / Claims & Cash Conversion]** | 13th/61st persistency / claims ratio / market-share retention & FCF/dividend payout | ... |
+"""
+
+LEVERS_SYSTEM_PROMPT = _LEVERS_CORE_RULES + _TEMPLATE_NON_FINANCIAL
+
+
+def _classify_bfsi_subsector(industry: str, name: str = "", archetype: str = "") -> str:
+    """Classify into BANK, NBFC_HFC, FINANCIAL_NON_LENDER, or NON_FINANCIAL for exact scorecard routing."""
+    ind = str(industry or "").lower()
+    nm = str(name or "").lower()
+    blob = f"{ind} {nm}"
+
+    non_lender_hits = (
+        "insurance", "amc", "asset management", "mutual fund", "broking", "stockbroking",
+        "exchange", "depository", "wealth", "capital market", "rating", "registrar",
+        "cdsl", "mcx", "bse limited", "angel one", "360 one", "nuvama", "motilal oswal",
+        "hdfc amc", "nippon life", "uti asset", "sbi life", "hdfc life", "icici prudential",
+        "icici lombard", "star health", "pb fintech", "cams", "kfin", "crisil", "icra", "care ratings",
+    )
+    if any(k in blob for k in non_lender_hits):
+        return "FINANCIAL_NON_LENDER"
+
+    nbfc_hits = (
+        "nbfc", "housing finance", "microfinance", "finserv", "consumer finance",
+        "vehicle finance", "gold finance", "financial institution", "lending",
+        "bajaj finance", "cholamandalam", "shriram finance", "sundaram finance",
+        "muthoot", "manappuram", "lic housing", "pnb housing", "can fin", "aavas",
+        "aptus", "home first", "aadhar housing", "power finance", "rec limited",
+        "ireda", "hudco", "creditaccess", "spandana", "fusion finance", "five-star",
+        "sb fc", "sbfc", "poonawalla", "l&t finance", "mahindra & mahindra financial",
+        "jio financial", "aditya birla capital", "piramal finance", "manappuram",
+    )
+    if any(k in blob for k in nbfc_hits):
+        return "NBFC_HFC"
+
+    if "bank" in blob and "blood bank" not in blob and "power bank" not in blob:
+        return "BANK"
+
+    if archetype == "BFSI_LENDER" or any(k in ind for k in ("finance", "financial services")):
+        return "NBFC_HFC"
+
+    return "NON_FINANCIAL"
+
+
+def _system_prompt_for_subsector(bfsi_mode: str) -> str:
+    tpl = {
+        "BANK": _TEMPLATE_BANK,
+        "NBFC_HFC": _TEMPLATE_NBFC,
+        "FINANCIAL_NON_LENDER": _TEMPLATE_FINANCIAL_NON_LENDER,
+    }.get(bfsi_mode, _TEMPLATE_NON_FINANCIAL)
+    return _LEVERS_CORE_RULES + tpl
+
 
 _MACRO_CACHE: Dict[str, Any] = {"ts": 0.0, "items": []}
 
@@ -609,12 +723,20 @@ _TRUSTED_MEDIA_BOOST = (
 )
 
 _CONCALL_QA_KEYWORDS = (
+    # Non-financial operational & strategic keywords
     "margin", "ebitda", "guidance", "capex", "commission", "tariff", "export",
     "competit", "inventory", "debt", "net cash", "acquisit", "divest", "slump",
     "order book", "tcv", "acv", "utiliz", "delay", "overhang", "fy27", "fy28",
     "volume", "tonne", "realization", "mix", "pricing", "esop", "promoter",
     "working capital", "ocf", "cash flow", "roce", "plant", "phase", "turnaround",
     "supply chain", "lead time", "middle east", "us ", "europe", "dealer", "ehv",
+    # Banks, NBFCs, HFCs, Insurers, AMCs & Capital Markets keywords
+    "casa", "nim", "eblr", "mclr", "gnpa", "nnpa", "slippage", "credit cost",
+    "pcr", "cd ratio", "ldr", "lcr", "cet1", "crar", "roa", "aum", "disbursement",
+    "gs3", "ns3", "dpd", "mfi", "unsecured", "cost of funds", "cost of deposit",
+    "cost of borrowing", "securitiz", "assignment", "alm", "vnb", "ape",
+    "persistency", "combined ratio", "solvency", "sip", "ter", "adto", "mtf",
+    "sebi", "rbi", "repo rate",
 )
 
 
@@ -819,9 +941,17 @@ def _fetch_web_concall_context(
 
     q_name = _clean_company_query_name(name, symbol)
     sym = str(symbol or "").upper().replace(".NS", "").replace(".BO", "").strip()
+    bfsi_mode = _classify_bfsi_subsector(industry, name)
 
-    q_results = f'"{q_name}" (Q2 OR Q1 OR Q3 OR Q4 OR concall OR EBITDA OR margin OR capex OR "order book" OR competition OR results)'
-    q_events = f'"{q_name}" (promoter OR sells OR "block deal" OR acquisition OR divestment OR "slump sale" OR tariff OR SEBI OR CEO OR debt OR rating OR stake)'
+    if bfsi_mode in ("BANK", "NBFC_HFC"):
+        q_results = f'"{q_name}" (Q2 OR Q1 OR Q3 OR Q4 OR concall OR NIM OR CASA OR GNPA OR AUM OR RoA OR "credit cost" OR results)'
+        q_events = f'"{q_name}" (RBI OR promoter OR sells OR "block deal" OR QIP OR MFI OR slippage OR rating OR CEO OR stake OR "CD ratio")'
+    elif bfsi_mode == "FINANCIAL_NON_LENDER":
+        q_results = f'"{q_name}" (Q2 OR Q1 OR Q3 OR Q4 OR concall OR VNB OR APE OR AUM OR SIP OR ADTO OR MTF OR margin OR results)'
+        q_events = f'"{q_name}" (SEBI OR IRDAI OR promoter OR sells OR "block deal" OR F&O OR TER OR solvency OR CEO OR stake)'
+    else:
+        q_results = f'"{q_name}" (Q2 OR Q1 OR Q3 OR Q4 OR concall OR EBITDA OR margin OR capex OR "order book" OR competition OR results)'
+        q_events = f'"{q_name}" (promoter OR sells OR "block deal" OR acquisition OR divestment OR "slump sale" OR tariff OR SEBI OR CEO OR debt OR rating OR stake)'
 
     with ThreadPoolExecutor(max_workers=4) as ex:
         f_cc = ex.submit(_extract_bse_concall_evidence, sym, timeout)
@@ -957,10 +1087,24 @@ def build_levers_prompt(
             + json.dumps(web_context, separators=(",", ":"), default=str)
         )
 
+    bfsi_mode = _classify_bfsi_subsector(
+        str(s1.get("industry") or ""),
+        str(brief.get("name") or ""),
+        str(quant_levers.get("archetype") or ""),
+    )
+    sys_prompt = _system_prompt_for_subsector(bfsi_mode)
+    payload["bfsi_mode"] = bfsi_mode
+
+    table_spec = (
+        "the 4-column Bank-Anchor 6-Lever Scorecard table"
+        if bfsi_mode == "NON_FINANCIAL"
+        else f"the 3-column Native {bfsi_mode.replace('_', '/')} 6-Lever Scorecard table (NO Bank Lever Equivalent column)"
+    )
+
     if evidence_blocks:
         web_block = "\n\n" + "\n\n".join(evidence_blocks)
         lead_in = (
-            f"Run the **Business-Chart Mismatch** brief (450–700 words STRICT, ONLY headline + 2 paragraphs + the 3-column 6-Lever Scorecard table, NO extra sections) "
+            f"Run the **Business-Chart Mismatch** brief (450–700 words STRICT, ONLY headline + 2 paragraphs + {table_spec}, NO extra sections) "
             f"for **{brief.get('name')} ({brief.get('symbol')}, NSE)** as of {brief.get('as_of')}. "
             f"Synthesize the PRIMARY BSE CONCALL TRANSCRIPT, INDIA EQUITY NEWS, INDIA MACRO CONTEXT (plus live Google Search if enabled) "
             f"with this LOCKED DASHBOARD_TELEMETRY JSON:\n\n"
@@ -968,10 +1112,10 @@ def build_levers_prompt(
     else:
         web_block = ""
         lead_in = (
-            f"Run the **Business-Chart Mismatch** brief (450–700 words STRICT, ONLY headline + 2 paragraphs + the 3-column 6-Lever Scorecard table, NO extra sections) "
+            f"Run the **Business-Chart Mismatch** brief (450–700 words STRICT, ONLY headline + 2 paragraphs + {table_spec}, NO extra sections) "
             f"for **{brief.get('name')} ({brief.get('symbol')}, NSE)** as of {brief.get('as_of')}. "
             f"Search the web (when Google Search tool is enabled) for its latest quarterly earnings concall, "
-            f"investor presentation, product/segment mix, competitor threats, promoter/M&A filings, and RBI macro context, "
+            f"investor presentation, core unit economics, regulatory/RBI/SEBI/competitor shifts, promoter/M&A filings, and RBI macro context, "
             f"and combine with this LOCKED DASHBOARD_TELEMETRY JSON:\n\n"
         )
     user_prompt = (
@@ -979,7 +1123,7 @@ def build_levers_prompt(
         + json.dumps(payload, separators=(",", ":"), default=str)
         + web_block
     )
-    return LEVERS_SYSTEM_PROMPT, user_prompt
+    return sys_prompt, user_prompt
 
 
 def _gemini_rest_grounded(api_key: str, model: str, sys_prompt: str, user_prompt: str,
