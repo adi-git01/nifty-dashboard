@@ -478,9 +478,9 @@ def render(df: pd.DataFrame):
             if bl.get("levers"):
                 st.dataframe(pd.DataFrame(bl["levers"]), hide_index=True, use_container_width=True)
 
-            # Layer 2: 1-Click Live Search-Grounded Operational Levers & Concall Forensics (choose any LLM inline)
+            # Layer 2: 1-Click Business-Chart Mismatch & 6-Lever Scorecard AI (choose any LLM inline)
             with st.container(border=True):
-                st.markdown("##### 🔎 Live Search-Grounded Operational Levers & Concall Forensics (AI)")
+                st.markdown("##### 🔎 Business-Chart Mismatch & 6-Lever Scorecard (AI)")
                 if "sr_bl_llm_prov" not in st.session_state or st.session_state["sr_bl_llm_prov"] not in prov_keys:
                     st.session_state["sr_bl_llm_prov"] = llm_provider
 
