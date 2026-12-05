@@ -563,7 +563,15 @@ CORE PRINCIPLES & NON-NEGOTIABLE RULES:
 """
 
 _TEMPLATE_NON_FINANCIAL = """
-EXACT OUTPUT TEMPLATE FOR NON-FINANCIAL COMPANIES (follow verbatim, 450–700 words total — use the 4-column Bank-Anchor mapping so cross-sector comparisons stay intuitive; NEVER use generic Layer-1 bucket names in Column 2):
+EXACT OUTPUT TEMPLATE FOR NON-FINANCIAL COMPANIES (follow verbatim, 450–700 words total — strictly 3 columns, NO "Bank Lever Equivalent" column, NEVER write "Instead of CASA...", and NEVER use generic Layer-1 bucket names like "Growth Velocity", "Valuation Multiple vs. Peers", or "Smart Money & Governance"):
+
+Cover these 6 core economic dimensions through exact company-specific levers:
+  (1) Cost / Margin Floor (e.g., Specialty Rope Mix & EBITDA/Tonne, Copper Pass-Through & Pricing Discipline)
+  (2) Core Growth Engine (e.g., Volume Throughput & MENA Recovery, B2C Dealer Distribution, Total & Net-New TCV/ACV)
+  (3) True Unit Profitability / Spread (e.g., Core Division EBITDA vs Corporate/ESOP Drag, EBIT Margin vs Utilization)
+  (4) Mix-Shift / Re-Rating Pivot (e.g., Sanand Greenfield & EHV Pivot, Elevator Ropes / OceanFibre, Agentic AI Mix)
+  (5) Balance Sheet & Rate / Capital Risk (e.g., Net Cash & Capex Discipline, Nagarro Deal Financing, Bridge Leverage)
+  (6) Execution / Working-Capital / Cash Bottleneck (e.g., Inventory Cycle & Cash Conversion, US Tariff Absorption, Mistral Lead Times)
 
 **[Company Name] (`TICKER`)** is a **"[Crisp Mismatch Archetype]"** mismatch — [short clause on valuation multiple or market stance].
 
@@ -571,18 +579,18 @@ At ₹X (official close on [Date]; -X% off its ₹Y 52-week high), [Company] sit
 
 Why is the chart [hesitant / falling / capped / diverging]? Because [3 to 5 concrete fundamental, competitive, accounting, tariff, capital-structure, or ownership frictions with exact numbers and dates]. The market isn't doubting [what clearly works] — it is waiting for **[2–3 exact dated catalysts, margin proofs, or balance-sheet milestones]** before paying more than ₹[Mcap] Cr (~[key valuation multiple]).
 
-### 1. The 6 Levers That Move [Company] (The [Industry] Equivalent of Bank CASA / CD / EBLR)
+### 1. The 6 Levers That Move [Company]
 
-Instead of CASA and EBLR, [Company]'s P&L and valuation multiple are driven by six [industry] levers. Here is how each is faring right now:
+[Company]'s P&L and valuation multiple are driven by six core [industry] levers. Here is how each is faring right now:
 
-| Bank Lever Equivalent | [Company] Business Lever | Current Metric (Latest Q / H1) | Status & Macro Read |
-| :--- | :--- | :--- | :--- |
-| **CASA Ratio** *(Margin / Funding Engine)* | **[Company-Specific Cost/Margin/Funding Lever]** | Hard dated Q/H1 metrics & guidance | **STRONG PASS / PASS / WATCH / FAIL (<optional tag>).** 1–2 terse sentences on unit economics, macro/RBI rate read, and why it helps or caps the stock. |
-| **Core Loan Growth** *(Franchise Engine)* | **[Company-Specific Demand / Volume / Order / TCV Lever]** | ... | ... |
-| **NIM Spread** *(True Unit Profitability)* | **[Company-Specific Divisional Margin / Pricing Pass-Through Lever]** | ... | ... |
-| **Mix-Shift Pivot** *(Re-Rating Trigger)* | **[Company-Specific New Vertical / Capex Commissioning / M&A Pivot]** | ... | ... |
-| **CD Ratio** *(Balance Sheet & Rate Risk)* | **[Company-Specific Net Cash / Debt / Dilution / Rate-Cycle Lever]** | ... | ... |
-| **Asset Quality / Cash** *(Execution & OCF)* | **[Company-Specific Working Capital / Inventory / OCF / Supply-Chain Lever]** | ... | ... |
+| [Company] Business Lever | Current Metric (Latest Q / H1) | Status & Macro Read |
+| :--- | :--- | :--- |
+| **[Company-Specific Lever 1]** | Hard dated Q/H1 metrics & guidance from Concall + Telemetry | **STRONG PASS / PASS / WATCH / FAIL (<optional 2–4 word tag>).** 1–2 terse sentences on unit economics, macro/RBI rate read, and why it helps or caps the stock. |
+| **[Company-Specific Lever 2]** | ... | ... |
+| **[Company-Specific Lever 3]** | ... | ... |
+| **[Company-Specific Lever 4]** | ... | ... |
+| **[Company-Specific Lever 5]** | ... | ... |
+| **[Company-Specific Lever 6]** | ... | ... |
 """
 
 _TEMPLATE_BANK = """
@@ -1096,7 +1104,7 @@ def build_levers_prompt(
     payload["bfsi_mode"] = bfsi_mode
 
     table_spec = (
-        "the 4-column Bank-Anchor 6-Lever Scorecard table"
+        "the 3-column Industry-Native 6-Lever Scorecard table (NO Bank Lever Equivalent column)"
         if bfsi_mode == "NON_FINANCIAL"
         else f"the 3-column Native {bfsi_mode.replace('_', '/')} 6-Lever Scorecard table (NO Bank Lever Equivalent column)"
     )

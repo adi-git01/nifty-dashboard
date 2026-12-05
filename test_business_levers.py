@@ -216,10 +216,11 @@ def test_bfsi_subsector_prompt_routing():
     assert "VNB Margin" in sys_f and "SEBI F&O" in sys_f
     assert "3-column Native FINANCIAL/NON/LENDER" in usr_f
 
-    # Non-Financial gets 4-col Bank-Anchor table
+    # Non-Financial gets clean 3-col Industry-Native table (NO Bank Lever Equivalent column)
     sys_nf, usr_nf = bl.build_levers_prompt(
         {"symbol": "USHAMART", "name": "Usha Martin", "as_of": "2026-12-05", "sec1_business": {"industry": "Iron & Steel Products"}},
         {"archetype": "AUTO_INDUSTRIAL_MFG", "levers": [], "peers": {"rows": []}},
     )
-    assert "| Bank Lever Equivalent |" in sys_nf
-    assert "4-column Bank-Anchor" in usr_nf
+    assert "| [Company] Business Lever | Current Metric (Latest Q / H1) | Status & Macro Read |" in sys_nf
+    assert "| Bank Lever Equivalent |" not in sys_nf
+    assert "3-column Industry-Native" in usr_nf
