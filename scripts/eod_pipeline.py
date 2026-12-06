@@ -28,6 +28,7 @@ STEPS: Tuple[str, ...] = (
     "trading_engine",
     "dna3_portfolio",
     "v3_lean_portfolio",
+    "v3_cycle_book",
     "heartbeat",
     "dna3_morning_alert",
     "alert_daemon",
@@ -123,6 +124,19 @@ def _run_step(name: str, keep_snapshots: int = 30, retry_sleep: int = 180) -> bo
                 f"[EOD] V3-Lean updated as_of={snap['as_of']} hash={snap['rule_hash']} "
                 f"nav=Rs {snap['v3b_nav']:,.0f} ({snap['v3b_return_pct']:+.2f}%) "
                 f"holdings={snap['holdings_count']} pending={len(snap['action_queue'])}",
+                flush=True,
+            )
+        return True
+
+    if name == "v3_cycle_book":
+        with _argv(["utils/v3_cycle_book.py"]):
+            from utils import v3_cycle_book as _vc
+            snap = _vc.update_forward_cycle_book(root=".")
+            print(
+                f"[EOD] V3-Cycle Book updated as_of={snap['as_of']} hash={snap['rule_hash']} "
+                f"stock_nav=Rs {snap['cycle_stock_nav']:,.0f} ({snap['cycle_stock_return_pct']:+.2f}%) "
+                f"ew_nav=Rs {snap['cycle_ew_nav']:,.0f} ({snap['cycle_ew_return_pct']:+.2f}%) "
+                f"throttle={snap['market_state']['throttle_pct']:.0f}% pending={len(snap['action_queue'])}",
                 flush=True,
             )
         return True

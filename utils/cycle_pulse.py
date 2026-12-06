@@ -86,7 +86,75 @@ def _clip(v: float, lo: float, hi: float) -> float:
     return float(max(lo, min(hi, v))) if np.isfinite(v) else lo
 
 
-def compute_cycle_pulse(df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, object]]:
+def _load_delivery_map(root: str = ".") -> Dict[str, float]:
+    """Return {ticker: 10d_mean_delivery_pct} from local NSE `data/nse/delivery_20d.parquet`."""
+    p = os.path.join(root, "data", "nse", "delivery_20d.parquet")
+    if not os.path.exists(p):
+        return {}
+    try:
+        ddf = pd.read_parquet(p)
+        if ddf.empty:
+            return {}
+        med = ddf.tail(10).mean(axis=0, skipna=True)
+        return {str(k): float(v) for k, v in med.items() if pd.notna(v) and np.isfinite(float(v))}
+    except Exception:
+        return {}
+
+
+def _chronic_bear_rot_count(root: str = ".", as_of: Optional[str] = None) -> int:
+    """Count how many of the last 6 monthly (~21-session) checkpoints had chronic bear rot
+    (mkt_s4_pct >= 45% AND med_b200 < 50%) using local close_panel / NSE prices (PhD C rule: >=4 triggers clamp)."""
+    cp_path = os.path.join(root, "data", "cache", "close_panel.parquet")
+    if not os.path.exists(cp_path):
+        return 0
+    try:
+        from utils.nifty1000_list import SUB_INDUSTRY_MAP
+        P = pd.read_parquet(cp_path)
+        if P.empty or len(P) < 220:
+            return 0
+        P.index = pd.to_datetime(P.index)
+        P = P.sort_index()
+        if as_of:
+            P = P.loc[P.index <= pd.Timestamp(str(as_of)[:10])]
+        if len(P) < 220:
+            return 0
+        # Map columns to canonical sub-industries
+        ind_cols: Dict[str, list] = {}
+        for col in P.columns:
+            ind = SUB_INDUSTRY_MAP.get(str(col))
+            if ind and ind != "Unknown":
+                ind_cols.setdefault(ind, []).append(col)
+        valid_inds = {k: v for k, v in ind_cols.items() if len(v) >= 4}
+        if not valid_inds:
+            return 0
+        ma200 = P.rolling(200, min_periods=150).mean()
+        above200 = (P > ma200).astype(float)
+        dist200 = (P / ma200 - 1.0) * 100.0
+        # Sample up to 6 monthly checkpoints spaced 21 sessions apart ending at the latest bar
+        T = len(P)
+        idxs = [T - 1 - 21 * k for k in range(6) if (T - 1 - 21 * k) >= 200]
+        rot = 0
+        for idx in idxs:
+            b200_vals = []
+            dist_vals = []
+            for cols in valid_inds.values():
+                a = above200.iloc[idx][cols].dropna()
+                d = dist200.iloc[idx][cols].dropna()
+                if len(a) >= 4 and len(d) >= 4:
+                    b200_vals.append(float(a.mean() * 100.0))
+                    dist_vals.append(float(d.median()))
+            if not b200_vals:
+                continue
+            med_b200 = float(np.median(b200_vals))
+            s4_pct = float(np.mean([v <= 0.0 for v in dist_vals]) * 100.0)
+            if s4_pct >= 45.0 and med_b200 < 50.0:
+                rot += 1
+        return rot
+    except Exception:
+        return 0
+
+
+def compute_cycle_pulse(df: pd.DataFrame, root: str = ".") -> Tuple[pd.DataFrame, Dict[str, object]]:
     """Compute V3_A Clean56 (NO CRASH RULE) states & Market Throttle directly from the live master df."""
     if df is None or df.empty:
         return pd.DataFrame(), {"throttle_pct": 50.0, "regime": "UNKNOWN", "config_hash": CONFIG_HASH}
@@ -114,12 +182,15 @@ def compute_cycle_pulse(df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, objec
     work["_rs63"] = rs63
     work["_comp_rs"] = comp_rs
 
-    # Delivery accumulation proxy if available, else 0
-    if "deliv_pct" in work.columns:
+    # Real NSE institutional delivery accumulation from delivery_20d.parquet (fallback to df deliv_pct)
+    if "deliv_pct" in work.columns and pd.to_numeric(work["deliv_pct"], errors="coerce").notna().any():
         dp = pd.to_numeric(work["deliv_pct"], errors="coerce")
-        work["_dacc"] = np.where(work["_rs63"] > 0, (dp - 50.0) / 100.0, -(dp - 50.0) / 100.0)
     else:
-        work["_dacc"] = 0.0
+        dmap = _load_delivery_map(root=root)
+        dp = work["ticker"].map(dmap) if dmap else pd.Series(np.nan, index=work.index)
+    # Signed delivery footprint: high delivery (>50%) on positive RS = accumulation (+), on negative RS = distribution (-)
+    rs_sign = np.where(work["_rs63"].fillna(0.0) >= 0.0, 1.0, -1.0)
+    work["_dacc"] = np.where(dp.notna(), rs_sign * (dp - 50.0) / 100.0, 0.0)
 
     grp = work.groupby("industry", as_index=False).agg(
         n_liq=("ticker", "count"),
@@ -132,24 +203,29 @@ def compute_cycle_pulse(df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, objec
     )
     grp["b_spread"] = grp["b50"] - grp["b200"]
 
-    # Continuous Market Throttle (PhD C, NO CRASH RULE override)
+    bar_date = str(df["bar_date"].iloc[0]) if "bar_date" in df.columns and len(df) else datetime.now().strftime("%Y-%m-%d")
+
+    # Continuous Market Throttle (PhD C, NO CRASH RULE override; true >=4-of-6-month Chronic Bear persistence)
     liq_grp = grp[grp["n_liq"] >= 4] if (grp["n_liq"] >= 4).any() else grp
     med_b200 = float(liq_grp["b200"].median())
     med_b50 = float(liq_grp["b50"].median())
     pct_rs63_pos = float((liq_grp["rs_63"] > 0).mean() * 100.0)
     mkt_s4_pct = float((liq_grp["dist_dma200"] <= 0).mean() * 100.0)
+    rot_6m = _chronic_bear_rot_count(root=root, as_of=bar_date)
 
     b200_sc = _clip((med_b200 - 20.0) / 40.0, 0.0, 1.0)
     s4_sc = _clip((75.0 - mkt_s4_pct) / 55.0, 0.0, 1.0)
     rs_sc = _clip((pct_rs63_pos - 20.0) / 35.0, 0.0, 1.0)
     exp = _clip(0.20 + 0.85 * (0.45 * b200_sc + 0.35 * s4_sc + 0.20 * rs_sc), 0.20, 1.00)
     regime = "NORMAL"
-    if (med_b200 < 50.0) and (pct_rs63_pos < 50.0) and (mkt_s4_pct >= 55.0):
+    if (rot_6m >= 4) and (med_b200 < 50.0) and (pct_rs63_pos < 50.0) and (mkt_s4_pct >= 45.0):
         exp = min(exp, 0.25)
         regime = "CHRONIC_BEAR_CLAMP"
     elif (med_b50 >= 70.0) and (pct_rs63_pos >= 65.0) and (mkt_s4_pct < 45.0):
         exp = max(exp, 0.95)
         regime = "BROAD_THRUST"
+    elif (med_b200 < 50.0) and (mkt_s4_pct >= 55.0):
+        regime = "CAUTIOUS_NARROW"
 
     # EXIT v3 & START v3 & EW4 Rank
     v_guard = (grp["b50"] >= 65.0) & (grp["rs_63"] > 0.0)
@@ -192,13 +268,13 @@ def compute_cycle_pulse(df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, objec
     grp["mkt_regime"] = regime
     grp["config_hash"] = CONFIG_HASH
 
-    bar_date = str(df["bar_date"].iloc[0]) if "bar_date" in df.columns and len(df) else datetime.now().strftime("%Y-%m-%d")
     grp["as_of"] = bar_date
 
     meta = {
         "as_of": bar_date,
         "throttle_pct": round(exp * 100.0, 0),
         "regime": regime,
+        "rot_6m": int(rot_6m),
         "med_b200": round(med_b200, 1),
         "med_b50": round(med_b50, 1),
         "mkt_s4_pct": round(mkt_s4_pct, 1),

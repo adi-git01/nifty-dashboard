@@ -1,0 +1,414 @@
+{
+  "rule_hash": "c5ba26258868",
+  "spec": {
+    "version": "v3-Cycle-Frozen-2026-12-04",
+    "inception_signal_date": "2026-12-04",
+    "sector_signal": "V3_A Clean56 EW4 (25% comp_rs + 25% rs63 + 25% signed_dacc + 25% b50)",
+    "sector_hysteresis": "Enter Top-5, Hold clean rank <= 10",
+    "stock_signal": "Top-3 V3B (50% Z(Ret_12M_10d) + 50% Z(RawFIP_126)) per active sector; hold rank <= 75",
+    "portfolio": "2x10d stagger/21d, max 15 stocks, drift>0.2->0.15",
+    "throttle": "Continuous [20%..100%]; Chronic Bear Clamp <=25% only on >=4/6m persistence; 6% T-Bill",
+    "execution": "T+1 Open, 100.0bps RT, UC block+reserve, LC defer, 80% EPI T+1"
+  },
+  "as_of": "2026-12-04",
+  "inception_date": "2026-12-04",
+  "sessions_live": 0,
+  "initial_capital": 1000000.0,
+  "cycle_stock_nav": 1000000.0,
+  "cycle_stock_return_pct": 0.0,
+  "cycle_ew_nav": 1000000.0,
+  "cycle_ew_return_pct": 0.0,
+  "equity_pct": 0.0,
+  "cash_pct": 100.0,
+  "holdings_count": 0,
+  "active_sectors": [
+    "Aerospace & Defense",
+    "Banks",
+    "Agricultural Food & other Products",
+    "Realty",
+    "Diversified FMCG"
+  ],
+  "market_state": {
+    "nifty50": 25698.9,
+    "nifty500": 24066.25,
+    "india_vix": 15.06,
+    "regime": "CAUTIOUS_NARROW",
+    "throttle_pct": 46.8,
+    "rot_6m": 3,
+    "med_b200": 41.9,
+    "mkt_s4_pct": 64.2
+  },
+  "tranche_schedule": [
+    {
+      "tranche": "T1",
+      "sessions_until_rebal": 0,
+      "pending_count": 15,
+      "active_sectors": [
+        "Aerospace & Defense",
+        "Banks",
+        "Agricultural Food & other Products",
+        "Realty",
+        "Diversified FMCG"
+      ]
+    },
+    {
+      "tranche": "T2",
+      "sessions_until_rebal": 10,
+      "pending_count": 0,
+      "active_sectors": []
+    }
+  ],
+  "action_queue": [
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "UNIMECH",
+      "sector": "Aerospace & Defense",
+      "signal_date": "2026-12-04",
+      "est_amount": 15591.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Cycle Aerospace & Defense (V3B #58)",
+      "reserves": [
+        "APOLLO",
+        "BEL",
+        "PARAS"
+      ],
+      "surveillance": ""
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "CYIENTDLM",
+      "sector": "Aerospace & Defense",
+      "signal_date": "2026-12-04",
+      "est_amount": 15591.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Cycle Aerospace & Defense (V3B #84)",
+      "reserves": [
+        "APOLLO",
+        "BEL",
+        "PARAS"
+      ],
+      "surveillance": "ASM long-term Stage I"
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "ROSSTECH",
+      "sector": "Aerospace & Defense",
+      "signal_date": "2026-12-04",
+      "est_amount": 15591.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Cycle Aerospace & Defense (V3B #143)",
+      "reserves": [
+        "APOLLO",
+        "BEL",
+        "PARAS"
+      ],
+      "surveillance": ""
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "SBIN",
+      "sector": "Banks",
+      "signal_date": "2026-12-04",
+      "est_amount": 15591.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Cycle Banks (V3B #27)",
+      "reserves": [
+        "KTKBANK",
+        "MAHABANK",
+        "PNB"
+      ],
+      "surveillance": ""
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "SOUTHBANK",
+      "sector": "Banks",
+      "signal_date": "2026-12-04",
+      "est_amount": 15591.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Cycle Banks (V3B #31)",
+      "reserves": [
+        "KTKBANK",
+        "MAHABANK",
+        "PNB"
+      ],
+      "surveillance": ""
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "KOTAKBANK",
+      "sector": "Banks",
+      "signal_date": "2026-12-04",
+      "est_amount": 15591.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Cycle Banks (V3B #88)",
+      "reserves": [
+        "KTKBANK",
+        "MAHABANK",
+        "PNB"
+      ],
+      "surveillance": ""
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "DBOL",
+      "sector": "Agricultural Food & other Products",
+      "signal_date": "2026-12-04",
+      "est_amount": 15591.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Cycle Agricultural Food & other Products (V3B #38)",
+      "reserves": [
+        "UTTAMSUGAR",
+        "TATACONSUM",
+        "REGAAL"
+      ],
+      "surveillance": ""
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "AVADHSUGAR",
+      "sector": "Agricultural Food & other Products",
+      "signal_date": "2026-12-04",
+      "est_amount": 15591.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Cycle Agricultural Food & other Products (V3B #76)",
+      "reserves": [
+        "UTTAMSUGAR",
+        "TATACONSUM",
+        "REGAAL"
+      ],
+      "surveillance": "ASM long-term Stage I"
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "TRIVENI",
+      "sector": "Agricultural Food & other Products",
+      "signal_date": "2026-12-04",
+      "est_amount": 15591.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Cycle Agricultural Food & other Products (V3B #236)",
+      "reserves": [
+        "UTTAMSUGAR",
+        "TATACONSUM",
+        "REGAAL"
+      ],
+      "surveillance": ""
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "DLF",
+      "sector": "Realty",
+      "signal_date": "2026-12-04",
+      "est_amount": 15591.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Cycle Realty (V3B #37)",
+      "reserves": [
+        "PHOENIXLTD",
+        "LODHA",
+        "MAXESTATES"
+      ],
+      "surveillance": ""
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "LOTUSDEV",
+      "sector": "Realty",
+      "signal_date": "2026-12-04",
+      "est_amount": 15591.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Cycle Realty (V3B #67)",
+      "reserves": [
+        "PHOENIXLTD",
+        "LODHA",
+        "MAXESTATES"
+      ],
+      "surveillance": ""
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "OBEROIRLTY",
+      "sector": "Realty",
+      "signal_date": "2026-12-04",
+      "est_amount": 15591.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Cycle Realty (V3B #127)",
+      "reserves": [
+        "PHOENIXLTD",
+        "LODHA",
+        "MAXESTATES"
+      ],
+      "surveillance": ""
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "TI",
+      "sector": "Diversified FMCG",
+      "signal_date": "2026-12-04",
+      "est_amount": 15591.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Cycle Diversified FMCG (V3B #140)",
+      "reserves": [],
+      "surveillance": ""
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "KRBL",
+      "sector": "Diversified FMCG",
+      "signal_date": "2026-12-04",
+      "est_amount": 15591.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Cycle Diversified FMCG (V3B #564)",
+      "reserves": [],
+      "surveillance": ""
+    },
+    {
+      "tranche": "T1",
+      "action": "BUY",
+      "symbol": "ITC",
+      "sector": "Diversified FMCG",
+      "signal_date": "2026-12-04",
+      "est_amount": 15591.0,
+      "trim_frac_pct": null,
+      "reason": "V3-Cycle Diversified FMCG (V3B #939)",
+      "reserves": [],
+      "surveillance": ""
+    }
+  ],
+  "holdings": [],
+  "top_sectors": [
+    {
+      "rank": 1,
+      "industry": "Aerospace & Defense",
+      "state": "CLEAN_STAGE2",
+      "tier": "T1_CYCLE_TIMER",
+      "ew4": 95.3,
+      "b50": 71.4,
+      "b200": 66.7,
+      "rs_63": -3.8,
+      "signed_dacc": 0.036,
+      "in_book": true
+    },
+    {
+      "rank": 2,
+      "industry": "Banks",
+      "state": "CLEAN_STAGE2",
+      "tier": "T1_CYCLE_TIMER",
+      "ew4": 82.8,
+      "b50": 61.5,
+      "b200": 66.7,
+      "rs_63": -6.7,
+      "signed_dacc": -0.008,
+      "in_book": true
+    },
+    {
+      "rank": 3,
+      "industry": "Agricultural Food & other Products",
+      "state": "CLEAN_STAGE2",
+      "tier": "T3_SECULAR_HOLD",
+      "ew4": 81.1,
+      "b50": 57.1,
+      "b200": 57.1,
+      "rs_63": -8.1,
+      "signed_dacc": -0.006,
+      "in_book": true
+    },
+    {
+      "rank": 4,
+      "industry": "Realty",
+      "state": "CLEAN_STAGE2",
+      "tier": "T2_CRASH_SHIELD",
+      "ew4": 80.9,
+      "b50": 65.9,
+      "b200": 63.6,
+      "rs_63": -8.6,
+      "signed_dacc": -0.013,
+      "in_book": true
+    },
+    {
+      "rank": 5,
+      "industry": "Diversified FMCG",
+      "state": "CLEAN_STAGE2",
+      "tier": "T3_SECULAR_HOLD",
+      "ew4": 76.1,
+      "b50": 57.1,
+      "b200": 57.1,
+      "rs_63": -9.8,
+      "signed_dacc": 0.029,
+      "in_book": true
+    },
+    {
+      "rank": 6,
+      "industry": "Healthcare Services",
+      "state": "CLEAN_STAGE2",
+      "tier": "T3_SECULAR_HOLD",
+      "ew4": 74.2,
+      "b50": 71.4,
+      "b200": 68.6,
+      "rs_63": -9.1,
+      "signed_dacc": -0.024,
+      "in_book": false
+    },
+    {
+      "rank": 7,
+      "industry": "Pharmaceuticals & Biotechnology",
+      "state": "CLEAN_STAGE2",
+      "tier": "T1_CYCLE_TIMER",
+      "ew4": 72.9,
+      "b50": 58.9,
+      "b200": 72.2,
+      "rs_63": -7.6,
+      "signed_dacc": -0.028,
+      "in_book": false
+    },
+    {
+      "rank": 8,
+      "industry": "Auto Components",
+      "state": "CLEAN_STAGE2",
+      "tier": "T2_CRASH_SHIELD",
+      "ew4": 72.0,
+      "b50": 59.2,
+      "b200": 56.6,
+      "rs_63": -6.7,
+      "signed_dacc": -0.031,
+      "in_book": false
+    },
+    {
+      "rank": 9,
+      "industry": "Agricultural, Commercial & Construction Vehicles",
+      "state": "CLEAN_STAGE2",
+      "tier": "T1_CYCLE_TIMER",
+      "ew4": 70.8,
+      "b50": 60.0,
+      "b200": 60.0,
+      "rs_63": -12.2,
+      "signed_dacc": -0.023,
+      "in_book": false
+    },
+    {
+      "rank": 10,
+      "industry": "Retailing",
+      "state": "CLEAN_STAGE2",
+      "tier": "T3_SECULAR_HOLD",
+      "ew4": 70.3,
+      "b50": 52.0,
+      "b200": 56.0,
+      "rs_63": -12.5,
+      "signed_dacc": 0.007,
+      "in_book": false
+    }
+  ]
+}

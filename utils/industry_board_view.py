@@ -69,7 +69,11 @@ def render(df: pd.DataFrame):
     else:
         st.info(f"⚖️ **Market Regime: `{regime}`** · **V3.0 Target Equity Throttle: `{th_pct:.0f}%`** (`{100-th_pct:.0f}%` T-Bill Cash) · Frozen `V3_A Clean56 (NO CRASH RULE)` · Hash `{cfg_h}`")
 
-    tab_v3, tab_classic = st.tabs(["🧭 V3.0 Cycle Pulse (Info-Only Overlay)", "🏁 Classic Breadth Board"])
+    tab_v3, tab_book, tab_classic = st.tabs([
+        "🧭 V3.0 Cycle Pulse (Info-Only Overlay)",
+        "📘 V3-Cycle Mock Book (Forward)",
+        "🏁 Classic Breadth Board",
+    ])
 
     with tab_v3:
         st.caption(
@@ -150,6 +154,9 @@ def render(df: pd.DataFrame):
                 },
             )
 
+    with tab_book:
+        _render_v3_cycle_book()
+
     with tab_classic:
         st.caption("Which industries lead **and** whether the strength is broad and holding. Score 0–100 ranks each industry on "
                    "3-month strength vs Nifty (35%), share of stocks above the 200-day (25%) and 50-day (20%) averages, and share "
@@ -208,3 +215,169 @@ def render(df: pd.DataFrame):
         st.dataframe(M, hide_index=True, use_container_width=True, column_config={
             "RS": st.column_config.NumberColumn(format="%+.1f"), "3M vs Nifty": st.column_config.NumberColumn(format="%+.1f"),
             "From high": st.column_config.NumberColumn(format="%.0f%%")})
+
+
+def _render_v3_cycle_book() -> None:
+    """Render the Frozen Forward V3-Cycle Mock Book (Top-5 Cycle Sectors x Top-3 V3B Stocks)."""
+    import json
+    import os
+    from utils.ui_components import hero_pnl_card
+    from utils import v3_cycle_book as vc
+    from utils import v3_lean as v3
+
+    if not os.path.exists(vc.SNAPSHOT_FILE):
+        st.info(
+            "📘 **V3-Cycle Forward Mock Book** is not initialized yet. "
+            "Run `python -m utils.v3_cycle_book` (or wait for the next EOD Engine run) to generate Day-0 signals."
+        )
+        return
+
+    with open(vc.SNAPSHOT_FILE, "r", encoding="utf-8") as fh:
+        snap = json.load(fh)
+
+    ms = snap.get("market_state", {})
+    as_of_str = snap.get("as_of", "")
+    as_of_fmt = pd.Timestamp(as_of_str).strftime("%d %b %Y") if as_of_str else "—"
+    inc_str = snap.get("inception_date", vc.INCEPTION_SIGNAL_DATE)
+    inc_fmt = pd.Timestamp(inc_str).strftime("%d %b '%y") if inc_str else "04 Dec '26"
+    th_pct = float(ms.get("throttle_pct", 50.0))
+    reg_txt = str(ms.get("regime", "NORMAL"))
+
+    tr_sched = snap.get("tranche_schedule", [])
+    next_tr = min(tr_sched, key=lambda x: x.get("sessions_until_rebal", 99)) if tr_sched else None
+    next_str = (
+        f"{next_tr['tranche']} queued for next Open ({next_tr['pending_count']} orders)"
+        if (next_tr and next_tr.get("pending_count", 0) > 0)
+        else (f"{next_tr['tranche']} in {next_tr['sessions_until_rebal']} sessions" if next_tr else "—")
+    )
+
+    st.markdown(
+        f"<div style='background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.30);"
+        f"border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:0.9rem;'>"
+        f"<b>📘 V3-Cycle Frozen Forward Book</b> &nbsp;|&nbsp; "
+        f"Rule Hash: <code>{snap.get('rule_hash', vc.RULE_HASH)}</code> &nbsp;|&nbsp; "
+        f"Inception: <b>{inc_str}</b> ({snap.get('sessions_live', 0)} live sessions) &nbsp;|&nbsp; "
+        f"Regime: <b>{reg_txt}</b> (Throttle <b>{th_pct:.0f}%</b> · 6M Rot: {ms.get('rot_6m', 0)}/6) &nbsp;|&nbsp; "
+        f"Next Tranche: <b>{next_str}</b>"
+        f"</div>",
+        unsafe_allow_html=True,
+    )
+
+    holdings = snap.get("holdings", [])
+    sub_note = (
+        f"Active sectors ({len(snap.get('active_sectors', []))}/5): "
+        f"<b>{', '.join(snap.get('active_sectors', [])) or '—'}</b> · "
+        f"Equity <b>{snap.get('equity_pct', 0.0):.1f}%</b> / T-Bill Cash <b>{snap.get('cash_pct', 0.0):.1f}%</b>"
+    )
+    st.markdown(
+        hero_pnl_card(
+            portfolio_value=float(snap.get("cycle_stock_nav", vc.INITIAL_CAPITAL)),
+            return_pct=float(snap.get("cycle_stock_return_pct", 0.0)),
+            holdings_count=int(snap.get("holdings_count", 0)),
+            strategy_name="📘 V3-Cycle (Top-5 Sectors × Top-3 V3B)",
+            since=inc_fmt,
+            as_of=as_of_fmt,
+            strategy_desc="V3.0 Cycle EW4 + V3B Quality-Mom · 2×10d Stagger",
+            max_positions_desc="15 stocks (5 sectors × 3)",
+            return_decimals=2,
+            sub_note=sub_note,
+        ),
+        unsafe_allow_html=True,
+    )
+
+    eq_df = pd.read_csv(vc.EQUITY_FILE) if os.path.exists(vc.EQUITY_FILE) else pd.DataFrame()
+    n50_ret = 0.0
+    if len(eq_df) >= 2:
+        n50_ret = (float(eq_df["Nifty50"].iloc[-1]) / max(float(eq_df["Nifty50"].iloc[0]), 1e-6) - 1.0) * 100.0
+    st_ret = float(snap.get("cycle_stock_return_pct", 0.0))
+    ew_ret = float(snap.get("cycle_ew_return_pct", 0.0))
+
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Target Throttle", f"{th_pct:.0f}% Eq / {100.0 - th_pct:.0f}% T-Bill", reg_txt, delta_color="off")
+    c2.metric("Sector-EW Control", f"{ew_ret:+.2f}%", f"Stock Alpha {st_ret - ew_ret:+.2f} pp")
+    c3.metric("vs Nifty 50 (Fwd)", f"{st_ret - n50_ret:+.2f} pp", f"N50 {n50_ret:+.2f}%")
+    c4.metric("Pending Next-Open", f"{len(snap.get('action_queue', []))} orders", next_str, delta_color="off")
+
+    if len(eq_df) >= 2:
+        import plotly.graph_objects as go
+        eq_df["Date"] = pd.to_datetime(eq_df["Date"])
+        eq_df = eq_df.sort_values("Date")
+        b_st = float(eq_df["Cycle_Stock_NAV"].iloc[0])
+        b_ew = float(eq_df["Cycle_EW_NAV"].iloc[0])
+        b_50 = float(eq_df["Nifty50"].iloc[0])
+
+        fig = go.Figure()
+        fig.add_trace(go.Scatter(x=eq_df["Date"], y=(eq_df["Cycle_Stock_NAV"] / b_st - 1.0) * 100.0,
+                                 name="📘 V3-Cycle Stock Book (Top-5 × Top-3 V3B)", line=dict(color="#10b981", width=2.8)))
+        fig.add_trace(go.Scatter(x=eq_df["Date"], y=(eq_df["Cycle_EW_NAV"] / b_ew - 1.0) * 100.0,
+                                 name="Cycle-EW Sector Basket Control", line=dict(color="#60a5fa", width=1.8, dash="dot")))
+        if os.path.exists(v3.EQUITY_FILE):
+            v3_eq = pd.read_csv(v3.EQUITY_FILE)
+            v3_eq["Date"] = pd.to_datetime(v3_eq["Date"])
+            v3_eq = v3_eq[v3_eq["Date"] >= eq_df["Date"].iloc[0]].sort_values("Date")
+            if len(v3_eq) >= 2:
+                fig.add_trace(go.Scatter(x=v3_eq["Date"], y=(v3_eq["V3B_NAV"] / float(v3_eq["V3B_NAV"].iloc[0]) - 1.0) * 100.0,
+                                         name="⚡ V3-Lean (Same Window)", line=dict(color="#f59e0b", width=1.8, dash="dash")))
+        fig.add_trace(go.Scatter(x=eq_df["Date"], y=(eq_df["Nifty50"] / b_50 - 1.0) * 100.0,
+                                 name="Nifty 50", line=dict(color="#94a3b8", width=1.6)))
+        fig.update_layout(
+            title="V3-Cycle True Forward Performance Since Inception (Zero Backfill)",
+            yaxis_title="Cumulative Return (%)",
+            height=300,
+            margin=dict(l=10, r=10, t=40, b=10),
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+            template="plotly_dark",
+        )
+        st.plotly_chart(fig, use_container_width=True)
+    else:
+        st.caption(
+            f"📅 **Day-0 Initialized ({as_of_fmt}):** Strictly forward tracking — zero backfilled curve. "
+            "Tranche 1 deploys at next NSE Open; the live comparison chart vs Cycle-EW, V3-Lean & Nifty 50 plots automatically from Session 2."
+        )
+
+    queue = snap.get("action_queue", [])
+    st.subheader(f"🎯 Pending Next-Open Action Queue ({len(queue)} orders)")
+    if queue:
+        q_df = pd.DataFrame(queue)
+        q_df["Reserves"] = q_df["reserves"].apply(lambda r: ", ".join(r) if isinstance(r, list) else "")
+        disp_q = q_df[["tranche", "action", "sector", "symbol", "est_amount", "trim_frac_pct", "surveillance", "reason", "Reserves"]].rename(
+            columns={
+                "tranche": "Tranche", "action": "Action", "sector": "Sector", "symbol": "Symbol",
+                "est_amount": "Est ₹", "trim_frac_pct": "Sell %", "surveillance": "ASM/GSM", "reason": "Reason",
+            }
+        )
+        st.dataframe(disp_q, use_container_width=True, hide_index=True)
+        st.caption("Executes strictly at next-session NSE Open (`100 bps` RT, UC-blocked entries auto-substitute from sector Reserves, `80%` EPI T+1 settlement).")
+    else:
+        st.caption("No rebalance orders queued for tomorrow's Open.")
+
+    st.subheader(f"📦 Active Holdings ({len(holdings)} stocks across {len(snap.get('active_sectors', []))} sectors)")
+    if holdings:
+        h_df = pd.DataFrame(holdings).rename(columns={
+            "symbol": "Symbol", "sector": "Sector", "weight_pct": "Wt %", "tranches": "Tranches",
+            "close": "Close ₹", "avg_cost": "Avg Cost ₹", "unrealized_pct": "P&L %",
+            "market_val": "Mkt Val ₹", "v3b_rank": "V3B Rank", "first_entry": "Entry Date", "surveillance": "ASM/GSM",
+        })
+        st.dataframe(h_df, use_container_width=True, hide_index=True)
+    else:
+        st.caption("Day-0: 100% cash until Tranche 1 executes at next NSE Open.")
+
+    top_secs = snap.get("top_sectors", [])
+    if top_secs:
+        with st.expander("🧭 Top-10 Eligible V3-Cycle Sectors (Enter Top-5 · Hold Clean ≤ 10)", expanded=True):
+            s_df = pd.DataFrame(top_secs).rename(columns={
+                "rank": "Rank", "industry": "Sub-Industry", "state": "V3 State", "tier": "Tier",
+                "ew4": "EW4", "b50": ">50D %", "b200": ">200D %", "rs_63": "3M RS",
+                "signed_dacc": "Deliv Acc", "in_book": "In Book",
+            })
+            st.dataframe(s_df, use_container_width=True, hide_index=True)
+
+    tr_df = pd.read_csv(vc.TRADE_LOG_FILE) if os.path.exists(vc.TRADE_LOG_FILE) else pd.DataFrame()
+    with st.expander(f"📜 Executed Forward Trade Log ({len(tr_df)} fills)", expanded=False):
+        if not tr_df.empty:
+            st.dataframe(tr_df.iloc[::-1], use_container_width=True, hide_index=True)
+        else:
+            st.caption("No fills executed yet — first fills execute at next NSE Open.")
+
+    with st.expander("🔒 Frozen V3-Cycle Rule Specification (Immutable)", expanded=False):
+        st.json(snap.get("spec", vc.FROZEN_SPEC))
