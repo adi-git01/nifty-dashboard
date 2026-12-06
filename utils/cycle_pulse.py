@@ -103,20 +103,52 @@ def _load_delivery_map(root: str = ".") -> Dict[str, float]:
 
 def _chronic_bear_rot_count(root: str = ".", as_of: Optional[str] = None) -> int:
     """Count how many of the last 6 monthly (~21-session) checkpoints had chronic bear rot
-    (mkt_s4_pct >= 45% AND med_b200 < 50%) using local close_panel / NSE prices (PhD C rule: >=4 triggers clamp)."""
-    cp_path = os.path.join(root, "data", "cache", "close_panel.parquet")
-    if not os.path.exists(cp_path):
-        return 0
+    (mkt_s4_pct >= 45% AND med_b200 < 50%) using split/bonus-adjusted NSE daily history
+    (fallback: close_panel.parquet). PhD C rule: rot_6m >= 4 triggers CHRONIC_BEAR_CLAMP."""
     try:
         from utils.nifty1000_list import SUB_INDUSTRY_MAP
-        P = pd.read_parquet(cp_path)
+
+        cutoff = pd.Timestamp(str(as_of)[:10]) if as_of else None
+        P = pd.DataFrame()
+
+        # Primary source: split/bonus/rename-adjusted NSE daily history via utils/nse_prices.py
+        if os.path.abspath(root) == os.path.abspath(".") and os.path.isdir(os.path.join(root, "data", "nse", "prices")):
+            try:
+                from utils import nse_prices
+                ind_tks: Dict[str, list] = {}
+                for tk, ind in SUB_INDUSTRY_MAP.items():
+                    if ind and ind != "Unknown":
+                        ind_tks.setdefault(ind, []).append(str(tk))
+                want_tks = [tk for tks in ind_tks.values() if len(tks) >= 4 for tk in tks]
+                if want_tks:
+                    end_dt = cutoff if cutoff is not None else pd.Timestamp.today().normalize()
+                    start_dt = end_dt - pd.DateOffset(months=22)
+                    # nse_prices.history uses exclusive end (yfinance convention), so add +1 day
+                    hist = nse_prices.history(want_tks, start=start_dt, end=end_dt + pd.Timedelta(days=1))
+                    series_map = {
+                        tk: hdf["Close"].astype(float)
+                        for tk, hdf in hist.items()
+                        if hdf is not None and not hdf.empty and "Close" in hdf.columns
+                    }
+                    if series_map:
+                        P = pd.DataFrame(series_map).sort_index()
+                        if cutoff is not None:
+                            P = P.loc[P.index <= cutoff]
+            except Exception:
+                P = pd.DataFrame()
+
+        # Fallback: close_panel.parquet (e.g. isolated unit tests without NSE parquet store)
         if P.empty or len(P) < 220:
-            return 0
-        P.index = pd.to_datetime(P.index)
-        P = P.sort_index()
-        if as_of:
-            P = P.loc[P.index <= pd.Timestamp(str(as_of)[:10])]
-        if len(P) < 220:
+            cp_path = os.path.join(root, "data", "cache", "close_panel.parquet")
+            if os.path.exists(cp_path):
+                P = pd.read_parquet(cp_path)
+                if not P.empty:
+                    P.index = pd.to_datetime(P.index)
+                    P = P.sort_index()
+                    if cutoff is not None:
+                        P = P.loc[P.index <= cutoff]
+
+        if P.empty or len(P) < 220:
             return 0
         # Map columns to canonical sub-industries
         ind_cols: Dict[str, list] = {}
@@ -128,8 +160,9 @@ def _chronic_bear_rot_count(root: str = ".", as_of: Optional[str] = None) -> int
         if not valid_inds:
             return 0
         ma200 = P.rolling(200, min_periods=150).mean()
-        above200 = (P > ma200).astype(float)
-        dist200 = (P / ma200 - 1.0) * 100.0
+        valid_px = P.notna() & ma200.notna() & (P > 0) & (ma200 > 0)
+        above200 = (P > ma200).where(valid_px).astype(float)
+        dist200 = ((P / ma200 - 1.0) * 100.0).where(valid_px)
         # Sample up to 6 monthly checkpoints spaced 21 sessions apart ending at the latest bar
         T = len(P)
         idxs = [T - 1 - 21 * k for k in range(6) if (T - 1 - 21 * k) >= 200]
@@ -176,9 +209,9 @@ def compute_cycle_pulse(df: pd.DataFrame, root: str = ".") -> Tuple[pd.DataFrame
     comp_rs = pd.to_numeric(work.get("comp_rs"), errors="coerce")
 
     work["_px"] = px
-    work["_a50"] = (px > d50).astype(float)
-    work["_a200"] = (px > d200).astype(float)
-    work["_dist200"] = np.where(d200 > 0, (px / d200 - 1.0) * 100.0, np.nan)
+    work["_a50"] = np.where(px.notna() & d50.notna() & (d50 > 0), (px > d50).astype(float), np.nan)
+    work["_a200"] = np.where(px.notna() & d200.notna() & (d200 > 0), (px > d200).astype(float), np.nan)
+    work["_dist200"] = np.where(px.notna() & d200.notna() & (d200 > 0), (px / d200 - 1.0) * 100.0, np.nan)
     work["_rs63"] = rs63
     work["_comp_rs"] = comp_rs
 
@@ -255,14 +288,14 @@ def compute_cycle_pulse(df: pd.DataFrame, root: str = ".") -> Tuple[pd.DataFrame
         + grp["signed_dacc"].rank(pct=True).fillna(0.5) * 0.25
         + grp["b50"].rank(pct=True).fillna(0.5) * 0.25
     ) * 100.0
-    # Rank strictly eligible buckets (n_liq >= 4 AND not HARD_EXIT), tie-broken cleanly by EW4 -> rs_63 -> b50
-    elig_mask = (grp["n_liq"] >= 4) & (grp["v3_state"] != "HARD_EXIT")
+    grp["v3_tier"] = grp["industry"].map(get_tier)
+    grp["v3_tier_label"] = grp["v3_tier"].map(TIER_BADGE)
+    # Rank strictly eligible buckets (n_liq >= 4, not HARD_EXIT, and non-T4_THIN), matching v3_cycle_book.py
+    elig_mask = (grp["n_liq"] >= 4) & (grp["v3_state"] != "HARD_EXIT") & (grp["v3_tier"] != "T4_THIN")
     grp["v3_rank"] = pd.Series(pd.NA, index=grp.index, dtype="Int64")
     if elig_mask.any():
         elig_sorted = grp[elig_mask].sort_values(["v3_ew4_score", "rs_63", "b50"], ascending=[False, False, False])
         grp.loc[elig_sorted.index, "v3_rank"] = np.arange(1, len(elig_sorted) + 1, dtype=int)
-    grp["v3_tier"] = grp["industry"].map(get_tier)
-    grp["v3_tier_label"] = grp["v3_tier"].map(TIER_BADGE)
     grp["v3_crash_shield"] = grp["v3_tier"].isin(["T1_CYCLE_TIMER", "T2_CRASH_SHIELD"]) & (grp["v3_state"] == "HARD_EXIT")
     grp["throttle_pct"] = round(exp * 100.0, 0)
     grp["mkt_regime"] = regime

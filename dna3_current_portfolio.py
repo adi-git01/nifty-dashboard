@@ -45,7 +45,8 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from utils.nifty1000_list import TICKERS_1000 as TICKERS, SUB_INDUSTRY_MAP as SECTOR_MAP
 from utils.regime_manager import (classify_regime, get_regime_params,
                                    is_circuit_breaker_active,
-                                   calculate_volume_quality)
+                                   calculate_volume_quality,
+                                   load_recovery_signals)
 from utils.yf_safe import safe_history, safe_download
 from utils.atomic_io import atomic_to_csv, atomic_json_dump
 
@@ -497,7 +498,8 @@ class OptCompV21Engine:
             n_close  = float(nifty_df['Close'].iloc[-1])
             n_ma200  = float(nifty_df['Close'].rolling(200).mean().iloc[-1])
             n_52w_hi = float(nifty_df['High'].rolling(252).max().iloc[-1])
-            regime   = classify_regime(n_close, n_ma200, n_52w_hi)
+            _rec     = load_recovery_signals(as_of=today)
+            regime   = classify_regime(n_close, n_ma200, n_52w_hi, recovery=_rec)
         except Exception:
             regime = 'CAUTION'  # safe fallback
 
@@ -507,7 +509,7 @@ class OptCompV21Engine:
         min_liq_cr  = params['min_liquidity']    # 1 / 1.2 / 1.5 / 2 (in Cr)
         min_liq_raw = min_liq_cr * 1e7           # convert Cr -> raw Rs
         min_comp_rs = params['min_comp_rs'] * 100  # 0.17 -> 17.0 (match *100 scaling)
-        rebal_days  = params['rebalance_freq']   # 13 / 13 / 21 / 999
+        rebal_days  = params['rebalance_freq']   # 13 / 10 / 13 / 21 / 999
         can_enter   = params['new_entries']       # True / True / True / False
 
         # Circuit Breaker
@@ -518,7 +520,7 @@ class OptCompV21Engine:
 
         self.regime = regime  # store for snapshot
 
-        regime_icon = {'BULL': '[BULL]', 'CAUTION': '[CAUTION]',
+        regime_icon = {'BULL': '[BULL]', 'RECOVERY': '[RECOVERY]', 'CAUTION': '[CAUTION]',
                        'BEAR': '[BEAR]', 'CRISIS': '[CRISIS]'}.get(regime, '[?]')
 
         print(f"\n  {'='*70}")

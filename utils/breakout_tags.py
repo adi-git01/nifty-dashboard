@@ -81,12 +81,16 @@ def squeeze_release(df: pd.DataFrame) -> dict:
     Most recent Bollinger squeeze release within FRESH_SESSIONS: the 20-day band width sat below its own
     20th percentile (last 252 sessions) at some point in the prior 5 sessions, and the close broke above
     the upper band (20, 2). Same definition as entry_exit_study.py S5, where it passed in both eras.
-    Returns {'sq_days': sessions since the first release day in that window, or NaN}.
+    Returns {'sq_days': sessions since the first release day in that window (or NaN),
+             'sq_anchor': volume anchor on release day,
+             'sq_volx': release-day volume / prior 50-session median,
+             'sq_held': no close since below the release day's low}.
     """
-    out = {"sq_days": np.nan}
+    out = {"sq_days": np.nan, "sq_anchor": np.nan, "sq_volx": np.nan, "sq_held": np.nan}
     if df is None or "Close" not in df:
         return out
-    c = clean_bars(df)["Close"].astype(float)
+    df = clean_bars(df)
+    c = df["Close"].astype(float)
     if len(c) < 150:
         return out
     m20, s20 = c.rolling(20, min_periods=15).mean(), c.rolling(20, min_periods=15).std()
@@ -94,8 +98,11 @@ def squeeze_release(df: pd.DataFrame) -> dict:
     pct = bbw.rolling(252, min_periods=120).rank(pct=True) * 100
     rel = (pct.rolling(5, min_periods=3).min().shift(1) < 20) & (c > m20 + 2 * s20)
     hits = np.flatnonzero(rel.values[-(FRESH_SESSIONS + 1):])
-    if len(hits):
-        out["sq_days"] = int(FRESH_SESSIONS - hits[0]) if len(c) > FRESH_SESSIONS else np.nan   # first release day
+    if len(hits) and len(c) > FRESH_SESSIONS:
+        rel_idx = len(df) - (FRESH_SESSIONS + 1) + int(hits[0])
+        out["sq_days"] = int(len(df) - 1 - rel_idx)   # first release day
+        out["sq_anchor"], out["sq_volx"] = vol_stats(df, rel_idx)
+        out["sq_held"] = held_since(df, rel_idx)
     return out
 
 

@@ -42,8 +42,8 @@ def classify_regime(nifty_close: float, nifty_ma200: float,
     if nifty_dd <= -0.30:
         return "CRISIS"
 
-    # BEAR: deep drawdown or >5% below 200DMA
-    if (nifty_dd <= -0.20 and nifty_close < nifty_ma200 * 0.95) or nifty_close < nifty_ma200 * 0.95:
+    # BEAR: >5% below 200DMA (covers deep drawdown below 200DMA as well)
+    if nifty_close < nifty_ma200 * 0.95:
         base = "BEAR"
     else:
         # CAUTION: moderate drawdown OR hovering near MA200

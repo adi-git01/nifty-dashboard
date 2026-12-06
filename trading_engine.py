@@ -17,7 +17,7 @@ from trading_db import TradingDatabase
 from utils.fast_data_engine import load_base_fundamentals, fetch_and_process_market_data, get_parquet_cache_path
 from utils.telegram_notifier import send_telegram_message
 from utils.email_notifier import send_trend_change_alert
-from utils.regime_manager import classify_regime, get_regime_params
+from utils.regime_manager import classify_regime, get_regime_params, load_recovery_signals
 from utils.market_mood import calculate_mood_metrics, save_mood_snapshot
 from utils.market_breadth import calculate_breadth_from_df, save_breadth_snapshot
 from utils.yf_safe import safe_history
@@ -198,7 +198,7 @@ def check_portfolio_stops(df, db):
         _n_close  = float(_nifty['Close'].iloc[-1])
         _n_ma200  = float(_nifty['Close'].rolling(200).mean().iloc[-1])
         _n_52w_hi = float(_nifty['High'].rolling(252).max().iloc[-1])
-        regime = classify_regime(_n_close, _n_ma200, _n_52w_hi)
+        regime = classify_regime(_n_close, _n_ma200, _n_52w_hi, recovery=load_recovery_signals())
     except Exception:
         regime = 'CAUTION'
 
@@ -395,7 +395,8 @@ def send_daily_heartbeat(df, mode):
         _regime = classify_regime(
             float(_nifty['Close'].iloc[-1]),
             float(_nifty['Close'].rolling(200).mean().iloc[-1]),
-            float(_nifty['High'].rolling(252).max().iloc[-1])
+            float(_nifty['High'].rolling(252).max().iloc[-1]),
+            recovery=load_recovery_signals(),
         )
     except Exception:
         _regime = 'UNKNOWN'

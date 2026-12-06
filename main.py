@@ -378,14 +378,14 @@ if _needs_refresh:
         if not _nifty_data.empty:
             
             # --- V2.2 Regime Manager ---
-            from utils.regime_manager import classify_regime
+            from utils.regime_manager import classify_regime, load_recovery_signals
             _nd = _nifty_data.copy()
             if _nd.index.tz is not None:
                 _nd.index = _nd.index.tz_localize(None)
             _ma200 = _nd['Close'].rolling(200).mean().iloc[-1]
             _h52w  = _nd['High'].rolling(252).max().iloc[-1]
             _close = _nd['Close'].iloc[-1]
-            current_regime = classify_regime(float(_close), float(_ma200), float(_h52w))
+            current_regime = classify_regime(float(_close), float(_ma200), float(_h52w), recovery=load_recovery_signals())
             st.session_state['market_regime'] = current_regime        # engine mode (drives the live book)
     except Exception:
         pass  # Non-fatal — individual pages can fallback

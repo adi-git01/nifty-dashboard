@@ -836,7 +836,18 @@ def render(df: pd.DataFrame, *, yf_download_cached, nifty_recent) -> None:
                 _now = df.drop_duplicates(subset=['ticker'], keep='last').set_index('ticker')
                 _g1_now = (_now['fx_gate1'].fillna(False).astype(bool) if 'fx_gate1' in _now.columns else pd.Series(False, index=_now.index))
                 _mom_now_s = _now['momo_entry'].ne("") | ((_now['mom_rank'] >= 90) & _g1_now)
+                # Coalesce any missing size_tier / ind_score from live market_master so UI never prints raw None
+                _st_cur = _bo_log['size_tier'].replace(["", "nan", "None"], np.nan)
+                if 'size_tier' in _now.columns:
+                    _st_live = _bo_log['ticker'].map(_now['size_tier']).replace(["", "nan", "None"], np.nan)
+                    _st_cur = _st_cur.fillna(_st_live)
+                _ind_cur = pd.to_numeric(_bo_log['ind_score'], errors='coerce')
+                if 'ind_score' in _now.columns:
+                    _ind_cur = _ind_cur.fillna(pd.to_numeric(_bo_log['ticker'].map(_now['ind_score']), errors='coerce'))
                 _bo_log = _bo_log.assign(
+                    size_tier=_st_cur.fillna("—"),
+                    ind_score=_ind_cur,
+                    vol_x=pd.to_numeric(_bo_log['vol_x'], errors='coerce'),
                     momentum_now=_bo_log.ticker.map(_mom_now_s).fillna(False),
                     flags_now=_bo_log.ticker.map(_now['watch_flags']).fillna(""),
                     screener_link="https://www.screener.in/company/" + _bo_log.ticker.str.replace('.NS', '', regex=False) + "/")
