@@ -71,12 +71,36 @@ def render(df: Optional[pd.DataFrame] = None) -> None:
     )
 
     # --- Hero Forward P&L Card ---
+    inc_str = snap.get("inception_date", v3.INCEPTION_SIGNAL_DATE)
+    inc_fmt = pd.Timestamp(inc_str).strftime("%d %b '%y") if inc_str else "30 Nov '26"
+    holdings_list = snap.get("holdings", [])
+    eq_slice_note = None
+    if holdings_list:
+        tot_mv = sum(float(h.get("market_val", 0.0)) for h in holdings_list)
+        tot_cost = sum(
+            float(h.get("market_val", 0.0)) / (1.0 + float(h.get("unrealized_pct", 0.0)) / 100.0)
+            for h in holdings_list
+            if (1.0 + float(h.get("unrealized_pct", 0.0)) / 100.0) > 1e-6
+        )
+        if tot_cost > 0:
+            eq_slice_ret = (tot_mv / tot_cost - 1.0) * 100.0
+            eq_slice_note = (
+                f"Deployed equity slice: <b>{eq_slice_ret:+.2f}%</b> (net of 50 bps entry cost) on "
+                f"<b>{snap.get('equity_pct', 0.0):.1f}%</b> invested · "
+                f"<b>{snap.get('cash_pct', 0.0):.1f}%</b> in 6% T-Bill weekly tranche ramp"
+            )
     st.markdown(
         hero_pnl_card(
             portfolio_value=float(snap.get("v3b_nav", v3.INITIAL_CAPITAL)),
             return_pct=float(snap.get("v3b_return_pct", 0.0)),
             holdings_count=int(snap.get("holdings_count", 0)),
+            strategy_name="⚡ V3-Lean (V3B)",
+            since=inc_fmt,
             as_of=as_of_fmt,
+            strategy_desc="50% R12 + 50% RawFIP · 4×5d Stagger",
+            max_positions_desc="12 slots / tranche",
+            return_decimals=2,
+            sub_note=eq_slice_note,
         ),
         unsafe_allow_html=True,
     )

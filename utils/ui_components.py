@@ -513,20 +513,37 @@ def card_verdict(verdict, score):
     </div>
     """
 
-def hero_pnl_card(portfolio_value, return_pct, holdings_count, strategy_name="OptComp-V22", since="Feb '26", as_of=None):
+def hero_pnl_card(
+    portfolio_value,
+    return_pct,
+    holdings_count,
+    strategy_name="OptComp-V22",
+    since="Feb '26",
+    as_of=None,
+    strategy_desc="Regime Shield + RS",
+    max_positions_desc="15 equal-weight",
+    return_decimals=1,
+    sub_note=None,
+):
     """Robinhood-style hero card with big P&L number."""
     ret_color = COLORS['positive'] if return_pct >= 0 else COLORS['negative']
     arrow = "▲" if return_pct >= 0 else "▼"
-    
+    ret_fmt = f"{return_pct:+.{int(return_decimals)}f}%"
+    note_html = (
+        f"<div style='font-size: 0.82em; color: var(--color-text-secondary); margin-top: 6px;'>{sub_note}</div>"
+        if sub_note else ""
+    )
+
     return f"""
     <div class="hero-pnl">
         <div style="display: flex; justify-content: space-between; align-items: flex-start;">
             <div>
                 <div class="hero-label">{strategy_name} Model Portfolio</div>
-                <div class="hero-value" style="color: white;">₹{portfolio_value:,.0f}</div>
-                <div class="hero-return" style="color: {ret_color};">{arrow} {return_pct:+.1f}%
-                    <span style="font-size: 0.6em; color: rgba(255,255,255,0.4); margin-left: 8px;">since {since}</span>
+                <div class="hero-value">₹{portfolio_value:,.0f}</div>
+                <div class="hero-return" style="color: {ret_color};">{arrow} {ret_fmt}
+                    <span style="font-size: 0.65em; color: var(--color-text-secondary); margin-left: 8px;">since {since}</span>
                 </div>
+                {note_html}
             </div>
             <div class="live-badge">{("As of " + as_of) if as_of else "Live"}</div>
         </div>
@@ -537,11 +554,11 @@ def hero_pnl_card(portfolio_value, return_pct, holdings_count, strategy_name="Op
             </div>
             <div class="hero-meta-item">
                 <div class="meta-label">Strategy</div>
-                <div class="meta-value">Regime Shield + RS</div>
+                <div class="meta-value">{strategy_desc}</div>
             </div>
             <div class="hero-meta-item">
                 <div class="meta-label">Max Positions</div>
-                <div class="meta-value">15 equal-weight</div>
+                <div class="meta-value">{max_positions_desc}</div>
             </div>
         </div>
     </div>
