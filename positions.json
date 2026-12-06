@@ -168,11 +168,11 @@
     "name": "City Union Bank Limited",
     "sector": "Unknown",
     "status": "active",
-    "entry_price": 219.36,
+    "entry_price": 219.22,
     "entry_date": "2026-11-15",
     "stop_loss": null,
     "target": null,
-    "quantity": 277,
+    "quantity": 282,
     "notes": "",
     "alerts_enabled": true,
     "entry_signal": "N/A",
@@ -181,14 +181,15 @@
     "exit_date": null,
     "created_at": "2026-11-15T15:31:01.143654",
     "source": "Zerodha sync",
-    "synced_at": "2026-11-16",
-    "updated_at": "2026-11-16T13:50:40.356833",
+    "synced_at": "2026-12-06",
+    "updated_at": "2026-12-06T10:56:11.274692+05:30",
     "lots": {
       "Zerodha": {
-        "qty": 277,
-        "avg": 219.36
+        "qty": 282,
+        "avg": 219.22
       }
-    }
+    },
+    "price_basis_date": "2026-12-06"
   },
   {
     "id": "6f77e1c4-b937-46fb-a53c-b5f1ede58804",
@@ -557,11 +558,11 @@
     "name": "TD Power Systems Limited",
     "sector": "Unknown",
     "status": "active",
-    "entry_price": 713.32,
+    "entry_price": 712.54,
     "entry_date": "2026-11-15",
     "stop_loss": null,
     "target": null,
-    "quantity": 55,
+    "quantity": 56,
     "notes": "",
     "alerts_enabled": true,
     "entry_signal": "N/A",
@@ -570,15 +571,15 @@
     "exit_date": null,
     "created_at": "2026-11-15T15:31:01.248682",
     "source": "Zerodha sync",
-    "synced_at": "2026-12-02",
-    "updated_at": "2026-12-02T09:21:31.964417+05:30",
+    "synced_at": "2026-12-06",
+    "updated_at": "2026-12-06T10:56:11.283050+05:30",
     "lots": {
       "Zerodha": {
-        "qty": 55,
-        "avg": 713.32
+        "qty": 56,
+        "avg": 712.54
       }
     },
-    "price_basis_date": "2026-12-02"
+    "price_basis_date": "2026-12-06"
   },
   {
     "id": "958aee47-9b26-40ce-8bb8-b2b668bd4fa0",
@@ -755,11 +756,11 @@
     "name": "ICICI Bank Limited",
     "sector": "Unknown",
     "status": "active",
-    "entry_price": 1612.73,
+    "entry_price": 1625.38,
     "entry_date": "2026-11-18",
     "stop_loss": null,
     "target": null,
-    "quantity": 15,
+    "quantity": 20,
     "notes": "",
     "alerts_enabled": true,
     "entry_signal": "N/A",
@@ -768,15 +769,15 @@
     "exit_date": null,
     "created_at": "2026-11-18T11:27:15.965933",
     "source": "Zerodha sync",
-    "synced_at": "2026-11-25",
+    "synced_at": "2026-12-06",
     "lots": {
       "Zerodha": {
-        "qty": 15,
-        "avg": 1612.73
+        "qty": 20,
+        "avg": 1625.38
       }
     },
-    "updated_at": "2026-11-25T19:35:41.761049+05:30",
-    "price_basis_date": "2026-11-25"
+    "updated_at": "2026-12-06T10:56:11.278228+05:30",
+    "price_basis_date": "2026-12-06"
   },
   {
     "id": "0829595b-1414-47ac-8199-dd64f8b4131c",
@@ -921,5 +922,34 @@
       }
     },
     "updated_at": "2026-12-04T17:05:24.820740+05:30"
+  },
+  {
+    "id": "656d1952-033f-4d62-b7a7-d988fc95d757",
+    "ticker": "UNOMINDA.NS",
+    "name": "UNO Minda Limited",
+    "sector": "Unknown",
+    "status": "active",
+    "entry_price": 1416.3,
+    "entry_date": "2026-12-06",
+    "stop_loss": null,
+    "target": null,
+    "quantity": 10,
+    "notes": "",
+    "alerts_enabled": true,
+    "entry_signal": "N/A",
+    "entry_score": 0,
+    "exit_price": null,
+    "exit_date": null,
+    "created_at": "2026-12-06T10:56:11.262831+05:30",
+    "source": "Zerodha sync",
+    "synced_at": "2026-12-06",
+    "price_basis_date": "2026-12-06",
+    "lots": {
+      "Zerodha": {
+        "qty": 10,
+        "avg": 1416.3
+      }
+    },
+    "updated_at": "2026-12-06T10:56:11.268340+05:30"
   }
 ]
