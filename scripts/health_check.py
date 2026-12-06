@@ -100,6 +100,23 @@ def check(today: str | None = None) -> tuple[list, list]:
             warns.append(f"valuation snapshot is {age} days old")
     except Exception as e:
         warns.append(f"valuation snapshot unreadable ({e})")
+    try:
+        import json as _json
+        ref_dt = pd.Timestamp(today.replace("_", "-"))
+        for label, spath, dkey in (
+            ("OptComp-V22 portfolio", "data/dna3_portfolio_snapshot.json", "date"),
+            ("V3-Lean portfolio", "data/v3_lean_snapshot.json", "as_of"),
+        ):
+            if os.path.exists(spath):
+                with open(spath, "r", encoding="utf-8") as _fh:
+                    _d = _json.load(_fh)
+                _dt = _d.get(dkey)
+                if _dt:
+                    _behind = len(pd.bdate_range(pd.Timestamp(str(_dt)[:10]), ref_dt)) - 1
+                    if _behind >= 3:
+                        warns.append(f"{label} snapshot is stale ({str(_dt)[:10]}, {_behind} weekdays old)")
+    except Exception:
+        pass
     return fails, warns
 
 

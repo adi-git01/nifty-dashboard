@@ -533,36 +533,37 @@ def hero_pnl_card(
         f"<div style='font-size: 0.82em; color: var(--color-text-secondary); margin-top: 6px;'>{sub_note}</div>"
         if sub_note else ""
     )
+    badge_txt = f"As of {as_of}" if as_of else "Live"
 
-    return f"""
-    <div class="hero-pnl">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-            <div>
-                <div class="hero-label">{strategy_name} Model Portfolio</div>
-                <div class="hero-value">₹{portfolio_value:,.0f}</div>
-                <div class="hero-return" style="color: {ret_color};">{arrow} {ret_fmt}
-                    <span style="font-size: 0.65em; color: var(--color-text-secondary); margin-left: 8px;">since {since}</span>
-                </div>
-                {note_html}
-            </div>
-            <div class="live-badge">{("As of " + as_of) if as_of else "Live"}</div>
-        </div>
-        <div class="hero-meta">
-            <div class="hero-meta-item">
-                <div class="meta-label">Holdings</div>
-                <div class="meta-value">{holdings_count} stocks</div>
-            </div>
-            <div class="hero-meta-item">
-                <div class="meta-label">Strategy</div>
-                <div class="meta-value">{strategy_desc}</div>
-            </div>
-            <div class="hero-meta-item">
-                <div class="meta-label">Max Positions</div>
-                <div class="meta-value">{max_positions_desc}</div>
-            </div>
-        </div>
-    </div>
-    """
+    return (
+        "<div class='hero-pnl'>"
+        "<div style='display: flex; justify-content: space-between; align-items: flex-start;'>"
+        "<div>"
+        f"<div class='hero-label'>{strategy_name} Model Portfolio</div>"
+        f"<div class='hero-value'>₹{portfolio_value:,.0f}</div>"
+        f"<div class='hero-return' style='color: {ret_color};'>{arrow} {ret_fmt}"
+        f"<span style='font-size: 0.65em; color: var(--color-text-secondary); margin-left: 8px;'>since {since}</span>"
+        "</div>"
+        f"{note_html}"
+        "</div>"
+        f"<div class='live-badge'>{badge_txt}</div>"
+        "</div>"
+        "<div class='hero-meta'>"
+        "<div class='hero-meta-item'>"
+        "<div class='meta-label'>Holdings</div>"
+        f"<div class='meta-value'>{holdings_count} stocks</div>"
+        "</div>"
+        "<div class='hero-meta-item'>"
+        "<div class='meta-label'>Strategy</div>"
+        f"<div class='meta-value'>{strategy_desc}</div>"
+        "</div>"
+        "<div class='hero-meta-item'>"
+        "<div class='meta-label'>Max Positions</div>"
+        f"<div class='meta-value'>{max_positions_desc}</div>"
+        "</div>"
+        "</div>"
+        "</div>"
+    )
 
 def sidebar_alert_panel(alerts):
     """Persistent alert panel for sidebar — shows unread position alerts."""

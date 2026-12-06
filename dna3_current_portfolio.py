@@ -263,7 +263,6 @@ class OptCompV21Engine:
         # accepting shorter history than the 200-day scan threshold since
         # valuation/exits only need ~64 days.
         held = list(self.load_state().get('holdings', {}).keys())
-        from utils.yf_safe import safe_history
         for t in [h for h in held if h not in self.data_cache]:
             for _attempt in range(2):
                 try:
