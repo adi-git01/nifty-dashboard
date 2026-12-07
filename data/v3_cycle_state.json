@@ -1,9 +1,9 @@
 {
   "rule_hash": "c5ba26258868",
   "inception_date": "2026-12-04",
-  "last_date": "2026-12-04",
-  "session_idx": 0,
-  "cycle_ew_nav": 1000000.0,
+  "last_date": "2026-12-07",
+  "session_idx": 1,
+  "cycle_ew_nav": 1000665.0247576332,
   "cycle_ew_sectors": [
     "Aerospace & Defense",
     "Banks",
@@ -16,7 +16,7 @@
     {
       "id": 1,
       "offset": 0,
-      "cash": 500000.0,
+      "cash": 266253.5107192686,
       "unsettled_cash": 0.0,
       "active_sectors": [
         "Aerospace & Defense",
@@ -25,211 +25,123 @@
         "Realty",
         "Diversified FMCG"
       ],
-      "positions": {},
-      "pending": [
-        {
-          "kind": "BUY",
-          "sym": "UNIMECH",
-          "sector": "Aerospace & Defense",
-          "val": 15590.807704070105,
-          "signal_date": "2026-12-04",
-          "reserves": [
-            "APOLLO",
-            "BEL",
-            "PARAS",
-            "IDEAFORGE"
-          ],
-          "reason": "V3-Cycle Aerospace & Defense (V3B #58)"
+      "positions": {
+        "UNIMECH": {
+          "sh": 8.122115966799566,
+          "cost": 15590.807704070105,
+          "avg_px": 1919.5499999999997,
+          "entry_date": "2026-12-07",
+          "sector": "Aerospace & Defense"
         },
-        {
-          "kind": "BUY",
-          "sym": "CYIENTDLM",
-          "sector": "Aerospace & Defense",
-          "val": 15590.807704070105,
-          "signal_date": "2026-12-04",
-          "reserves": [
-            "APOLLO",
-            "BEL",
-            "PARAS",
-            "IDEAFORGE"
-          ],
-          "reason": "V3-Cycle Aerospace & Defense (V3B #84)"
+        "CYIENTDLM": {
+          "sh": 18.680524410364466,
+          "cost": 15590.807704070105,
+          "avg_px": 834.6022499999999,
+          "entry_date": "2026-12-07",
+          "sector": "Aerospace & Defense"
         },
-        {
-          "kind": "BUY",
-          "sym": "ROSSTECH",
-          "sector": "Aerospace & Defense",
-          "val": 15590.807704070105,
-          "signal_date": "2026-12-04",
-          "reserves": [
-            "APOLLO",
-            "BEL",
-            "PARAS",
-            "IDEAFORGE"
-          ],
-          "reason": "V3-Cycle Aerospace & Defense (V3B #143)"
+        "ROSSTECH": {
+          "sh": 10.099766599340606,
+          "cost": 15590.807704070105,
+          "avg_px": 1543.6799999999998,
+          "entry_date": "2026-12-07",
+          "sector": "Aerospace & Defense"
         },
-        {
-          "kind": "BUY",
-          "sym": "SBIN",
-          "sector": "Banks",
-          "val": 15590.807704070105,
-          "signal_date": "2026-12-04",
-          "reserves": [
-            "KTKBANK",
-            "MAHABANK",
-            "PNB",
-            "RBLBANK"
-          ],
-          "reason": "V3-Cycle Banks (V3B #27)"
+        "SBIN": {
+          "sh": 13.800588467740566,
+          "cost": 15590.807704070105,
+          "avg_px": 1129.7205,
+          "entry_date": "2026-12-07",
+          "sector": "Banks"
         },
-        {
-          "kind": "BUY",
-          "sym": "SOUTHBANK",
-          "sector": "Banks",
-          "val": 15590.807704070105,
-          "signal_date": "2026-12-04",
-          "reserves": [
-            "KTKBANK",
-            "MAHABANK",
-            "PNB",
-            "RBLBANK"
-          ],
-          "reason": "V3-Cycle Banks (V3B #31)"
+        "SOUTHBANK": {
+          "sh": 282.21287059463657,
+          "cost": 15590.807704070105,
+          "avg_px": 55.24484999999999,
+          "entry_date": "2026-12-07",
+          "sector": "Banks"
         },
-        {
-          "kind": "BUY",
-          "sym": "KOTAKBANK",
-          "sector": "Banks",
-          "val": 15590.807704070105,
-          "signal_date": "2026-12-04",
-          "reserves": [
-            "KTKBANK",
-            "MAHABANK",
-            "PNB",
-            "RBLBANK"
-          ],
-          "reason": "V3-Cycle Banks (V3B #88)"
+        "KOTAKBANK": {
+          "sh": 29.378357156684352,
+          "cost": 15590.807704070105,
+          "avg_px": 530.6902499999999,
+          "entry_date": "2026-12-07",
+          "sector": "Banks"
         },
-        {
-          "kind": "BUY",
-          "sym": "DBOL",
-          "sector": "Agricultural Food & other Products",
-          "val": 15590.807704070105,
-          "signal_date": "2026-12-04",
-          "reserves": [
-            "UTTAMSUGAR",
-            "TATACONSUM",
-            "REGAAL"
-          ],
-          "reason": "V3-Cycle Agricultural Food & other Products (V3B #38)"
+        "DBOL": {
+          "sh": 96.18228964341975,
+          "cost": 15590.807704070105,
+          "avg_px": 162.09644999999998,
+          "entry_date": "2026-12-07",
+          "sector": "Agricultural Food & other Products"
         },
-        {
-          "kind": "BUY",
-          "sym": "AVADHSUGAR",
-          "sector": "Agricultural Food & other Products",
-          "val": 15590.807704070105,
-          "signal_date": "2026-12-04",
-          "reserves": [
-            "UTTAMSUGAR",
-            "TATACONSUM",
-            "REGAAL"
-          ],
-          "reason": "V3-Cycle Agricultural Food & other Products (V3B #76)"
+        "AVADHSUGAR": {
+          "sh": 16.53246815856255,
+          "cost": 15590.807704070105,
+          "avg_px": 943.04175,
+          "entry_date": "2026-12-07",
+          "sector": "Agricultural Food & other Products"
         },
-        {
-          "kind": "BUY",
-          "sym": "TRIVENI",
-          "sector": "Agricultural Food & other Products",
-          "val": 15590.807704070105,
-          "signal_date": "2026-12-04",
-          "reserves": [
-            "UTTAMSUGAR",
-            "TATACONSUM",
-            "REGAAL"
-          ],
-          "reason": "V3-Cycle Agricultural Food & other Products (V3B #236)"
+        "TRIVENI": {
+          "sh": 57.45857808284444,
+          "cost": 15590.807704070105,
+          "avg_px": 271.33995,
+          "entry_date": "2026-12-07",
+          "sector": "Agricultural Food & other Products"
         },
-        {
-          "kind": "BUY",
-          "sym": "DLF",
-          "sector": "Realty",
-          "val": 15590.807704070105,
-          "signal_date": "2026-12-04",
-          "reserves": [
-            "PHOENIXLTD",
-            "LODHA",
-            "MAXESTATES",
-            "PRESTIGE"
-          ],
-          "reason": "V3-Cycle Realty (V3B #37)"
+        "DLF": {
+          "sh": 19.512284128780795,
+          "cost": 15590.807704070105,
+          "avg_px": 799.0252499999999,
+          "entry_date": "2026-12-07",
+          "sector": "Realty"
         },
-        {
-          "kind": "BUY",
-          "sym": "LOTUSDEV",
-          "sector": "Realty",
-          "val": 15590.807704070105,
-          "signal_date": "2026-12-04",
-          "reserves": [
-            "PHOENIXLTD",
-            "LODHA",
-            "MAXESTATES",
-            "PRESTIGE"
-          ],
-          "reason": "V3-Cycle Realty (V3B #67)"
+        "LOTUSDEV": {
+          "sh": 66.87030258453886,
+          "cost": 15590.807704070105,
+          "avg_px": 233.14995,
+          "entry_date": "2026-12-07",
+          "sector": "Realty"
         },
-        {
-          "kind": "BUY",
-          "sym": "OBEROIRLTY",
-          "sector": "Realty",
-          "val": 15590.807704070105,
-          "signal_date": "2026-12-04",
-          "reserves": [
-            "PHOENIXLTD",
-            "LODHA",
-            "MAXESTATES",
-            "PRESTIGE"
-          ],
-          "reason": "V3-Cycle Realty (V3B #127)"
+        "OBEROIRLTY": {
+          "sh": 8.062596277005962,
+          "cost": 15590.807704070105,
+          "avg_px": 1933.7204999999997,
+          "entry_date": "2026-12-07",
+          "sector": "Realty"
         },
-        {
-          "kind": "BUY",
-          "sym": "TI",
-          "sector": "Diversified FMCG",
-          "val": 15590.807704070105,
-          "signal_date": "2026-12-04",
-          "reserves": [],
-          "reason": "V3-Cycle Diversified FMCG (V3B #140)"
+        "TI": {
+          "sh": 28.26241846709268,
+          "cost": 15590.807704070105,
+          "avg_px": 551.6444999999999,
+          "entry_date": "2026-12-07",
+          "sector": "Diversified FMCG"
         },
-        {
-          "kind": "BUY",
-          "sym": "KRBL",
-          "sector": "Diversified FMCG",
-          "val": 15590.807704070105,
-          "signal_date": "2026-12-04",
-          "reserves": [],
-          "reason": "V3-Cycle Diversified FMCG (V3B #564)"
+        "KRBL": {
+          "sh": 37.291445905257625,
+          "cost": 15590.807704070105,
+          "avg_px": 418.0799999999999,
+          "entry_date": "2026-12-07",
+          "sector": "Diversified FMCG"
         },
-        {
-          "kind": "BUY",
-          "sym": "ITC",
-          "sector": "Diversified FMCG",
-          "val": 15590.807704070105,
-          "signal_date": "2026-12-04",
-          "reserves": [],
-          "reason": "V3-Cycle Diversified FMCG (V3B #939)"
+        "ITC": {
+          "sh": 51.1988168204197,
+          "cost": 15590.807704070105,
+          "avg_px": 304.515,
+          "entry_date": "2026-12-07",
+          "sector": "Diversified FMCG"
         }
-      ]
+      },
+      "pending": []
     },
     {
       "id": 2,
       "offset": 10,
-      "cash": 500000.0,
+      "cash": 500115.62628032034,
       "unsettled_cash": 0.0,
       "active_sectors": [],
       "positions": {},
       "pending": []
     }
-  ],
-  "cycle_ew_pending_init_cost": 0.0014031726933663093
+  ]
 }

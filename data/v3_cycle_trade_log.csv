@@ -1,1 +1,16 @@
 Exec_Date,Signal_Date,Tranche,Action,Symbol,Sector,Price,Shares,Amount,Cost_Bps,Realized_Pct,Reason,Surveillance
+2026-12-07,2026-12-04,T1,BUY,UNIMECH,Aerospace & Defense,1919.55,8.1221,15590.81,50.0,,V3-Cycle Aerospace & Defense (V3B #58),
+2026-12-07,2026-12-04,T1,BUY,CYIENTDLM,Aerospace & Defense,834.6,18.6805,15590.81,50.0,,V3-Cycle Aerospace & Defense (V3B #84),ASM long-term Stage I
+2026-12-07,2026-12-04,T1,BUY,ROSSTECH,Aerospace & Defense,1543.68,10.0998,15590.81,50.0,,V3-Cycle Aerospace & Defense (V3B #143),
+2026-12-07,2026-12-04,T1,BUY,SBIN,Banks,1129.72,13.8006,15590.81,50.0,,V3-Cycle Banks (V3B #27),
+2026-12-07,2026-12-04,T1,BUY,SOUTHBANK,Banks,55.24,282.2129,15590.81,50.0,,V3-Cycle Banks (V3B #31),
+2026-12-07,2026-12-04,T1,BUY,KOTAKBANK,Banks,530.69,29.3784,15590.81,50.0,,V3-Cycle Banks (V3B #88),
+2026-12-07,2026-12-04,T1,BUY,DBOL,Agricultural Food & other Products,162.1,96.1823,15590.81,50.0,,V3-Cycle Agricultural Food & other Products (V3B #38),
+2026-12-07,2026-12-04,T1,BUY,AVADHSUGAR,Agricultural Food & other Products,943.04,16.5325,15590.81,50.0,,V3-Cycle Agricultural Food & other Products (V3B #76),ASM long-term Stage I
+2026-12-07,2026-12-04,T1,BUY,TRIVENI,Agricultural Food & other Products,271.34,57.4586,15590.81,50.0,,V3-Cycle Agricultural Food & other Products (V3B #236),
+2026-12-07,2026-12-04,T1,BUY,DLF,Realty,799.03,19.5123,15590.81,50.0,,V3-Cycle Realty (V3B #37),
+2026-12-07,2026-12-04,T1,BUY,LOTUSDEV,Realty,233.15,66.8703,15590.81,50.0,,V3-Cycle Realty (V3B #67),
+2026-12-07,2026-12-04,T1,BUY,OBEROIRLTY,Realty,1933.72,8.0626,15590.81,50.0,,V3-Cycle Realty (V3B #127),
+2026-12-07,2026-12-04,T1,BUY,TI,Diversified FMCG,551.64,28.2624,15590.81,50.0,,V3-Cycle Diversified FMCG (V3B #140),
+2026-12-07,2026-12-04,T1,BUY,KRBL,Diversified FMCG,418.08,37.2914,15590.81,50.0,,V3-Cycle Diversified FMCG (V3B #564),
+2026-12-07,2026-12-04,T1,BUY,ITC,Diversified FMCG,304.51,51.1988,15590.81,50.0,,V3-Cycle Diversified FMCG (V3B #939),
