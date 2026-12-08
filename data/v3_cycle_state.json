@@ -1,9 +1,9 @@
 {
   "rule_hash": "c5ba26258868",
   "inception_date": "2026-12-04",
-  "last_date": "2026-12-07",
-  "session_idx": 1,
-  "cycle_ew_nav": 1000665.0247576332,
+  "last_date": "2026-12-08",
+  "session_idx": 2,
+  "cycle_ew_nav": 1001564.6602832427,
   "cycle_ew_sectors": [
     "Aerospace & Defense",
     "Banks",
@@ -16,7 +16,7 @@
     {
       "id": 1,
       "offset": 0,
-      "cash": 266253.5107192686,
+      "cash": 266315.082525402,
       "unsettled_cash": 0.0,
       "active_sectors": [
         "Aerospace & Defense",
@@ -137,7 +137,7 @@
     {
       "id": 2,
       "offset": 10,
-      "cash": 500115.62628032034,
+      "cash": 500231.2792995141,
       "unsettled_cash": 0.0,
       "active_sectors": [],
       "positions": {},

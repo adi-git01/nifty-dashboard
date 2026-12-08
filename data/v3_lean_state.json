@@ -1,15 +1,15 @@
 {
   "rule_hash": "c35c7fe16dc4",
   "inception_date": "2026-11-30",
-  "last_date": "2026-12-07",
-  "session_idx": 5,
-  "ew_liquid_nav": 1007109.3983407937,
+  "last_date": "2026-12-08",
+  "session_idx": 6,
+  "ew_liquid_nav": 1010834.6414684724,
   "V3B": {
     "tranches": [
       {
         "id": 1,
         "offset": 0,
-        "cash": 104.55238851131215,
+        "cash": 104.57656651887649,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -91,185 +91,89 @@
       {
         "id": 2,
         "offset": 5,
-        "cash": 250289.19942608863,
+        "cash": 104.57656651887737,
         "unsettled_cash": 0.0,
-        "positions": {},
-        "pending": [
-          {
-            "kind": "BUY",
-            "sym": "CUPID",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "ANANDRATHI",
-              "GESHIP",
-              "LENSKART",
-              "RPEL",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #1)"
+        "positions": {
+          "CUPID": {
+            "sh": 45.547382773409126,
+            "cost": 20857.433285507384,
+            "avg_px": 457.92824999999993,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "SHREEJISPG",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "ANANDRATHI",
-              "GESHIP",
-              "LENSKART",
-              "RPEL",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #3)"
+          "SHREEJISPG": {
+            "sh": 22.31097071673174,
+            "cost": 20857.433285507384,
+            "avg_px": 934.851,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "SANSERA",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "ANANDRATHI",
-              "GESHIP",
-              "LENSKART",
-              "RPEL",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #4)"
+          "SANSERA": {
+            "sh": 4.04949560208856,
+            "cost": 20857.433285507384,
+            "avg_px": 5150.624999999999,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "NEOGEN",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "ANANDRATHI",
-              "GESHIP",
-              "LENSKART",
-              "RPEL",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #5)"
+          "NEOGEN": {
+            "sh": 6.917888320234622,
+            "cost": 20857.433285507384,
+            "avg_px": 3014.9999999999995,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "GHCLTEXTIL",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "ANANDRATHI",
-              "GESHIP",
-              "LENSKART",
-              "RPEL",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #10)"
+          "GHCLTEXTIL": {
+            "sh": 135.24708348454786,
+            "cost": 20857.433285507384,
+            "avg_px": 154.21724999999998,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "SKYGOLD",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "ANANDRATHI",
-              "GESHIP",
-              "LENSKART",
-              "RPEL",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #11)"
+          "SKYGOLD": {
+            "sh": 22.514281797248717,
+            "cost": 20857.433285507384,
+            "avg_px": 926.4089999999999,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "NRL",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "ANANDRATHI",
-              "GESHIP",
-              "LENSKART",
-              "RPEL",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #12)"
+          "NRL": {
+            "sh": 110.39183489736101,
+            "cost": 20857.433285507384,
+            "avg_px": 188.93999999999997,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "GCSL",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "ANANDRATHI",
-              "GESHIP",
-              "LENSKART",
-              "RPEL",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #13)"
+          "GCSL": {
+            "sh": 23.455769621048677,
+            "cost": 20857.433285507384,
+            "avg_px": 889.2239999999998,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "TFCILTD",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "ANANDRATHI",
-              "GESHIP",
-              "LENSKART",
-              "RPEL",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #14)"
+          "TFCILTD": {
+            "sh": 118.03927289673454,
+            "cost": 20857.433285507384,
+            "avg_px": 176.6991,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "SHILPAMED",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "ANANDRATHI",
-              "GESHIP",
-              "LENSKART",
-              "RPEL",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #16)"
+          "SHILPAMED": {
+            "sh": 22.68160104994958,
+            "cost": 20857.433285507384,
+            "avg_px": 919.5749999999999,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "CPPLUS",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "ANANDRATHI",
-              "GESHIP",
-              "LENSKART",
-              "RPEL",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #17)"
+          "CPPLUS": {
+            "sh": 4.900511206777773,
+            "cost": 20857.433285507384,
+            "avg_px": 4256.174999999999,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "AAREYDRUGS",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "ANANDRATHI",
-              "GESHIP",
-              "LENSKART",
-              "RPEL",
-              "LAURUSLABS"
-            ],
-            "reason": "V3-Lean Entry (Rank #18)"
+          "AAREYDRUGS": {
+            "sh": 190.67403990413078,
+            "cost": 20810.736737256542,
+            "avg_px": 109.14299999999999,
+            "entry_date": "2026-12-08"
           }
-        ],
+        },
+        "pending": [],
         "last_crisis_session": -999
       },
       {
         "id": 3,
         "offset": 10,
-        "cash": 250289.19942608863,
+        "cash": 250347.0794443566,
         "unsettled_cash": 0.0,
         "positions": {},
         "pending": [],
@@ -278,7 +182,7 @@
       {
         "id": 4,
         "offset": 15,
-        "cash": 250289.19942608863,
+        "cash": 250347.0794443566,
         "unsettled_cash": 0.0,
         "positions": {},
         "pending": [],
@@ -291,7 +195,7 @@
       {
         "id": 1,
         "offset": 0,
-        "cash": 104.55238851131215,
+        "cash": 104.57656651887649,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -373,185 +277,89 @@
       {
         "id": 2,
         "offset": 5,
-        "cash": 250289.19942608863,
+        "cash": 104.57656651887737,
         "unsettled_cash": 0.0,
-        "positions": {},
-        "pending": [
-          {
-            "kind": "BUY",
-            "sym": "CUPID",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "RUBICON",
-              "NEOGEN",
-              "SBC",
-              "KMEW",
-              "WELCORP"
-            ],
-            "reason": "V3-Lean Entry (Rank #1)"
+        "positions": {
+          "CUPID": {
+            "sh": 45.547382773409126,
+            "cost": 20857.433285507384,
+            "avg_px": 457.92824999999993,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "SGMART",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "RUBICON",
-              "NEOGEN",
-              "SBC",
-              "KMEW",
-              "WELCORP"
-            ],
-            "reason": "V3-Lean Entry (Rank #5)"
+          "SGMART": {
+            "sh": 25.637634293642826,
+            "cost": 20857.433285507384,
+            "avg_px": 813.5474999999999,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "NRL",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "RUBICON",
-              "NEOGEN",
-              "SBC",
-              "KMEW",
-              "WELCORP"
-            ],
-            "reason": "V3-Lean Entry (Rank #7)"
+          "NRL": {
+            "sh": 110.39183489736101,
+            "cost": 20857.433285507384,
+            "avg_px": 188.93999999999997,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "MENONBE",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "RUBICON",
-              "NEOGEN",
-              "SBC",
-              "KMEW",
-              "WELCORP"
-            ],
-            "reason": "V3-Lean Entry (Rank #8)"
+          "MENONBE": {
+            "sh": 60.286608455203684,
+            "cost": 20857.433285507384,
+            "avg_px": 345.97124999999994,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "SHREEJISPG",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "RUBICON",
-              "NEOGEN",
-              "SBC",
-              "KMEW",
-              "WELCORP"
-            ],
-            "reason": "V3-Lean Entry (Rank #9)"
+          "SHREEJISPG": {
+            "sh": 22.31097071673174,
+            "cost": 20857.433285507384,
+            "avg_px": 934.851,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "SSWL",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "RUBICON",
-              "NEOGEN",
-              "SBC",
-              "KMEW",
-              "WELCORP"
-            ],
-            "reason": "V3-Lean Entry (Rank #10)"
+          "SSWL": {
+            "sh": 48.48987140351371,
+            "cost": 20857.433285507384,
+            "avg_px": 430.13999999999993,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "SANSERA",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "RUBICON",
-              "NEOGEN",
-              "SBC",
-              "KMEW",
-              "WELCORP"
-            ],
-            "reason": "V3-Lean Entry (Rank #11)"
+          "SANSERA": {
+            "sh": 4.04949560208856,
+            "cost": 20857.433285507384,
+            "avg_px": 5150.624999999999,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "SAKAR",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "RUBICON",
-              "NEOGEN",
-              "SBC",
-              "KMEW",
-              "WELCORP"
-            ],
-            "reason": "V3-Lean Entry (Rank #12)"
+          "SAKAR": {
+            "sh": 19.653091818848356,
+            "cost": 20857.433285507384,
+            "avg_px": 1061.28,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "ATHERENERG",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "RUBICON",
-              "NEOGEN",
-              "SBC",
-              "KMEW",
-              "WELCORP"
-            ],
-            "reason": "V3-Lean Entry (Rank #13)"
+          "ATHERENERG": {
+            "sh": 10.71599368033452,
+            "cost": 20857.433285507384,
+            "avg_px": 1946.3835,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "KAPSTON",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "RUBICON",
-              "NEOGEN",
-              "SBC",
-              "KMEW",
-              "WELCORP"
-            ],
-            "reason": "V3-Lean Entry (Rank #14)"
+          "KAPSTON": {
+            "sh": 29.271741834561166,
+            "cost": 20857.433285507384,
+            "avg_px": 712.545,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "SKYGOLD",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "RUBICON",
-              "NEOGEN",
-              "SBC",
-              "KMEW",
-              "WELCORP"
-            ],
-            "reason": "V3-Lean Entry (Rank #15)"
+          "SKYGOLD": {
+            "sh": 22.514281797248717,
+            "cost": 20857.433285507384,
+            "avg_px": 926.4089999999999,
+            "entry_date": "2026-12-08"
           },
-          {
-            "kind": "BUY",
-            "sym": "CPPLUS",
-            "val": 20857.433285507384,
-            "signal_date": "2026-12-07",
-            "reserves": [
-              "RUBICON",
-              "NEOGEN",
-              "SBC",
-              "KMEW",
-              "WELCORP"
-            ],
-            "reason": "V3-Lean Entry (Rank #16)"
+          "CPPLUS": {
+            "sh": 4.889539724578182,
+            "cost": 20810.736737256542,
+            "avg_px": 4256.174999999999,
+            "entry_date": "2026-12-08"
           }
-        ],
+        },
+        "pending": [],
         "last_crisis_session": -999
       },
       {
         "id": 3,
         "offset": 10,
-        "cash": 250289.19942608863,
+        "cash": 250347.0794443566,
         "unsettled_cash": 0.0,
         "positions": {},
         "pending": [],
@@ -560,7 +368,7 @@
       {
         "id": 4,
         "offset": 15,
-        "cash": 250289.19942608863,
+        "cash": 250347.0794443566,
         "unsettled_cash": 0.0,
         "positions": {},
         "pending": [],

@@ -1,3 +1,4 @@
 Date,Cycle_Stock_NAV,Cycle_EW_NAV,Throttle_Pct,Regime,Active_Sectors,Equity_Pct,Cash_Pct,Nifty50,Nifty500
 2026-12-04,1000000.0,1000000.0,46.8,CAUTIOUS_NARROW,Aerospace & Defense|Agricultural Food & other Products|Banks|Diversified FMCG|Realty,0.0,100.0,25698.9,24066.25
 2026-12-07,1001640.06,1000665.02,47.6,CAUTIOUS_NARROW,Aerospace & Defense|Agricultural Food & other Products|Banks|Diversified FMCG|Realty,23.49,76.51,25921.2,24236.9
+2026-12-08,1003365.6,1001564.66,25.0,CHRONIC_BEAR_CLAMP,Aerospace & Defense|Agricultural Food & other Products|Banks|Diversified FMCG|Realty,23.6,76.4,25935.35,24287.6
