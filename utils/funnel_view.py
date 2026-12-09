@@ -269,7 +269,7 @@ def _show_by_sector(P: pd.DataFrame, key: str):
             st.rerun()
 
 
-def _show(P: pd.DataFrame, key: str, extra: tuple = ()):
+def _show(P: pd.DataFrame, key: str, extra: tuple = (), default_view: str = "🏷️ Signal Strip"):
     P = search_box(P, key, cols=("name", "ticker", "industry"))
     if P is None or P.empty:
         st.caption("Nothing here.")
@@ -281,14 +281,15 @@ def _show(P: pd.DataFrame, key: str, extra: tuple = ()):
                  "Nov 2023 - Nov 2026: beat the median stock over 6 months in 9 of 9 quarters (median +2.9 pp). Context, not a gate."):
         P = P[P["inst_label"].eq("ACCUMULATING")]
     view_opts = ["🏷️ Signal Strip", "🏭 By Sector", "⚡ Quick Table", "🔬 Full Table"]
+    _def_idx = view_opts.index(default_view) if default_view in view_opts else 0
     if hasattr(st, "segmented_control"):
         view_mode = c2.segmented_control(
-            "View", view_opts, default="🏷️ Signal Strip", key=f"{key}_view", label_visibility="collapsed"
-        ) or "🏷️ Signal Strip"
+            "View", view_opts, default=default_view, key=f"{key}_view", label_visibility="collapsed"
+        ) or default_view
     else:
         view_mode = c2.radio(
-            "View", view_opts, horizontal=True, key=f"{key}_view", label_visibility="collapsed"
-        ) or "🏷️ Signal Strip"
+            "View", view_opts, index=_def_idx, horizontal=True, key=f"{key}_view", label_visibility="collapsed"
+        ) or default_view
     if P is None or P.empty:
         st.caption("Nothing here.")
         return
@@ -315,14 +316,27 @@ def _show(P: pd.DataFrame, key: str, extra: tuple = ()):
         "Deliv %": _deliv_labels(P), "Liq ₹cr/d": col_s("liq_cr"), "NSE Flags": col_s("nse_flags", ""),
         "Score Split": col_s("score_note", "")})
     if view_mode == "⚡ Quick Table":
-        q_cols = [c for c in (
-            "Stock", "Name", *extra, "Score", "Grade", "Industry", "Ind.", "Price", "vs Stop", "vs 52W High",
-            "RS", "Technicals", "Risk %", "Business", "Institutions", "Valuation", "NSE Flags",
-        ) if c in V.columns]
+        if "Inflection Score" in extra:
+            q_cols = [c for c in (
+                "Stock", "Name", *extra, "Industry", "Price", "Q Sales YoY", "Latest qtr profit YoY", "OPM Δ",
+                "vs MA50", "RS", "Technicals", "Business", "Institutions", "NSE Flags",
+            ) if c in V.columns]
+        else:
+            q_cols = [c for c in (
+                "Stock", "Name", *extra, "Score", "Grade", "Industry", "Ind.", "Price", "vs Stop", "vs 52W High",
+                "RS", "Technicals", "Risk %", "Business", "Institutions", "Valuation", "NSE Flags",
+            ) if c in V.columns]
         V = V[q_cols]
     st.dataframe(V, hide_index=True, use_container_width=True, height=min(len(V) * 35 + 40, 560), column_config={
         "Missed": st.column_config.TextColumn("Missed stage", help="The one stage this stock fails"),
         "Gap to pass": st.column_config.TextColumn("Gap to pass", help="How close this near miss is to flipping into a full PASS"),
+        "Inflection Score": st.column_config.ProgressColumn(
+            "Inflection", min_value=0, max_value=100, format="%.0f",
+            help="Techno-Funda Earnings Inflection (0–100): Earnings Accel (35) · Margin & Quality (25) · Sector & Trend (25) · Sponsorship & Trigger (15)."),
+        "Cycle Bucket": st.column_config.TextColumn("Cycle Bucket", help="V3-Cycle sector alignment (Top-5 / Stage-2 Sector vs Early Turnaround in a depressed sector)"),
+        "Entry Trigger": st.column_config.TextColumn("Entry Trigger", help="Current entry window: Breakout, Squeeze Release, Setup BUY, 50-DMA Pullback, or Extended Trend"),
+        "Size Tier": st.column_config.TextColumn("Size", width="small", help="Market-cap rank tier (Large / Mid / Small / Micro)"),
+        "6M Ret %": st.column_config.NumberColumn("6M Ret", format="%+.1f%%", help="Trailing 6-month price return %"),
         "Score": st.column_config.ProgressColumn(
             "Score", min_value=0, max_value=100, format="%.0f",
             help="Base (0–80): Mom(28) · Set/Extension(22) · Str ADX+MTF(12) · Business/Val-tail/Hygiene(18) + Alpha Catalysts (+0..22: "
@@ -395,64 +409,136 @@ def render(df: pd.DataFrame, board_df: pd.DataFrame | None = None):
     if board_df is not None and df is not None and "ticker" in df.columns:
         keep_syms = set(df["ticker"].dropna())
         T = T[T["ticker"].isin(keep_syms)].reset_index(drop=True)
-    st.markdown("#### Stages")
-    cols = st.columns(len(funnel.STAGES))
-    on = [k for (k, lab), col in zip(funnel.STAGES, cols)
-          if col.checkbox(lab, value=k in funnel.DEFAULT_ON, key=f"fn_{k}", help=funnel.WHAT[k])]
-    R = funnel.run(T, on)
-    C = R["counts"]
-    cc = st.columns(len(C))
-    for col, (_, r), prev in zip(cc, C.iterrows(), [None] + C.left.tolist()[:-1]):
-        col.metric(r.stage, int(r.left), None if prev is None else f"-{int(prev - r.left)}", delta_color="off")
 
-    n_a = int(R["picks"]["funnel_grade"].eq("A").sum()) if len(R["picks"]) and "funnel_grade" in R["picks"] else 0
-    st.markdown(f"#### ✅ Passing every selected stage ({len(R['picks'])}" + (f" · {n_a} Grade A" if n_a else "") + ")")
-    st.caption("Sorted by **Funnel Score (0–100)** — Base(80): Mom+Ind(28), Setup/Extension(22), ADX+MTF Structure(12), Business & Hygiene(18) + Catalysts(+0..22: Absorption, Shakeout, Inst Accum); ranking aid, not backtested as a composite. Open **Analysis Lab → 📋 Stock Report** for full details.")
-    _show(R["picks"], "fn_q")
-    pk = R["picks"].ticker.tolist()
-    if pk:
-        a, b = st.columns([3, 1])
-        t = a.selectbox("Open the one-shot report for", pk, format_func=lambda x: x.replace(".NS", ""), key="fn_open",
-                        label_visibility="collapsed")
-        if b.button("📋 Open report", key="fn_go", use_container_width=True):
-            st.session_state["report_ticker"] = t
-            st.session_state["nav_page"] = "📋 Stock Report"
-            st.rerun()
-    with st.expander(f"🟡 Near misses — fail exactly one stage ({len(R['near'])})"):
-        st.caption("Sorted by Funnel Score; **Gap to pass** shows how close each name is to flipping into a full PASS.")
-        N = R["near"]
-        if len(N):
-            ren = {"missed": "Missed", "miss_gap": "Gap to pass"}
-            extra_cols = ("Missed", "Gap to pass") if "miss_gap" in N.columns else ("Missed",)
-            _show(N.rename(columns=ren), "fn_nq", extra=extra_cols)
+    _fn_tab_classic, _fn_tab_ei = st.tabs(
+        ["🎯 4-Stage Funnel", "🔥 Earnings Inflection (CAN SLIM)"],
+        key="fn_mode_tab",
+    )
 
-    cand_pool = list(dict.fromkeys(pk + R["near"].ticker.tolist() + T.ticker.dropna().tolist()))
-    if len(cand_pool) >= 2:
-        with st.expander("⚖️ Compare 2–4 candidates head-to-head (All 5 Pillars + Advantage)", expanded=False):
-            from utils import stock_compare
-            default_cmp = pk[:2] if len(pk) >= 2 else cand_pool[:2]
-            c_sel, c_btn = st.columns([3.5, 1.2])
-            sel_cmp = c_sel.multiselect(
-                "Select 2 to 4 stocks to compare",
-                options=cand_pool,
-                default=default_cmp,
-                max_selections=4,
+    with _fn_tab_ei:
+        from utils import earnings_inflection as _ei
+        st.caption(
+            "**Techno-Funda Compounder Screen:** Fundamental Inflection FIRST (`STRONG`/`HEALTHY`, Sales YoY ≥ 12%, "
+            "PAT YoY ≥ 25% / ≥ 18% Financials, OPM ≥ -1pp, ROCE ≥ 12%) → **Stage-2 Floor** (`Price > 200-DMA`, 6M leadership) "
+            "→ **V3-Cycle Sector Alignment** (Top-5 / Stage-2 Sectors, plus Early Turnarounds with PAT YoY ≥ 50% & expanding OPM). "
+            "*Read-only preset; V3-Lean, V3-Cycle, and OptComp-V22 are untouched.*"
+        )
+        _p1, _p2 = st.columns([2.1, 1.3])
+        _preset_opts = [k for k, _ in _ei.PRESET_MODES]
+        _preset_labs = dict(_ei.PRESET_MODES)
+        if hasattr(st, "segmented_control"):
+            _ei_preset = _p1.segmented_control(
+                "Preset", _preset_opts, default="ALL", format_func=lambda k: _preset_labs[k],
+                key="ei_preset", label_visibility="collapsed",
+            ) or "ALL"
+        else:
+            _ei_preset = _p1.radio(
+                "Preset", _preset_opts, format_func=lambda k: _preset_labs[k],
+                horizontal=True, key="ei_preset", label_visibility="collapsed",
+            ) or "ALL"
+        _sz_opts = [k for k, _ in _ei.SIZE_MODES]
+        _sz_labs = dict(_ei.SIZE_MODES)
+        if hasattr(st, "segmented_control"):
+            _ei_size = _p2.segmented_control(
+                "Size", _sz_opts, default="ALL", format_func=lambda k: _sz_labs[k],
+                key="ei_size", label_visibility="collapsed",
+            ) or "ALL"
+        else:
+            _ei_size = _p2.radio(
+                "Size", _sz_opts, format_func=lambda k: _sz_labs[k],
+                horizontal=True, key="ei_size", label_visibility="collapsed",
+            ) or "ALL"
+
+        _ei_df, _ei_meta = _ei.screen_earnings_inflection(
+            T, full_df, preset=_ei_preset, size_filter=_ei_size,
+        )
+        _ec = st.columns(4)
+        _ec[0].metric("Inflection Shortlist", _ei_meta["passed"], f"of {_ei_meta['universe']} stocks", delta_color="off")
+        _ec[1].metric("🏆 Core Stage-2 Sectors", _ei_meta["core"])
+        _ec[2].metric("🌱 Early Turnarounds", _ei_meta["early"], "PAT ≥ +50% & OPM ↑", delta_color="off")
+        _ec[3].metric("💥 Actionable Trigger Now", _ei_meta["actionable"], "Breakout / Squeeze / 50-DMA", delta_color="off")
+
+        st.markdown(f"#### 🔥 Matching candidates ({len(_ei_df)})")
+        _show(
+            _ei_df,
+            "fn_ei",
+            extra=("Inflection Score", "Cycle Bucket", "Entry Trigger", "Size Tier", "6M Ret %"),
+            default_view="⚡ Quick Table",
+        )
+        _ei_pks = _ei_df["ticker"].tolist() if not _ei_df.empty else []
+        if _ei_pks:
+            _ea, _eb = st.columns([3, 1])
+            _et = _ea.selectbox(
+                "Open the one-shot report for",
+                _ei_pks,
                 format_func=lambda x: x.replace(".NS", ""),
-                key="fn_cmp_sel",
+                key="ei_open",
+                label_visibility="collapsed",
             )
-            if c_btn.button("⚖️ Open in Compare Stocks", key="fn_cmp_go", use_container_width=True) and len(sel_cmp) >= 2:
-                st.session_state["compare_tickers"] = sel_cmp
-                st.session_state["cmp_multi_tickers"] = list(sel_cmp)   # the Compare page's widget keeps its own state
-                st.session_state["nav_page"] = "⚖️ Compare Stocks"
+            if _eb.button("📋 Open report", key="ei_go", use_container_width=True):
+                st.session_state["report_ticker"] = _et
+                st.session_state["nav_page"] = "📋 Stock Report"
                 st.rerun()
-            if len(sel_cmp) >= 2:
-                cmp_res = stock_compare.build_comparison(sel_cmp, df, board=get_board(df), val=valuation())
-                sw, gw = cmp_res.get("swing_winner", {}), cmp_res.get("garp_winner", {})
-                w1, w2 = st.columns(2)
-                if sw.get("bare"):
-                    w1.info(f"**🏆 3–6m Swing / Momentum Pick: `{sw['bare']}`**  \n{sw.get('why', '')}")
-                if gw.get("bare"):
-                    w2.success(f"**🛡️ 2–3y Core / GARP Pick: `{gw['bare']}`**  \n{gw.get('why', '')}")
-                st.dataframe(cmp_res["matrix"], hide_index=True, use_container_width=True, height=390)
-            else:
-                st.caption("Pick at least 2 stocks above to view the side-by-side Decision Matrix.")
+
+    with _fn_tab_classic:
+        st.markdown("#### Stages")
+        cols = st.columns(len(funnel.STAGES))
+        on = [k for (k, lab), col in zip(funnel.STAGES, cols)
+              if col.checkbox(lab, value=k in funnel.DEFAULT_ON, key=f"fn_{k}", help=funnel.WHAT[k])]
+        R = funnel.run(T, on)
+        C = R["counts"]
+        cc = st.columns(len(C))
+        for col, (_, r), prev in zip(cc, C.iterrows(), [None] + C.left.tolist()[:-1]):
+            col.metric(r.stage, int(r.left), None if prev is None else f"-{int(prev - r.left)}", delta_color="off")
+
+        n_a = int(R["picks"]["funnel_grade"].eq("A").sum()) if len(R["picks"]) and "funnel_grade" in R["picks"] else 0
+        st.markdown(f"#### ✅ Passing every selected stage ({len(R['picks'])}" + (f" · {n_a} Grade A" if n_a else "") + ")")
+        st.caption("Sorted by **Funnel Score (0–100)** — Base(80): Mom+Ind(28), Setup/Extension(22), ADX+MTF Structure(12), Business & Hygiene(18) + Catalysts(+0..22: Absorption, Shakeout, Inst Accum); ranking aid, not backtested as a composite. Open **Analysis Lab → 📋 Stock Report** for full details.")
+        _show(R["picks"], "fn_q")
+        pk = R["picks"].ticker.tolist()
+        if pk:
+            a, b = st.columns([3, 1])
+            t = a.selectbox("Open the one-shot report for", pk, format_func=lambda x: x.replace(".NS", ""), key="fn_open",
+                            label_visibility="collapsed")
+            if b.button("📋 Open report", key="fn_go", use_container_width=True):
+                st.session_state["report_ticker"] = t
+                st.session_state["nav_page"] = "📋 Stock Report"
+                st.rerun()
+        with st.expander(f"🟡 Near misses — fail exactly one stage ({len(R['near'])})"):
+            st.caption("Sorted by Funnel Score; **Gap to pass** shows how close each name is to flipping into a full PASS.")
+            N = R["near"]
+            if len(N):
+                ren = {"missed": "Missed", "miss_gap": "Gap to pass"}
+                extra_cols = ("Missed", "Gap to pass") if "miss_gap" in N.columns else ("Missed",)
+                _show(N.rename(columns=ren), "fn_nq", extra=extra_cols)
+
+        cand_pool = list(dict.fromkeys(pk + R["near"].ticker.tolist() + T.ticker.dropna().tolist()))
+        if len(cand_pool) >= 2:
+            with st.expander("⚖️ Compare 2–4 candidates head-to-head (All 5 Pillars + Advantage)", expanded=False):
+                from utils import stock_compare
+                default_cmp = pk[:2] if len(pk) >= 2 else cand_pool[:2]
+                c_sel, c_btn = st.columns([3.5, 1.2])
+                sel_cmp = c_sel.multiselect(
+                    "Select 2 to 4 stocks to compare",
+                    options=cand_pool,
+                    default=default_cmp,
+                    max_selections=4,
+                    format_func=lambda x: x.replace(".NS", ""),
+                    key="fn_cmp_sel",
+                )
+                if c_btn.button("⚖️ Open in Compare Stocks", key="fn_cmp_go", use_container_width=True) and len(sel_cmp) >= 2:
+                    st.session_state["compare_tickers"] = sel_cmp
+                    st.session_state["cmp_multi_tickers"] = list(sel_cmp)   # the Compare page's widget keeps its own state
+                    st.session_state["nav_page"] = "⚖️ Compare Stocks"
+                    st.rerun()
+                if len(sel_cmp) >= 2:
+                    cmp_res = stock_compare.build_comparison(sel_cmp, df, board=get_board(df), val=valuation())
+                    sw, gw = cmp_res.get("swing_winner", {}), cmp_res.get("garp_winner", {})
+                    w1, w2 = st.columns(2)
+                    if sw.get("bare"):
+                        w1.info(f"**🏆 3–6m Swing / Momentum Pick: `{sw['bare']}`**  \n{sw.get('why', '')}")
+                    if gw.get("bare"):
+                        w2.success(f"**🛡️ 2–3y Core / GARP Pick: `{gw['bare']}`**  \n{gw.get('why', '')}")
+                    st.dataframe(cmp_res["matrix"], hide_index=True, use_container_width=True, height=390)
+                else:
+                    st.caption("Pick at least 2 stocks above to view the side-by-side Decision Matrix.")
