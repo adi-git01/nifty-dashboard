@@ -1,15 +1,15 @@
 {
   "rule_hash": "c35c7fe16dc4",
   "inception_date": "2026-11-30",
-  "last_date": "2026-12-08",
-  "session_idx": 6,
-  "ew_liquid_nav": 1010834.6414684724,
+  "last_date": "2026-12-09",
+  "session_idx": 7,
+  "ew_liquid_nav": 1011587.9269775414,
   "V3B": {
     "tranches": [
       {
         "id": 1,
         "offset": 0,
-        "cash": 104.57656651887649,
+        "cash": 104.60075011766699,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -91,7 +91,7 @@
       {
         "id": 2,
         "offset": 5,
-        "cash": 104.57656651887737,
+        "cash": 104.60075011766787,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -173,7 +173,7 @@
       {
         "id": 3,
         "offset": 10,
-        "cash": 250347.0794443566,
+        "cash": 250404.97284752704,
         "unsettled_cash": 0.0,
         "positions": {},
         "pending": [],
@@ -182,7 +182,7 @@
       {
         "id": 4,
         "offset": 15,
-        "cash": 250347.0794443566,
+        "cash": 250404.97284752704,
         "unsettled_cash": 0.0,
         "positions": {},
         "pending": [],
@@ -195,7 +195,7 @@
       {
         "id": 1,
         "offset": 0,
-        "cash": 104.57656651887649,
+        "cash": 104.60075011766699,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -277,7 +277,7 @@
       {
         "id": 2,
         "offset": 5,
-        "cash": 104.57656651887737,
+        "cash": 104.60075011766787,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -359,7 +359,7 @@
       {
         "id": 3,
         "offset": 10,
-        "cash": 250347.0794443566,
+        "cash": 250404.97284752704,
         "unsettled_cash": 0.0,
         "positions": {},
         "pending": [],
@@ -368,7 +368,7 @@
       {
         "id": 4,
         "offset": 15,
-        "cash": 250347.0794443566,
+        "cash": 250404.97284752704,
         "unsettled_cash": 0.0,
         "positions": {},
         "pending": [],
