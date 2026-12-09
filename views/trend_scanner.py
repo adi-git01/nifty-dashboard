@@ -21,10 +21,10 @@ def render(df: pd.DataFrame, *, yf_download_cached, nifty_recent) -> None:
     # === HERO SECTION ===
     st.markdown(page_header("🌊 Alpha Trend Scanner", "Real-time momentum intelligence for Liquid NSE Equities (≥ ₹2 Cr/d) | Powered by AI"), unsafe_allow_html=True)
 
-    # SIMBA, Agreement, and V3-Lean sit beside the scanner; key + on_change keeps the chosen tab
+    # SIMBA, Agreement, V3-Lean, and TF-MaxAlpha sit beside the scanner; key + on_change keeps the chosen tab
     # across reruns, and .open lets hidden tabs skip their work (the scanner body is heavy).
-    _ts_main, _ts_simba, _ts_agree, _ts_v3 = st.tabs(
-        ["🌊 Scanner", "🦁 SIMBA", "🤝 Agreement", "⚡ V3-Lean"],
+    _ts_main, _ts_simba, _ts_agree, _ts_v3, _ts_tf = st.tabs(
+        ["🌊 Scanner", "🦁 SIMBA", "🤝 Agreement", "⚡ V3-Lean", "🏆 TF-MaxAlpha"],
         key="ts_tab",
         on_change="rerun",
     )
@@ -40,6 +40,10 @@ def render(df: pd.DataFrame, *, yf_download_cached, nifty_recent) -> None:
         if _ts_v3.open:
             from utils.v3_lean_view import render as _v3_render
             _v3_render(df)
+    with _ts_tf:
+        if _ts_tf.open:
+            from utils.tf_max_alpha_view import render as _tf_render
+            _tf_render(df)
     with _ts_main:
         if _ts_main.open is not False:
 

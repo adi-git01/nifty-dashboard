@@ -107,6 +107,7 @@ def check(today: str | None = None) -> tuple[list, list]:
             ("OptComp-V22 portfolio", "data/dna3_portfolio_snapshot.json", "date"),
             ("V3-Lean portfolio", "data/v3_lean_snapshot.json", "as_of"),
             ("V3-Cycle portfolio", "data/v3_cycle_snapshot.json", "as_of"),
+            ("TF-MaxAlpha portfolio", "data/tf_max_alpha_snapshot.json", "as_of"),
         ):
             if os.path.exists(spath):
                 with open(spath, "r", encoding="utf-8") as _fh:

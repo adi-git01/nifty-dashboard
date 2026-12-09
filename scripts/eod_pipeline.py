@@ -29,6 +29,7 @@ STEPS: Tuple[str, ...] = (
     "dna3_portfolio",
     "v3_lean_portfolio",
     "v3_cycle_book",
+    "tf_max_alpha_book",
     "heartbeat",
     "dna3_morning_alert",
     "alert_daemon",
@@ -137,6 +138,19 @@ def _run_step(name: str, keep_snapshots: int = 30, retry_sleep: int = 180) -> bo
                 f"stock_nav=Rs {snap['cycle_stock_nav']:,.0f} ({snap['cycle_stock_return_pct']:+.2f}%) "
                 f"ew_nav=Rs {snap['cycle_ew_nav']:,.0f} ({snap['cycle_ew_return_pct']:+.2f}%) "
                 f"throttle={snap['market_state']['throttle_pct']:.0f}% pending={len(snap['action_queue'])}",
+                flush=True,
+            )
+        return True
+
+    if name == "tf_max_alpha_book":
+        with _argv(["utils/tf_max_alpha.py"]):
+            from utils import tf_max_alpha as _tf
+            snap = _tf.update_forward_tf_book(root=".")
+            print(
+                f"[EOD] TF-MaxAlpha updated as_of={snap['as_of']} hash={snap['rule_hash']} "
+                f"nav=Rs {snap['tf_nav']:,.0f} ({snap['tf_return_pct']:+.2f}%) "
+                f"eligible={snap['eligible_count']} dual={snap['dual_allocation']['regime']} "
+                f"pending={len(snap['action_queue'])}",
                 flush=True,
             )
         return True
