@@ -1,4 +1,4 @@
-"""Trend Scanner -> 🏆 TF-MaxAlpha tab (Frozen 10Y-validated Techno-Funda + Dual-MaxAlpha Book)."""
+"""Trend Scanner -> 🏆 TF-MaxAlpha tab (G4c V3-Cycle Shielded & TF-MaxAlpha Full Throttle)."""
 from __future__ import annotations
 
 import json
@@ -22,72 +22,47 @@ def _load_snapshot(root: str = ".") -> dict | None:
         return None
 
 
-def render(df: pd.DataFrame | None = None) -> None:
-    snap = _load_snapshot(".")
-    if not snap:
-        st.info("TF-MaxAlpha forward snapshot not generated yet. Run `python -m utils.tf_max_alpha` or wait for the next EOD run.")
+def _render_leaderboard(rows: list[dict], rank_col: str, score_col: str, title: str) -> None:
+    if not rows:
+        st.caption("No eligible candidates in this book today.")
         return
-
-    dual = snap.get("dual_allocation") or {}
-    prov = snap.get("backtest_10y_provenance") or {}
-
-    # 1. Hero P&L Card + Provenance Caption
-    st.markdown(
-        hero_pnl_card(
-            portfolio_value=float(snap.get("tf_nav", tfm.INITIAL_CAPITAL)),
-            return_pct=float(snap.get("tf_return_pct", 0.0)),
-            holdings_count=int(snap.get("holdings_count", 0)),
-            as_of=pd.Timestamp(snap["as_of"]).strftime("%d %b %Y") if snap.get("as_of") else None,
-            title="TF-MAXALPHA TECHNO-FUNDA MOCK BOOK",
-            strategy_label="50% V3B Tech + 50% PIT Fund + Top-5 Sector",
-            max_positions_label=f"{tfm.N_SLOTS} equal-weight · 4 staggered tranches",
-        ),
-        unsafe_allow_html=True,
+    st.markdown(f"#### {title}")
+    tdf = pd.DataFrame(rows)
+    show_cols = [c for c in (
+        rank_col, "symbol", "industry", "v3_state", "top5_sector", score_col, "close", "dist_dma100_pct",
+        "sales_yoy", "pat_yoy", "d_opm", "roce", "ret_12m_10d_pct", "fip_ppos_pct", "med_turn_cr",
+    ) if c in tdf.columns]
+    st.dataframe(
+        tdf[show_cols],
+        hide_index=True,
+        use_container_width=True,
+        height=min(len(tdf) * 35 + 42, 540),
+        column_config={
+            rank_col: st.column_config.NumberColumn("#", format="%d", width="small"),
+            "symbol": st.column_config.TextColumn("Stock"),
+            "industry": st.column_config.TextColumn("Sub-Industry"),
+            "v3_state": st.column_config.TextColumn("Cycle State"),
+            "top5_sector": st.column_config.CheckboxColumn("Top-5"),
+            score_col: st.column_config.NumberColumn("Score", format="%.2f"),
+            "close": st.column_config.NumberColumn("Close", format="₹%.1f"),
+            "dist_dma100_pct": st.column_config.NumberColumn("vs 100-DMA", format="%+.1f%%"),
+            "sales_yoy": st.column_config.NumberColumn("Sales YoY", format="%+.1f%%"),
+            "pat_yoy": st.column_config.NumberColumn("PAT YoY", format="%+.1f%%"),
+            "d_opm": st.column_config.NumberColumn("OPM Δ", format="%+.1f pp"),
+            "roce": st.column_config.NumberColumn("ROCE", format="%.1f%%"),
+            "ret_12m_10d_pct": st.column_config.NumberColumn("12M-10d Ret", format="%+.1f%%"),
+            "fip_ppos_pct": st.column_config.NumberColumn("FIP %Pos", format="%.1f%%"),
+            "med_turn_cr": st.column_config.NumberColumn("Turnover", format="₹%.1fCr"),
+        },
     )
-    st.caption(
-        f"Frozen Rule Hash: `{snap.get('rule_hash', '')}` · Inception: `{snap.get('inception_date', '')}` · "
-        f"Eligible Universe (≥₹5 Cr/d + PIT S10/P16/R12 + Stage-2): **{snap.get('eligible_count', 0)}** stocks · "
-        f"10Y PIT Backtest (`2016–2026`): **Standalone {prov.get('standalone_cagr_pct', 28.2)}% CAGR / {prov.get('standalone_sharpe', 1.00)} Sharpe / {prov.get('standalone_maxdd_pct', -37.9)}% MaxDD** · "
-        f"**Dual-MaxAlpha {prov.get('dual_cagr_pct', 28.8)}% CAGR / {prov.get('dual_sharpe', 1.09)} Sharpe / {prov.get('dual_maxdd_pct', -28.8)}% MaxDD ({prov.get('dual_calmar', 1.00)} Calmar, 8/8 starts beat V3-Lean)**."
-    )
 
-    # 2. Live Dual-MaxAlpha Allocator Strip (Expert 4: V3-Lean + TF-MaxAlpha + Cash)
-    st.markdown("#### 🧭 Live Dual-MaxAlpha Regime Allocator (`V3-Lean` + `TF-MaxAlpha`)")
-    d1, d2, d3, d4 = st.columns([1.6, 1.0, 1.0, 1.0])
-    d1.metric("Breadth Regime", dual.get("label", "—"), f"{dual.get('b200_pct', 0):.1f}% > 200-DMA", delta_color="off")
-    d2.metric("⚡ V3-Lean Target", f"{dual.get('v3_lean_pct', 25)}%")
-    d3.metric("🏆 TF-MaxAlpha Target", f"{dual.get('tf_max_alpha_pct', 75)}%")
-    d4.metric("💵 Cash (LIQUIDBEES)", f"{dual.get('cash_pct', 0)}%")
-    if dual.get("rationale"):
-        st.caption(dual["rationale"])
 
-    # 3. Equity Curve (once >= 2 sessions live)
-    eq_path = tfm.EQUITY_FILE
-    if os.path.exists(eq_path):
-        try:
-            eq = pd.read_csv(eq_path)
-            if len(eq) >= 2:
-                import plotly.graph_objects as go
-                eq["date"] = pd.to_datetime(eq["date"])
-                tf_norm = eq["tf_nav"] / float(snap.get("initial_capital", tfm.INITIAL_CAPITAL)) * 100.0
-                n500_norm = eq["nifty500"] / float(eq["nifty500"].iloc[0]) * 100.0
-                fig = go.Figure()
-                fig.add_trace(go.Scatter(x=eq["date"], y=tf_norm, name="TF-MaxAlpha", mode="lines+markers", line=dict(color="#635BFF", width=3)))
-                fig.add_trace(go.Scatter(x=eq["date"], y=n500_norm, name="Nifty 500", mode="lines", line=dict(color="#666", width=2, dash="dot")))
-                fig.update_layout(height=250, margin=dict(l=10, r=10, t=10, b=10), template="plotly_white", yaxis_title="Normalized (100=Start)")
-                st.plotly_chart(fig, use_container_width=True, key="tf_max_alpha_eq_chart")
-        except Exception:
-            pass
-
-    # 4. Next-Open Action Queue + Active Holdings
-    aq = snap.get("action_queue") or []
+def _render_queue_and_holdings(aq: list[dict], holds: list[dict], label: str) -> None:
     if aq:
-        st.markdown(f"#### 📬 Next-Open Action Queue ({len(aq)} order{'s' if len(aq) != 1 else ''} · fills T+1 Open)")
+        st.markdown(f"#### 📬 {label} — Next-Open Action Queue ({len(aq)} order{'s' if len(aq) != 1 else ''})")
         st.dataframe(pd.DataFrame(aq), hide_index=True, use_container_width=True)
-
-    holds = snap.get("holdings") or []
     if holds:
-        st.markdown(f"#### 📦 Active Forward Holdings ({len(holds)})")
+        st.markdown(f"#### 📦 {label} — Active Forward Holdings ({len(holds)})")
         st.dataframe(
             pd.DataFrame(holds),
             hide_index=True,
@@ -101,40 +76,155 @@ def render(df: pd.DataFrame | None = None) -> None:
             },
         )
 
-    # 5. Live Top-25 TF-MaxAlpha Ranked Leaderboard
-    top_r = snap.get("top_ranked") or []
-    if top_r:
-        st.markdown(f"#### 🏆 Live Top-{len(top_r)} TF-MaxAlpha Ranked Candidates (as of {snap.get('as_of')})")
-        tdf = pd.DataFrame(top_r)
-        show_cols = [c for c in (
-            "rank", "symbol", "industry", "top5_sector", "tf_score", "close", "dist_dma100_pct",
-            "sales_yoy", "pat_yoy", "d_opm", "roce", "ret_12m_10d_pct", "fip_ppos_pct", "med_turn_cr",
-        ) if c in tdf.columns]
-        st.dataframe(
-            tdf[show_cols],
-            hide_index=True,
-            use_container_width=True,
-            height=min(len(tdf) * 35 + 42, 560),
-            column_config={
-                "rank": st.column_config.NumberColumn("#", format="%d", width="small"),
-                "symbol": st.column_config.TextColumn("Stock"),
-                "industry": st.column_config.TextColumn("Sub-Industry"),
-                "top5_sector": st.column_config.CheckboxColumn("Top-5 Cycle"),
-                "tf_score": st.column_config.NumberColumn("TF Score", format="%.2f"),
-                "close": st.column_config.NumberColumn("Close", format="₹%.1f"),
-                "dist_dma100_pct": st.column_config.NumberColumn("vs 100-DMA", format="%+.1f%%", help="Exit trigger when <= 0% on rebalance"),
-                "sales_yoy": st.column_config.NumberColumn("Sales YoY", format="%+.1f%%"),
-                "pat_yoy": st.column_config.NumberColumn("PAT YoY", format="%+.1f%%"),
-                "d_opm": st.column_config.NumberColumn("OPM Δ", format="%+.1f pp"),
-                "roce": st.column_config.NumberColumn("ROCE", format="%.1f%%"),
-                "ret_12m_10d_pct": st.column_config.NumberColumn("12M-10d Ret", format="%+.1f%%"),
-                "fip_ppos_pct": st.column_config.NumberColumn("FIP %Pos", format="%.1f%%"),
-                "med_turn_cr": st.column_config.NumberColumn("Turnover", format="₹%.1fCr"),
-            },
-        )
 
-    # 6. Tranche Schedule + Frozen Spec Expander
-    with st.expander("🗓️ 4-Tranche Stagger Schedule & Frozen Rule Spec", expanded=False):
-        if snap.get("tranche_schedule"):
-            st.dataframe(pd.DataFrame(snap["tranche_schedule"]), hide_index=True, use_container_width=True)
-        st.json(snap.get("frozen_spec") or tfm.FROZEN_SPEC)
+def render(df: pd.DataFrame | None = None) -> None:
+    snap = _load_snapshot(".")
+    if not snap:
+        st.info("TF-MaxAlpha forward snapshot not generated yet. Run `python -m utils.tf_max_alpha` or wait for the next EOD run.")
+        return
+
+    dual = snap.get("dual_allocation") or {}
+    prov = snap.get("backtest_10y_provenance") or {}
+    as_of_lbl = pd.Timestamp(snap["as_of"]).strftime("%d %b %Y") if snap.get("as_of") else None
+
+    # 1-Click Mode Switcher: G4c Shielded vs TF-MaxAlpha Full vs Side-by-Side
+    mode_opts = ["G4C", "FULL", "BOTH"]
+    mode_labs = {
+        "G4C": "🛡️ G4c — V3-Cycle Shielded (1.16 Sharpe · -21.9% MaxDD)",
+        "FULL": "🚀 TF-MaxAlpha — Full Throttle (28.2% · Dual 28.8%)",
+        "BOTH": "⚖️ Side-by-Side Comparison",
+    }
+    if hasattr(st, "segmented_control"):
+        mode = st.segmented_control(
+            "Book View", mode_opts, default="G4C", format_func=lambda k: mode_labs[k],
+            key="tf_book_mode", label_visibility="collapsed",
+        ) or "G4C"
+    else:
+        mode = st.radio(
+            "Book View", mode_opts, format_func=lambda k: mode_labs[k],
+            horizontal=True, key="tf_book_mode", label_visibility="collapsed",
+        ) or "G4C"
+
+    # Hero Cards
+    if mode == "G4C":
+        st.markdown(
+            hero_pnl_card(
+                portfolio_value=float(snap.get("g4c_nav", tfm.INITIAL_CAPITAL)),
+                return_pct=float(snap.get("g4c_return_pct", 0.0)),
+                holdings_count=int(snap.get("g4c_holdings_count", 0)),
+                as_of=as_of_lbl,
+                title="G4c · V3-CYCLE SHIELDED TECHNO-FUNDA BOOK",
+                strategy_label=f"All-Clean V3-Cycle × Stage-2 EI · Throttle {snap.get('g4c_throttle_pct', 50):.0f}%",
+                max_positions_label=f"{tfm.N_SLOTS} equal-weight · max 3/sector · 6% T-Bill cash",
+            ),
+            unsafe_allow_html=True,
+        )
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("V3-Cycle Regime", str(snap.get("g4c_regime", "NORMAL")), f"rot_6m = {snap.get('g4c_rot_6m', 0)}/6", delta_color="off")
+        m2.metric("Equity Throttle", f"{snap.get('g4c_throttle_pct', 50):.0f}%", f"{100 - float(snap.get('g4c_throttle_pct', 50)):.0f}% in 6% T-Bill", delta_color="off")
+        m3.metric("Clean Eligible Pool", int(snap.get("g4c_eligible_count", 0)), f"of {snap.get('eligible_count', 0)} total EI", delta_color="off")
+        m4.metric("10Y Verified Calmar", f"{prov.get('g4c_calmar', 1.21):.2f}", f"{prov.get('g4c_cagr_pct', 26.5)}% CAGR · {prov.get('g4c_maxdd_pct', -21.9)}% DD", delta_color="off")
+        st.caption(
+            f"Frozen Hash: `{snap.get('g4c_rule_hash', '')}` · Bans `HARD_EXIT` sectors (`{snap.get('clean_sectors_count', 0)}` Clean/Start sectors allowed) & scales exposure via `V3-Cycle` Continuous Throttle · "
+            f"`2023–26` PIT Backtest: **+{prov.get('g4c_23_26_cagr_pct', 34.7)}% CAGR · {prov.get('g4c_23_26_sharpe', 1.51)} Sharpe · {prov.get('g4c_23_26_maxdd_pct', -13.1)}% MaxDD**."
+        )
+    elif mode == "FULL":
+        st.markdown(
+            hero_pnl_card(
+                portfolio_value=float(snap.get("tf_nav", tfm.INITIAL_CAPITAL)),
+                return_pct=float(snap.get("tf_return_pct", 0.0)),
+                holdings_count=int(snap.get("holdings_count", 0)),
+                as_of=as_of_lbl,
+                title="TF-MAXALPHA FULL-THROTTLE MOCK BOOK",
+                strategy_label="50% V3B Tech + 50% PIT Fund + Top-5 Sector Boost",
+                max_positions_label=f"{tfm.N_SLOTS} equal-weight · 4 staggered tranches",
+            ),
+            unsafe_allow_html=True,
+        )
+        st.caption(
+            f"Frozen Hash: `{snap.get('rule_hash', '')}` · Eligible: **{snap.get('eligible_count', 0)}** stocks · "
+            f"10Y PIT Backtest (`2016–2026`): **Standalone {prov.get('standalone_cagr_pct', 28.2)}% CAGR / {prov.get('standalone_sharpe', 1.00)} Sharpe / {prov.get('standalone_maxdd_pct', -37.9)}% MaxDD** · "
+            f"**Dual-MaxAlpha {prov.get('dual_cagr_pct', 28.8)}% CAGR / {prov.get('dual_sharpe', 1.09)} Sharpe / {prov.get('dual_maxdd_pct', -28.8)}% MaxDD ({prov.get('dual_calmar', 1.00)} Calmar, 8/8 starts)**."
+        )
+    else:
+        c_left, c_right = st.columns(2)
+        with c_left:
+            st.markdown(
+                hero_pnl_card(
+                    portfolio_value=float(snap.get("g4c_nav", tfm.INITIAL_CAPITAL)),
+                    return_pct=float(snap.get("g4c_return_pct", 0.0)),
+                    holdings_count=int(snap.get("g4c_holdings_count", 0)),
+                    as_of=as_of_lbl,
+                    title="🛡️ G4c V3-CYCLE SHIELDED",
+                    strategy_label=f"Clean Sectors Only · {snap.get('g4c_throttle_pct', 50):.0f}% Throttle",
+                    max_positions_label="10Y: 26.5% · 1.16 Sharpe · -21.9% DD",
+                ),
+                unsafe_allow_html=True,
+            )
+        with c_right:
+            st.markdown(
+                hero_pnl_card(
+                    portfolio_value=float(snap.get("tf_nav", tfm.INITIAL_CAPITAL)),
+                    return_pct=float(snap.get("tf_return_pct", 0.0)),
+                    holdings_count=int(snap.get("holdings_count", 0)),
+                    as_of=as_of_lbl,
+                    title="🚀 TF-MAXALPHA FULL THROTTLE",
+                    strategy_label="All Sectors + Top-5 Boost · 100% Invested",
+                    max_positions_label="10Y: 28.2% · 1.00 Sharpe · -37.9% DD",
+                ),
+                unsafe_allow_html=True,
+            )
+
+    # Dual-MaxAlpha Allocator Strip
+    st.markdown("#### 🧭 Live Dual-MaxAlpha Regime Allocator (`V3-Lean` + `TF-MaxAlpha`)")
+    d1, d2, d3, d4 = st.columns([1.6, 1.0, 1.0, 1.0])
+    d1.metric("Breadth Regime", dual.get("label", "—"), f"{dual.get('b200_pct', 0):.1f}% > 200-DMA", delta_color="off")
+    d2.metric("⚡ V3-Lean Target", f"{dual.get('v3_lean_pct', 25)}%")
+    d3.metric("🏆 TF-MaxAlpha Target", f"{dual.get('tf_max_alpha_pct', 75)}%")
+    d4.metric("💵 Cash (LIQUIDBEES)", f"{dual.get('cash_pct', 0)}%")
+    if dual.get("rationale"):
+        st.caption(dual["rationale"])
+
+    # Side-by-Side Equity Curve (once >= 2 sessions live)
+    if os.path.exists(tfm.EQUITY_FILE):
+        try:
+            eq = pd.read_csv(tfm.EQUITY_FILE)
+            if len(eq) >= 2:
+                import plotly.graph_objects as go
+                eq["date"] = pd.to_datetime(eq["date"])
+                base_cap = float(snap.get("initial_capital", tfm.INITIAL_CAPITAL))
+                fig = go.Figure()
+                if "g4c_nav" in eq.columns:
+                    fig.add_trace(go.Scatter(x=eq["date"], y=eq["g4c_nav"] / base_cap * 100.0, name="🛡️ G4c Shielded", mode="lines+markers", line=dict(color="#00A389", width=3)))
+                fig.add_trace(go.Scatter(x=eq["date"], y=eq["tf_nav"] / base_cap * 100.0, name="🚀 TF-MaxAlpha Full", mode="lines+markers", line=dict(color="#635BFF", width=2.5)))
+                fig.add_trace(go.Scatter(x=eq["date"], y=eq["nifty500"] / float(eq["nifty500"].iloc[0]) * 100.0, name="Nifty 500", mode="lines", line=dict(color="#666", width=1.8, dash="dot")))
+                fig.update_layout(height=260, margin=dict(l=10, r=10, t=10, b=10), template="plotly_white", yaxis_title="Normalized (100=Start)")
+                st.plotly_chart(fig, use_container_width=True, key="tf_max_alpha_eq_chart")
+        except Exception:
+            pass
+
+    # Action Queues, Holdings & Leaderboards by Selected Mode
+    if mode == "G4C":
+        _render_queue_and_holdings(snap.get("g4c_action_queue") or [], snap.get("g4c_holdings") or [], "🛡️ G4c Shielded")
+        _render_leaderboard(snap.get("g4c_top_ranked") or [], "g4c_rank", "g4c_score", f"🛡️ Live G4c Shielded Candidates — Clean/Start Sectors Only (as of {snap.get('as_of')})")
+    elif mode == "FULL":
+        _render_queue_and_holdings(snap.get("action_queue") or [], snap.get("holdings") or [], "🚀 TF-MaxAlpha Full")
+        _render_leaderboard(snap.get("top_ranked") or [], "rank", "tf_score", f"🚀 Live TF-MaxAlpha Top-25 Candidates (as of {snap.get('as_of')})")
+    else:
+        _render_queue_and_holdings(snap.get("g4c_action_queue") or [], snap.get("g4c_holdings") or [], "🛡️ G4c Shielded")
+        _render_queue_and_holdings(snap.get("action_queue") or [], snap.get("holdings") or [], "🚀 TF-MaxAlpha Full")
+        _render_leaderboard(snap.get("g4c_top_ranked") or [], "g4c_rank", "g4c_score", f"🛡️ G4c Shielded Top Candidates ({snap.get('g4c_eligible_count', 0)} eligible)")
+        _render_leaderboard(snap.get("top_ranked") or [], "rank", "tf_score", f"🚀 TF-MaxAlpha Full Top-25 ({snap.get('eligible_count', 0)} eligible)")
+
+    with st.expander("🗓️ 4-Tranche Stagger Schedules & Frozen Specs", expanded=False):
+        s1, s2 = st.columns(2)
+        with s1:
+            st.markdown("**🛡️ G4c Shielded Tranches**")
+            if snap.get("g4c_tranche_schedule"):
+                st.dataframe(pd.DataFrame(snap["g4c_tranche_schedule"]), hide_index=True, use_container_width=True)
+            st.json(snap.get("g4c_frozen_spec") or tfm.G4C_FROZEN_SPEC)
+        with s2:
+            st.markdown("**🚀 TF-MaxAlpha Full Tranches**")
+            if snap.get("tranche_schedule"):
+                st.dataframe(pd.DataFrame(snap["tranche_schedule"]), hide_index=True, use_container_width=True)
+            st.json(snap.get("frozen_spec") or tfm.FROZEN_SPEC)

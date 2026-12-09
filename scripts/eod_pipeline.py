@@ -147,10 +147,10 @@ def _run_step(name: str, keep_snapshots: int = 30, retry_sleep: int = 180) -> bo
             from utils import tf_max_alpha as _tf
             snap = _tf.update_forward_tf_book(root=".")
             print(
-                f"[EOD] TF-MaxAlpha updated as_of={snap['as_of']} hash={snap['rule_hash']} "
-                f"nav=Rs {snap['tf_nav']:,.0f} ({snap['tf_return_pct']:+.2f}%) "
-                f"eligible={snap['eligible_count']} dual={snap['dual_allocation']['regime']} "
-                f"pending={len(snap['action_queue'])}",
+                f"[EOD] TF-MaxAlpha updated as_of={snap['as_of']} "
+                f"TF(nav=Rs {snap['tf_nav']:,.0f}, elig={snap['eligible_count']}, q={len(snap['action_queue'])}) | "
+                f"G4c(nav=Rs {snap.get('g4c_nav', 0):,.0f}, elig={snap.get('g4c_eligible_count', 0)}, "
+                f"thr={snap.get('g4c_throttle_pct', 0):.0f}%, q={len(snap.get('g4c_action_queue', []))})",
                 flush=True,
             )
         return True
