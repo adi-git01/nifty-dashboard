@@ -76,7 +76,7 @@
   },
   {
     "id": "20261120152831159646",
-    "ticker": "INVPRVECQ.NS",
+    "ticker": "INVPRECQ.NS",
     "metric": "price",
     "condition": "range",
     "threshold": 1200.0,
