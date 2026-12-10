@@ -121,7 +121,7 @@
   },
   {
     "id": "20261120153144139879",
-    "ticker": "PTC INDUSTRIES .NS",
+    "ticker": "PTCIL.NS",
     "metric": "price",
     "condition": "range",
     "threshold": 20000.0,
