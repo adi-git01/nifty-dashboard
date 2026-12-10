@@ -111,6 +111,9 @@ def test_mcp_server_registers_8_tools_and_enforces_bearer_auth():
     st_wrong, _ = asyncio.run(_call("POST", "/mcp", [(b"authorization", b"Bearer wrong-token")]))
     assert st_wrong == 401
 
+    st_wrong_path, _ = asyncio.run(_call("POST", "/s/wrong-token/mcp", []))
+    assert st_wrong_path == 401
+
 
 def test_chat_with_tools_executes_tool_loop(monkeypatch):
     """Verify llm_client.chat_with_tools runs tool_calls through dispatch_fn and synthesizes final reply."""

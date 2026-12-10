@@ -195,20 +195,30 @@ def build_http_app(root: str = REPO_ROOT, auth_token: str = "", allow_query_toke
                 await send({"type": "http.response.body", "body": body})
                 return
 
-            # Enforce constant-time Bearer token auth when MCP_AUTH_TOKEN is configured
+            # Enforce constant-time Bearer token auth when MCP_AUTH_TOKEN is configured.
+            # Supports BOTH:
+            #   1) Authorization: Bearer <token> on /mcp (Antigravity, Gemini CLI, Claude Desktop, OpenCode)
+            #   2) Secret path /s/<token>/mcp (rewritten internally to /mcp for web/mobile clients without header boxes)
             if auth_token:
-                headers = {k.lower(): v for k, v in (scope.get("headers") or [])}
-                auth_hdr = headers.get(b"authorization", b"").decode("latin-1").strip()
                 provided = ""
-                if auth_hdr.lower().startswith("bearer "):
-                    provided = auth_hdr[7:].strip()
-                elif allow_query_token:
-                    from urllib.parse import parse_qs
-                    qs = parse_qs(scope.get("query_string", b"").decode("latin-1"))
-                    provided = (qs.get("token") or [""])[0].strip()
+                if path.startswith("/s/") and path.endswith("/mcp"):
+                    parts = path.split("/")
+                    # Expect ['', 's', '<token>', 'mcp']
+                    if len(parts) == 4:
+                        provided = parts[2]
+                        scope = dict(scope, path="/mcp", raw_path=b"/mcp")
+                if not provided:
+                    headers = {k.lower(): v for k, v in (scope.get("headers") or [])}
+                    auth_hdr = headers.get(b"authorization", b"").decode("latin-1").strip()
+                    if auth_hdr.lower().startswith("bearer "):
+                        provided = auth_hdr[7:].strip()
+                    elif allow_query_token:
+                        from urllib.parse import parse_qs
+                        qs = parse_qs(scope.get("query_string", b"").decode("latin-1"))
+                        provided = (qs.get("token") or [""])[0].strip()
 
                 if not provided or not hmac.compare_digest(provided, auth_token):
-                    err = json.dumps({"error": "Unauthorized. Supply Authorization: Bearer <MCP_AUTH_TOKEN>"}).encode("utf-8")
+                    err = json.dumps({"error": "Unauthorized. Supply Authorization: Bearer <MCP_AUTH_TOKEN> or use /s/<MCP_AUTH_TOKEN>/mcp"}).encode("utf-8")
                     await send({
                         "type": "http.response.start",
                         "status": 401,
@@ -242,7 +252,8 @@ def main() -> None:
         token = os.environ.get("MCP_AUTH_TOKEN", "").strip()
         allow_q = os.environ.get("MCP_ALLOW_QUERY_TOKEN", "0").strip() == "1"
         asgi = build_http_app(root=args.root, auth_token=token, allow_query_token=allow_q)
-        uvicorn.run(asgi, host=args.host, port=args.port, log_level="info")
+        # Disable access_log so secret-path tokens are never written to systemd logs
+        uvicorn.run(asgi, host=args.host, port=args.port, log_level="info", access_log=False)
 
 
 if __name__ == "__main__":
