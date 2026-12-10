@@ -296,7 +296,10 @@ def get_alerts_with_pnl(market_data_df) -> List[Dict[str, Any]]:
         row = market_data_df[market_data_df['ticker'] == ticker]
         
         if not row.empty:
-            current_price = row.iloc[0].get('price')
+            _r0 = row.iloc[0]
+            current_price = _r0.get('price')
+            if current_price is None or (isinstance(current_price, float) and current_price != current_price):
+                current_price = _r0.get('currentPrice')
             entry_price = alert.get('entry_price')
             
             alert['current_price'] = current_price

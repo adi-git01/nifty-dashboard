@@ -361,7 +361,11 @@ def render(df: pd.DataFrame, *, alert_sync_banner, rerun_fragment, rs_fired) -> 
                 for alert in triggered_alerts:
                     trigger_type = alert.get('trigger_type', 'METRIC')
                     icon = "🔴" if trigger_type == "STOP_LOSS" else "🎯" if trigger_type == "TARGET" else "📊"
-                    st.warning(f"{icon} **{alert['ticker'].replace('.NS', '')}**: {alert.get('alert_message', alert.get('alert_type', 'Alert triggered'))}")
+                    _msg = str(alert.get('alert_message', alert.get('alert_type', 'Alert triggered')))
+                    _t_cmp = alert.get('current_price')
+                    if _t_cmp is not None and pd.notna(_t_cmp) and "CMP" not in _msg and "₹" not in _msg:
+                        _msg = f"{_msg} (CMP: ₹{float(_t_cmp):,.1f})"
+                    st.warning(f"{icon} **{alert['ticker'].replace('.NS', '')}**: {_msg}")
                 st.markdown("---")
     
             # Two columns: Active Alerts + Add New
@@ -393,24 +397,26 @@ def render(df: pd.DataFrame, *, alert_sync_banner, rerun_fragment, rs_fired) -> 
                 
                         # Build status line
                         parts = [f"**{ticker}**" + (f" :grey[{_cname[:28]}]" if _cname and _cname.upper() != ticker else "")]
-                
+
+                        # Always display current CMP alongside alerts when available
+                        _cmp = alert.get('current_price')
+                        if _cmp is not None and pd.notna(_cmp):
+                            parts.append(f"CMP: **₹{float(_cmp):,.1f}**")
+
                         metric = alert.get('metric', '')
                         if metric and metric != 'price':
                             parts.append(f"{metric.title()} {alert.get('condition', '')} {alert.get('threshold', '')}")
-                
+
                         if alert.get('stop_loss'):
-                            parts.append(f"SL: ₹{alert['stop_loss']:.0f}")
+                            parts.append(f"SL: ₹{float(alert['stop_loss']):,.0f}")
                         if alert.get('target'):
-                            parts.append(f"T: ₹{alert['target']:.0f}")
-                
+                            parts.append(f"T: ₹{float(alert['target']):,.0f}")
+
                         # Current P&L if available
                         pnl = alert.get('pnl_pct')
-                        if pnl is not None:
+                        if pnl is not None and pd.notna(pnl):
                             pnl_color = "green" if pnl >= 0 else "red"
                             parts.append(f":{pnl_color}[{pnl:+.1f}%]")
-                
-                        if alert.get('current_price') is not None and pnl is None:
-                            parts.append(f"now ₹{float(alert['current_price']):,.0f}")
                         col_info, col_del = st.columns([5, 1])
                         with col_info:
                             st.write(" | ".join(parts))
@@ -557,16 +563,20 @@ def render(df: pd.DataFrame, *, alert_sync_banner, rerun_fragment, rs_fired) -> 
                 else:
                     from utils import stock_picker as _sp_rs
                     _rs_names = _sp_rs.names(df)
+                    _rs_px_col = 'price' if 'price' in df.columns else ('currentPrice' if 'currentPrice' in df.columns else None)
+                    _rs_cmp_map = dict(zip(df['ticker'], pd.to_numeric(df[_rs_px_col], errors='coerce'))) if _rs_px_col else {}
                     _q_rs = _sp_rs.name_filter("🔎 Filter RS alerts", "rs_alert_filter") if len(_rs_all) > 3 else ""
                     for _a in [x for x in _rs_all if _sp_rs.matches(_q_rs, x['ticker'], _rs_names.get(x['ticker'], ''))]:
                         _name = _a['ticker'].replace('.NS', '').replace('.BO', '')
                         _label = RS_METRICS.get(_a['metric'], (_a['metric'], None))[0]
                         _cur = _a.get('current_value')
                         _dist = _a.get('distance')
+                        _rs_cmp = _rs_cmp_map.get(_a['ticker'])
 
                         _c_info, _c_act = st.columns([6, 1])
                         with _c_info:
-                            _line = (f"**{_name}** · {_label} "
+                            _cmp_bit = f" | CMP: **₹{float(_rs_cmp):,.1f}**" if (_rs_cmp is not None and pd.notna(_rs_cmp)) else ""
+                            _line = (f"**{_name}**{_cmp_bit} · {_label} "
                                      f"{DIRECTIONS[_a['direction']].lower()} "
                                      f"**{_a['threshold']:+.1f}**")
                             if _cur is None:
