@@ -669,7 +669,7 @@ except Exception as e:
 st.sidebar.markdown("---")
 
 _NAV = {
-    "🔍 Market Specs": ("page_market_specs", ["☀️ Daily Brief", "🧭 Investment Funnel", "🌊 Trend Scanner", "🔬 Technicals",
+    "🔍 Market Specs": ("page_market_specs", ["☀️ Daily Brief", "🤖 Ask Desk AI", "🧭 Investment Funnel", "🌊 Trend Scanner", "🔬 Technicals",
                                              "📊 Sector Pulse", "🧪 Signal Lab", "🔍 Market Explorer", "🖥️ AI Capex",
                                              "🇺🇸 US AI Play", "🇺🇸 US Scanner"]),
     "📋 Portfolio Manager": ("page_portfolio", ["📊 Return Tracker", "📝 Notes"]),
@@ -770,6 +770,10 @@ elif page == "☀️ Daily Brief":
     st.markdown(page_header("☀️ Daily Brief", "Market, leading industries, today's funnel picks, your positions and the model portfolio — the one page to read each day"), unsafe_allow_html=True)
     from utils import daily_brief_view
     daily_brief_view.render(df, screen_df=df_screen)
+
+elif page == "🤖 Ask Desk AI":
+    from views.ask_ai import render as _ask_ai_render
+    _ask_ai_render(df_screen)
 
 elif page == "🧪 Signal Lab":
     st.markdown(page_header("🧪 Signal Lab", "Every scanner's signals in one place, with a scorecard of how each has done against the market"), unsafe_allow_html=True)

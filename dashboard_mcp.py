@@ -1,0 +1,249 @@
+"""
+Nifty Dashboard Read-Only MCP Server (`mcp_server.py`)
+======================================================
+Exposes all 8 deterministic dashboard tools from `utils/agent_tools.py` over the
+Model Context Protocol (MCP) for ANY MCP-capable LLM client:
+  - Antigravity / Claude Desktop / Claude Mobile / ChatGPT / Cursor / OpenCode
+
+Transports:
+  1. Local stdio (desktop / local agent):
+       python mcp_server.py --transport stdio
+  2. Remote Streamable HTTP (Oracle Cloud Always Free VM + Cloudflare Tunnel / Caddy):
+       MCP_AUTH_TOKEN=<secret> python mcp_server.py --transport streamable-http --host 127.0.0.1 --port 8765
+
+Strictly read-only: zero broker credentials, zero order execution, zero mutation.
+Data refreshes automatically whenever `git pull --ff-only` updates `data/` (mtime-cached).
+"""
+from __future__ import annotations
+
+import argparse
+import hmac
+import json
+import os
+import sys
+from typing import List, Optional
+
+# Ensure repo root is importable regardless of working directory
+REPO_ROOT = os.path.dirname(os.path.abspath(__file__))
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
+
+from utils import agent_tools as at
+
+
+def build_mcp_server(root: str = REPO_ROOT):
+    """Create and configure the MCP server (supports both mcp 2.x MCPServer and mcp 1.x FastMCP)."""
+    instructions = (
+        "Read-only NSE equity intelligence & systematic model portfolio tools from Nifty Dashboard "
+        "(TF-MaxAlpha, G4c V3-Cycle Shielded, Dual-MaxAlpha, V3-Lean, V3-Cycle Clean56, SIMBA, "
+        "Breakout Radar, PIT Earnings Inflection, and Valuation). Always call the deterministic "
+        "tools rather than guessing prices, DMAs, ranks, or earnings figures."
+    )
+    try:
+        from mcp.server.mcpserver import MCPServer
+        mcp = MCPServer(name="nifty-dashboard", instructions=instructions)
+    except ImportError:
+        try:
+            from mcp.server.fastmcp import FastMCP
+            mcp = FastMCP(name="nifty-dashboard", instructions=instructions, stateless_http=True, json_response=True)
+        except ImportError as exc:  # pragma: no cover
+            raise RuntimeError(
+                "The `mcp` Python package is required to run dashboard_mcp.py. "
+                "Install it with: pip install 'mcp>=1.6.0' uvicorn"
+            ) from exc
+
+    @mcp.tool()
+    def screen_stocks(
+        stage: Optional[int] = None,
+        earnings_inflection: bool = False,
+        min_ei_grade: Optional[str] = None,
+        book_eligible: Optional[str] = None,
+        setup: Optional[str] = None,
+        dist_50dma_min: Optional[float] = None,
+        dist_50dma_max: Optional[float] = None,
+        dist_200dma_min: Optional[float] = None,
+        dist_200dma_max: Optional[float] = None,
+        max_dist_52wh_pct: Optional[float] = None,
+        sector_state: Optional[str] = None,
+        industry: Optional[str] = None,
+        min_turn_cr: float = 5.0,
+        min_rs_3m: Optional[float] = None,
+        min_sales_yoy: Optional[float] = None,
+        min_pat_yoy: Optional[float] = None,
+        min_roce: Optional[float] = None,
+        sort_by: str = "composite",
+        limit: int = 15,
+    ) -> dict:
+        """Screen NSE stocks by Weinstein Stage (1-4), PIT Earnings Inflection, G4c/TF/V3-Lean eligibility,
+        chart setups ('50dma_bounce', 'near_breakout', 'fresh_breakout', 'vcp_dryup', 'breakout_or_50dma_bounce'),
+        exact DMA distances, V3-Cycle sector state ('CLEAN', 'TOP5', 'START_v3', 'HARD_EXIT'), liquidity, and growth."""
+        return at.screen_stocks(
+            stage=stage,
+            earnings_inflection=earnings_inflection,
+            min_ei_grade=min_ei_grade,
+            book_eligible=book_eligible,
+            setup=setup,
+            dist_50dma_min=dist_50dma_min,
+            dist_50dma_max=dist_50dma_max,
+            dist_200dma_min=dist_200dma_min,
+            dist_200dma_max=dist_200dma_max,
+            max_dist_52wh_pct=max_dist_52wh_pct,
+            sector_state=sector_state,
+            industry=industry,
+            min_turn_cr=min_turn_cr,
+            min_rs_3m=min_rs_3m,
+            min_sales_yoy=min_sales_yoy,
+            min_pat_yoy=min_pat_yoy,
+            min_roce=min_roce,
+            sort_by=sort_by,
+            limit=limit,
+            root=root,
+        )
+
+    @mcp.tool()
+    def get_stock_dossier(symbol: str) -> dict:
+        """Get full cross-engine telemetry for a single NSE stock (price/MAs/stage/SIMBA, technicals/stops,
+        PIT annual & quarterly fundamentals, valuation, V3-Cycle sector state, model book ranks, recent breakouts)."""
+        return at.get_stock_dossier(symbol=symbol, root=root)
+
+    @mcp.tool()
+    def get_market_regime() -> dict:
+        """Get live unified macro regime: Dual-MaxAlpha breadth (b200 & V3-Lean/TF split), G4c V3-Cycle
+        Continuous Throttle & rot_6m, V3-Lean India VIX, Market Mood, Top-5 & HARD_EXIT sub-industries."""
+        return at.get_market_regime(root=root)
+
+    @mcp.tool()
+    def get_model_books(book: str = "all") -> dict:
+        """Inspect live NAV, holdings, next-open queues, and top-15 candidates for frozen model books:
+        'all', 'g4c', 'tf_max_alpha', 'v3_lean', 'v3_cycle', or 'optcomp_v22'."""
+        return at.get_model_books(book=book, root=root)
+
+    @mcp.tool()
+    def get_sub_industry_cycle(
+        industry: Optional[str] = None,
+        state: Optional[str] = None,
+        top_n: int = 20,
+    ) -> dict:
+        """Inspect V3_A Clean56 sub-industry cycle states (CLEAN_STAGE2, START_v3, SOFT_TRIM_50%, HARD_EXIT),
+        breadth, 3M RS, EW4 rank, and top liquid leaders inside a matching sub-industry."""
+        return at.get_sub_industry_cycle(industry=industry, state=state, top_n=top_n, root=root)
+
+    @mcp.tool()
+    def get_scans_and_breakouts(
+        scan_type: str = "all",
+        max_sessions_ago: int = 10,
+        limit: int = 15,
+    ) -> dict:
+        """Fetch latest Breakout Log hits, Consensus Agreement hits, Earnings Inflection leaders, and SIMBA VCP/Dryup setups."""
+        return at.get_scans_and_breakouts(scan_type=scan_type, max_sessions_ago=max_sessions_ago, limit=limit, root=root)
+
+    @mcp.tool()
+    def audit_portfolio(symbols: List[str]) -> dict:
+        """Audit a list of NSE stock symbols (e.g. from Kite MCP or Dhan) against Stage-2, 50/200-DMA,
+        Earnings Inflection, V3-Cycle sector state (HARD_EXIT warnings), and G4c eligibility."""
+        return at.audit_portfolio(symbols=symbols, root=root)
+
+    @mcp.tool()
+    def get_journal_insights() -> dict:
+        """Summarize closed trade journal performance (win rate, avg win/loss, expectancy) if local journal data exists."""
+        return at.get_journal_insights(root=root)
+
+    return mcp
+
+
+def build_http_app(root: str = REPO_ROOT, auth_token: str = "", allow_query_token: bool = False):
+    """Wrap MCP's Streamable HTTP ASGI app with Bearer-token auth + unauthenticated /health check."""
+    import inspect
+    mcp = build_mcp_server(root=root)
+    sig = inspect.signature(mcp.streamable_http_app)
+    kw = {}
+    if "stateless_http" in sig.parameters:
+        kw["stateless_http"] = True
+    if "json_response" in sig.parameters:
+        kw["json_response"] = True
+    if "streamable_http_path" in sig.parameters:
+        kw["streamable_http_path"] = "/mcp"
+    if "transport_security" in sig.parameters:
+        try:
+            from mcp.server.transport_security import TransportSecuritySettings
+            # Allow Cloudflare Tunnel / custom domain Host headers while Bearer auth guards /mcp
+            kw["transport_security"] = TransportSecuritySettings(enable_dns_rebinding_protection=False)
+        except Exception:
+            pass
+    inner_app = mcp.streamable_http_app(**kw)
+
+    async def app(scope, receive, send):
+        if scope["type"] == "http":
+            path = scope.get("path", "")
+            # Lightweight unauthenticated health probe
+            if path == "/health" and scope.get("method", "GET") == "GET":
+                reg = at.get_market_regime(root=root)
+                body = json.dumps({
+                    "status": "ok",
+                    "service": "nifty-dashboard-mcp",
+                    "as_of": reg.get("as_of", ""),
+                    "tools": len(at.OPENAI_TOOLS_SCHEMA),
+                }).encode("utf-8")
+                await send({
+                    "type": "http.response.start",
+                    "status": 200,
+                    "headers": [
+                        (b"content-type", b"application/json"),
+                        (b"content-length", str(len(body)).encode("ascii")),
+                    ],
+                })
+                await send({"type": "http.response.body", "body": body})
+                return
+
+            # Enforce constant-time Bearer token auth when MCP_AUTH_TOKEN is configured
+            if auth_token:
+                headers = {k.lower(): v for k, v in (scope.get("headers") or [])}
+                auth_hdr = headers.get(b"authorization", b"").decode("latin-1").strip()
+                provided = ""
+                if auth_hdr.lower().startswith("bearer "):
+                    provided = auth_hdr[7:].strip()
+                elif allow_query_token:
+                    from urllib.parse import parse_qs
+                    qs = parse_qs(scope.get("query_string", b"").decode("latin-1"))
+                    provided = (qs.get("token") or [""])[0].strip()
+
+                if not provided or not hmac.compare_digest(provided, auth_token):
+                    err = json.dumps({"error": "Unauthorized. Supply Authorization: Bearer <MCP_AUTH_TOKEN>"}).encode("utf-8")
+                    await send({
+                        "type": "http.response.start",
+                        "status": 401,
+                        "headers": [
+                            (b"content-type", b"application/json"),
+                            (b"www-authenticate", b'Bearer realm="nifty-dashboard-mcp"'),
+                            (b"content-length", str(len(err)).encode("ascii")),
+                        ],
+                    })
+                    await send({"type": "http.response.body", "body": err})
+                    return
+
+        await inner_app(scope, receive, send)
+
+    return app
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Nifty Dashboard Read-Only MCP Server")
+    parser.add_argument("--transport", choices=["stdio", "streamable-http"], default=os.environ.get("MCP_TRANSPORT", "streamable-http"))
+    parser.add_argument("--host", default=os.environ.get("MCP_HOST", "127.0.0.1"))
+    parser.add_argument("--port", type=int, default=int(os.environ.get("MCP_PORT", "8765")))
+    parser.add_argument("--root", default=os.environ.get("DASHBOARD_ROOT", REPO_ROOT))
+    args = parser.parse_args()
+
+    if args.transport == "stdio":
+        mcp = build_mcp_server(root=args.root)
+        mcp.run(transport="stdio")
+    else:
+        import uvicorn
+        token = os.environ.get("MCP_AUTH_TOKEN", "").strip()
+        allow_q = os.environ.get("MCP_ALLOW_QUERY_TOKEN", "0").strip() == "1"
+        asgi = build_http_app(root=args.root, auth_token=token, allow_query_token=allow_q)
+        uvicorn.run(asgi, host=args.host, port=args.port, log_level="info")
+
+
+if __name__ == "__main__":
+    main()

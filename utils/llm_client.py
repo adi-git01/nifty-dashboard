@@ -320,3 +320,151 @@ def complete_json(prompt: str, schema: Dict, role: str = "judgment", *,
                 if attempt < retries:
                     time.sleep(2 ** attempt)
     raise RuntimeError(f"structured LLM call failed: {last}")
+
+
+def chat_with_tools(
+    messages: list[Dict[str, Any]],
+    tools: list[Dict[str, Any]],
+    dispatch_fn,
+    *,
+    role: str = "judgment",
+    system: Optional[str] = None,
+    model: Optional[str] = None,
+    provider: Optional[str] = None,
+    temperature: float = 0.15,
+    max_rounds: int = 4,
+    max_tokens: int = 1800,
+) -> Dict[str, Any]:
+    """
+    Agentic OpenAI-compatible tool-calling chat loop with automatic JSON-plan fallback.
+
+    Returns {"reply": str, "tool_traces": [{"name", "arguments", "result"}], "model": str, "provider": str}.
+    """
+    ep = resolve(role, model, provider)
+    client = _client(ep)
+    convo: list[Dict[str, Any]] = ([{"role": "system", "content": system}] if system else []) + [
+        {"role": m["role"], "content": m["content"]}
+        for m in messages
+        if m.get("role") in ("user", "assistant") and m.get("content")
+    ]
+    traces: list[Dict[str, Any]] = []
+
+    def _run_json_plan_fallback() -> Dict[str, Any]:
+        """Fallback for endpoints that don't support native OpenAI `tools=` parameter."""
+        tool_catalog = [
+            {
+                "name": t["function"]["name"],
+                "description": t["function"].get("description", ""),
+                "parameters": t["function"].get("parameters", {}),
+            }
+            for t in tools
+        ]
+        user_q = next((m["content"] for m in reversed(convo) if m["role"] == "user"), "")
+        plan_schema = {
+            "type": "object",
+            "properties": {
+                "calls": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {"type": "string"},
+                            "arguments": {"type": "object"},
+                        },
+                        "required": ["name", "arguments"],
+                    },
+                },
+            },
+            "required": ["calls"],
+        }
+        plan_prompt = (
+            f"User query: {user_q}\n\n"
+            f"Available deterministic tools (JSON):\n{json.dumps(tool_catalog)}\n\n"
+            "Select 1 to 3 tool calls needed to answer the user's question accurately. "
+            "Return JSON matching {\"calls\": [{\"name\": ..., \"arguments\": {...}}]}."
+        )
+        plan = complete_json(plan_prompt, plan_schema, role=role, model=model, provider=provider, retries=2)
+        for call in (plan.get("calls") or [])[:4]:
+            cname = str(call.get("name") or "")
+            cargs = call.get("arguments") if isinstance(call.get("arguments"), dict) else {}
+            res = dispatch_fn(cname, cargs)
+            traces.append({"name": cname, "arguments": cargs, "result": res})
+        synth_prompt = (
+            f"User query: {user_q}\n\n"
+            f"Verified deterministic tool outputs:\n{json.dumps(traces)[:24000]}\n\n"
+            "Answer concisely and strictly from the verified tool outputs above. Never invent tickers or numbers."
+        )
+        reply = complete(synth_prompt, role=role, system=system, model=model, provider=provider,
+                         temperature=temperature, max_tokens=max_tokens, retries=2)
+        return {"reply": reply, "tool_traces": traces, "model": ep.model, "provider": ep.provider}
+
+    for _ in range(max_rounds):
+        try:
+            resp = client.chat.completions.create(
+                model=ep.model,
+                messages=convo,
+                tools=tools,
+                tool_choice="auto",
+                temperature=temperature,
+                max_tokens=max_tokens,
+            )
+        except Exception as exc:
+            msg = str(exc).lower()
+            if any(k in msg for k in ("tool", "function", "unsupported", "not supported", "400", "422")):
+                return _run_json_plan_fallback()
+            raise RuntimeError(f"LLM tool-chat failed: {exc}") from exc
+
+        choice = resp.choices[0]
+        msg_obj = choice.message
+        tcalls = getattr(msg_obj, "tool_calls", None) or []
+
+        if not tcalls:
+            text = (msg_obj.content or "").strip()
+            # Clean any leaked <think> tags
+            import re
+            text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL | re.IGNORECASE).strip()
+            return {"reply": text, "tool_traces": traces, "model": ep.model, "provider": ep.provider}
+
+        # Append assistant message with tool_calls
+        convo.append({
+            "role": "assistant",
+            "content": msg_obj.content or "",
+            "tool_calls": [
+                {
+                    "id": tc.id,
+                    "type": "function",
+                    "function": {"name": tc.function.name, "arguments": tc.function.arguments or "{}"},
+                }
+                for tc in tcalls
+            ],
+        })
+
+        for tc in tcalls:
+            fn_name = tc.function.name
+            try:
+                fn_args = json.loads(tc.function.arguments or "{}")
+                if not isinstance(fn_args, dict):
+                    fn_args = {}
+            except Exception:
+                fn_args = {}
+            result = dispatch_fn(fn_name, fn_args)
+            traces.append({"name": fn_name, "arguments": fn_args, "result": result})
+            payload = json.dumps(result, ensure_ascii=False)
+            if len(payload) > 18000:
+                payload = payload[:18000] + '..."truncated":true}'
+            convo.append({
+                "role": "tool",
+                "tool_call_id": tc.id,
+                "content": payload,
+            })
+
+    # Final synthesis turn if max_rounds reached with pending tool outputs
+    resp = client.chat.completions.create(
+        model=ep.model,
+        messages=convo,
+        temperature=temperature,
+        max_tokens=max_tokens,
+    )
+    import re
+    text = re.sub(r"<think>.*?</think>", "", (resp.choices[0].message.content or ""), flags=re.DOTALL | re.IGNORECASE).strip()
+    return {"reply": text, "tool_traces": traces, "model": ep.model, "provider": ep.provider}
