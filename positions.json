@@ -365,7 +365,7 @@
     "ticker": "KIRLPNU.NS",
     "name": "Kirloskar Pneumatic Company Limited",
     "sector": "Unknown",
-    "status": "active",
+    "status": "closed",
     "entry_price": 577.88,
     "entry_date": "2026-11-15",
     "stop_loss": null,
@@ -375,12 +375,12 @@
     "alerts_enabled": true,
     "entry_signal": "N/A",
     "entry_score": 0,
-    "exit_price": null,
-    "exit_date": null,
+    "exit_price": 630.0,
+    "exit_date": "2026-12-10",
     "created_at": "2026-11-15T15:31:01.194586",
     "source": "Zerodha sync",
     "synced_at": "2026-11-16",
-    "updated_at": "2026-11-16T16:40:22.799605",
+    "updated_at": "2026-12-10T15:45:03.860199+05:30",
     "lots": {
       "Zerodha": {
         "qty": 51,
@@ -507,11 +507,11 @@
     "name": "Saregama India Limited",
     "sector": "Unknown",
     "status": "active",
-    "entry_price": 486.47,
+    "entry_price": 487.12,
     "entry_date": "2026-11-15",
     "stop_loss": null,
     "target": null,
-    "quantity": 129,
+    "quantity": 130,
     "notes": "",
     "alerts_enabled": true,
     "entry_signal": "N/A",
@@ -520,15 +520,15 @@
     "exit_date": null,
     "created_at": "2026-11-15T15:31:01.234121",
     "source": "Zerodha sync",
-    "synced_at": "2026-12-02",
-    "updated_at": "2026-12-02T16:53:11.556042+05:30",
+    "synced_at": "2026-12-10",
+    "updated_at": "2026-12-10T15:45:03.850651+05:30",
     "lots": {
       "Zerodha": {
-        "qty": 129,
-        "avg": 486.47
+        "qty": 130,
+        "avg": 487.12
       }
     },
-    "price_basis_date": "2026-12-02"
+    "price_basis_date": "2026-12-10"
   },
   {
     "id": "94edf548-a87d-4843-bd16-38c3587a9332",
@@ -842,7 +842,7 @@
     "ticker": "MANKIND.NS",
     "name": "Mankind Pharma Limited",
     "sector": "Unknown",
-    "status": "active",
+    "status": "closed",
     "entry_price": 2671.0,
     "entry_date": "2026-11-25",
     "stop_loss": null,
@@ -852,8 +852,8 @@
     "alerts_enabled": true,
     "entry_signal": "N/A",
     "entry_score": 0,
-    "exit_price": null,
-    "exit_date": null,
+    "exit_price": 2738.6,
+    "exit_date": "2026-12-10",
     "created_at": "2026-11-25T19:35:41.732931+05:30",
     "source": "Zerodha sync",
     "synced_at": "2026-11-25",
@@ -864,7 +864,7 @@
         "avg": 2671.0
       }
     },
-    "updated_at": "2026-11-25T19:35:41.738374+05:30"
+    "updated_at": "2026-12-10T15:45:03.866369+05:30"
   },
   {
     "id": "2eb3e5ab-0732-449e-8436-31296fc82519",
