@@ -86,6 +86,7 @@ def render(df: pd.DataFrame | None = None) -> None:
     dual = snap.get("dual_allocation") or {}
     prov = snap.get("backtest_10y_provenance") or {}
     as_of_lbl = pd.Timestamp(snap["as_of"]).strftime("%d %b %Y") if snap.get("as_of") else None
+    inc_lbl = pd.Timestamp(snap["inception_date"]).strftime("%d %b '%y") if snap.get("inception_date") else "08 Dec '26"
 
     # 1-Click Mode Switcher: G4c Shielded vs TF-MaxAlpha Full vs Side-by-Side
     mode_opts = ["G4C", "FULL", "BOTH"]
@@ -105,6 +106,17 @@ def render(df: pd.DataFrame | None = None) -> None:
             horizontal=True, key="tf_book_mode", label_visibility="collapsed",
         ) or "G4C"
 
+    g4c_sub = (
+        f"Invested: <b>{float(snap.get('g4c_equity_pct', 0.0)):.1f}%</b> · "
+        f"6% T-Bill cash: <b>{float(snap.get('g4c_cash_pct', 100.0)):.1f}%</b> · "
+        f"V3-Cycle throttle: <b>{float(snap.get('g4c_throttle_pct', 50.0)):.0f}%</b>"
+    )
+    tf_sub = (
+        f"Invested: <b>{float(snap.get('equity_pct', 0.0)):.1f}%</b> · "
+        f"6% T-Bill ramp cash: <b>{float(snap.get('cash_pct', 100.0)):.1f}%</b> · "
+        f"Eligible: <b>{int(snap.get('eligible_count', 0))}</b> stocks"
+    )
+
     # Hero Cards
     if mode == "G4C":
         st.markdown(
@@ -112,16 +124,19 @@ def render(df: pd.DataFrame | None = None) -> None:
                 portfolio_value=float(snap.get("g4c_nav", tfm.INITIAL_CAPITAL)),
                 return_pct=float(snap.get("g4c_return_pct", 0.0)),
                 holdings_count=int(snap.get("g4c_holdings_count", 0)),
+                strategy_name="🛡️ G4c · V3-Cycle Shielded",
+                since=inc_lbl,
                 as_of=as_of_lbl,
-                title="G4c · V3-CYCLE SHIELDED TECHNO-FUNDA BOOK",
-                strategy_label=f"All-Clean V3-Cycle × Stage-2 EI · Throttle {snap.get('g4c_throttle_pct', 50):.0f}%",
-                max_positions_label=f"{tfm.N_SLOTS} equal-weight · max 3/sector · 6% T-Bill cash",
+                strategy_desc=f"All-Clean V3-Cycle × Stage-2 EI · Throttle {float(snap.get('g4c_throttle_pct', 50)):.0f}%",
+                max_positions_desc=f"{tfm.N_SLOTS} equal-weight · max 3/sector · 6% T-Bill",
+                return_decimals=2,
+                sub_note=g4c_sub,
             ),
             unsafe_allow_html=True,
         )
         m1, m2, m3, m4 = st.columns(4)
         m1.metric("V3-Cycle Regime", str(snap.get("g4c_regime", "NORMAL")), f"rot_6m = {snap.get('g4c_rot_6m', 0)}/6", delta_color="off")
-        m2.metric("Equity Throttle", f"{snap.get('g4c_throttle_pct', 50):.0f}%", f"{100 - float(snap.get('g4c_throttle_pct', 50)):.0f}% in 6% T-Bill", delta_color="off")
+        m2.metric("Equity Throttle", f"{float(snap.get('g4c_throttle_pct', 50)):.0f}%", f"{100 - float(snap.get('g4c_throttle_pct', 50)):.0f}% in 6% T-Bill", delta_color="off")
         m3.metric("Clean Eligible Pool", int(snap.get("g4c_eligible_count", 0)), f"of {snap.get('eligible_count', 0)} total EI", delta_color="off")
         m4.metric("10Y Verified Calmar", f"{prov.get('g4c_calmar', 1.21):.2f}", f"{prov.get('g4c_cagr_pct', 26.5)}% CAGR · {prov.get('g4c_maxdd_pct', -21.9)}% DD", delta_color="off")
         st.caption(
@@ -134,10 +149,13 @@ def render(df: pd.DataFrame | None = None) -> None:
                 portfolio_value=float(snap.get("tf_nav", tfm.INITIAL_CAPITAL)),
                 return_pct=float(snap.get("tf_return_pct", 0.0)),
                 holdings_count=int(snap.get("holdings_count", 0)),
+                strategy_name="🚀 TF-MaxAlpha Full-Throttle",
+                since=inc_lbl,
                 as_of=as_of_lbl,
-                title="TF-MAXALPHA FULL-THROTTLE MOCK BOOK",
-                strategy_label="50% V3B Tech + 50% PIT Fund + Top-5 Sector Boost",
-                max_positions_label=f"{tfm.N_SLOTS} equal-weight · 4 staggered tranches",
+                strategy_desc="50% V3B Tech + 50% PIT Fund + Top-5 Boost",
+                max_positions_desc=f"{tfm.N_SLOTS} equal-weight · 4 staggered tranches",
+                return_decimals=2,
+                sub_note=tf_sub,
             ),
             unsafe_allow_html=True,
         )
@@ -154,10 +172,13 @@ def render(df: pd.DataFrame | None = None) -> None:
                     portfolio_value=float(snap.get("g4c_nav", tfm.INITIAL_CAPITAL)),
                     return_pct=float(snap.get("g4c_return_pct", 0.0)),
                     holdings_count=int(snap.get("g4c_holdings_count", 0)),
+                    strategy_name="🛡️ G4c Shielded",
+                    since=inc_lbl,
                     as_of=as_of_lbl,
-                    title="🛡️ G4c V3-CYCLE SHIELDED",
-                    strategy_label=f"Clean Sectors Only · {snap.get('g4c_throttle_pct', 50):.0f}% Throttle",
-                    max_positions_label="10Y: 26.5% · 1.16 Sharpe · -21.9% DD",
+                    strategy_desc=f"Clean Sectors Only · {float(snap.get('g4c_throttle_pct', 50)):.0f}% Throttle",
+                    max_positions_desc="10Y: 26.5% · 1.16 Sharpe · -21.9% DD",
+                    return_decimals=2,
+                    sub_note=g4c_sub,
                 ),
                 unsafe_allow_html=True,
             )
@@ -167,10 +188,13 @@ def render(df: pd.DataFrame | None = None) -> None:
                     portfolio_value=float(snap.get("tf_nav", tfm.INITIAL_CAPITAL)),
                     return_pct=float(snap.get("tf_return_pct", 0.0)),
                     holdings_count=int(snap.get("holdings_count", 0)),
+                    strategy_name="🚀 TF-MaxAlpha Full",
+                    since=inc_lbl,
                     as_of=as_of_lbl,
-                    title="🚀 TF-MAXALPHA FULL THROTTLE",
-                    strategy_label="All Sectors + Top-5 Boost · 100% Invested",
-                    max_positions_label="10Y: 28.2% · 1.00 Sharpe · -37.9% DD",
+                    strategy_desc="All Sectors + Top-5 Boost · 100% Invested",
+                    max_positions_desc="10Y: 28.2% · 1.00 Sharpe · -37.9% DD",
+                    return_decimals=2,
+                    sub_note=tf_sub,
                 ),
                 unsafe_allow_html=True,
             )
@@ -197,7 +221,8 @@ def render(df: pd.DataFrame | None = None) -> None:
                 if "g4c_nav" in eq.columns:
                     fig.add_trace(go.Scatter(x=eq["date"], y=eq["g4c_nav"] / base_cap * 100.0, name="🛡️ G4c Shielded", mode="lines+markers", line=dict(color="#00A389", width=3)))
                 fig.add_trace(go.Scatter(x=eq["date"], y=eq["tf_nav"] / base_cap * 100.0, name="🚀 TF-MaxAlpha Full", mode="lines+markers", line=dict(color="#635BFF", width=2.5)))
-                fig.add_trace(go.Scatter(x=eq["date"], y=eq["nifty500"] / float(eq["nifty500"].iloc[0]) * 100.0, name="Nifty 500", mode="lines", line=dict(color="#666", width=1.8, dash="dot")))
+                if "nifty500" in eq.columns and pd.notna(eq["nifty500"].iloc[0]) and float(eq["nifty500"].iloc[0]) > 0:
+                    fig.add_trace(go.Scatter(x=eq["date"], y=eq["nifty500"] / float(eq["nifty500"].iloc[0]) * 100.0, name="Nifty 500", mode="lines", line=dict(color="#666", width=1.8, dash="dot")))
                 fig.update_layout(height=260, margin=dict(l=10, r=10, t=10, b=10), template="plotly_white", yaxis_title="Normalized (100=Start)")
                 st.plotly_chart(fig, use_container_width=True, key="tf_max_alpha_eq_chart")
         except Exception:

@@ -99,3 +99,21 @@ def test_tf_max_alpha_wired_into_ui_eod_and_health():
     assert "tf_max_alpha_snapshot.json" in inspect.getsource(health_check.check)
     assert "TF-MaxAlpha" in inspect.getsource(trend_scanner.render)
     assert "G4c" in inspect.getsource(tf_max_alpha_view.render)
+
+
+def test_tf_max_alpha_view_renders_all_modes_in_apptest():
+    """Headless Streamlit render test across all 3 switcher modes (G4C, FULL, BOTH)."""
+    from streamlit.testing.v1 import AppTest
+
+    for mode in ("G4C", "FULL", "BOTH"):
+        code = (
+            "import streamlit as st\n"
+            f"st.session_state['tf_book_mode'] = '{mode}'\n"
+            "from utils.tf_max_alpha_view import render\n"
+            "render()\n"
+        )
+        at = AppTest.from_string(code, default_timeout=30)
+        at.run()
+        assert not at.exception, f"tf_max_alpha_view mode={mode} raised: {[str(e.value) for e in at.exception]}"
+        assert len(at.markdown) >= 4
+        assert len(at.dataframe) >= 2
