@@ -1532,7 +1532,7 @@ def _load_journal_events(root: str = ".") -> Tuple[List[Dict[str, Any]], str]:
             except Exception:
                 continue
 
-    # 3. Read-only public GitHub raw fetch of `alert-state:trade_journal.json` (for tokenless VM MCP)
+    # 3. Read-only public GitHub raw fetch of `alert-state:trade_journal.json` (stdlib urllib so tokenless/lightweight VM venv works without `requests`)
     if is_repo_root:
         ckey = "remote_journal:alert-state"
         now = time.time()
@@ -1540,17 +1540,22 @@ def _load_journal_events(root: str = ".") -> Tuple[List[Dict[str, Any]], str]:
         if hit and (now - hit[0]) < 300.0:
             return hit[1], "github_raw:alert-state:trade_journal.json"
         try:
-            import requests
-            from utils import repo_store
-            repo = repo_store.get_repo()
-            branch = repo_store.get_alerts_branch()
+            import urllib.request
+            try:
+                from utils import repo_store
+                repo = repo_store.get_repo()
+                branch = repo_store.get_alerts_branch()
+            except Exception:
+                repo = os.environ.get("GITHUB_REPO", "adi-git01/nifty-dashboard")
+                branch = os.environ.get("ALERTS_BRANCH", "alert-state")
             url = f"https://raw.githubusercontent.com/{repo}/{branch}/trade_journal.json"
-            r = requests.get(url, timeout=6)
-            if r.status_code == 200:
-                data = r.json()
-                if isinstance(data, list) and len(data) > 0:
-                    _CACHE[ckey] = (now, data)
-                    return data, f"github_raw:{branch}:trade_journal.json"
+            req = urllib.request.Request(url, headers={"User-Agent": "nifty-dashboard-mcp/1.0"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                if getattr(resp, "status", 200) == 200:
+                    data = json.loads(resp.read().decode("utf-8"))
+                    if isinstance(data, list) and len(data) > 0:
+                        _CACHE[ckey] = (now, data)
+                        return data, f"github_raw:{branch}:trade_journal.json"
         except Exception:
             pass
 
@@ -1620,13 +1625,88 @@ def _cohort_summary(t_df: pd.DataFrame, *, truncated_hold: bool = False) -> Dict
     }
 
 
+def _fold_journal_trades(sorted_evs: List[Dict[str, Any]], prices: Dict[str, float]) -> pd.DataFrame:
+    """Fold journal events into round-trip DataFrame via trade_journal.trades() with zero-dep fallback for minimal VM venvs."""
+    try:
+        from utils import trade_journal as tj
+        return tj.trades(sorted_evs, prices=prices)
+    except Exception:
+        pass
+
+    rows: List[Dict[str, Any]] = []
+    cur: Dict[str, Dict[str, Any]] = {}
+
+    def _close(t: str, c: Dict[str, Any], status: str) -> None:
+        sold_q = c["sold_qty"]
+        avg_in = c["cost"] / c["bought"] if c["bought"] else np.nan
+        avg_out = c["proceeds"] / sold_q if sold_q else np.nan
+        px = prices.get(t)
+        ret = (avg_out / avg_in - 1.0) * 100.0 if status == "closed" and avg_in else ((px / avg_in - 1.0) * 100.0 if px and avg_in else np.nan)
+        end = pd.Timestamp(c["exit_date"]) if status == "closed" else pd.Timestamp.today().normalize()
+        row = {
+            "trade_id": c["first"].get("id"),
+            "ticker": t,
+            "status": status,
+            "entry_date": c["first"].get("date"),
+            "exit_date": c["exit_date"] if status == "closed" else None,
+            "days": int(max((end - pd.Timestamp(c["first"]["date"])).days, 0)) if c["first"].get("date") else None,
+            "qty": c["bought"],
+            "open_qty": c["qty"],
+            "entry_price": avg_in,
+            "exit_price": avg_out if sold_q else np.nan,
+            "return_pct": ret,
+            "pnl": (avg_out - avg_in) * sold_q if sold_q and avg_in else ((px - avg_in) * c["qty"] if px and avg_in else np.nan),
+            "adds": c["adds"],
+            "partial_exits": c["reduces"],
+            "source": c["first"].get("source", ""),
+            "tags": c["first"].get("tags", ""),
+            "entry_event": c["first"].get("id"),
+            "exit_event": (c["last_sell"] or {}).get("id"),
+        }
+        for k, v in (c["first"].get("metrics") or {}).items():
+            row[f"entry_{k}"] = v
+        for k, v in ((c["last_sell"] or {}).get("metrics") or {}).items():
+            row[f"exit_{k}"] = v
+        rows.append(row)
+
+    for e in sorted_evs:
+        t, a, q, p = e.get("ticker"), e.get("action"), float(e.get("qty") or 0), e.get("price")
+        if a in ("BUY", "ADD"):
+            c = cur.get(t)
+            if c is None:
+                c = cur[t] = dict(first=e, qty=0.0, bought=0.0, cost=0.0, sold_qty=0.0, proceeds=0.0, adds=0, reduces=0, last_sell=None, exit_date=None)
+            else:
+                c["adds"] += 1
+            c["qty"] += q
+            c["bought"] += q
+            c["cost"] += q * float(p or 0)
+        elif a == "VOID":
+            cur.pop(t, None)
+        elif a == "SPLIT" and t in cur and q > 0:
+            for k in ("qty", "bought", "sold_qty"):
+                cur[t][k] *= q
+        elif a in ("REDUCE", "SELL") and t in cur:
+            c = cur[t]
+            q = min(q, c["qty"]) if a == "REDUCE" else c["qty"] if a == "SELL" else q
+            c["qty"] -= q
+            c["sold_qty"] += q
+            c["proceeds"] += q * float(p or 0)
+            c["last_sell"], c["exit_date"] = e, e.get("date")
+            if a == "REDUCE":
+                c["reduces"] += 1
+            if c["qty"] <= 1e-9:
+                _close(t, c, "closed")
+                del cur[t]
+    for t, c in cur.items():
+        _close(t, c, "open")
+    return pd.DataFrame(rows)
+
+
 # ===================================================================== TOOL 8
 def get_journal_insights(*, root: str = ".") -> dict:
     """Summarize live trade_journal.json metrics, LEGACY vs LIVE cohorts, N<100 ANECDOTAL guard, and 15-code attribution."""
     evs, src = _load_journal_events(root=root)
     if evs:
-        from utils import trade_journal as tj
-
         # Map live closes for open-trade MTM pricing
         master, as_of = _load_master_cached(root=root)
         prices = {}
@@ -1636,7 +1716,7 @@ def get_journal_insights(*, root: str = ".") -> dict:
                     prices[tk] = float(px)
 
         sorted_evs = sorted(evs, key=lambda e: (str(e.get("date", "")), str(e.get("ts", ""))))
-        T = tj.trades(sorted_evs, prices=prices)
+        T = _fold_journal_trades(sorted_evs, prices)
 
         # Cohort split: LEGACY ("before the journal") vs LIVE (post-journal)
         if not T.empty and "source" in T.columns:
