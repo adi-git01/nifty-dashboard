@@ -819,6 +819,9 @@ def update_forward_cycle_book(root: str = ".", *, panel: Optional[dict] = None) 
     os.makedirs(os.path.join(root, "data"), exist_ok=True)
     atomic_json_dump(state, st_path, indent=2)
     atomic_json_dump(snap, snap_path, indent=2)
+    # Persist canonical liquid-EQ causal pulse so UI, MCP, and model books share one V3-Cycle authority
+    if last_pulse is not None and not last_pulse.empty:
+        cp.persist_canonical_pulse(last_pulse, last_meta, root=root)
 
     if new_eq_rows:
         df_new = pd.DataFrame(new_eq_rows)

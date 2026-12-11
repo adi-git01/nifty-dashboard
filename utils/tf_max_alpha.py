@@ -277,7 +277,7 @@ def compute_tf_signals_at_day(
     N = len(syms)
 
     # Hard surveillance block (GSM / ESM / ASM-IV / T2T)
-    surv_map = panel.get("surveillance") or (v3.load_surveillance_map(root=root) if hasattr(v3, "load_surveillance_map") else {})
+    surv_map = panel.get("surveillance") or (v3._load_surveillance_map(root=root) if hasattr(v3, "_load_surveillance_map") else {})
     hard_blocked = np.zeros(N, dtype=bool)
     for j, s in enumerate(syms):
         info = surv_map.get(s, "")

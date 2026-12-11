@@ -56,6 +56,7 @@ def build_mcp_server(root: str = REPO_ROOT):
     def screen_stocks(
         stage: Optional[int] = None,
         earnings_inflection: bool = False,
+        include_unlagged_grade_b: bool = False,
         min_ei_grade: Optional[str] = None,
         book_eligible: Optional[str] = None,
         setup: Optional[str] = None,
@@ -74,12 +75,14 @@ def build_mcp_server(root: str = REPO_ROOT):
         sort_by: str = "composite",
         limit: int = 15,
     ) -> dict:
-        """Screen NSE stocks by Weinstein Stage (1-4), PIT Earnings Inflection, G4c/TF/V3-Lean eligibility,
-        chart setups ('50dma_bounce', 'near_breakout', 'fresh_breakout', 'vcp_dryup', 'breakout_or_50dma_bounce'),
-        exact DMA distances, V3-Cycle sector state ('CLEAN', 'TOP5', 'START_v3', 'HARD_EXIT'), liquidity, and growth."""
+        """Screen NSE stocks by Weinstein Stage (1-4), strict +92d PIT Earnings Inflection (optional unlagged Grade B),
+        G4c/TF/V3-Lean eligibility, chart setups ('50dma_bounce', 'near_breakout', 'fresh_breakout', 'vcp_dryup',
+        'breakout_or_50dma_bounce'), exact DMA distances, V3-Cycle sector state ('CLEAN', 'TOP5', 'START_v3', 'HARD_EXIT'),
+        liquidity, and growth."""
         return at.screen_stocks(
             stage=stage,
             earnings_inflection=earnings_inflection,
+            include_unlagged_grade_b=include_unlagged_grade_b,
             min_ei_grade=min_ei_grade,
             book_eligible=book_eligible,
             setup=setup,
@@ -145,7 +148,8 @@ def build_mcp_server(root: str = REPO_ROOT):
 
     @mcp.tool()
     def get_journal_insights() -> dict:
-        """Summarize closed trade journal performance (win rate, avg win/loss, expectancy) if local journal data exists."""
+        """Summarize live trade journal performance from alert-state:trade_journal.json, splitting LEGACY vs LIVE
+        cohorts, enforcing N<100 ANECDOTAL guard, 15-code reason attribution, override audit, and add discipline."""
         return at.get_journal_insights(root=root)
 
     return mcp

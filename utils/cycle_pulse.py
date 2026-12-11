@@ -317,6 +317,43 @@ def compute_cycle_pulse(df: pd.DataFrame, root: str = ".") -> Tuple[pd.DataFrame
     return grp.sort_values("v3_rank").reset_index(drop=True), meta
 
 
+def format_canonical_pulse_df(pulse_df: pd.DataFrame, meta: Dict[str, object]) -> pd.DataFrame:
+    """Format canonical liquid-EQ causal pulse (`v3_cycle_book._pit_cycle_pulse_at`) to `sub_industry_cycle_pulse.csv` schema."""
+    if pulse_df is None or pulse_df.empty:
+        return pd.DataFrame()
+    out = pulse_df.drop(columns=["_js"], errors="ignore").copy()
+    if "v3_tier" not in out.columns:
+        out["v3_tier"] = out["industry"].map(get_tier)
+    out["v3_tier_label"] = out["v3_tier"].map(TIER_BADGE)
+    out["v3_crash_shield"] = out["v3_tier"].isin(["T1_CYCLE_TIMER", "T2_CRASH_SHIELD"]) & (out["v3_state"] == "HARD_EXIT")
+    out["throttle_pct"] = round(float(meta.get("throttle_pct", 50.0)), 1)
+    out["mkt_regime"] = str(meta.get("regime", "NORMAL"))
+    out["rot_6m"] = int(meta.get("rot_6m", 0))
+    out["pulse_source"] = "canonical_liquid_eq_pit"
+    out["config_hash"] = CONFIG_HASH
+    out["as_of"] = str(meta.get("as_of", ""))
+    col_order = [
+        "industry", "n_liq", "b50", "b200", "dist_dma200", "rs_63", "comp_rs", "signed_dacc",
+        "b_spread", "v3_state", "v3_ew4_score", "v3_tier", "v3_tier_label", "v3_rank",
+        "v3_crash_shield", "throttle_pct", "mkt_regime", "rot_6m", "pulse_source", "config_hash", "as_of",
+    ]
+    keep = [c for c in col_order if c in out.columns] + [c for c in out.columns if c not in col_order]
+    return out[keep].sort_values(["v3_rank", "v3_ew4_score"], ascending=[True, False], na_position="last").reset_index(drop=True)
+
+
+def persist_canonical_pulse(pulse_df: pd.DataFrame, meta: Dict[str, object], root: str = ".") -> Optional[pd.DataFrame]:
+    """Persist the canonical liquid-EQ causal V3-Cycle pulse to `data/sub_industry_cycle_pulse.csv`."""
+    from utils.atomic_io import atomic_to_csv
+
+    formatted = format_canonical_pulse_df(pulse_df, meta)
+    if formatted.empty:
+        return None
+    out_path = os.path.join(root, PULSE_CSV)
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    atomic_to_csv(formatted, out_path, index=False)
+    return formatted
+
+
 def persist_eod_pulse_and_paper_log(df: pd.DataFrame, board_df: Optional[pd.DataFrame] = None) -> Optional[pd.DataFrame]:
     """Persist `data/sub_industry_cycle_pulse.csv` and append `data/cycle_pulse_paper_log.csv` at EOD."""
     pulse, meta = compute_cycle_pulse(df)
@@ -367,6 +404,8 @@ def load_pulse_cached(df: Optional[pd.DataFrame] = None) -> Tuple[pd.DataFrame, 
                     "as_of": str(p["as_of"].iloc[0]) if "as_of" in p.columns else "?",
                     "throttle_pct": float(p["throttle_pct"].iloc[0]) if "throttle_pct" in p.columns else 68.0,
                     "regime": str(p["mkt_regime"].iloc[0]) if "mkt_regime" in p.columns else "NORMAL",
+                    "rot_6m": int(p["rot_6m"].iloc[0]) if "rot_6m" in p.columns and pd.notna(p["rot_6m"].iloc[0]) else 0,
+                    "pulse_source": str(p["pulse_source"].iloc[0]) if "pulse_source" in p.columns else "broad_master_legacy",
                     "config_hash": str(p["config_hash"].iloc[0]) if "config_hash" in p.columns else CONFIG_HASH,
                 }
                 return p, meta

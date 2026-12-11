@@ -27,6 +27,16 @@ FINANCIAL_INDS = {
     "Capital Markets", "Financial Technology (Fintech)", "MFI_Microfinance",
 }
 
+JOURNAL_REASON_CODES: Tuple[str, ...] = (
+    "PILOT", "CONFIRM", "PYRAMID", "REENTRY",
+    "X-STOP", "X-THESIS", "X-TIME", "X-SECTOR", "X-MACRO",
+    "TRIM-T1", "TRIM-T2", "TRIM-VAL", "TRAIL-EXIT",
+    "OVERRIDE", "ERR",
+)
+_JOURNAL_REASON_SET = set(JOURNAL_REASON_CODES)
+_HARD_SURV_TOKENS = ("GSM", "ESM", "STAGE IV", "STAGE 4", "T2T")
+_BROKEN_FX_STATES = {"VETO", "FADE", "BEAR anchor"}
+
 _CACHE: Dict[str, Tuple[Any, Any]] = {}
 
 
@@ -170,6 +180,330 @@ def _load_pit_funda_cached(root: str = ".", as_of: Optional[str] = None) -> pd.D
         return pd.DataFrame()
 
 
+def _is_hard_surv_tf(flag: str) -> bool:
+    """Mirror tf_max_alpha.py hard surveillance block (GSM / ESM / ASM Stage IV / T2T)."""
+    if not flag:
+        return False
+    u = str(flag).upper()
+    return any(tok in u for tok in _HARD_SURV_TOKENS)
+
+
+def _load_canonical_cycle_pulse(root: str = ".") -> Tuple[pd.DataFrame, Dict[str, Any]]:
+    """Load the single canonical V3-Cycle sub-industry pulse (CSV + snapshot reconciliation)."""
+    cp_p = os.path.join(root, "data", "sub_industry_cycle_pulse.csv")
+    tf_p = os.path.join(root, "data", "tf_max_alpha_snapshot.json")
+    v3c_p = os.path.join(root, "data", "v3_cycle_snapshot.json")
+    sig = (_mtime(cp_p), _mtime(tf_p), _mtime(v3c_p))
+    ckey = f"canon_pulse:{os.path.abspath(root)}"
+    hit = _CACHE.get(ckey)
+    if hit and hit[0] == sig:
+        return hit[1]
+
+    cp_df = _load_csv_cached(cp_p)
+    tf_snap = _load_json_cached(tf_p) or {}
+    v3c_snap = _load_json_cached(v3c_p) or {}
+    v3c_ms = v3c_snap.get("market_state") or {}
+
+    if cp_df.empty:
+        meta = {
+            "as_of": tf_snap.get("as_of") or v3c_snap.get("as_of") or "",
+            "throttle_pct": tf_snap.get("g4c_throttle_pct", v3c_ms.get("throttle_pct")),
+            "regime": tf_snap.get("g4c_regime", v3c_ms.get("regime")),
+            "rot_6m": tf_snap.get("g4c_rot_6m", v3c_ms.get("rot_6m")),
+            "pulse_source": "snapshot_only",
+        }
+        res = (pd.DataFrame(), meta)
+        _CACHE[ckey] = (sig, res)
+        return res
+
+    work = cp_df.copy()
+    pulse_source = (
+        str(work["pulse_source"].dropna().iloc[0])
+        if "pulse_source" in work.columns and work["pulse_source"].notna().any()
+        else "broad_master_legacy"
+    )
+    as_of = str(work["as_of"].dropna().iloc[0])[:10] if "as_of" in work.columns and work["as_of"].notna().any() else ""
+    csv_thr = float(pd.to_numeric(work["throttle_pct"], errors="coerce").dropna().iloc[0]) if "throttle_pct" in work.columns and work["throttle_pct"].notna().any() else None
+    csv_reg = str(work["mkt_regime"].dropna().iloc[0]) if "mkt_regime" in work.columns and work["mkt_regime"].notna().any() else None
+    csv_rot = int(pd.to_numeric(work["rot_6m"], errors="coerce").dropna().iloc[0]) if "rot_6m" in work.columns and work["rot_6m"].notna().any() else None
+
+    # Reconcile legacy broad-universe CSV against canonical model snapshots if an older CSV is present
+    if pulse_source != "canonical_liquid_eq_pit" and v3c_snap.get("top_sectors"):
+        top_map = {str(x["industry"]): x for x in (v3c_snap.get("top_sectors") or []) if x.get("industry")}
+        active_set = set(v3c_snap.get("active_sectors") or [])
+        for idx, r in work.iterrows():
+            ind = str(r.get("industry", ""))
+            if ind in top_map:
+                trec = top_map[ind]
+                work.at[idx, "v3_state"] = trec.get("state", "CLEAN_STAGE2")
+                work.at[idx, "v3_rank"] = trec.get("rank")
+                if trec.get("ew4") is not None:
+                    work.at[idx, "v3_ew4_score"] = trec.get("ew4")
+                if trec.get("b50") is not None:
+                    work.at[idx, "b50"] = trec.get("b50")
+                if trec.get("b200") is not None:
+                    work.at[idx, "b200"] = trec.get("b200")
+            elif ind in active_set and str(r.get("v3_state")) == "HARD_EXIT":
+                work.at[idx, "v3_state"] = "CLEAN_STAGE2"
+        if tf_snap.get("g4c_throttle_pct") is not None:
+            csv_thr = float(tf_snap["g4c_throttle_pct"])
+            work["throttle_pct"] = csv_thr
+        if tf_snap.get("g4c_regime"):
+            csv_reg = str(tf_snap["g4c_regime"])
+            work["mkt_regime"] = csv_reg
+        if tf_snap.get("g4c_rot_6m") is not None:
+            csv_rot = int(tf_snap["g4c_rot_6m"])
+            work["rot_6m"] = csv_rot
+        pulse_source = "reconciled_with_canonical_snapshots"
+
+    meta = {
+        "as_of": as_of or tf_snap.get("as_of") or v3c_snap.get("as_of") or "",
+        "throttle_pct": csv_thr if csv_thr is not None else tf_snap.get("g4c_throttle_pct", v3c_ms.get("throttle_pct")),
+        "regime": csv_reg or tf_snap.get("g4c_regime") or v3c_ms.get("regime") or "NORMAL",
+        "rot_6m": csv_rot if csv_rot is not None else tf_snap.get("g4c_rot_6m", v3c_ms.get("rot_6m", 0)),
+        "pulse_source": pulse_source,
+    }
+    res = (work, meta)
+    _CACHE[ckey] = (sig, res)
+    return res
+
+
+def _nse_price_files(root: str = ".") -> List[str]:
+    base = os.path.join(root, "data", "nse", "prices")
+    if not os.path.isdir(base):
+        return []
+    return sorted(glob.glob(os.path.join(base, "*.parquet"))) + sorted(glob.glob(os.path.join(base, "d", "*.parquet")))
+
+
+def _load_nse_rows_for(symbols: List[str], root: str = ".") -> pd.DataFrame:
+    """Fast predicate-pushdown read of NSE OHLCV rows for a small list of symbols under `root`."""
+    syms = sorted({_norm_sym(s) for s in symbols if _norm_sym(s)})
+    if not syms:
+        return pd.DataFrame()
+    files = _nse_price_files(root)
+    if not files:
+        return pd.DataFrame()
+    parts = []
+    for f in files:
+        try:
+            p = pd.read_parquet(
+                f,
+                columns=["date", "symbol", "series", "close", "prev_close", "volume"],
+                filters=[("symbol", "in", syms)],
+            )
+            if not p.empty:
+                parts.append(p)
+        except Exception:
+            continue
+    if not parts:
+        return pd.DataFrame()
+    d = pd.concat(parts, ignore_index=True)
+    d["date"] = pd.to_datetime(d["date"], errors="coerce").dt.normalize()
+    d["symbol"] = d["symbol"].astype(str).str.strip().str.upper()
+    d["series"] = d["series"].astype(str).str.strip().str.upper()
+    return d.dropna(subset=["date", "close"])
+
+
+def _check_ret12m_10d_finite(candidate_syms: List[str], root: str = ".", as_of: str = "") -> Optional[set]:
+    """Return subset of `candidate_syms` with a valid Ret_12M_10d on EQ/BE/BZ bars (matching tf_max_alpha.py)."""
+    syms = sorted({_norm_sym(s) for s in candidate_syms if _norm_sym(s)})
+    if not syms:
+        return set()
+    files = _nse_price_files(root)
+    if not files:
+        return None
+    sig = (as_of, len(files), _mtime(files[-1]) if files else -1.0, tuple(syms))
+    ckey = f"ret12m_ok:{os.path.abspath(root)}"
+    hit = _CACHE.get(ckey)
+    if hit and hit[0] == sig:
+        return hit[1]
+
+    d = _load_nse_rows_for(syms, root=root)
+    if d.empty:
+        return None
+    d = d[d["series"].isin(["EQ", "BE", "BZ"])].copy()
+    if as_of:
+        try:
+            d = d[d["date"] <= pd.Timestamp(as_of)]
+        except Exception:
+            pass
+    if d.empty:
+        _CACHE[ckey] = (sig, set())
+        return set()
+
+    # Load Nifty 50 calendar dates to measure exact 252-session lookback window
+    idx_base = os.path.join(root, "data", "nse", "indices")
+    idx_files = sorted(glob.glob(os.path.join(idx_base, "*.parquet"))) + sorted(glob.glob(os.path.join(idx_base, "d", "*.parquet")))
+    cal_dates = None
+    if idx_files:
+        try:
+            ix_parts = []
+            for f in idx_files[-28:]:
+                ix = pd.read_parquet(f, columns=["date", "index"])
+                ix = ix[ix["index"].astype(str).str.strip().str.lower() == "nifty 50"]
+                if not ix.empty:
+                    ix_parts.append(ix["date"])
+            if ix_parts:
+                cal_s = pd.to_datetime(pd.concat(ix_parts, ignore_index=True)).dt.normalize().dropna().unique()
+                cal_idx = pd.DatetimeIndex(sorted(cal_s))
+                if as_of:
+                    cal_idx = cal_idx[cal_idx <= pd.Timestamp(as_of)]
+                if len(cal_idx) > 252:
+                    cal_dates = (cal_idx[-253], cal_idx[-11])
+        except Exception:
+            cal_dates = None
+
+    d["_sr"] = d["series"].map({"EQ": 0, "BE": 1, "BZ": 2}).fillna(9)
+    d = d.sort_values(["symbol", "date", "_sr"]).drop_duplicates(["symbol", "date"], keep="first")
+
+    ok_syms: set = set()
+    for sym, grp in d.groupby("symbol"):
+        if cal_dates is not None:
+            d_252, d_10 = cal_dates
+            g_dates = set(grp["date"])
+            if d_252 in g_dates and d_10 in g_dates:
+                c252 = float(grp.loc[grp["date"] == d_252, "close"].iloc[-1])
+                c10 = float(grp.loc[grp["date"] == d_10, "close"].iloc[-1])
+                if np.isfinite(c252) and c252 > 0 and np.isfinite(c10) and c10 > 0:
+                    ok_syms.add(sym)
+        else:
+            if len(grp) >= 253:
+                c252 = float(grp["close"].iloc[-253])
+                c10 = float(grp["close"].iloc[-11])
+                if np.isfinite(c252) and c252 > 0 and np.isfinite(c10) and c10 > 0:
+                    ok_syms.add(sym)
+
+    _CACHE[ckey] = (sig, ok_syms)
+    return ok_syms
+
+
+def _ohlcv_derived_metrics(symbols: List[str], *, root: str = ".", as_of: str = "") -> Dict[str, Dict[str, Any]]:
+    """Compute dma100, dist_100dma_pct, vol_x_50m (shifted 50d median), and consecutive closes_below_ma50."""
+    syms = sorted({_norm_sym(s) for s in symbols if _norm_sym(s)})
+    if not syms:
+        return {}
+    files = _nse_price_files(root)
+    cp_path = os.path.join(root, "data", "cache", "close_panel.parquet")
+    sig = (as_of, len(files), _mtime(files[-1]) if files else -1.0, _mtime(cp_path), tuple(syms))
+    ckey = f"ohlcv_derived:{os.path.abspath(root)}:{','.join(syms)}"
+    hit = _CACHE.get(ckey)
+    if hit and hit[0] == sig:
+        return hit[1]
+
+    out: Dict[str, Dict[str, Any]] = {}
+
+    # Primary: adjusted daily OHLCV from data/nse/prices/
+    if files:
+        d = _load_nse_rows_for(syms, root=root)
+        if not d.empty:
+            if as_of:
+                try:
+                    d = d[d["date"] <= pd.Timestamp(as_of)]
+                except Exception:
+                    pass
+            pref = {"EQ": 0, "BE": 1, "BZ": 2, "SM": 3, "ST": 4}
+            d["_sr"] = d["series"].map(pref).fillna(9)
+            d = d.sort_values(["symbol", "date", "_sr"]).drop_duplicates(["symbol", "date"], keep="first")
+            for sym, grp in d.groupby("symbol"):
+                g = grp.sort_values("date").reset_index(drop=True)
+                c_raw = pd.to_numeric(g["close"], errors="coerce").values.astype(float)
+                pc_raw = pd.to_numeric(g["prev_close"], errors="coerce").values.astype(float)
+                v_raw = pd.to_numeric(g["volume"], errors="coerce").values.astype(float)
+                # Exchange PREV_CLOSE split/bonus adjustment (matching utils/nse_prices.py)
+                n = len(c_raw)
+                if n >= 2:
+                    fac = np.ones(n, dtype=float)
+                    for i in range(1, n):
+                        if np.isfinite(pc_raw[i]) and pc_raw[i] > 0 and np.isfinite(c_raw[i - 1]) and c_raw[i - 1] > 0:
+                            r = pc_raw[i] / c_raw[i - 1]
+                            if abs(r - 1.0) > 0.004 and 0.01 < r < 100.0:
+                                fac[i] = r
+                    cum = np.cumprod(fac[::-1])[::-1]
+                    sc = np.r_[cum[1:], 1.0]
+                    c_adj = c_raw * sc
+                    v_adj = np.where(sc > 0, v_raw / sc, v_raw)
+                else:
+                    c_adj, v_adj = c_raw, v_raw
+
+                c_s = pd.Series(c_adj)
+                v_s = pd.Series(v_adj)
+                valid_c = c_s.dropna()
+                if valid_c.empty:
+                    continue
+                last_c = float(c_s.iloc[-1])
+                ma100_s = c_s.rolling(100, min_periods=80).mean()
+                dma100 = float(ma100_s.iloc[-1]) if pd.notna(ma100_s.iloc[-1]) else None
+                dist100 = ((last_c / dma100 - 1.0) * 100.0) if (dma100 and dma100 > 0 and np.isfinite(last_c)) else None
+
+                # Shifted 50-day median volume ratio (exact utils/forensics.py:342 formula)
+                vmed = v_s.rolling(50, min_periods=30).median().shift(1)
+                vm_last = float(vmed.iloc[-1]) if pd.notna(vmed.iloc[-1]) else np.nan
+                v_last = float(v_s.iloc[-1]) if pd.notna(v_s.iloc[-1]) else np.nan
+                vol_x_50m = (v_last / vm_last) if (np.isfinite(v_last) and np.isfinite(vm_last) and vm_last > 0) else None
+
+                # Consecutive trailing closes below 50-DMA
+                ma50_s = c_s.rolling(50, min_periods=50).mean()
+                consec = 0
+                for i in range(len(c_s) - 1, -1, -1):
+                    ci, mi = c_s.iloc[i], ma50_s.iloc[i]
+                    if pd.isna(ci) or pd.isna(mi):
+                        break
+                    if ci < mi:
+                        consec += 1
+                    else:
+                        break
+                closes_below = consec if pd.notna(ma50_s.iloc[-1]) else None
+
+                out[sym] = {
+                    "dma100": dma100,
+                    "dist_100dma_pct": dist100,
+                    "vol_x_50m": vol_x_50m,
+                    "closes_below_ma50": closes_below,
+                }
+
+    # Fallback: close_panel.parquet for any missing symbols (e.g. unit tests without NSE parquets)
+    missing = [s for s in syms if s not in out]
+    if missing and os.path.exists(cp_path):
+        try:
+            cp = pd.read_parquet(cp_path)
+            if not cp.empty:
+                cp.index = pd.to_datetime(cp.index)
+                cp = cp.sort_index()
+                if as_of:
+                    cp = cp.loc[cp.index <= pd.Timestamp(as_of)]
+                for sym in missing:
+                    col = sym + ".NS" if (sym + ".NS") in cp.columns else (sym if sym in cp.columns else None)
+                    if not col:
+                        continue
+                    c_s = pd.to_numeric(cp[col], errors="coerce").dropna()
+                    if c_s.empty:
+                        continue
+                    last_c = float(c_s.iloc[-1])
+                    ma100 = float(c_s.rolling(100, min_periods=80).mean().iloc[-1]) if len(c_s) >= 80 else None
+                    dist100 = ((last_c / ma100 - 1.0) * 100.0) if (ma100 and ma100 > 0) else None
+                    ma50_s = c_s.rolling(50, min_periods=50).mean()
+                    consec = 0
+                    for i in range(len(c_s) - 1, -1, -1):
+                        ci, mi = c_s.iloc[i], ma50_s.iloc[i]
+                        if pd.isna(ci) or pd.isna(mi):
+                            break
+                        if ci < mi:
+                            consec += 1
+                        else:
+                            break
+                    out[sym] = {
+                        "dma100": ma100,
+                        "dist_100dma_pct": dist100,
+                        "vol_x_50m": None,
+                        "closes_below_ma50": consec if pd.notna(ma50_s.iloc[-1]) else None,
+                    }
+        except Exception:
+            pass
+
+    _CACHE[ckey] = (sig, out)
+    return out
+
+
 def _enriched_universe(root: str = ".") -> Tuple[pd.DataFrame, str]:
     """Return master DataFrame merged with PIT annual fundamentals, V3-Cycle pulse, valuation, and live book ranks."""
     master, as_of = _load_master_cached(root)
@@ -179,10 +513,13 @@ def _enriched_universe(root: str = ".") -> Tuple[pd.DataFrame, str]:
     # Check composite cache signature
     tf_p = os.path.join(root, "data", "tf_max_alpha_snapshot.json")
     v3l_p = os.path.join(root, "data", "v3_lean_snapshot.json")
+    v3c_p = os.path.join(root, "data", "v3_cycle_snapshot.json")
     cp_p = os.path.join(root, "data", "sub_industry_cycle_pulse.csv")
     val_p = os.path.join(root, "data", "valuation_snapshot.csv")
     fa_p = os.path.join(root, "data", "fundamentals_annual.csv")
-    sig = (as_of, _mtime(tf_p), _mtime(v3l_p), _mtime(cp_p), _mtime(val_p), _mtime(fa_p))
+    surv_p = os.path.join(root, "data", "nse", "surveillance.csv")
+    eq_p = os.path.join(root, "EQUITY_L.csv")
+    sig = (as_of, _mtime(tf_p), _mtime(v3l_p), _mtime(v3c_p), _mtime(cp_p), _mtime(val_p), _mtime(fa_p), _mtime(surv_p), _mtime(eq_p))
     ckey = f"enriched:{os.path.abspath(root)}"
     hit = _CACHE.get(ckey)
     if hit and hit[0] == sig:
@@ -190,8 +527,8 @@ def _enriched_universe(root: str = ".") -> Tuple[pd.DataFrame, str]:
 
     df = master.copy()
 
-    # 1. Merge V3-Cycle sub-industry pulse
-    cp_df = _load_csv_cached(cp_p)
+    # 1. Merge canonical V3-Cycle sub-industry pulse (B1: single canonical authority)
+    cp_df, _ = _load_canonical_cycle_pulse(root=root)
     if not cp_df.empty and "industry" in cp_df.columns:
         cp_map = cp_df.drop_duplicates("industry").set_index("industry")
         df["_v3_state"] = df["_industry"].map(cp_map["v3_state"]).fillna("UNMAPPED") if "v3_state" in cp_map.columns else "UNMAPPED"
@@ -210,9 +547,11 @@ def _enriched_universe(root: str = ".") -> Tuple[pd.DataFrame, str]:
         else:
             df[f"_pit_{c}"] = np.nan
 
-    # Fallback quarterly / master growth where annual missing
+    # Keep unlagged Yahoo/master quarterly fields strictly separate from PIT annual (B7)
     rev_g = pd.to_numeric(df.get("revenueGrowth"), errors="coerce") * 100.0
     earn_g = pd.to_numeric(df.get("earningsQuarterlyGrowth", df.get("earningsGrowth")), errors="coerce") * 100.0
+    df["_master_rev_g"] = rev_g
+    df["_master_q_earn_g"] = earn_g
     df["_sales_yoy"] = df["_pit_sales_yoy"].fillna(rev_g)
     df["_pat_yoy"] = df["_pit_pat_yoy"].fillna(earn_g)
     df["_roce"] = df["_pit_roce_eff"].fillna(pd.to_numeric(df.get("roe"), errors="coerce") * 100.0)
@@ -231,12 +570,19 @@ def _enriched_universe(root: str = ".") -> Tuple[pd.DataFrame, str]:
         & (is_fin | (df["_pit_d_opm"].notna() & (df["_pit_d_opm"] >= -0.5)))
         & (~bad_cash) & (~inv_trap)
     )
-    # Quarterly acceleration bonus (from master earningsQuarterlyGrowth)
+    # Unlagged Yahoo/master quarterly acceleration (explicitly separated as Grade B, non-PIT)
     q_accel = (earn_g >= 20.0) & (rev_g >= 10.0)
-    df["_ei_pass"] = ei_pit | (q_accel & (df["_stage"] == 2) & (is_fin | (df["_roce"] >= 12.0)) & (~bad_cash) & (~inv_trap))
+    ei_unlagged_b = (~ei_pit) & q_accel & (df["_stage"] == 2) & (is_fin | (df["_roce"] >= 12.0)) & (~bad_cash) & (~inv_trap)
+    df["_ei_pit_pass"] = ei_pit
+    df["_ei_unlagged_q_pass"] = ei_unlagged_b
+    df["_ei_pass"] = ei_pit
     df["_ei_grade"] = np.where(
         ei_pit & (df["_pit_pat_yoy"] >= 35.0) & (df["_pit_sales_yoy"] >= 18.0), "A+",
-        np.where(ei_pit, "A", np.where(df["_ei_pass"], "B", ""))
+        np.where(ei_pit, "A", np.where(ei_unlagged_b, "B", ""))
+    )
+    df["_ei_source"] = np.where(
+        ei_pit, "PIT_ANNUAL_92D",
+        np.where(ei_unlagged_b, "UNLAGGED_YAHOO_QUARTERLY", "")
     )
 
     # 3. Merge live Model Book ranks (TF-MaxAlpha, G4c Shielded, V3-Lean)
@@ -248,10 +594,17 @@ def _enriched_universe(root: str = ".") -> Tuple[pd.DataFrame, str]:
 
     v3l_snap = _load_json_cached(v3l_p) or {}
     v3l_rank_map = {}
-    for idx, r in enumerate(v3l_snap.get("top_ranked") or v3l_snap.get("top_picks") or [], start=1):
+    v3l_rows = (
+        v3l_snap.get("leaderboard_top25")
+        or v3l_snap.get("top_ranked")
+        or v3l_snap.get("top_picks")
+        or []
+    )
+    for idx, r in enumerate(v3l_rows, start=1):
         s = _norm_sym(r.get("symbol") or r.get("ticker", ""))
         if s:
-            v3l_rank_map[s] = r.get("rank", idx)
+            rk = r.get("elig_rank") or r.get("rank") or r.get("full_rank") or idx
+            v3l_rank_map[s] = int(rk)
     v3l_hold_set = {_norm_sym(h.get("symbol") or h.get("ticker", "")) for h in (v3l_snap.get("holdings") or [])}
 
     df["_tf_rank"] = df["_sym"].map(tf_rank_map)
@@ -261,14 +614,43 @@ def _enriched_universe(root: str = ".") -> Tuple[pd.DataFrame, str]:
     df["_in_g4c_book"] = df["_sym"].isin(g4c_hold_set)
     df["_in_v3l_book"] = df["_sym"].isin(v3l_hold_set)
 
-    # G4c full eligibility check directly on the universe (even outside Top-25)
+    # 3b. Surveillance & EQ-series eligibility (B4: mirror tf_max_alpha.py)
+    from utils import v3_lean as v3
+    surv_map = v3._load_surveillance_map(root=root)
+    eq_set = v3._load_equity_set(root=root)
+    df["_surveillance"] = df["_sym"].map(surv_map).fillna("")
+    df["_hard_blocked"] = df["_surveillance"].map(_is_hard_surv_tf)
+    is_eq_series = df["_sym"].isin(eq_set) if eq_set else pd.Series(True, index=df.index)
+
+    # Strict DMA stack (Close > 200DMA & 50DMA > 200DMA, both finite > 0) matching tf_max_alpha.py:360-361
     med_turn = pd.to_numeric(df.get("med_turn_20d_cr"), errors="coerce")
     df["_med_turn_cr"] = med_turn
-    df["_tf_elig_now"] = (
-        (df["_px"] >= 20.0) & (med_turn >= 5.0)
-        & (df["_stage"] == 2) & (df["_dist_52wh"] >= -18.0)
+    dma_stack_ok = (
+        df["_d200"].notna() & (df["_d200"] > 0)
+        & df["_d50"].notna() & (df["_d50"] > 0)
+        & df["_px"].notna() & (df["_px"] > df["_d200"])
+        & (df["_d50"] > df["_d200"])
+    )
+    tf_pre = (
+        is_eq_series
+        & (~df["_hard_blocked"])
+        & (df["_px"] >= 20.0) & (med_turn >= 5.0)
+        & dma_stack_ok
+        & df["_dist_52wh"].notna() & (df["_dist_52wh"] >= -18.0)
         & ei_pit
     )
+
+    # Ret_12M_10d finiteness check (exact on NSE EQ/BE/BZ bars for candidates; fallback to simba_bars/return_1y)
+    cand_syms = df.loc[tf_pre, "_sym"].tolist()
+    ret12_ok_set = _check_ret12m_10d_finite(cand_syms, root=root, as_of=as_of) if cand_syms else set()
+    if ret12_ok_set is not None:
+        ret12_ok = df["_sym"].isin(ret12_ok_set) | df["_tf_rank"].notna()
+    else:
+        bars_col = pd.to_numeric(df.get("simba_bars"), errors="coerce") if "simba_bars" in df.columns else pd.Series(np.nan, index=df.index)
+        ret1y_col = pd.to_numeric(df.get("return_1y"), errors="coerce") if "return_1y" in df.columns else pd.Series(np.nan, index=df.index)
+        ret12_ok = (bars_col.isna() | (bars_col >= 253)) & (ret1y_col.notna() if "return_1y" in df.columns else True)
+
+    df["_tf_elig_now"] = tf_pre & ret12_ok
     df["_g4c_elig_now"] = df["_tf_elig_now"] & df["_v3_state"].isin(["CLEAN_STAGE2", "START_v3"])
 
     # 4. Merge valuation rating
@@ -318,7 +700,7 @@ def _enriched_universe(root: str = ".") -> Tuple[pd.DataFrame, str]:
     return res
 
 
-def _row_summary(r: pd.Series) -> dict:
+def _row_summary(r: pd.Series, ohlcv_extra: Optional[Dict[str, Any]] = None) -> dict:
     tags = []
     if bool(r.get("_is_fresh_breakout")):
         tags.append("FRESH_BREAKOUT")
@@ -334,7 +716,9 @@ def _row_summary(r: pd.Series) -> dict:
         tags.append("HELD_TF")
     if bool(r.get("_in_v3l_book")):
         tags.append("HELD_V3LEAN")
-    return {
+    if bool(r.get("_hard_blocked")):
+        tags.append("HARD_SURVEILLANCE")
+    out = {
         "symbol": r["_sym"],
         "name": r.get("name", ""),
         "industry": r["_industry"],
@@ -349,6 +733,8 @@ def _row_summary(r: pd.Series) -> dict:
         "rs_3m": r.get("rs_3m"),
         "med_turn_cr": r["_med_turn_cr"],
         "ei_grade": r["_ei_grade"],
+        "ei_pit_pass": bool(r.get("_ei_pit_pass", False)),
+        "ei_source": r.get("_ei_source", ""),
         "sales_yoy_pct": r["_sales_yoy"],
         "pat_yoy_pct": r["_pat_yoy"],
         "d_opm_pp": r["_d_opm"],
@@ -358,12 +744,23 @@ def _row_summary(r: pd.Series) -> dict:
         "g4c_rank": r["_g4c_rank"],
         "tf_rank": r["_tf_rank"],
         "v3_lean_rank": r["_v3_lean_rank"],
+        "surveillance": r.get("_surveillance", ""),
+        "hard_blocked": bool(r.get("_hard_blocked", False)),
         "fx_state": r.get("fx_state", ""),
         "fx_action": r.get("fx_action", ""),
+        "fx_entry": r.get("fx_entry"),
         "fx_stop": r.get("fx_stop"),
+        "fx_signature": r.get("fx_signature"),
+        "fx_shakeout": r.get("fx_shakeout"),
         "val_rating": r["_val_rating"],
         "setup_tags": tags,
     }
+    if ohlcv_extra is not None:
+        out["dma100"] = ohlcv_extra.get("dma100")
+        out["dist_100dma_pct"] = ohlcv_extra.get("dist_100dma_pct")
+        out["vol_x_50m"] = ohlcv_extra.get("vol_x_50m")
+        out["closes_below_ma50"] = ohlcv_extra.get("closes_below_ma50")
+    return out
 
 
 # ===================================================================== TOOL 1
@@ -371,6 +768,7 @@ def screen_stocks(
     *,
     stage: Optional[int] = None,
     earnings_inflection: bool = False,
+    include_unlagged_grade_b: bool = False,
     min_ei_grade: Optional[str] = None,
     book_eligible: Optional[str] = None,
     setup: Optional[str] = None,
@@ -407,12 +805,18 @@ def screen_stocks(
         filters["stage"] = int(stage)
 
     if earnings_inflection:
-        m &= df["_ei_pass"]
+        allow_b = bool(include_unlagged_grade_b) or (str(min_ei_grade or "").strip().upper() == "B")
+        if allow_b:
+            m &= df["_ei_pit_pass"] | df["_ei_unlagged_q_pass"]
+            filters["include_unlagged_grade_b"] = True
+        else:
+            m &= df["_ei_pit_pass"]
+            filters["ei_mode"] = "STRICT_PIT_92D"
         filters["earnings_inflection"] = True
 
     if min_ei_grade:
         g = str(min_ei_grade).strip().upper()
-        allowed = {"A+": {"A+"}, "A": {"A+", "A"}, "B": {"A+", "A", "B"}}.get(g, {"A+", "A", "B"})
+        allowed = {"A+": {"A+"}, "A": {"A+", "A"}, "B": {"A+", "A", "B"}}.get(g, {"A+", "A"})
         m &= df["_ei_grade"].isin(allowed)
         filters["min_ei_grade"] = g
 
@@ -529,6 +933,8 @@ def screen_stocks(
         sub = sub.sort_values("overall", ascending=False, na_position="last")
     elif sb == "turn_cr":
         sub = sub.sort_values("_med_turn_cr", ascending=False, na_position="last")
+    elif sb == "v3_lean_rank" or (sb == "composite" and str(book_eligible or "").strip().upper() in ("V3_LEAN", "V3L")):
+        sub = sub.sort_values(["_v3_lean_rank", "_comp_sort"], ascending=[True, False], na_position="last")
     else:
         sub = sub.sort_values("_comp_sort", ascending=False)
 
@@ -562,9 +968,14 @@ def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
             return {"error": f"Symbol '{sym}' not found in latest market master ({as_of})."}
     r = hit.iloc[0]
     tk = str(r["ticker"])
+    sym_exact = str(r["_sym"])
 
-    # Sub-industry pulse detail
-    cp_df = _load_csv_cached(os.path.join(root, "data", "sub_industry_cycle_pulse.csv"))
+    # Derived OHLCV metrics (B7: dma100, dist_100dma_pct, vol_x_50m, closes_below_ma50)
+    ohlcv_map = _ohlcv_derived_metrics([sym_exact], root=root, as_of=as_of)
+    ohlcv = ohlcv_map.get(sym_exact, {})
+
+    # Canonical sub-industry pulse detail (B1: single canonical V3-Cycle authority)
+    cp_df, cp_meta = _load_canonical_cycle_pulse(root=root)
     sec_detail = {}
     if not cp_df.empty and "industry" in cp_df.columns:
         sh = cp_df[cp_df["industry"] == r["_industry"]]
@@ -581,6 +992,7 @@ def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
                 "dist_dma200_pct": s0.get("dist_dma200"),
                 "rs_63": s0.get("rs_63"),
                 "signed_dacc": s0.get("signed_dacc"),
+                "pulse_source": cp_meta.get("pulse_source"),
             }
 
     # Valuation detail
@@ -619,18 +1031,21 @@ def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
 
     out = {
         "as_of": as_of,
-        "summary": _row_summary(r),
+        "summary": _row_summary(r, ohlcv_extra=ohlcv),
         "price_and_trend": {
             "close": r["_px"],
             "previous_close": r.get("previousClose"),
             "change_pct": r.get("change_p"),
             "dma50": r["_d50"],
+            "dma100": ohlcv.get("dma100"),
             "dma200": r["_d200"],
             "high_52w": r.get("fiftyTwoWeekHigh"),
             "low_52w": r.get("fiftyTwoWeekLow"),
             "dist_50dma_pct": r["_dist_50dma"],
+            "dist_100dma_pct": ohlcv.get("dist_100dma_pct"),
             "dist_200dma_pct": r["_dist_200dma"],
             "dist_52wh_pct": r["_dist_52wh"],
+            "closes_below_ma50": ohlcv.get("closes_below_ma50"),
             "return_1w": r.get("return_1w"),
             "return_1m": r.get("return_1m"),
             "return_3m": r.get("return_3m"),
@@ -639,6 +1054,8 @@ def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
             "rs_3m": r.get("rs_3m"),
             "comp_rs": r.get("comp_rs"),
             "med_turn_20d_cr": r["_med_turn_cr"],
+            "vol_x_50m": ohlcv.get("vol_x_50m"),
+            "simba_vol_x": r.get("simba_vol_x"),
             "vol_badge": r.get("vol_badge"),
             "ud_ratio": r.get("ud_ratio"),
         },
@@ -654,21 +1071,30 @@ def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
             "fx_gate1": r.get("fx_gate1"),
             "fx_state": r.get("fx_state"),
             "fx_action": r.get("fx_action"),
+            "fx_entry": r.get("fx_entry"),
+            "fx_shelf_top": r.get("fx_shelf_top"),
             "fx_stop": r.get("fx_stop"),
             "fx_stop_pct": r.get("fx_stop_pct"),
             "fx_t1": r.get("fx_t1"),
             "fx_t2": r.get("fx_t2"),
             "fx_adx": r.get("fx_adx"),
             "fx_supply": r.get("fx_supply"),
+            "fx_signature": r.get("fx_signature"),
+            "fx_shakeout": r.get("fx_shakeout"),
         },
         "fundamentals_pit": {
             "ei_grade": r["_ei_grade"],
-            "ei_pass": bool(r["_ei_pass"]),
+            "ei_pass": bool(r["_ei_pit_pass"]),
+            "ei_pit_pass": bool(r["_ei_pit_pass"]),
+            "ei_unlagged_q_pass": bool(r["_ei_unlagged_q_pass"]),
+            "ei_source": r["_ei_source"],
             "pit_sales_yoy_pct": r["_pit_sales_yoy"],
             "pit_pat_yoy_pct": r["_pit_pat_yoy"],
             "pit_d_opm_pp": r["_pit_d_opm"],
             "pit_roce_pct": r["_pit_roce_eff"],
             "pit_d_roce_pp": r["_pit_d_roce"],
+            "unlagged_master_rev_growth_pct": r["_master_rev_g"],
+            "unlagged_master_q_earn_growth_pct": r["_master_q_earn_g"],
             "bad_cash_3y": bool(r["_pit_bad_cash_3y"] == 1.0),
             "inv_trap": bool(r["_pit_inv_trap"] == 1.0),
             "pe": r.get("pe"),
@@ -687,6 +1113,8 @@ def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
             "held_in_g4c": bool(r["_in_g4c_book"]),
             "held_in_tf": bool(r["_in_tf_book"]),
             "held_in_v3_lean": bool(r["_in_v3l_book"]),
+            "surveillance": r.get("_surveillance", ""),
+            "hard_blocked": bool(r.get("_hard_blocked", False)),
         },
         "recent_breakouts": bo_hits,
     }
@@ -695,48 +1123,64 @@ def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
 
 # ===================================================================== TOOL 3
 def get_market_regime(*, root: str = ".") -> dict:
-    """Unified macro read: Dual-MaxAlpha breadth, V3-Cycle throttle, V3-Lean VIX, and sector leadership."""
+    """Unified macro read: Dual-MaxAlpha breadth, canonical V3-Cycle throttle, V3-Lean VIX, and sector leadership."""
     tf_snap = _load_json_cached(os.path.join(root, "data", "tf_max_alpha_snapshot.json")) or {}
     v3l_snap = _load_json_cached(os.path.join(root, "data", "v3_lean_snapshot.json")) or {}
     v3c_snap = _load_json_cached(os.path.join(root, "data", "v3_cycle_snapshot.json")) or {}
-    cp_df = _load_csv_cached(os.path.join(root, "data", "sub_industry_cycle_pulse.csv"))
+    cp_df, cp_meta = _load_canonical_cycle_pulse(root=root)
     mood_df = _load_csv_cached(os.path.join(root, "data", "market_mood_history.csv"))
 
-    top5_list, hard_exit_list, start_list = [], [], []
+    top5_list, hard_exit_list, start_list, soft_trim_list = [], [], [], []
+    clean_count_cp = None
     if not cp_df.empty and "industry" in cp_df.columns:
         rk = pd.to_numeric(cp_df.get("v3_rank"), errors="coerce")
         top5_list = cp_df.loc[rk.notna() & (rk <= 5)].sort_values("v3_rank")["industry"].tolist()
         hard_exit_list = cp_df.loc[cp_df.get("v3_state") == "HARD_EXIT", "industry"].tolist()
         start_list = cp_df.loc[cp_df.get("v3_state") == "START_v3", "industry"].tolist()
+        soft_trim_list = cp_df.loc[cp_df.get("v3_state") == "SOFT_TRIM_50%", "industry"].tolist()
+        clean_count_cp = int(cp_df.get("v3_state").isin(["CLEAN_STAGE2", "START_v3"]).sum())
 
     mood_latest = {}
     if not mood_df.empty:
         m0 = mood_df.iloc[-1]
         mood_latest = {k: m0.get(k) for k in ("date", "avg_trend_score", "pct_bullish", "regime") if k in mood_df.columns}
 
+    canon_thr = tf_snap.get("g4c_throttle_pct") if tf_snap.get("g4c_throttle_pct") is not None else cp_meta.get("throttle_pct")
+    canon_reg = tf_snap.get("g4c_regime") or cp_meta.get("regime")
+    canon_rot = tf_snap.get("g4c_rot_6m") if tf_snap.get("g4c_rot_6m") is not None else cp_meta.get("rot_6m")
+    canon_clean = clean_count_cp if clean_count_cp is not None else tf_snap.get("clean_sectors_count")
+
     return _sanitize({
-        "as_of": tf_snap.get("as_of") or v3l_snap.get("as_of") or "",
+        "as_of": tf_snap.get("as_of") or v3l_snap.get("as_of") or cp_meta.get("as_of") or "",
         "dual_max_alpha": tf_snap.get("dual_allocation") or {},
         "g4c_v3_cycle_shield": {
-            "regime": tf_snap.get("g4c_regime"),
-            "throttle_pct": tf_snap.get("g4c_throttle_pct"),
-            "rot_6m": tf_snap.get("g4c_rot_6m"),
-            "clean_sectors_count": tf_snap.get("clean_sectors_count"),
+            "regime": canon_reg,
+            "throttle_pct": canon_thr,
+            "rot_6m": canon_rot,
+            "clean_sectors_count": canon_clean,
             "g4c_eligible_count": tf_snap.get("g4c_eligible_count"),
             "tf_eligible_count": tf_snap.get("eligible_count"),
+            "pulse_source": cp_meta.get("pulse_source"),
         },
         "v3_lean_market_state": v3l_snap.get("market_state") or {},
         "v3_cycle_book_throttle": {
-            "regime": (v3c_snap.get("market_state") or {}).get("regime"),
-            "throttle_pct": (v3c_snap.get("market_state") or {}).get("throttle_pct"),
+            "regime": (v3c_snap.get("market_state") or {}).get("regime") or canon_reg,
+            "throttle_pct": (v3c_snap.get("market_state") or {}).get("throttle_pct") if (v3c_snap.get("market_state") or {}).get("throttle_pct") is not None else canon_thr,
+            "rot_6m": (v3c_snap.get("market_state") or {}).get("rot_6m", canon_rot),
             "active_sectors": v3c_snap.get("active_sectors") or [],
         },
         "market_mood": mood_latest,
         "sector_pulse_summary": {
+            "pulse_source": cp_meta.get("pulse_source"),
+            "regime": cp_meta.get("regime"),
+            "throttle_pct": cp_meta.get("throttle_pct"),
+            "rot_6m": cp_meta.get("rot_6m"),
+            "clean_sectors_count": canon_clean,
             "top5_sectors": top5_list or tf_snap.get("top5_sectors") or [],
             "start_v3_sectors": start_list,
+            "soft_trim_sectors": soft_trim_list,
             "hard_exit_count": len(hard_exit_list),
-            "hard_exit_sectors": hard_exit_list[:20],
+            "hard_exit_sectors": hard_exit_list,
         },
     })
 
@@ -791,17 +1235,24 @@ def get_model_books(book: str = "all", *, root: str = ".") -> dict:
             "holdings_count": v3l_snap.get("holdings_count"),
             "holdings": (v3l_snap.get("holdings") or [])[:20],
             "action_queue": v3l_snap.get("action_queue") or [],
+            "leaderboard_top25": (v3l_snap.get("leaderboard_top25") or [])[:25],
         }
     if b in ("all", "v3_cycle", "v3c"):
+        v3c_nav = v3c_snap.get("cycle_stock_nav") if v3c_snap.get("cycle_stock_nav") is not None else v3c_snap.get("nav")
+        v3c_ret = v3c_snap.get("cycle_stock_return_pct") if v3c_snap.get("cycle_stock_return_pct") is not None else v3c_snap.get("return_pct")
         out["v3_cycle"] = {
             "as_of": v3c_snap.get("as_of"),
             "rule_hash": v3c_snap.get("rule_hash"),
-            "nav": v3c_snap.get("nav"),
-            "return_pct": v3c_snap.get("return_pct"),
+            "nav": v3c_nav,
+            "return_pct": v3c_ret,
+            "cycle_ew_nav": v3c_snap.get("cycle_ew_nav"),
+            "cycle_ew_return_pct": v3c_snap.get("cycle_ew_return_pct"),
             "equity_pct": v3c_snap.get("equity_pct"),
             "cash_pct": v3c_snap.get("cash_pct"),
             "active_sectors": v3c_snap.get("active_sectors") or [],
             "holdings": (v3c_snap.get("holdings") or [])[:20],
+            "action_queue": v3c_snap.get("action_queue") or [],
+            "top_sectors": v3c_snap.get("top_sectors") or [],
         }
     if b in ("all", "optcomp", "optcomp_v22", "dna3"):
         raw_h = dna_snap.get("holdings") or []
@@ -828,8 +1279,8 @@ def get_sub_industry_cycle(
     *,
     root: str = ".",
 ) -> dict:
-    """Query V3_A Clean56 sub-industry cycle states, EW4 leadership ranks, and leading stocks in a sector."""
-    cp_df = _load_csv_cached(os.path.join(root, "data", "sub_industry_cycle_pulse.csv"))
+    """Query canonical V3_A Clean56 sub-industry cycle states, EW4 leadership ranks, and leading stocks in a sector."""
+    cp_df, cp_meta = _load_canonical_cycle_pulse(root=root)
     if cp_df.empty:
         return {"error": "Sub-industry cycle pulse CSV not available."}
 
@@ -859,7 +1310,11 @@ def get_sub_industry_cycle(
             leaders = [_row_summary(sub.iloc[i]) for i in range(min(len(sub), 12))]
 
     return _sanitize({
-        "as_of": cp_df["as_of"].dropna().iloc[0] if "as_of" in cp_df.columns and cp_df["as_of"].notna().any() else "",
+        "as_of": cp_meta.get("as_of") or "",
+        "pulse_source": cp_meta.get("pulse_source"),
+        "regime": cp_meta.get("regime"),
+        "throttle_pct": cp_meta.get("throttle_pct"),
+        "rot_6m": cp_meta.get("rot_6m"),
         "matched_sectors": len(work),
         "sectors": sectors,
         "sector_leaders": leaders,
@@ -927,9 +1382,21 @@ def audit_portfolio(symbols: Any, *, root: str = ".") -> dict:
         return {"error": "Market master cache not available."}
 
     idx = df.set_index("_sym", drop=False)
+    present_syms = [sym for sym in clean_syms if sym in idx.index]
+    ohlcv_map = _ohlcv_derived_metrics(present_syms, root=root, as_of=as_of)
+
     rows = []
     missing = []
-    counts = {"stage2": 0, "hard_exit_sector": 0, "ei_pass": 0, "g4c_eligible": 0, "below_200dma": 0}
+    counts = {
+        "stage2": 0,
+        "hard_exit_sector": 0,
+        "ei_pass": 0,
+        "g4c_eligible": 0,
+        "below_50dma": 0,
+        "below_200dma": 0,
+        "below_fx_stop": 0,
+        "technical_warning": 0,
+    }
 
     for sym in clean_syms:
         if sym not in idx.index:
@@ -940,9 +1407,25 @@ def audit_portfolio(symbols: Any, *, root: str = ".") -> dict:
             r = r.iloc[0]
         st = int(r["_stage"])
         v3s = str(r["_v3_state"])
+        px = float(r["_px"]) if pd.notna(r["_px"]) else np.nan
+        d50 = float(r["_dist_50dma"]) if pd.notna(r["_dist_50dma"]) else np.nan
         d200 = float(r["_dist_200dma"]) if pd.notna(r["_dist_200dma"]) else np.nan
-        ei_ok = bool(r["_ei_pass"])
+        fx_stop = float(r["fx_stop"]) if pd.notna(r.get("fx_stop")) else np.nan
+        fx_st = str(r.get("fx_state") or "").strip()
+        ei_ok = bool(r["_ei_pit_pass"])
         g4_ok = bool(r["_g4c_elig_now"])
+
+        below_fx_stop = bool(np.isfinite(px) and np.isfinite(fx_stop) and (px < fx_stop))
+        below_50dma = bool(np.isfinite(d50) and (d50 < 0.0))
+        bad_fx = fx_st in _BROKEN_FX_STATES
+        tech_flags = []
+        if below_fx_stop:
+            tech_flags.append("BELOW_FX_STOP")
+        if below_50dma:
+            tech_flags.append("BELOW_50DMA")
+        if bad_fx:
+            tech_flags.append(f"FX_{fx_st.upper().replace(' ', '_')}")
+        tech_broken = bool(tech_flags)
 
         if st == 2:
             counts["stage2"] += 1
@@ -952,10 +1435,30 @@ def audit_portfolio(symbols: Any, *, root: str = ".") -> dict:
             counts["ei_pass"] += 1
         if g4_ok:
             counts["g4c_eligible"] += 1
+        if below_50dma:
+            counts["below_50dma"] += 1
         if np.isfinite(d200) and d200 < 0:
             counts["below_200dma"] += 1
+        if below_fx_stop:
+            counts["below_fx_stop"] += 1
+        if tech_broken:
+            counts["technical_warning"] += 1
 
-        if g4_ok:
+        # B6: Never grade broken holdings (close < fx_stop, < 50DMA, or VETO/FADE/BEAR anchor) as STRONG_HOLD
+        if st == 4:
+            grade = "BREAKDOWN_RISK (Stage 4)"
+        elif below_fx_stop and (bad_fx or below_50dma):
+            grade = "STOP_BREACHED (Review Exit)"
+        elif tech_broken:
+            if v3s == "HARD_EXIT":
+                grade = "EXIT_WARN (HARD_EXIT + Technical Break)"
+            elif below_fx_stop:
+                grade = "STOP_BREACHED (Below fx_stop)"
+            elif bad_fx:
+                grade = f"TECH_WARN ({fx_st})"
+            else:
+                grade = "WATCH_BELOW_50DMA"
+        elif g4_ok:
             grade = "STRONG_HOLD (G4c Clean)"
         elif st == 2 and v3s in ("CLEAN_STAGE2", "START_v3"):
             grade = "HOLD_CLEAN_STAGE2"
@@ -966,7 +1469,9 @@ def audit_portfolio(symbols: Any, *, root: str = ".") -> dict:
         else:
             grade = "BREAKDOWN_RISK (Stage 4)"
 
-        item = _row_summary(r)
+        item = _row_summary(r, ohlcv_extra=ohlcv_map.get(sym, {}))
+        item["simba_vol_x"] = r.get("simba_vol_x")
+        item["technical_flags"] = tech_flags
         item["audit_grade"] = grade
         rows.append(item)
 
@@ -979,9 +1484,325 @@ def audit_portfolio(symbols: Any, *, root: str = ".") -> dict:
     })
 
 
+def _extract_reason_code(ev: Dict[str, Any]) -> str:
+    """Extract canonical 15-code reason attribution tag from an event dict."""
+    rc = str(ev.get("reason_code") or "").strip().upper()
+    if rc in _JOURNAL_REASON_SET:
+        return rc
+    raw_tags = ev.get("tags") or ""
+    if isinstance(raw_tags, (list, tuple)):
+        tokens = [str(x).strip().upper() for x in raw_tags]
+    else:
+        tokens = [tok.strip().upper() for tok in str(raw_tags).replace("|", ",").replace(";", ",").replace(" ", ",").split(",") if tok.strip()]
+    for tok in tokens:
+        if tok in _JOURNAL_REASON_SET:
+            return tok
+    return "UNTAGGED"
+
+
+def _load_journal_events(root: str = ".") -> Tuple[List[Dict[str, Any]], str]:
+    """Load live trade_journal.json events via utils.trade_journal.events() with local + public alert-state fallbacks."""
+    import time
+
+    # 1. Primary: utils/trade_journal.py::events() (works when GITHUB_TOKEN configured, local file present, or monkeypatched)
+    is_repo_root = os.path.exists(os.path.join(root, "utils", "trade_journal.py"))
+    if is_repo_root or os.path.abspath(root) == os.path.abspath("."):
+        try:
+            from utils import trade_journal as tj
+            evs = tj.events()
+            if isinstance(evs, list) and len(evs) > 0:
+                src = f"trade_journal.events({tj.STORE.last_source or 'store'})"
+                return evs, src
+        except Exception:
+            pass
+
+    # 2. Local JSON caches inside `root`
+    local_json_paths = [
+        os.path.join(root, "data", "trade_journal.json"),
+        os.path.join(root, "trade_journal.json"),
+        os.path.join(root, "data", ".alert_cache", "trade_journal.json"),
+    ]
+    for p in local_json_paths:
+        if os.path.exists(p):
+            try:
+                with open(p, "r", encoding="utf-8-sig") as fh:
+                    data = json.load(fh)
+                if isinstance(data, list) and len(data) > 0:
+                    return data, f"local_json:{os.path.basename(p)}"
+            except Exception:
+                continue
+
+    # 3. Read-only public GitHub raw fetch of `alert-state:trade_journal.json` (for tokenless VM MCP)
+    if is_repo_root:
+        ckey = "remote_journal:alert-state"
+        now = time.time()
+        hit = _CACHE.get(ckey)
+        if hit and (now - hit[0]) < 300.0:
+            return hit[1], "github_raw:alert-state:trade_journal.json"
+        try:
+            import requests
+            from utils import repo_store
+            repo = repo_store.get_repo()
+            branch = repo_store.get_alerts_branch()
+            url = f"https://raw.githubusercontent.com/{repo}/{branch}/trade_journal.json"
+            r = requests.get(url, timeout=6)
+            if r.status_code == 200:
+                data = r.json()
+                if isinstance(data, list) and len(data) > 0:
+                    _CACHE[ckey] = (now, data)
+                    return data, f"github_raw:{branch}:trade_journal.json"
+        except Exception:
+            pass
+
+    return [], "none"
+
+
+def _cohort_summary(t_df: pd.DataFrame, *, truncated_hold: bool = False) -> Dict[str, Any]:
+    if t_df is None or t_df.empty:
+        return {
+            "closed": 0,
+            "open": 0,
+            "win_rate_pct": None,
+            "avg_win_pct": None,
+            "avg_loss_pct": None,
+            "payoff_ratio": None,
+            "expectancy_pct": None,
+            "median_pct": None,
+            "realized_pnl_rs": 0.0,
+            "total_cost_rs": 0.0,
+            "cap_weighted_return_pct": None,
+            "avg_days": None,
+            "hold_days_truncated": truncated_hold,
+        }
+    closed_df = t_df[t_df["status"] == "closed"]
+    open_n = int((t_df["status"] == "open").sum())
+    if closed_df.empty:
+        return {
+            "closed": 0,
+            "open": open_n,
+            "win_rate_pct": None,
+            "avg_win_pct": None,
+            "avg_loss_pct": None,
+            "payoff_ratio": None,
+            "expectancy_pct": None,
+            "median_pct": None,
+            "realized_pnl_rs": 0.0,
+            "total_cost_rs": 0.0,
+            "cap_weighted_return_pct": None,
+            "avg_days": None,
+            "hold_days_truncated": truncated_hold,
+        }
+    rets = pd.to_numeric(closed_df["return_pct"], errors="coerce").dropna()
+    wins = rets[rets > 0]
+    losses = rets[rets <= 0]
+    pnl = pd.to_numeric(closed_df["pnl"], errors="coerce").dropna()
+    costs = (pd.to_numeric(closed_df["qty"], errors="coerce") * pd.to_numeric(closed_df["entry_price"], errors="coerce")).dropna()
+    tot_cost = float(costs.sum()) if len(costs) else 0.0
+    tot_pnl = float(pnl.sum()) if len(pnl) else 0.0
+    avg_win = float(wins.mean()) if len(wins) else None
+    avg_loss = float(losses.mean()) if len(losses) else None
+    payoff = (avg_win / abs(avg_loss)) if (avg_win is not None and avg_loss is not None and avg_loss != 0) else None
+    days_s = pd.to_numeric(closed_df["days"], errors="coerce").dropna()
+    return {
+        "closed": int(len(closed_df)),
+        "open": open_n,
+        "win_rate_pct": float((rets > 0).mean() * 100.0) if len(rets) else None,
+        "avg_win_pct": avg_win,
+        "avg_loss_pct": avg_loss,
+        "payoff_ratio": payoff,
+        "expectancy_pct": float(rets.mean()) if len(rets) else None,
+        "median_pct": float(rets.median()) if len(rets) else None,
+        "realized_pnl_rs": tot_pnl,
+        "total_cost_rs": tot_cost,
+        "cap_weighted_return_pct": (tot_pnl / tot_cost * 100.0) if tot_cost > 0 else None,
+        "avg_days": float(days_s.mean()) if len(days_s) else None,
+        "hold_days_truncated": truncated_hold,
+    }
+
+
 # ===================================================================== TOOL 8
 def get_journal_insights(*, root: str = ".") -> dict:
-    """Summarize closed-trade journal metrics (win rate, avg win/loss, expectancy) if journal files exist."""
+    """Summarize live trade_journal.json metrics, LEGACY vs LIVE cohorts, N<100 ANECDOTAL guard, and 15-code attribution."""
+    evs, src = _load_journal_events(root=root)
+    if evs:
+        from utils import trade_journal as tj
+
+        # Map live closes for open-trade MTM pricing
+        master, as_of = _load_master_cached(root=root)
+        prices = {}
+        if not master.empty:
+            for tk, px in zip(master["ticker"].astype(str), master["_px"]):
+                if pd.notna(px):
+                    prices[tk] = float(px)
+
+        sorted_evs = sorted(evs, key=lambda e: (str(e.get("date", "")), str(e.get("ts", ""))))
+        T = tj.trades(sorted_evs, prices=prices)
+
+        # Cohort split: LEGACY ("before the journal") vs LIVE (post-journal)
+        if not T.empty and "source" in T.columns:
+            is_legacy = T["source"].astype(str).str.strip().str.lower() == "before the journal"
+            T_legacy = T[is_legacy].copy()
+            T_live = T[~is_legacy].copy()
+        else:
+            T_legacy = pd.DataFrame()
+            T_live = pd.DataFrame()
+
+        c_all = _cohort_summary(T, truncated_hold=bool(len(T_legacy) > 0))
+        c_leg = _cohort_summary(T_legacy, truncated_hold=True)
+        c_live = _cohort_summary(T_live, truncated_hold=False)
+
+        n_closed = c_all["closed"]
+        n_live_closed = c_live["closed"]
+        if n_closed == 0:
+            sample_status = "NO_CLOSED_TRADES"
+        elif n_closed < 100:
+            sample_status = "ANECDOTAL (N < 100)"
+        else:
+            sample_status = "STATISTICALLY_MEANINGFUL (N >= 100)"
+
+        if n_live_closed == 0:
+            live_sample_status = "NO_LIVE_CLOSED_TRADES"
+        elif n_live_closed < 20:
+            live_sample_status = "INSUFFICIENT_EVIDENCE (N < 20)"
+        elif n_live_closed < 100:
+            live_sample_status = "ANECDOTAL (N < 100)"
+        else:
+            live_sample_status = "STATISTICALLY_MEANINGFUL (N >= 100)"
+
+        # 15-code reason attribution across events and closed round-trips
+        ev_by_id = {str(e.get("id", "")): e for e in sorted_evs if e.get("id") is not None}
+        event_code_counts: Dict[str, int] = {code: 0 for code in JOURNAL_REASON_CODES}
+        event_code_counts["UNTAGGED"] = 0
+        for e in sorted_evs:
+            code = _extract_reason_code(e)
+            event_code_counts[code] = event_code_counts.get(code, 0) + 1
+
+        tagged_n = len(sorted_evs) - event_code_counts["UNTAGGED"]
+        closed_df = T[T["status"] == "closed"].copy() if not T.empty else pd.DataFrame()
+        by_reason: Dict[str, Dict[str, Any]] = {}
+        closed_codes_map: Dict[str, List[pd.Series]] = {}
+        if not closed_df.empty:
+            for _, row in closed_df.iterrows():
+                ex_ev = ev_by_id.get(str(row.get("exit_event", "")))
+                en_ev = ev_by_id.get(str(row.get("entry_event", "")))
+                ex_code = _extract_reason_code(ex_ev) if ex_ev else "UNTAGGED"
+                en_code = _extract_reason_code(en_ev) if en_ev else "UNTAGGED"
+                primary = ex_code if ex_code != "UNTAGGED" else en_code
+                closed_codes_map.setdefault(primary, []).append(row)
+
+        for code in list(JOURNAL_REASON_CODES) + ["UNTAGGED"]:
+            rows_c = closed_codes_map.get(code, [])
+            n_c = len(rows_c)
+            if n_c > 0:
+                cdf = pd.DataFrame(rows_c)
+                rs = pd.to_numeric(cdf["return_pct"], errors="coerce").dropna()
+                ps = pd.to_numeric(cdf["pnl"], errors="coerce").dropna()
+                by_reason[code] = {
+                    "n_events": event_code_counts.get(code, 0),
+                    "n_closed": n_c,
+                    "win_rate_pct": float((rs > 0).mean() * 100.0) if len(rs) else None,
+                    "avg_return_pct": float(rs.mean()) if len(rs) else None,
+                    "pnl_rs": float(ps.sum()) if len(ps) else 0.0,
+                    "group_status": "INSUFFICIENT_GROUP_SIZE (N < 20)" if n_c < 20 else "VALID",
+                }
+            elif event_code_counts.get(code, 0) > 0:
+                by_reason[code] = {
+                    "n_events": event_code_counts[code],
+                    "n_closed": 0,
+                    "win_rate_pct": None,
+                    "avg_return_pct": None,
+                    "pnl_rs": 0.0,
+                    "group_status": "INSUFFICIENT_GROUP_SIZE (N < 20)",
+                }
+
+        # Add discipline audit (PYRAMID_UP vs FLAT_ADD vs AVG_DOWN)
+        cur_pos: Dict[str, Dict[str, float]] = {}
+        pyramid_up_n = avg_down_n = flat_add_n = total_adds = 0
+        for e in sorted_evs:
+            tk = str(e.get("ticker") or "")
+            act = str(e.get("action") or "").upper()
+            q = float(e.get("qty") or 0.0)
+            p = float(e.get("price") or 0.0)
+            if act == "BUY":
+                cur_pos[tk] = {"qty": q, "cost": q * p}
+            elif act == "ADD":
+                total_adds += 1
+                pos = cur_pos.get(tk)
+                if pos and pos["qty"] > 0 and p > 0:
+                    avg_c = pos["cost"] / pos["qty"]
+                    if p > avg_c * 1.005:
+                        pyramid_up_n += 1
+                    elif p < avg_c * 0.995:
+                        avg_down_n += 1
+                    else:
+                        flat_add_n += 1
+                    pos["qty"] += q
+                    pos["cost"] += q * p
+                else:
+                    cur_pos[tk] = {"qty": q, "cost": q * p}
+            elif act == "SPLIT" and tk in cur_pos and q > 0:
+                cur_pos[tk]["qty"] *= q
+            elif act in ("REDUCE", "SELL") and tk in cur_pos:
+                pos = cur_pos[tk]
+                rem_q = max(0.0, pos["qty"] - q) if act == "REDUCE" else 0.0
+                if rem_q <= 1e-9:
+                    cur_pos.pop(tk, None)
+                else:
+                    avg_c = pos["cost"] / max(pos["qty"], 1e-9)
+                    pos["qty"] = rem_q
+                    pos["cost"] = rem_q * avg_c
+            elif act == "VOID":
+                cur_pos.pop(tk, None)
+
+        # Override & premature-exit audit
+        override_events = event_code_counts.get("OVERRIDE", 0)
+        premature_live_exits = 0
+        if not T_live.empty and "exit_exit_rule_hit" in T_live.columns:
+            lc = T_live[T_live["status"] == "closed"]
+            premature_live_exits = int((lc["exit_exit_rule_hit"] == False).sum())  # noqa: E712
+
+        return _sanitize({
+            "source": src,
+            "as_of": as_of,
+            "total_events": len(sorted_evs),
+            "sample_status": sample_status,
+            "live_sample_status": live_sample_status,
+            "min_group_size": 20,
+            "closed_trades": c_all["closed"],
+            "open_trades": c_all["open"],
+            "win_rate_pct": c_all["win_rate_pct"],
+            "avg_win_pct": c_all["avg_win_pct"],
+            "avg_loss_pct": c_all["avg_loss_pct"],
+            "payoff_ratio": c_all["payoff_ratio"],
+            "expectancy_pct": c_all["expectancy_pct"],
+            "median_pct": c_all["median_pct"],
+            "realized_pnl_rs": c_all["realized_pnl_rs"],
+            "cohorts": {
+                "all": c_all,
+                "legacy": c_leg,
+                "live": c_live,
+            },
+            "reason_attribution": {
+                "valid_reason_codes": list(JOURNAL_REASON_CODES),
+                "tagged_events": tagged_n,
+                "untagged_events": event_code_counts["UNTAGGED"],
+                "tagged_event_rate_pct": (tagged_n / len(sorted_evs) * 100.0) if sorted_evs else 0.0,
+                "by_reason_code": by_reason,
+            },
+            "override_audit": {
+                "override_events": override_events,
+                "override_rate_pct": (override_events / len(sorted_evs) * 100.0) if sorted_evs else 0.0,
+                "premature_live_exits_without_rule_hit": premature_live_exits,
+            },
+            "add_discipline_audit": {
+                "total_adds": total_adds,
+                "pyramid_up_n": pyramid_up_n,
+                "flat_add_n": flat_add_n,
+                "avg_down_n": avg_down_n,
+            },
+        })
+
+    # Legacy CSV fallback if no trade_journal.json available anywhere
     candidates = [
         os.path.join(root, "data", "trade_journal.csv"),
         os.path.join(root, "data", "journal_trades.csv"),
@@ -996,9 +1817,11 @@ def get_journal_insights(*, root: str = ".") -> dict:
                 if len(vals):
                     wins = vals[vals > 0]
                     losses = vals[vals <= 0]
+                    n_v = int(len(vals))
                     return _sanitize({
                         "source": os.path.basename(p),
-                        "closed_trades": int(len(vals)),
+                        "sample_status": "ANECDOTAL (N < 100)" if n_v < 100 else "STATISTICALLY_MEANINGFUL (N >= 100)",
+                        "closed_trades": n_v,
                         "win_rate_pct": float((vals > 0).mean() * 100.0),
                         "avg_win_pct": float(wins.mean()) if len(wins) else 0.0,
                         "avg_loss_pct": float(losses.mean()) if len(losses) else 0.0,
@@ -1006,8 +1829,10 @@ def get_journal_insights(*, root: str = ".") -> dict:
                         "median_pct": float(vals.median()),
                     })
     return {
-        "status": "no_local_closed_journal_csv",
-        "note": "No closed trade journal CSV found in data/. Import or close trades in Portfolio Manager -> Journal first.",
+        "status": "no_journal_events_found",
+        "sample_status": "NO_CLOSED_TRADES",
+        "valid_reason_codes": list(JOURNAL_REASON_CODES),
+        "note": "No trade_journal.json events or local CSV found. Record or sync trades in Portfolio Manager -> Journal first.",
     }
 
 
@@ -1028,8 +1853,9 @@ OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
                 "type": "object",
                 "properties": {
                     "stage": {"type": "integer", "enum": [1, 2, 3, 4], "description": "Weinstein stage (2 = uptrend above 200-DMA with 50>200)."},
-                    "earnings_inflection": {"type": "boolean", "description": "Require passing PIT Earnings Inflection + Forensics gate."},
-                    "min_ei_grade": {"type": "string", "enum": ["A+", "A", "B"], "description": "Minimum Earnings Inflection grade."},
+                    "earnings_inflection": {"type": "boolean", "description": "Require passing strict +92d PIT Earnings Inflection + Forensics gate (Grade A+/A by default)."},
+                    "include_unlagged_grade_b": {"type": "boolean", "description": "Optional: also admit unlagged Yahoo/master quarterly acceleration Grade B stocks when earnings_inflection=True (default False)."},
+                    "min_ei_grade": {"type": "string", "enum": ["A+", "A", "B"], "description": "Minimum Earnings Inflection grade (A+/A = strict PIT +92d; B = includes unlagged Yahoo quarterly)."},
                     "book_eligible": {"type": "string", "enum": ["G4C", "TF", "V3_LEAN", "ANY"], "description": "Require passing frozen model book gate."},
                     "setup": {
                         "type": "string",
@@ -1048,7 +1874,7 @@ OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
                     "min_sales_yoy": {"type": "number", "description": "Minimum Sales YoY %."},
                     "min_pat_yoy": {"type": "number", "description": "Minimum PAT YoY %."},
                     "min_roce": {"type": "number", "description": "Minimum ROCE %."},
-                    "sort_by": {"type": "string", "enum": ["composite", "dist_50dma", "dist_52wh", "rs_3m", "pat_yoy", "overall", "turn_cr"]},
+                    "sort_by": {"type": "string", "enum": ["composite", "dist_50dma", "dist_52wh", "rs_3m", "pat_yoy", "overall", "turn_cr", "v3_lean_rank"]},
                     "limit": {"type": "integer", "description": "Max rows to return (1-40, default 15)."},
                 },
             },
@@ -1141,7 +1967,7 @@ OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "get_journal_insights",
-            "description": "Summarize closed trade journal performance (win rate, avg win/loss, expectancy) if local journal data exists.",
+            "description": "Summarize live trade journal performance from alert-state:trade_journal.json, splitting LEGACY vs LIVE cohorts, enforcing N<100 ANECDOTAL guard, 15-code reason attribution, override audit, and add discipline.",
             "parameters": {"type": "object", "properties": {}},
         },
     },
