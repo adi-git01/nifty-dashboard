@@ -1,15 +1,15 @@
 {
   "rule_hash": "c35c7fe16dc4",
   "inception_date": "2026-11-30",
-  "last_date": "2026-12-10",
-  "session_idx": 8,
-  "ew_liquid_nav": 1006453.8345519454,
+  "last_date": "2026-12-11",
+  "session_idx": 9,
+  "ew_liquid_nav": 1005147.8173760241,
   "V3B": {
     "tranches": [
       {
         "id": 1,
         "offset": 0,
-        "cash": 104.62493930897664,
+        "cash": 104.64913409409871,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -91,7 +91,7 @@
       {
         "id": 2,
         "offset": 5,
-        "cash": 104.62493930897752,
+        "cash": 104.6491340940996,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -173,7 +173,7 @@
       {
         "id": 3,
         "offset": 10,
-        "cash": 250462.8796386952,
+        "cash": 250520.7998209571,
         "unsettled_cash": 0.0,
         "positions": {},
         "pending": [],
@@ -182,7 +182,7 @@
       {
         "id": 4,
         "offset": 15,
-        "cash": 250462.8796386952,
+        "cash": 250520.7998209571,
         "unsettled_cash": 0.0,
         "positions": {},
         "pending": [],
@@ -195,7 +195,7 @@
       {
         "id": 1,
         "offset": 0,
-        "cash": 104.62493930897664,
+        "cash": 104.64913409409871,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -277,7 +277,7 @@
       {
         "id": 2,
         "offset": 5,
-        "cash": 104.62493930897752,
+        "cash": 104.6491340940996,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -359,7 +359,7 @@
       {
         "id": 3,
         "offset": 10,
-        "cash": 250462.8796386952,
+        "cash": 250520.7998209571,
         "unsettled_cash": 0.0,
         "positions": {},
         "pending": [],
@@ -368,7 +368,7 @@
       {
         "id": 4,
         "offset": 15,
-        "cash": 250462.8796386952,
+        "cash": 250520.7998209571,
         "unsettled_cash": 0.0,
         "positions": {},
         "pending": [],
