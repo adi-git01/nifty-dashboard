@@ -31,7 +31,7 @@ import pandas as pd
 OUT = "data/signal_scorecard.csv"
 BENCH_OUT = "data/model_portfolio_benchmark.csv"
 DERIVED_HIST = "data/cache/scorecard_derived_history.parquet"
-HORIZONS = (5, 21, 63)
+HORIZONS = (5, 21, 63, 126)
 YARDSTICK = "Scanner BUY, any day (yardstick)"
 MIN_N = 100
 MIN_DAYS = 60              # distinct signal days with a 21-session outcome: about three months of signals
@@ -46,6 +46,7 @@ LOGS = [
     ("Breakouts (52W / ATH / squeeze)", "data/breakout_log.csv", "first_seen", "Trend Scanner", "new high or squeeze release"),
     ("V2.2 watchlist BUY alert", "data/watchlist_history.csv", "added_date", "Live Desk / Telegram", "trend score 70+ with accumulation"),
     ("Agreement (2+ of SIMBA, Scanner, Technicals)", "data/consensus_log.csv", "first_seen", "Trend Scanner → Agreement", "three tools agree"),
+    ("Winner Archetype Radar (all triggers)", "data/winner_archetype_log.csv", "signal_date", "Trend Scanner → Winner Radar", "Tight Coil / Sleeping-Sector #1 / Delivery Jump / PIT EI"),
 ]
 
 
@@ -192,6 +193,23 @@ def build(root: str = ".", save: bool = True) -> pd.DataFrame:
                     r = _score(f"   …{tier} tier only", L[L.signal_tier == tier].rename(columns={dcol: "date"}), F, idx)
                     r.update(where=where, claim="the radar's highest-conviction tiers")
                     rows.append(r)
+            if name.startswith("Winner Archetype Radar") and "predicted_archetype" in L:
+                for arch, why in (
+                    ("Sleeping_Sector_Leader", "first RS leader breaking out inside a sleeping sector"),
+                    ("Fast_Cyclical_Wave", "cyclical/capex wave with coil, delivery jump, or OPM jump"),
+                    ("Structural_Compounder", "secular compounder with coil or PIT earnings/CWIP inflection"),
+                ):
+                    sub_a = L[L.predicted_archetype == arch]
+                    if len(sub_a):
+                        r = _score(f"   …{arch.replace('_', ' ')}", sub_a.rename(columns={dcol: "date"}), F, idx)
+                        r.update(where=where, claim=why)
+                        rows.append(r)
+                if "winner_score" in L.columns:
+                    sub_hi = L[pd.to_numeric(L.winner_score, errors="coerce") >= 3]
+                    if len(sub_hi):
+                        r = _score("   …High conviction (Score ≥ 3/5)", sub_hi.rename(columns={dcol: "date"}), F, idx)
+                        r.update(where=where, claim="3+ orthogonal winner signals aligned without climax warning")
+                        rows.append(r)
         except Exception as e:
             print(f"[scorecard] {name}: {e}")
     # the funnel's own log (utils/funnel_log.py): full passes and near misses

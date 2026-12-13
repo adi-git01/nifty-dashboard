@@ -356,6 +356,9 @@ def render_deep_dive() -> None:
                 h_col2.metric("1Y Return", f"{chg_52w:+.1f}%")
                 h_col3.metric("Market Cap", f"₹{mcap:,.0f} Cr")
                 h_col4.metric("P/E Ratio", f"{pe_ratio:.1f}x")
+
+                from utils.pattern_lab_ui import render_situation_flags
+                render_situation_flags(target_ticker)
             
                 st.markdown("---")
 

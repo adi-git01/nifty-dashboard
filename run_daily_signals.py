@@ -271,6 +271,15 @@ def main(argv=None):
     except Exception as e:
         print(f"  Funnel log failed: {e}")
 
+    # ── 3c3. Winner Archetype Radar self-learning ledger (utils/winner_radar.py) ──
+    wr_new = None
+    try:
+        from utils import winner_radar
+        _wl, wr_new = winner_radar.update_log(today_df, bar_date)
+        print(f"  Winner Radar: {len(wr_new)} new trigger(s) today; ledger {len(_wl)} rows.")
+    except Exception as e:
+        print(f"  Winner Radar failed: {e}")
+
     # ── 3d. Signal scorecard + model-portfolio benchmark (utils/signal_scorecard.py) ──
     try:
         from utils import signal_scorecard
@@ -303,6 +312,13 @@ def main(argv=None):
             msg += "\n\n" + _mo
     except Exception as e:
         print(f"  Model orders line failed: {e}")
+    try:                                                     # Winner Archetype Radar high-conviction hits (>=3/5)
+        from utils import winner_radar as _wr_tg
+        _wr_msg = _wr_tg.telegram_summary(wr_new)
+        if _wr_msg:
+            msg += "\n\n" + _wr_msg
+    except Exception as e:
+        print(f"  Winner Radar Telegram line failed: {e}")
     print(f"\nTelegram:\n{msg}\n")
     send_telegram(msg)
 

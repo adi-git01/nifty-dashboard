@@ -1,0 +1,1097 @@
+"""
+Pattern engine — statistical "situations" + stock-specific & peer chart-history analogs.
+
+Pure pandas (no Streamlit, no LLM required), shared by:
+  - Dashboard tab: Analysis Lab -> 🧬 Pattern Lab (`utils/pattern_lab_ui.py`)
+  - Deep Dive flag box (`views/deep_dive_and_misc.py`)
+  - CLI (`pattern_cli.py`) & Antigravity / Claude skills (`/stock-pattern-analysis`)
+  - MCP tool (`get_pattern_analogs` in `utils/agent_tools.py` & `dashboard_mcp.py`)
+
+Four layers (100% causal — every state feature uses data available at close of day t):
+1. SITUATIONS: 21 named chart situations (Claude's 50-DMA dip-depth family + 200-DMA / breakouts /
+   bases + our proven Winner-Capture signals: Tight Spring Coil, 100-DMA Support Test,
+   5d < 100-DMA Cyclical Exit Watch, 3d < 200-DMA Compounder Exit Watch, Parabolic Climax Warning).
+2. OWN-STOCK ANALOGS (`find_analogs`): nearest-neighbour days in THIS stock's own history, enriched
+   with strict point-in-time (PIT) annual (+92d) & quarterly (+48d) fundamentals, FII/DII/Retail
+   shareholding flows, and real NSE Delivery %.
+3. PEER-STOCK TWINS (`find_peer_twins`): cross-sectional nearest-neighbour days across OTHER NSE
+   stocks (same sub-industry first, falling back to liquid NSE peers) so young listings like
+   MANORAMA get a robust 20–30 stock base rate instead of a tiny 4–5 match sample.
+4. SECTOR-ADAPTIVE EXIT WATCH: classifies stock/sector into Cyclical (`5d < 100-DMA`) vs Compounder
+   (`3d < 200-DMA`) + flags Climax/Squat exhaustion (`>=50%` over 200-DMA).
+"""
+from __future__ import annotations
+
+import glob
+import os
+from functools import lru_cache
+from typing import Any, Dict, List, Optional, Tuple
+
+import numpy as np
+import pandas as pd
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LIB_STATS = os.path.join(ROOT, "data", "pattern_library_stats.csv")
+LIB_FLAGS = os.path.join(ROOT, "data", "pattern_flags_latest.csv")
+FUND_CACHE = os.path.join(ROOT, "data", "fundamentals_cache.csv")
+FUND_ANNUAL = os.path.join(ROOT, "data", "fundamentals_annual.csv")
+FUND_ANNUAL_EXTRA = os.path.join(ROOT, "data", "fundamentals_annual_extra.csv")
+FUND_QTR = os.path.join(ROOT, "data", "fundamentals_quarterly.csv")
+CYCLE_PULSE = os.path.join(ROOT, "data", "sub_industry_cycle_pulse.csv")
+DELIV_20D = os.path.join(ROOT, "data", "nse", "delivery_20d.parquet")
+NIFTY1000 = os.path.join(ROOT, "data", "nifty1000_list.csv")
+
+ANNUAL_PIT_LAG_DAYS = 92
+QTR_PIT_LAG_DAYS = 48
+
+COOLDOWN = 15            # sessions between counted events of the same situation per stock
+MIN_TURNOVER_CR = 1.0    # liquidity floor (63d median daily turnover, Rs crore)
+
+# Market-cap buckets (Rs crore), roughly aligned to AMFI large/mid cut-offs.
+CAP_BUCKETS = [
+    (100_000, "Large (>₹1L cr)"),
+    (30_000, "Mid (₹30k–1L cr)"),
+    (5_000, "Small (₹5k–30k cr)"),
+    (0, "Micro (<₹5k cr)"),
+]
+
+# Cyclical vs Secular sub-industry buckets for discretionary Exit Watch guidance
+CYCLICAL_KEYWORDS = (
+    "metal", "steel", "aluminium", "copper", "zinc", "mining", "coal",
+    "oil", "gas", "petro", "refin", "chemical", "fertiliz", "sugar",
+    "cement", "paper", "textile", "shipping", "construction", "infra",
+    "realty", "real estate", "power", "defence", "aerospace", "capital goods",
+    "heavy electrical", "electrical equipment", "industrial", "psu bank",
+)
+
+
+def cap_bucket(mcap_cr: Any) -> str:
+    if mcap_cr is None or not np.isfinite(mcap_cr) or mcap_cr <= 0:
+        return "Unknown"
+    for floor, name in CAP_BUCKETS:
+        if mcap_cr >= floor:
+            return name
+    return "Unknown"
+
+
+def to_yf(ticker: str) -> str:
+    t = str(ticker or "").strip().upper()
+    return t if t.endswith((".NS", ".BO")) or t.startswith("^") else t + ".NS"
+
+
+def bare_sym(ticker: str) -> str:
+    return str(ticker or "").strip().upper().replace(".NS", "").replace(".BO", "")
+
+
+def exit_archetype_for_industry(sub_industry: str) -> Dict[str, str]:
+    """Classify discretionary exit watch rule (Cyclical: 5d < 100-DMA vs Compounder: 3d < 200-DMA)."""
+    s = str(sub_industry or "").lower()
+    if any(k in s for k in CYCLICAL_KEYWORDS):
+        return {
+            "archetype": "Cyclical / Capex Wave",
+            "rule": "5 consecutive closes below 100-DMA",
+            "dma": "100-DMA",
+            "days": "5",
+            "note": (
+                "Cyclical & theme winners peak sharply and give back fast once momentum cracks. "
+                "Waiting for 5 days below the 100-day average avoids 1-day shakeouts while protecting profits."
+            ),
+        }
+    return {
+        "archetype": "Structural Compounder",
+        "rule": "3 consecutive closes below 200-DMA",
+        "dma": "200-DMA",
+        "days": "3",
+        "note": (
+            "Multi-year compounders routinely dip below the 50-DMA and even touch the 100-DMA mid-trend. "
+            "Waiting for 3 closes below the 200-day average keeps you on board for 2x–5x runs."
+        ),
+    }
+
+
+# --------------------------------------------------------------------------- features
+def _rsi(c: pd.Series, n: int = 14) -> pd.Series:
+    d = c.diff()
+    up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
+    dn = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
+    return 100 - 100 / (1 + up / dn.replace(0, np.nan))
+
+
+def _consec_true(mask: pd.Series) -> pd.Series:
+    """Count consecutive True sessions ending at each bar (strictly causal)."""
+    arr = mask.fillna(False).astype(bool).values
+    out = np.zeros(len(arr), dtype=int)
+    run = 0
+    for i, val in enumerate(arr):
+        run = run + 1 if val else 0
+        out[i] = run
+    return pd.Series(out, index=mask.index)
+
+
+def add_features(df: pd.DataFrame, nifty: Optional[pd.Series] = None) -> pd.DataFrame:
+    """df: one ticker, DatetimeIndex, columns open/high/low/close/volume (+ optional deliv_pct).
+    Returns copy with causal state features + forward outcomes (fwd_* / mae / mfe / extras)."""
+    d = df.sort_index().copy()
+    c = pd.to_numeric(d["close"], errors="coerce")
+    h = pd.to_numeric(d["high"], errors="coerce")
+    l = pd.to_numeric(d["low"], errors="coerce")
+    o = pd.to_numeric(d["open"], errors="coerce")
+    v = pd.to_numeric(d["volume"], errors="coerce").astype(float)
+    d["close"], d["high"], d["low"], d["open"], d["volume"] = c, h, l, o, v
+
+    d["ma20"] = c.rolling(20).mean()
+    d["ma50"] = c.rolling(50).mean()
+    d["ma100"] = c.rolling(100).mean()
+    d["ma200"] = c.rolling(200).mean()
+    d["d50"] = c / d["ma50"] - 1
+    d["d100"] = c / d["ma100"] - 1
+    d["d200"] = c / d["ma200"] - 1
+    d["ma50_slope"] = d["ma50"] / d["ma50"].shift(20) - 1
+    d["high252"] = c.rolling(252, min_periods=120).max()
+    d["dd"] = c / d["high252"] - 1
+    for k in (5, 21, 63, 126, 252):
+        d[f"ret{k}"] = c / c.shift(k) - 1
+    d["vavg50"] = v.rolling(50).mean().shift(1)
+    d["vol_x"] = v / d["vavg50"].replace(0, np.nan)
+    d["vratio"] = v.rolling(20).mean() / v.rolling(63).mean()
+    d["vratio10"] = v.rolling(10).mean() / v.rolling(63).mean()
+
+    # Tight Spring Coil (VolComp_Vel): 20d daily range / 63d daily range
+    day_rng = (h - l) / c.replace(0, np.nan)
+    d["volcomp"] = day_rng.rolling(20, min_periods=15).mean() / day_rng.rolling(63, min_periods=40).mean().replace(0, np.nan)
+    d["vol20"] = c.pct_change().rolling(20).std() * np.sqrt(252)
+    d["volrel"] = d["vol20"] / d["vol20"].rolling(252, min_periods=120).median()
+    d["rsi14"] = _rsi(c)
+    bbw = 4 * c.rolling(20).std() / d["ma20"]
+    d["bbw_rank"] = bbw.rolling(252, min_periods=120).rank(pct=True)
+
+    d["above50_60"] = (c > d["ma50"]).astype(float).rolling(60).sum().shift(1)
+    d["below200_120"] = (c < d["ma200"]).astype(float).rolling(120).sum().shift(1)
+    d["consec_below_50"] = _consec_true(c < d["ma50"])
+    d["consec_below_100"] = _consec_true(c < d["ma100"])
+    d["consec_below_200"] = _consec_true(c < d["ma200"])
+
+    d["turnover_cr"] = (c * v).rolling(63, min_periods=40).median() / 1e7
+    nh = c >= c.rolling(252, min_periods=120).max()
+    last_nh = pd.Series(np.where(nh, np.arange(len(d)), np.nan), index=d.index).ffill().shift(1)
+    d["days_since_nh"] = np.arange(len(d)) - last_nh
+    d["is_nh"] = nh
+
+    # Parabolic Climax / Squat detector: >=50% over 200D + either wide-range churn/squat or >=25% over 50D
+    close_pos = (c - l) / (h - l).replace(0, np.nan)
+    squat_bar = (d["vol_x"] >= 2.0) & (close_pos <= 0.45)
+    d["climax_squat"] = (d["d200"] >= 0.50) & (squat_bar | (d["d50"] >= 0.25))
+
+    if "deliv_pct" in d.columns:
+        d["deliv_pct"] = pd.to_numeric(d["deliv_pct"], errors="coerce")
+        d["deliv_20m"] = d["deliv_pct"].rolling(20, min_periods=5).median()
+    else:
+        d["deliv_pct"] = np.nan
+        d["deliv_20m"] = np.nan
+
+    if nifty is not None and not nifty.empty:
+        n = nifty.reindex(d.index).ffill()
+        d["nifty_d200"] = n / n.rolling(200).mean() - 1
+        d["rs63"] = d["ret63"] - (n / n.shift(63) - 1)
+        rs_line = c / n.replace(0, np.nan)
+        d["rs126_nh"] = rs_line >= rs_line.rolling(126, min_periods=90).max()
+    else:
+        d["nifty_d200"] = np.nan
+        d["rs63"] = np.nan
+        d["rs126_nh"] = False
+
+    # ---- forward outcomes (statistics only; strictly never used as features) ----
+    for k in (21, 63, 126):
+        d[f"fwd{k}"] = c.shift(-k) / c - 1
+    rev_low = l[::-1].rolling(63, min_periods=40).min()[::-1].shift(-1)
+    rev_high = h[::-1].rolling(63, min_periods=40).max()[::-1].shift(-1)
+    d["mae63"], d["mfe63"] = rev_low / c - 1, rev_high / c - 1
+    d["mae21"] = l[::-1].rolling(21, min_periods=15).min()[::-1].shift(-1) / c - 1
+    above50 = (c > d["ma50"]).astype(float)
+    d["x_reclaim50_20"] = above50[::-1].rolling(20, min_periods=15).max()[::-1].shift(-1)
+    below200 = (c < d["ma200"]).astype(float)
+    d["x_lose200_63"] = below200[::-1].rolling(63, min_periods=40).max()[::-1].shift(-1)
+    deep200 = (c < d["ma200"] * 0.95).astype(float)
+    d["x_break200_63"] = deep200[::-1].rolling(63, min_periods=40).max()[::-1].shift(-1)
+    prev_close = c.shift(1)
+    d["x_gapfill_20"] = ((l[::-1].rolling(20, min_periods=15).min()[::-1].shift(-1)) <= prev_close).astype(float)
+    d["x_dd10_21"] = (d["mae21"] <= -0.10).astype(float)
+    for col in ("x_reclaim50_20", "x_lose200_63", "x_break200_63", "x_gapfill_20", "x_dd10_21"):
+        d.loc[d["fwd21"].isna(), col] = np.nan
+    return d
+
+
+# --------------------------------------------------------------------------- situations
+def _uptrend(d: pd.DataFrame) -> pd.Series:
+    return (d["ma50"] > d["ma200"]) & (d["close"] > d["ma200"]) & (d["ret126"] >= 0.15) & (d["above50_60"] >= 40)
+
+
+SITUATIONS = [
+    dict(
+        id="tight_spring_coil", group="Winner Ignition (New)", name="Tight Spring Coil + 6M RS New High",
+        desc="Daily swings squeezed tight (VolComp ≤ 0.85) within 15% of 52W high, above 100-DMA, with 6M RS at a new high.",
+        note="Our #1 lowest-crash-risk entry from the 10Y study (+7.3% median 6m; only 20.6% crash risk). Catches quiet institutional coiling ~2 months before VCP!",
+        fn=lambda d: (d["volcomp"] <= 0.85) & (d["dd"] >= -0.15) & (d["close"] > d["ma100"]) & d["rs126_nh"].fillna(False),
+        extras=["x_dd10_21"],
+    ),
+    dict(
+        id="healthy_50dma_dip_lowvol", group="Uptrend pause below 50-DMA", name="Healthy Low-Vol 50-DMA Dip (above 100-DMA)",
+        desc="3–7% below 50-DMA while still holding above the 100-DMA, on dry/quiet volume (≤ 0.9× 50d avg).",
+        note="Healthy mid-cap pause pattern — beats high-volume breakdowns. Watch the 100-DMA as the real support floor.",
+        fn=lambda d: (d["d50"] <= -0.03) & (d["d50"] >= -0.07) & (d["close"] > d["ma100"]) & (d["ma50"] > d["ma200"]) & (d["vol_x"] <= 0.90),
+        extras=["x_reclaim50_20", "x_lose200_63"],
+    ),
+    dict(
+        id="pause50_0_3", group="Uptrend pause below 50-DMA", name="Pause 0–3% below 50-DMA",
+        desc="Established uptrend (50>200-DMA, +15% over 6m, above 50-DMA ≥40 of last 60 sessions); close 0–3% below 50-DMA.",
+        note="Shallowest pause — mid-caps reclaim the 50-DMA within 20 sessions ~77% of the time.",
+        fn=lambda d: _uptrend(d) & (d["d50"] < 0) & (d["d50"] >= -0.03),
+        extras=["x_reclaim50_20", "x_lose200_63"],
+    ),
+    dict(
+        id="pause50_3_6", group="Uptrend pause below 50-DMA", name="Pause 3–6% below 50-DMA",
+        desc="Same uptrend filter; close 3–6% below the 50-DMA.",
+        note="Common mid-cap pause (~60% reclaim 50-DMA in 20d), BUT ~44% still slide to the 200-DMA first — check peer twins & sector state.",
+        fn=lambda d: _uptrend(d) & (d["d50"] < -0.03) & (d["d50"] >= -0.06),
+        extras=["x_reclaim50_20", "x_lose200_63"],
+    ),
+    dict(
+        id="pause50_6_10", group="Uptrend pause below 50-DMA", name="Pause 6–10% below 50-DMA",
+        desc="Same uptrend filter; close 6–10% below the 50-DMA.",
+        note="Deeper dip: quick 20-day reclaim drops to ~45% and half of these visit the 200-DMA within 3 months.",
+        fn=lambda d: _uptrend(d) & (d["d50"] < -0.06) & (d["d50"] >= -0.10),
+        extras=["x_reclaim50_20", "x_lose200_63"],
+    ),
+    dict(
+        id="pause50_10p", group="Uptrend pause below 50-DMA", name="Break >10% below 50-DMA",
+        desc="Same uptrend filter; close >10% below the 50-DMA (still above 200-DMA).",
+        note="Fast breakdown: only ~32% reclaim the 50-DMA quickly. Check whether 5d < 100-DMA is also firing.",
+        fn=lambda d: _uptrend(d) & (d["d50"] < -0.10),
+        extras=["x_reclaim50_20", "x_lose200_63"],
+    ),
+    dict(
+        id="below50_above200", group="Uptrend pause below 50-DMA", name="3–10% below 50-DMA, above 200-DMA (any trend)",
+        desc="Looser companion: close 3–10% below 50-DMA and above 200-DMA, without requiring a strong prior 6m run.",
+        note="Useful for choppy or newly rebounding names (like TDPOWERSYS during consolidation).",
+        fn=lambda d: (d["d50"] < -0.03) & (d["d50"] >= -0.10) & (d["close"] > d["ma200"]),
+        extras=["x_reclaim50_20", "x_lose200_63"],
+    ),
+    dict(
+        id="support_100dma_test", group="Trend support", name="100-DMA Institutional Support Test",
+        desc="Uptrend (50>200-DMA, +15% over 6m), price testing within ±3% of the 100-DMA.",
+        note="Real institutional defense zone — low crash risk (~25%) when the stock's sector is still healthy.",
+        fn=lambda d: (d["ma50"] > d["ma200"]) & (d["d100"].abs() <= 0.03) & (d["ret126"] >= 0.15),
+        extras=["x_lose200_63"],
+    ),
+    dict(
+        id="confirmed_5d_below_100dma", group="Exit / Risk Watch (New)", name="5-Day Confirmed Break Below 100-DMA",
+        desc="Stock closed below its 100-DMA for 5 consecutive sessions while previously in an uptrend.",
+        note="Cyclical / theme exit trigger from our Winner Capture study: avoids 1-day shakeouts while flagging real trend loss.",
+        fn=lambda d: (d["consec_below_100"] == 5) & (d["ma50"] > d["ma200"] * 0.95),
+        extras=["x_lose200_63"],
+    ),
+    dict(
+        id="confirmed_3d_below_200dma", group="Exit / Risk Watch (New)", name="3-Day Confirmed Break Below 200-DMA",
+        desc="Stock closed below its 200-DMA for 3 consecutive sessions.",
+        note="Structural compounder exit trigger: waiting 3 days below the 200-DMA more than doubled profit per trade vs 1-day stops.",
+        fn=lambda d: (d["consec_below_200"] == 3),
+        extras=["x_break200_63"],
+    ),
+    dict(
+        id="parabolic_climax_warning", group="Exit / Risk Watch (New)", name="Parabolic Climax / Squat Warning",
+        desc="Stretched ≥50% above 200-DMA AND either high-volume squat bar (≥2× vol, weak close) or ≥25% above 50-DMA.",
+        note="Highest crash risk in our 10Y study (42.9% suffer a -15%+ pullback within 3 months!). Do NOT chase; tighten trailing stop.",
+        fn=lambda d: d["climax_squat"].fillna(False),
+        extras=["x_dd10_21"],
+    ),
+    dict(
+        id="pullback200", group="Trend support", name="Pullback to 200-DMA in uptrend",
+        desc="50-DMA above 200-DMA, stock was +25% over 12m, close within ±3% of the 200-DMA.",
+        note="Make-or-break long-term support test for major uptrends.",
+        fn=lambda d: (d["ma50"] > d["ma200"]) & (d["d200"].abs() <= 0.03) & (d["ret252"] >= 0.25),
+        extras=["x_break200_63"],
+    ),
+    dict(
+        id="reclaim200", group="Trend support", name="Reclaim 200-DMA after long downtrend",
+        desc="First close above the 200-DMA after ≥100 of the prior 120 sessions below it.",
+        note="Classic Stage-1-to-Stage-2 turnaround wake-up signal.",
+        fn=lambda d: (d["close"] > d["ma200"]) & (d["close"].shift(1) <= d["ma200"].shift(1)) & (d["below200_120"] >= 100),
+        extras=["x_break200_63"],
+    ),
+    dict(
+        id="death_cross", group="Trend support", name="Death cross (50 below 200-DMA)",
+        desc="50-DMA crosses below the 200-DMA today.",
+        note="Lagging structural warning — trend has shifted to Stage 4 unless quickly reclaimed.",
+        fn=lambda d: (d["ma50"] < d["ma200"]) & (d["ma50"].shift(1) >= d["ma200"].shift(1)),
+        extras=[],
+    ),
+    dict(
+        id="first_52wh", group="Breakouts", name="First 52-week high after ≥6-month base",
+        desc="Close at a 252-day high; previous 252-day-high close was ≥120 sessions ago.",
+        note="Fresh base breakout — strongest when paired with a leader sub-industry and big delivery volume.",
+        fn=lambda d: d["is_nh"] & (d["days_since_nh"] >= 120),
+        extras=["x_dd10_21"],
+    ),
+    dict(
+        id="gap_up_vol", group="Breakouts", name="High-volume gap-up (results-type)",
+        desc="Open ≥5% above prior close on ≥3× 50-day volume, closes at/above the open.",
+        note="Episodic pivot / earnings-shock ignition — watch if the gap holds over the next 20 sessions.",
+        fn=lambda d: (d["open"] / d["close"].shift(1) - 1 >= 0.05) & (d["volume"] >= 3 * d["vavg50"]) & (d["close"] >= d["open"]),
+        extras=["x_gapfill_20"],
+    ),
+    dict(
+        id="squeeze", group="Bases", name="Volatility squeeze in uptrend",
+        desc="Bollinger bandwidth in the tightest 10% of its 1-year range, above a rising 200-DMA.",
+        note="Quiet volatility contraction — big directional move usually follows.",
+        fn=lambda d: (d["bbw_rank"] <= 0.10) & (d["close"] > d["ma200"]) & (d["ma50"] > d["ma200"]),
+        extras=["x_dd10_21"],
+    ),
+    dict(
+        id="dryup_pullback", group="Bases", name="Quiet pullback (volume dry-up)",
+        desc="Uptrend (50>200-DMA), 8–20% off the 20-day high, 10-day volume ≤75% of 63-day average.",
+        note="Sellers drying up inside a pullback — constructive if price reclaims short moving averages on rising volume.",
+        fn=lambda d: (
+            (d["ma50"] > d["ma200"])
+            & (d["close"] / d["close"].rolling(20).max() - 1 <= -0.08)
+            & (d["close"] / d["close"].rolling(20).max() - 1 >= -0.20)
+            & (d["vratio10"] <= 0.75)
+        ),
+        extras=["x_reclaim50_20"],
+    ),
+    dict(
+        id="oversold_up", group="Mean reversion", name="Oversold (RSI<30) above 200-DMA",
+        desc="RSI(14) below 30 while the close is still above the 200-DMA.",
+        note="Short-term panic washout inside a long-term uptrend.",
+        fn=lambda d: (d["rsi14"] < 30) & (d["close"] > d["ma200"]),
+        extras=["x_reclaim50_20"],
+    ),
+    dict(
+        id="extended50", group="Mean reversion", name="Stretched ≥25% above 50-DMA",
+        desc="Close at least 25% above the 50-DMA.",
+        note="Short-term overextension — poor spot for fresh entries; wait for a pullback or sideways base.",
+        fn=lambda d: d["d50"] >= 0.25,
+        extras=["x_dd10_21"],
+    ),
+    dict(
+        id="capitulation", group="Mean reversion", name="Capitulation day in deep drawdown",
+        desc="≥40% below the 52-week high, falls ≥5% on ≥3× 50-day volume.",
+        note="Panic selling in a broken chart — watch for base-building, never catch a falling knife blindly.",
+        fn=lambda d: (d["dd"] <= -0.40) & (d["close"] / d["close"].shift(1) - 1 <= -0.05) & (d["volume"] >= 3 * d["vavg50"]),
+        extras=[],
+    ),
+]
+SIT_BY_ID = {s["id"]: s for s in SITUATIONS}
+
+EXTRA_LABELS = {
+    "x_reclaim50_20": "Reclaimed 50-DMA within 20 sessions",
+    "x_lose200_63": "Closed below 200-DMA within 63 sessions",
+    "x_break200_63": "Broke >5% below 200-DMA within 63 sessions",
+    "x_gapfill_20": "Gap filled within 20 sessions",
+    "x_dd10_21": "Fell ≥10% within 21 sessions",
+}
+
+
+def situation_events(d: pd.DataFrame, sit: dict, cooldown: int = COOLDOWN, liquid_only: bool = True) -> pd.Series:
+    """Boolean Series: first day of each occurrence (refractory `cooldown` sessions)."""
+    m = sit["fn"](d).fillna(False).astype(bool)
+    if liquid_only and "turnover_cr" in d:
+        m &= d["turnover_cr"] >= MIN_TURNOVER_CR
+    arr = m.values
+    out = np.zeros(len(arr), bool)
+    last = -10 ** 9
+    for i in np.flatnonzero(arr):
+        if i - last > cooldown:
+            out[i] = True
+            last = i
+    return pd.Series(out, index=d.index)
+
+
+def active_situations(d: pd.DataFrame) -> List[str]:
+    """Situation ids true on the LAST row (state as of the latest close)."""
+    act = []
+    for s in SITUATIONS:
+        try:
+            v = s["fn"](d).iloc[-1]
+        except Exception:
+            v = False
+        if bool(v) if pd.notna(v) else False:
+            act.append(s["id"])
+    return act
+
+
+# --------------------------------------------------------------------------- statistics
+def summarize_events(ev: pd.DataFrame, extras: List[str]) -> dict:
+    ev = ev.dropna(subset=["fwd63"])
+    if ev.empty:
+        return dict(n=0)
+    out = dict(
+        n=len(ev),
+        med_fwd21=ev["fwd21"].median(),
+        med_fwd63=ev["fwd63"].median(),
+        med_fwd126=ev["fwd126"].median(),
+        hit63=(ev["fwd63"] > 0).mean(),
+        med_mae63=ev["mae63"].median(),
+        med_mfe63=ev["mfe63"].median(),
+        p_dd15_63=(ev["mae63"] <= -0.15).mean(),
+    )
+    for x in extras:
+        if x in ev.columns:
+            out[x] = ev[x].mean()
+    return out
+
+
+def stock_situation_history(d: pd.DataFrame) -> pd.DataFrame:
+    """For one stock: every past occurrence of every situation with its outcome."""
+    rows = []
+    for s in SITUATIONS:
+        e = situation_events(d, s, liquid_only=False)
+        for dt in d.index[e.values]:
+            r = d.loc[dt]
+            rows.append(dict(
+                situation=s["name"], sit_id=s["id"], date=dt, close=r["close"],
+                d50=r["d50"], fwd21=r["fwd21"], fwd63=r["fwd63"], fwd126=r["fwd126"],
+                mae63=r["mae63"], mfe63=r["mfe63"],
+                **{x: r[x] for x in s["extras"] if x in r.index},
+            ))
+    return pd.DataFrame(rows)
+
+
+def load_library() -> Optional[pd.DataFrame]:
+    if os.path.exists(LIB_STATS):
+        return pd.read_csv(LIB_STATS)
+    return None
+
+
+def current_flags(d: pd.DataFrame, bucket: str, lib: Optional[pd.DataFrame] = None) -> List[dict]:
+    """Active situations for the latest bar + universe stats + this stock's own record."""
+    lib = load_library() if lib is None else lib
+    hist = stock_situation_history(d)
+    out = []
+    for sid in active_situations(d):
+        s = SIT_BY_ID[sid]
+        row = dict(
+            id=sid, name=s["name"], group=s["group"], desc=s["desc"],
+            note=s.get("note", ""), extras=s["extras"],
+        )
+        if lib is not None and not lib.empty:
+            for b in (bucket, "All"):
+                m = lib[(lib["sit_id"] == sid) & (lib["bucket"] == b)]
+                if not m.empty and m.iloc[0]["n"] >= 30:
+                    row["universe"] = m.iloc[0].to_dict()
+                    break
+        own = hist[hist["sit_id"] == sid].dropna(subset=["fwd63"]) if not hist.empty else pd.DataFrame()
+        if len(own):
+            row["own"] = summarize_events(own, s["extras"])
+            row["own_events"] = own
+        out.append(row)
+    return out
+
+
+# --------------------------------------------------------------------------- local PIT fundamentals, flows & sector state
+@lru_cache(maxsize=4)
+def _load_annual_pit_table(root: str = ROOT) -> pd.DataFrame:
+    """Load 8-10Y annual fundamentals (consolidated preferred) with +92d PIT availability date."""
+    parts = []
+    for fn in ("fundamentals_annual.csv", "fundamentals_annual_extra.csv"):
+        p = os.path.join(root, "data", fn)
+        if os.path.exists(p):
+            try:
+                parts.append(pd.read_csv(p, usecols=["ticker", "field", "period", "value", "basis"]))
+            except Exception:
+                try:
+                    tmp = pd.read_csv(p, usecols=["ticker", "field", "period", "value"])
+                    tmp["basis"] = "consolidated"
+                    parts.append(tmp)
+                except Exception:
+                    pass
+    if not parts:
+        return pd.DataFrame()
+    raw = pd.concat(parts, ignore_index=True)
+    raw["sym"] = raw["ticker"].astype(str).str.upper().str.replace(".NS", "", regex=False).str.replace(".BO", "", regex=False)
+    raw["period"] = pd.to_datetime(raw["period"], errors="coerce")
+    raw["value"] = pd.to_numeric(raw["value"], errors="coerce")
+    raw = raw.dropna(subset=["sym", "field", "period", "value"])
+    raw["b_rank"] = np.where(raw["basis"].astype(str).str.lower() == "consolidated", 0, 1)
+    raw = raw.sort_values(["sym", "period", "field", "b_rank"]).drop_duplicates(["sym", "period", "field"], keep="first")
+    keep_fields = {"sales", "np", "opm", "roce", "roe", "cfo", "fixed_assets", "cwip"}
+    raw = raw[raw["field"].isin(keep_fields)]
+    if raw.empty:
+        return pd.DataFrame()
+    piv = raw.pivot_table(index=["sym", "period"], columns="field", values="value", aggfunc="first").sort_index()
+    for col in keep_fields:
+        if col not in piv.columns:
+            piv[col] = np.nan
+    g = piv.groupby(level=0)
+    prev_sales = g["sales"].shift(1)
+    prev_np = g["np"].shift(1)
+    prev_opm = g["opm"].shift(1)
+    piv["sales_yoy"] = np.where((prev_sales > 1.0) & piv["sales"].notna(), (piv["sales"] / prev_sales - 1.0) * 100.0, np.nan)
+    piv["pat_yoy"] = np.where(
+        (prev_np > 1.0) & piv["np"].notna(),
+        (piv["np"] / prev_np - 1.0) * 100.0,
+        np.where((prev_np <= 0.0) & (piv["np"] > 5.0), 150.0, np.nan),
+    )
+    piv["d_opm"] = piv["opm"] - prev_opm
+    piv["roce_eff"] = piv["roce"].fillna(piv["roe"])
+    piv = piv.reset_index()
+    piv["avail_date"] = piv["period"] + pd.Timedelta(days=ANNUAL_PIT_LAG_DAYS)
+    return piv.sort_values(["sym", "avail_date"]).reset_index(drop=True)
+
+
+@lru_cache(maxsize=4)
+def _load_qtr_pit_table(root: str = ROOT) -> pd.DataFrame:
+    """Load quarterly fundamentals + real FII/DII/Promoter/Retail holder flows with +48d PIT lag."""
+    p = os.path.join(root, "data", "fundamentals_quarterly.csv")
+    if not os.path.exists(p):
+        return pd.DataFrame()
+    try:
+        raw = pd.read_csv(p, usecols=["ticker", "field", "period", "value"])
+    except Exception:
+        return pd.DataFrame()
+    raw["sym"] = raw["ticker"].astype(str).str.upper().str.replace(".NS", "", regex=False).str.replace(".BO", "", regex=False)
+    raw["period"] = pd.to_datetime(raw["period"], errors="coerce")
+    raw["value"] = pd.to_numeric(raw["value"], errors="coerce")
+    raw = raw.dropna(subset=["sym", "field", "period", "value"])
+    keep = {"sales", "np", "opm", "fii", "dii", "promoters", "holders", "gnpa", "nnpa"}
+    raw = raw[raw["field"].isin(keep)]
+    if raw.empty:
+        return pd.DataFrame()
+    piv = raw.pivot_table(index=["sym", "period"], columns="field", values="value", aggfunc="first").sort_index()
+    for col in keep:
+        if col not in piv.columns:
+            piv[col] = np.nan
+    g = piv.groupby(level=0)
+    piv["q_sales_yoy"] = np.where((g["sales"].shift(4) > 1.0) & piv["sales"].notna(), (piv["sales"] / g["sales"].shift(4) - 1.0) * 100.0, np.nan)
+    piv["q_pat_yoy"] = np.where((g["np"].shift(4) > 1.0) & piv["np"].notna(), (piv["np"] / g["np"].shift(4) - 1.0) * 100.0, np.nan)
+    piv["q_d_opm"] = piv["opm"] - g["opm"].shift(4)
+    piv["fii_dii"] = piv["fii"].fillna(0.0) + piv["dii"].fillna(0.0)
+    piv.loc[piv["fii"].isna() & piv["dii"].isna(), "fii_dii"] = np.nan
+    piv["fii_dii_chg_q"] = piv["fii_dii"] - g["fii_dii"].shift(1)
+    piv["holders_chg_q_pct"] = np.where(
+        (g["holders"].shift(1) > 100.0) & piv["holders"].notna(),
+        (piv["holders"] / g["holders"].shift(1) - 1.0) * 100.0,
+        np.nan,
+    )
+    piv = piv.reset_index()
+    piv["avail_date"] = piv["period"] + pd.Timedelta(days=QTR_PIT_LAG_DAYS)
+    return piv.sort_values(["sym", "avail_date"]).reset_index(drop=True)
+
+
+def pit_fundamentals_at(ticker: str, dt: pd.Timestamp, root: str = ROOT) -> Dict[str, Any]:
+    """Strictly causal PIT fundamentals & FII/DII/Retail flows known as of `dt`."""
+    sym = bare_sym(ticker)
+    dt = pd.Timestamp(dt).normalize()
+    out: Dict[str, Any] = {
+        "pit_sales_yoy": np.nan, "pit_pat_yoy": np.nan, "pit_opm": np.nan, "pit_roce": np.nan,
+        "fii_pct": np.nan, "dii_pct": np.nan, "fii_dii_pct": np.nan, "fii_dii_chg_q": np.nan,
+        "promoters_pct": np.nan, "holders_chg_q_pct": np.nan, "gnpa": np.nan, "pit_source": "none",
+    }
+    ann = _load_annual_pit_table(root)
+    if not ann.empty:
+        sub_a = ann[(ann["sym"] == sym) & (ann["avail_date"] <= dt)]
+        if not sub_a.empty:
+            ra = sub_a.iloc[-1]
+            out["pit_sales_yoy"] = float(ra["sales_yoy"]) if pd.notna(ra["sales_yoy"]) else np.nan
+            out["pit_pat_yoy"] = float(ra["pat_yoy"]) if pd.notna(ra["pat_yoy"]) else np.nan
+            out["pit_opm"] = float(ra["opm"]) if pd.notna(ra["opm"]) else np.nan
+            out["pit_roce"] = float(ra["roce_eff"]) if pd.notna(ra["roce_eff"]) else np.nan
+            out["pit_period"] = str(ra["period"])[:10]
+            out["pit_source"] = "annual(+92d)"
+    qtr = _load_qtr_pit_table(root)
+    if not qtr.empty:
+        sub_q = qtr[(qtr["sym"] == sym) & (qtr["avail_date"] <= dt)]
+        if not sub_q.empty:
+            rq = sub_q.iloc[-1]
+            if pd.notna(rq["q_sales_yoy"]):
+                out["pit_sales_yoy"] = float(rq["q_sales_yoy"])
+            if pd.notna(rq["q_pat_yoy"]):
+                out["pit_pat_yoy"] = float(rq["q_pat_yoy"])
+            if pd.notna(rq["opm"]):
+                out["pit_opm"] = float(rq["opm"])
+            out["fii_pct"] = float(rq["fii"]) if pd.notna(rq["fii"]) else np.nan
+            out["dii_pct"] = float(rq["dii"]) if pd.notna(rq["dii"]) else np.nan
+            out["fii_dii_pct"] = float(rq["fii_dii"]) if pd.notna(rq["fii_dii"]) else np.nan
+            out["fii_dii_chg_q"] = float(rq["fii_dii_chg_q"]) if pd.notna(rq["fii_dii_chg_q"]) else np.nan
+            out["promoters_pct"] = float(rq["promoters"]) if pd.notna(rq["promoters"]) else np.nan
+            out["holders_chg_q_pct"] = float(rq["holders_chg_q_pct"]) if pd.notna(rq["holders_chg_q_pct"]) else np.nan
+            out["gnpa"] = float(rq["gnpa"]) if pd.notna(rq["gnpa"]) else np.nan
+            out["qtr_period"] = str(rq["period"])[:10]
+            out["pit_source"] = "quarterly(+48d)"
+    return out
+
+
+@lru_cache(maxsize=4)
+def _load_sub_industry_map(root: str = ROOT) -> Dict[str, str]:
+    """Map bare symbol -> Clean56 / Nifty-1000 sub-industry."""
+    out: Dict[str, str] = {}
+    try:
+        from utils.nifty1000_list import SUB_INDUSTRY_MAP
+        for k, v in SUB_INDUSTRY_MAP.items():
+            if v:
+                out[bare_sym(k)] = str(v)
+    except Exception:
+        pass
+    p = os.path.join(root, "data", "nifty1000_list.csv")
+    if os.path.exists(p):
+        try:
+            u = pd.read_csv(p)
+            for _, r in u.iterrows():
+                tk = bare_sym(r.get("Ticker", ""))
+                si = r.get("Sub_Industry") or r.get("Sector")
+                if tk and pd.notna(si) and tk not in out:
+                    out[tk] = str(si)
+        except Exception:
+            pass
+    return out
+
+
+def sector_cycle_info(ticker: str, root: str = ROOT) -> Dict[str, Any]:
+    """Current V3-Cycle sector state and sub-industry for `ticker`."""
+    sym = bare_sym(ticker)
+    smap = _load_sub_industry_map(root)
+    ind = smap.get(sym, "")
+    # Fallback to latest market_master if not in nifty1000
+    if not ind:
+        mm_files = sorted(glob.glob(os.path.join(root, "data", "cache", "market_master_*.parquet")))
+        if mm_files:
+            try:
+                mm = pd.read_parquet(mm_files[-1], columns=["ticker", "sector", "sector_granular"])
+                hit = mm[mm["ticker"].astype(str).str.upper().str.replace(".NS", "", regex=False) == sym]
+                if not hit.empty:
+                    ind = str(hit.iloc[0].get("sector_granular") or hit.iloc[0].get("sector") or "")
+            except Exception:
+                pass
+    res: Dict[str, Any] = {"sub_industry": ind or "Unknown", "v3_state": "Unknown", "v3_rank": None, "b50": None, "b200": None}
+    cp_path = os.path.join(root, "data", "sub_industry_cycle_pulse.csv")
+    if ind and os.path.exists(cp_path):
+        try:
+            cp = pd.read_csv(cp_path)
+            hit = cp[cp["industry"].astype(str).str.lower() == ind.lower()]
+            if not hit.empty:
+                r0 = hit.iloc[0]
+                res["v3_state"] = str(r0.get("v3_state", "Unknown"))
+                res["v3_rank"] = int(r0["v3_rank"]) if pd.notna(r0.get("v3_rank")) else None
+                res["b50"] = round(float(r0["b50"]), 1) if pd.notna(r0.get("b50")) else None
+                res["b200"] = round(float(r0["b200"]), 1) if pd.notna(r0.get("b200")) else None
+        except Exception:
+            pass
+    res["exit_guide"] = exit_archetype_for_industry(res["sub_industry"])
+    return res
+
+
+@lru_cache(maxsize=2)
+def _load_local_nse_prices(root: str = ROOT, max_months: int = 30) -> pd.DataFrame:
+    """Load local NSE bhavcopy OHLCV + real deliv_pct (2024–2026) from data/nse/prices/*.parquet."""
+    mfiles = sorted(glob.glob(os.path.join(root, "data", "nse", "prices", "*.parquet")))[-max_months:]
+    dfiles = sorted(glob.glob(os.path.join(root, "data", "nse", "prices", "d", "*.parquet")))
+    parts = []
+    cols = ["date", "symbol", "series", "open", "high", "low", "close", "volume", "deliv_pct"]
+    for fp in mfiles + dfiles:
+        try:
+            df = pd.read_parquet(fp)
+            keep = [c for c in cols if c in df.columns]
+            df = df[keep]
+            if "series" in df.columns:
+                df = df[df["series"].astype(str).str.upper().isin(["EQ", "BE", "BZ", "SM", "ST"])]
+            parts.append(df)
+        except Exception:
+            continue
+    if not parts:
+        return pd.DataFrame()
+    out = pd.concat(parts, ignore_index=True)
+    out["date"] = pd.to_datetime(out["date"], errors="coerce").dt.normalize()
+    out["symbol"] = out["symbol"].astype(str).str.upper().str.strip()
+    out = out.dropna(subset=["date", "symbol", "close"])
+    out = out.sort_values(["symbol", "date"]).drop_duplicates(["symbol", "date"], keep="last")
+    return out
+
+
+# --------------------------------------------------------------------------- analogs (own-stock + peer twins)
+ANALOG_FEATURES = {          # feature: weight
+    "d50": 1.5, "d100": 1.0, "d200": 1.0, "ma50_slope": 1.0,
+    "ret21": 1.0, "ret63": 1.5, "ret126": 1.0,
+    "dd": 1.5, "vratio": 0.75, "volrel": 0.5, "rs63": 1.0, "rsi14": 0.75, "nifty_d200": 0.75,
+}
+FEATURE_LABELS = {
+    "d50": "distance from 50-DMA", "d100": "distance from 100-DMA", "d200": "distance from 200-DMA",
+    "ma50_slope": "50-DMA slope (20d)", "ret21": "1-month return", "ret63": "3-month return",
+    "ret126": "6-month return", "dd": "drawdown from 52w high", "vratio": "volume (20d vs 63d)",
+    "volrel": "volatility vs its norm", "rs63": "3-month RS vs Nifty", "rsi14": "RSI(14)",
+    "nifty_d200": "Nifty vs its 200-DMA",
+}
+PCT_FEATURES = {"d50", "d100", "d200", "ma50_slope", "ret21", "ret63", "ret126", "dd", "rs63", "nifty_d200"}
+
+
+def fmt_feature(f: str, v: Any) -> str:
+    if v is None or not np.isfinite(v):
+        return "—"
+    if f in PCT_FEATURES:
+        return f"{v * 100:+.1f}%"
+    if f in ("vratio", "volrel"):
+        return f"{v:.2f}×"
+    return f"{v:.0f}"
+
+
+def find_analogs(
+    d: pd.DataFrame,
+    k: int = 8,
+    min_gap: int = 21,
+    horizon: int = 63,
+    exclude_recent: int = 63,
+    asof: Optional[str] = None,
+    since: Optional[str] = None,
+    ticker: Optional[str] = None,
+    root: str = ROOT,
+):
+    """Nearest-neighbour days in THIS stock's own history, enriched with PIT fundamentals & flows."""
+    feats = [f for f in ANALOG_FEATURES if f in d and d[f].notna().sum() > 100]
+    if asof is None:
+        t_idx = len(d) - 1
+    else:
+        t_idx = int(d.index.get_indexer([pd.Timestamp(asof)], method="pad")[0])
+    today = d.iloc[t_idx]
+    X = d[feats].astype(float)
+    mu, sd = X.mean(), X.std().replace(0, np.nan)
+    Z = (X - mu) / sd
+    zt = (today[feats].astype(float) - mu) / sd
+    usable = [f for f in feats if pd.notna(zt[f])]
+    w = np.array([ANALOG_FEATURES[f] for f in usable])
+    diff = (Z[usable] - zt[usable]) * w
+    dist = np.sqrt((diff ** 2).sum(axis=1, min_count=len(usable)) / w.sum())
+    cand = dist.copy()
+    pos = np.arange(len(d))
+    cand[(pos > t_idx - exclude_recent) | (pos + horizon >= len(d))] = np.nan
+    cand[d["fwd63"].isna().values] = np.nan
+    if since is not None:
+        cand[d.index < pd.Timestamp(since)] = np.nan
+
+    picks = []
+    order = cand.dropna().sort_values()
+    for dt, dv in order.items():
+        i = d.index.get_loc(dt)
+        if all(abs(i - j) >= min_gap for j, _ in picks):
+            picks.append((i, dv))
+        if len(picks) >= k:
+            break
+
+    today_pit = pit_fundamentals_at(ticker, d.index[t_idx], root=root) if ticker else {}
+    rows, paths = [], {}
+    c = d["close"].values
+    for i, dv in picks:
+        r = d.iloc[i]
+        zd = ((Z.iloc[i][usable] - zt[usable]) * w).abs().sort_values(ascending=False)
+        diffs = []
+        for f in zd.index[:3]:
+            diffs.append(f"{FEATURE_LABELS[f]}: then {fmt_feature(f, r[f])} vs now {fmt_feature(f, today[f])}")
+        pit = pit_fundamentals_at(ticker, d.index[i], root=root) if ticker else {}
+        # Add fundamental / flow diff note if both available
+        if pd.notna(pit.get("pit_pat_yoy")) and pd.notna(today_pit.get("pit_pat_yoy")):
+            diffs.append(f"PIT PAT YoY: then {pit['pit_pat_yoy']:+.0f}% vs now {today_pit['pit_pat_yoy']:+.0f}%")
+        if pd.notna(pit.get("fii_dii_pct")) and pd.notna(today_pit.get("fii_dii_pct")):
+            diffs.append(f"FII+DII stake: then {pit['fii_dii_pct']:.1f}% vs now {today_pit['fii_dii_pct']:.1f}%")
+        if pd.notna(r.get("deliv_pct")) and pd.notna(today.get("deliv_pct")):
+            diffs.append(f"Delivery %: then {r['deliv_pct']:.0f}% vs now {today['deliv_pct']:.0f}%")
+
+        rows.append(dict(
+            date=d.index[i], similarity=round(100 / (1 + dv), 1), distance=dv,
+            close=r["close"], **{f: r[f] for f in usable},
+            deliv_pct=r.get("deliv_pct", np.nan),
+            pit_sales_yoy=pit.get("pit_sales_yoy", np.nan),
+            pit_pat_yoy=pit.get("pit_pat_yoy", np.nan),
+            pit_opm=pit.get("pit_opm", np.nan),
+            fii_dii_pct=pit.get("fii_dii_pct", np.nan),
+            fii_dii_chg_q=pit.get("fii_dii_chg_q", np.nan),
+            fwd21=r["fwd21"], fwd63=r["fwd63"], fwd126=r["fwd126"],
+            mae63=r["mae63"], mfe63=r["mfe63"], key_differences=" | ".join(diffs),
+        ))
+        end = min(len(d), i + 127)
+        paths[d.index[i].strftime("%Y-%m-%d")] = pd.Series(c[i:end] / c[i] - 1, index=range(end - i))
+    return pd.DataFrame(rows), pd.DataFrame(paths), today[usable]
+
+
+def find_peer_twins(
+    ticker: str,
+    today_row: pd.Series,
+    sub_industry: str,
+    nifty: Optional[pd.Series] = None,
+    k: int = 25,
+    root: str = ROOT,
+) -> Dict[str, Any]:
+    """Cross-sectional Peer Twins: find top-k past moments in OTHER liquid NSE stocks
+    (same sub-industry first, falling back to liquid NSE peers) matching today's chart state.
+    100% deterministic Python — zero LLM needed."""
+    nse = _load_local_nse_prices(root)
+    if nse.empty:
+        return {"pool": "Unavailable", "n_twins": 0, "examples": []}
+
+    sym_self = bare_sym(ticker)
+    smap = _load_sub_industry_map(root)
+
+    # Prefer same sub-industry peers; fallback to top liquid Nifty-1000 peers if < 6 peers in sub-industry
+    same_sec_syms = [s for s, ind in smap.items() if ind.lower() == str(sub_industry).lower() and s != sym_self]
+    pool_label = f"Same Industry ({sub_industry})"
+    cand_syms = same_sec_syms
+    if len(cand_syms) < 6:
+        # Use liquid symbols present in nse prices (cap at 180 highest-turnover stocks for speed < 2s)
+        recent = nse[nse["date"] >= nse["date"].max() - pd.Timedelta(days=45)]
+        liq = (recent["close"] * recent["volume"]).groupby(recent["symbol"]).median().sort_values(ascending=False)
+        cand_syms = [s for s in liq.index[:180] if s != sym_self]
+        pool_label = "Broad Liquid NSE Peers"
+
+    peer_feats = ("d50", "d100", "d200", "dd", "ret63", "vratio", "volcomp")
+    t_vec = np.array([float(today_row.get(f, np.nan)) for f in peer_feats], dtype=float)
+    scales = np.array([0.08, 0.12, 0.20, 0.12, 0.20, 0.45, 0.25], dtype=float)
+    valid_m = np.isfinite(t_vec)
+    if valid_m.sum() < 4:
+        return {"pool": pool_label, "n_twins": 0, "examples": []}
+
+    sub_nse = nse[nse["symbol"].isin(cand_syms)]
+    matches = []
+    for psym, g in sub_nse.groupby("symbol", sort=False):
+        g = g.set_index("date").sort_index()
+        if len(g) < 230:
+            continue
+        c = pd.to_numeric(g["close"], errors="coerce")
+        h = pd.to_numeric(g["high"], errors="coerce")
+        l = pd.to_numeric(g["low"], errors="coerce")
+        v = pd.to_numeric(g["volume"], errors="coerce")
+        turn = (c * v).rolling(20).median() / 1e7
+        ma50 = c.rolling(50).mean()
+        ma100 = c.rolling(100).mean()
+        ma200 = c.rolling(200).mean()
+        hi252 = c.rolling(252, min_periods=120).max()
+        rng = (h - l) / c.replace(0, np.nan)
+        mat = pd.DataFrame({
+            "d50": c / ma50 - 1,
+            "d100": c / ma100 - 1,
+            "d200": c / ma200 - 1,
+            "dd": c / hi252 - 1,
+            "ret63": c / c.shift(63) - 1,
+            "vratio": v.rolling(20).mean() / v.rolling(63).mean(),
+            "volcomp": rng.rolling(20).mean() / rng.rolling(63).mean(),
+            "fwd21": c.shift(-21) / c - 1,
+            "fwd63": c.shift(-63) / c - 1,
+            "fwd126": c.shift(-126) / c - 1,
+            "mae63": l[::-1].rolling(63, min_periods=40).min()[::-1].shift(-1) / c - 1,
+            "deliv_pct": pd.to_numeric(g["deliv_pct"], errors="coerce") if "deliv_pct" in g else np.nan,
+            "turn": turn,
+        })
+        mat = mat.dropna(subset=["d50", "d200", "dd", "ret63", "fwd63"])
+        mat = mat[mat["turn"] >= 2.0]
+        if mat.empty:
+            continue
+        # Sample every 5th bar to avoid duplicate days in the same week
+        mat = mat.iloc[::5]
+        X = mat[list(peer_feats)].values[:, valid_m]
+        dist = np.sqrt(np.nanmean(((X - t_vec[valid_m]) / scales[valid_m]) ** 2, axis=1))
+        if len(dist) == 0:
+            continue
+        best_pos = int(np.argmin(dist))
+        r = mat.iloc[best_pos]
+        matches.append(dict(
+            symbol=psym,
+            date=mat.index[best_pos].strftime("%Y-%m-%d"),
+            dist=round(float(dist[best_pos]), 3),
+            similarity=round(100.0 / (1.0 + float(dist[best_pos])), 1),
+            d50=float(r["d50"]),
+            fwd21=float(r["fwd21"]) if pd.notna(r["fwd21"]) else np.nan,
+            fwd63=float(r["fwd63"]),
+            fwd126=float(r["fwd126"]) if pd.notna(r["fwd126"]) else np.nan,
+            mae63=float(r["mae63"]) if pd.notna(r["mae63"]) else np.nan,
+            deliv_pct=float(r["deliv_pct"]) if pd.notna(r["deliv_pct"]) else np.nan,
+        ))
+
+    if not matches:
+        return {"pool": pool_label, "n_twins": 0, "examples": []}
+
+    mdf = pd.DataFrame(matches).sort_values("dist").head(k).reset_index(drop=True)
+    # Attach PIT PAT YoY + FII/DII for top 8 examples
+    top_ex = []
+    for _, row in mdf.head(8).iterrows():
+        pit = pit_fundamentals_at(row["symbol"], pd.Timestamp(row["date"]), root=root)
+        ex = row.to_dict()
+        ex["pit_pat_yoy"] = pit.get("pit_pat_yoy", np.nan)
+        ex["fii_dii_chg_q"] = pit.get("fii_dii_chg_q", np.nan)
+        top_ex.append(ex)
+
+    return {
+        "pool": pool_label,
+        "n_twins": int(len(mdf)),
+        "med_fwd21": float(mdf["fwd21"].median()) if mdf["fwd21"].notna().any() else np.nan,
+        "med_fwd63": float(mdf["fwd63"].median()),
+        "med_fwd126": float(mdf["fwd126"].median()) if mdf["fwd126"].notna().any() else np.nan,
+        "hit63": float((mdf["fwd63"] > 0).mean()),
+        "big_win_gt15": float((mdf["fwd63"] >= 0.15).mean()),
+        "fail_lt_neg10": float((mdf["fwd63"] <= -0.10).mean()),
+        "p_dd15_63": float((mdf["mae63"] <= -0.15).mean()) if mdf["mae63"].notna().any() else np.nan,
+        "med_mae63": float(mdf["mae63"].median()) if mdf["mae63"].notna().any() else np.nan,
+        "examples": top_ex,
+    }
+
+
+def analog_summary(an: pd.DataFrame, d: pd.DataFrame, since: Optional[str] = None) -> dict:
+    if an.empty:
+        return {}
+    base = (d.loc[pd.Timestamp(since):] if since is not None else d)["fwd63"].dropna()
+    return dict(
+        n=len(an),
+        med_fwd21=an["fwd21"].median(),
+        med_fwd63=an["fwd63"].median(),
+        med_fwd126=an["fwd126"].median(),
+        hit63=(an["fwd63"] > 0).mean(),
+        worst_mae63=an["mae63"].min(),
+        med_mae63=an["mae63"].median(),
+        stock_base_fwd63=base.median(),
+        stock_base_hit63=(base > 0).mean(),
+    )
+
+
+# --------------------------------------------------------------------------- data access
+def fetch_history(ticker: str, period: str = "max", root: str = ROOT) -> pd.DataFrame:
+    """Fetch full price history (yfinance for long history, overlaid with local NSE real deliv_pct)."""
+    sym = bare_sym(ticker)
+    df = pd.DataFrame()
+    try:
+        import yfinance as yf
+        raw = yf.Ticker(to_yf(ticker)).history(period=period, auto_adjust=True)
+        if raw is not None and not raw.empty:
+            raw.index = pd.to_datetime(raw.index).tz_localize(None).normalize()
+            raw.columns = [c.lower() for c in raw.columns]
+            df = raw[["open", "high", "low", "close", "volume"]].dropna(subset=["close"]).copy()
+    except Exception:
+        pass
+
+    # Merge local NSE prices (always brings real deliv_pct and guarantees offline/Streamlit Cloud resilience)
+    if not str(ticker).startswith("^"):
+        nse = _load_local_nse_prices(root)
+        if not nse.empty:
+            sub = nse[nse["symbol"] == sym].set_index("date").sort_index()
+            if not sub.empty:
+                if df.empty:
+                    df = sub[["open", "high", "low", "close", "volume"]].copy()
+                    if "deliv_pct" in sub.columns:
+                        df["deliv_pct"] = sub["deliv_pct"]
+                else:
+                    if "deliv_pct" in sub.columns:
+                        df["deliv_pct"] = sub["deliv_pct"].reindex(df.index)
+                    # Append any newer local NSE bars missing from yfinance
+                    extra = sub.loc[sub.index > df.index.max()]
+                    if not extra.empty:
+                        add_cols = [c for c in ("open", "high", "low", "close", "volume", "deliv_pct") if c in extra.columns]
+                        df = pd.concat([df, extra[add_cols]]).sort_index()
+                        df = df[~df.index.duplicated(keep="last")]
+    return df
+
+
+def fetch_nifty(period: str = "max", root: str = ROOT) -> pd.Series:
+    df = fetch_history("^NSEI", period, root=root)
+    if not df.empty:
+        return df["close"]
+    # Offline fallback from local NSE indices parquet
+    idx_files = sorted(glob.glob(os.path.join(root, "data", "nse", "indices", "*.parquet")))
+    parts = []
+    for fp in idx_files[-24:]:
+        try:
+            x = pd.read_parquet(fp, columns=["date", "index", "close"])
+            x = x[x["index"].astype(str).str.upper().isin(["NIFTY 50", "NIFTY50"])]
+            parts.append(x)
+        except Exception:
+            continue
+    if parts:
+        ix = pd.concat(parts, ignore_index=True)
+        ix["date"] = pd.to_datetime(ix["date"]).dt.normalize()
+        return ix.drop_duplicates("date", keep="last").set_index("date")["close"].sort_index().astype(float)
+    return pd.Series(dtype=float)
+
+
+def market_cap_cr(ticker: str, root: str = ROOT) -> float:
+    t = to_yf(ticker)
+    fc = os.path.join(root, "data", "fundamentals_cache.csv")
+    if os.path.exists(fc):
+        try:
+            f = pd.read_csv(fc, usecols=["ticker", "marketCap"])
+            m = f.loc[f["ticker"] == t, "marketCap"]
+            if len(m) and pd.notna(m.iloc[0]):
+                return float(m.iloc[0]) / 1e7
+        except Exception:
+            pass
+    try:
+        import yfinance as yf
+        mc = yf.Ticker(t).fast_info.get("marketCap")
+        return float(mc) / 1e7 if mc else np.nan
+    except Exception:
+        return np.nan
+
+
+def fundamentals_snapshot(ticker: str, root: str = ROOT) -> dict:
+    """PIT annual (8–10Y) + quarterly (with FII/DII/Retail flows) from local files + snapshot cache."""
+    out: Dict[str, Any] = {}
+    t = to_yf(ticker)
+    sym = bare_sym(ticker)
+    fc = os.path.join(root, "data", "fundamentals_cache.csv")
+    if os.path.exists(fc):
+        try:
+            f = pd.read_csv(fc)
+            m = f[f["ticker"] == t]
+            if len(m):
+                out["snapshot"] = m.iloc[0].to_dict()
+        except Exception:
+            pass
+    qtr = _load_qtr_pit_table(root)
+    if not qtr.empty:
+        sq = qtr[qtr["sym"] == sym].sort_values("period")
+        if not sq.empty:
+            cols = [c for c in ("period", "sales", "np", "opm", "q_sales_yoy", "q_pat_yoy", "promoters", "fii", "dii", "fii_dii", "fii_dii_chg_q", "holders", "gnpa") if c in sq.columns]
+            out["quarters_local"] = sq[cols].tail(8).set_index("period")
+    ann = _load_annual_pit_table(root)
+    if not ann.empty:
+        sa = ann[ann["sym"] == sym].sort_values("period")
+        if not sa.empty:
+            cols = [c for c in ("period", "sales", "sales_yoy", "np", "pat_yoy", "opm", "roce_eff", "cfo", "cwip") if c in sa.columns]
+            out["annual_local"] = sa[cols].tail(8).set_index("period")
+    return out
+
+
+def analyze_ticker(
+    ticker: str,
+    k: int = 8,
+    nifty: Optional[pd.Series] = None,
+    asof: Optional[str] = None,
+    since: Optional[str] = None,
+    include_peers: bool = True,
+    root: str = ROOT,
+) -> dict:
+    """One-call deterministic analysis used by the dashboard, CLI, and MCP (`get_pattern_analogs`)."""
+    raw = fetch_history(ticker, root=root)
+    if asof is not None:
+        raw = raw.loc[:pd.Timestamp(asof)]
+    if raw.empty or len(raw) < 220:
+        return dict(error=f"Not enough price history for {ticker} ({len(raw)} bars).")
+    nifty = fetch_nifty(root=root) if nifty is None else nifty
+    d = add_features(raw, nifty)
+    mc = market_cap_cr(ticker, root=root)
+    bucket = cap_bucket(mc)
+    sec = sector_cycle_info(ticker, root=root)
+    asof_dt = d.index[-1]
+    today_pit = pit_fundamentals_at(ticker, asof_dt, root=root)
+    an, paths, today = find_analogs(d, k=k, since=since, ticker=ticker, root=root)
+    peers = find_peer_twins(ticker, d.iloc[-1], sec["sub_industry"], nifty=nifty, k=25, root=root) if include_peers else {}
+
+    return dict(
+        ticker=to_yf(ticker),
+        symbol=bare_sym(ticker),
+        d=d,
+        asof=asof_dt,
+        mcap_cr=mc,
+        bucket=bucket,
+        sector_info=sec,
+        today_pit=today_pit,
+        flags=current_flags(d, bucket),
+        analogs=an,
+        paths=paths,
+        today=today,
+        summary=analog_summary(an, d, since),
+        peer_twins=peers,
+        history=stock_situation_history(d),
+        since=since,
+    )

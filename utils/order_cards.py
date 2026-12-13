@@ -54,8 +54,32 @@ PRESETS = {
                         dict(field="fx_supply", op="in", value=["CLEAN AIR", "FAR OVERHANG"]), dict(field="rs_3m", op=">=", value=0.0)],
     "RS turning up": [dict(field="rs_1m", op=">=", value=0.0), dict(field="comp_rs", op=">=", value=0.0),
                       dict(field="fx_gate1", op="is", value=True)],
+    "🛡️ Disaster-Only GTT (-12% / 200-DMA)": [],
     "Price only": [],
 }
+
+
+def disaster_gtt_prefill(row: pd.Series, max_loss_pct: float = 12.0) -> Dict[str, Any]:
+    """Wide overnight crash protection: min(CMP * (1 - 12%), 200-DMA * 0.99), snapped to ₹0.05 tick.
+    Prevents overnight blowups without shaking you out on normal 3-6% mid-cap dips below the 50-DMA."""
+    from utils import dhan_alert_orders as dao
+    px = float(_value(row, "price") or 0)
+    ma200 = _value(row, "twoHundredDayAverage")
+    cands = [px * (1.0 - max_loss_pct / 100.0)] if px > 0 else []
+    if ma200 is not None and float(ma200) > 0 and float(ma200) < px:
+        cands.append(float(ma200) * 0.99)
+    raw_stop = min(cands) if cands else (px * 0.88 if px > 0 else 0.0)
+    stop = dao.tick_down(raw_stop) if raw_stop > 0 else 0.0
+    dist_pct = round((stop / px - 1.0) * 100.0, 1) if (px > 0 and stop > 0) else -max_loss_pct
+    return {
+        "price": px,
+        "stop": stop,
+        "dist_pct": dist_pct,
+        "note": (
+            "Disaster-Only GTT protects against overnight crashes/gaps WITHOUT getting shaken out by normal "
+            "3–6% dips below the 50-DMA (Workflow v3 proved tight intraday stops leak alpha)."
+        ),
+    }
 
 
 def label(c: Dict[str, Any]) -> str:

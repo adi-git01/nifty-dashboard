@@ -274,6 +274,17 @@ def _new_card(df: pd.DataFrame, cfg: dict, cards: list, nav: float) -> None:
                       format_func=lambda o: "Stop-Loss (price ≤)" if o == "LESS_THAN_EQUAL" else "Target / Trim (price ≥)")
         default_trig = float(pre["stop"]) if op == "LESS_THAN_EQUAL" else float(pre["target"] or pre["price"])
         trig_lbl = "Sell stop ≤ ₹" if op == "LESS_THAN_EQUAL" else "Sell target ≥ ₹"
+        if op == "LESS_THAN_EQUAL" and row is not None:
+            _dg = oc.disaster_gtt_prefill(row)
+            if _dg.get("stop", 0) > 0:
+                if st.checkbox(
+                    f"🛡️ Use Disaster-Only GTT (₹{_dg['stop']:,.2f}, {_dg['dist_pct']:+.1f}% vs CMP — wider than 50-DMA noise)",
+                    value=False,
+                    key=f"oc_disaster_gtt_{t}",
+                    help=_dg["note"],
+                ):
+                    default_trig = float(_dg["stop"])
+                    st.caption(f"💡 {_dg['note']}")
 
     c1, c2, c3 = st.columns(3)
     trig = c1.number_input(trig_lbl, value=default_trig, min_value=0.0, step=0.5, format="%.2f",

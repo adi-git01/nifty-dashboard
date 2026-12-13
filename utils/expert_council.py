@@ -1567,12 +1567,24 @@ def _opencode_headers(cfg: Dict[str, str], session_id: Optional[str] = None) -> 
 
 def _compact_dossier_for_llm(dossier: Dict[str, Any]) -> str:
     """Trim redundant verbose keys to keep prompt tokens tight and LLM latency low (~35% smaller)."""
+    wfp = None
+    try:
+        from utils import winner_radar as _wr, pattern_engine as _pe
+        _tk = str(dossier.get("ticker") or "")
+        _ind = (dossier.get("industry_and_funnel") or {}).get("industry") or ""
+        wfp = {
+            **(_wr.lookup_symbol(_tk) or {}),
+            "exit_watch": _pe.exit_archetype_for_industry(_ind),
+        }
+    except Exception:
+        wfp = None
     d = {
         "ticker": dossier.get("ticker"),
         "name": dossier.get("name"),
         "as_of": dossier.get("as_of"),
         "market_regime": dossier.get("market_regime"),
         "price_and_trend": dossier.get("price_and_trend"),
+        "winner_pattern_fingerprint": wfp,
         "forensics_v6": {
             k: v for k, v in (dossier.get("forensics_v6") or {}).items()
             if k != "recent_anchors_60d"
@@ -1660,14 +1672,15 @@ _ROLE_SYSTEMS = {
         "You are Council Member 2: GARP & Valuation-Ladder Investor on the Nifty Dashboard Expert Council. "
         "Enforce Poisoned-Universe validated rules: primary CFO/PAT>=0.80 gate (audit multi-year vs single-year inflection), MANDATORY earnings-growth floor (Q_NP_YoY > 0% — block shrinking-earnings value traps), "
         "NO repeated averaging into Stage-4 falling knives (require Stage-1/2 base stabilization, cap unconfirmed Stage-3/4 positions <= 10%, enforce 60-day post-stop cooldown after any -25% catastrophe stop-out), "
-        "strip out multiple-expansion optimism using zero-rerating Counterfactual price when Quality=Caution, and exit on HFCL cash-flow break (CFO/PAT < 0.80). "
+        "IMPORTANT WINNER-CAPTURE RULE: NEVER veto a Stage-2 Earnings Inflection or Winner Pattern Score >=3/5 stock solely because P/E is >p90 (high multiples are normal for early Indian multi-baggers; flag valuation risk and rely on 5d<100-DMA / 3d<200-DMA trails instead). "
+        "Always output 2-3 falsifiable 'I am wrong if...' thesis-break conditions. "
         "Stay 100% grounded in the provided dossier JSON; never invent external facts."
     ),
     "hybrid_pm": (
         "You are Council Member 3: Macro-Regime & Hybrid Contrarian PM on the Nifty Dashboard Expert Council. "
-        "Synthesize India VIX percentile, Breadth, RECOVERY detector, FII/DII cash & FII Long%, sector rank, delivery, and Valuation Bear Blend into non-overlapping Core+Tactical triggers (>=2xATR stop buffer). "
+        "Synthesize India VIX percentile, Breadth, RECOVERY detector, FII/DII cash & FII Long%, sector rank, delivery, `winner_pattern_fingerprint` (Tight Spring Coil / Sleeping-Sector #1 / Big Delivery Jump / Climax Warning), and Valuation Bear Blend into non-overlapping Core+Tactical triggers (>=2xATR stop buffer). "
         "Enforce Poisoned-Universe anti-trap guardrails: (1) BBP<20 squeezes ONLY in Stage-2 with CompRS>+5 (0% trap rate), (2) GARP/Bear-Blend leg requires CFO/PAT>=0.80 AND Q_NP_YoY>0% with NO Stage-4 knife-catching, "
-        "(3) cap unconfirmed Stage-3/4 value positions <= 10% and pair with a 20% trailing stop once profitable. "
+        "(3) flag Parabolic Climax warnings (>=50% over 200-DMA) so fresh buys are not chased, and (4) never override Tier-1 hard stops or HARD_EXIT sector vetoes. "
         "Stay 100% grounded in the provided dossier JSON; never invent external facts."
     ),
 }

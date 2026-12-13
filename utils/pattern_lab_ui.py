@@ -1,0 +1,491 @@
+"""
+🧬 Pattern Lab — Streamlit UI for utils/pattern_engine.py (100% deterministic Python — zero LLM needed).
+
+render_pattern_lab()        full page: Situation Library / Stock Analog Finder / Today's Flags
+render_situation_flags(tk)  compact flag + peer-twin box embedded in Deep Dive
+"""
+from __future__ import annotations
+
+import os
+
+import numpy as np
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+
+from utils import pattern_engine as PE
+
+
+# ------------------------------------------------------------------ cached data access
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def _nifty():
+    return PE.fetch_nifty()
+
+
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def _analyze(ticker: str, k: int, since: str | None, asof: str | None, include_peers: bool = True):
+    return PE.analyze_ticker(ticker, k=k, nifty=_nifty(), since=since, asof=asof, include_peers=include_peers)
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def _library():
+    return PE.load_library()
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def _latest_flags():
+    return pd.read_csv(PE.LIB_FLAGS) if os.path.exists(PE.LIB_FLAGS) else pd.DataFrame()
+
+
+def _pct(x, d=1):
+    return "—" if x is None or not np.isfinite(x) else f"{x * 100:+.{d}f}%"
+
+
+def _pct_raw(x, d=1):
+    """Format a value already in percentage points (e.g. +36.6 -> '+36.6%')."""
+    return "—" if x is None or not np.isfinite(x) else f"{x:+.{d}f}%"
+
+
+def _prob(x):
+    return "—" if x is None or not np.isfinite(x) else f"{x * 100:.0f}%"
+
+
+def _plain_english_guide():
+    with st.expander("📘 Plain-English Guide — What Each Concept Means (Zero Jargon)", expanded=False):
+        st.markdown(
+            """
+- **No AI / LLM needed here:** Everything on this page is calculated directly in Python from real NSE price, delivery, and financial history — instant and repeatable. (And our MCP server exposes these exact numbers to any LLM when you want a written plan!)
+- **Price-Only Analog:** Looking *only* at the chart shape (e.g. "5% below the 50-day average") without checking if profits are growing or big funds are buying.
+- **This Stock's Own Past (Own-Stock Twins):** Looking back at the **same company's own history** — *"The last 8 times TDPOWERSYS itself had a chart like today, what happened over the next 3 months?"* Great for long-listed companies, risky for newly listed stocks (like `MANORAMA`) or after a massive 10x re-rating.
+- **Peer Stocks in the Same Setup (Cross-Sectional Twins):** Looking across **20–30 OTHER NSE stocks** (same industry first) that were in the exact same chart setup in the past — *"When 25 other stocks looked like MANORAMA does today, how many went up vs. dropped?"* Solves small-sample traps!
+- **Flows (FII / DII / Delivery %):** Checking *who* is actually buying behind the price — quarterly **FII + DII institutional stake**, real **NSE Delivery %** (people taking shares home vs intraday traders), and **Retail crowd** (warning if small shareholder count jumps sharply).
+- **Tight Spring Coil (`VolComp`):** Daily price swings shrink quietly near highs (`VolComp ≤ 0.85`) while 6-month Relative Strength hits a new high — catches squeezes ~2 months earlier than VCP with the lowest crash risk in our 10-year study.
+- **Sector-Adaptive Exit Watch (Discretionary):**
+  - **Cyclical / Capex Wave** (Metals, Chemicals, Defence, Oil, Capital Goods): watch **5 consecutive closes below the 100-DMA**.
+  - **Structural Compounder** (FMCG, Pharma, Tech, Consumer): watch **3 consecutive closes below the 200-DMA**.
+  - **Parabolic Climax Warning** (`≥50%` over 200-DMA + high-vol squat): highest crash risk (**43%** drop ≥15% within 3 months) — never chase fresh buys here.
+            """
+        )
+
+
+# ------------------------------------------------------------------ flag cards
+def _flag_card(fl, compact=False):
+    u, o = fl.get("universe"), fl.get("own")
+    with st.container(border=True):
+        st.markdown(f"**🚩 {fl['name']}**  \n<small>{fl['desc']}</small>", unsafe_allow_html=True)
+        if fl.get("note"):
+            st.caption(f"💡 **Note:** {fl['note']}")
+        cols = st.columns(2)
+        with cols[0]:
+            if u:
+                st.markdown(f"**Universe — {u['bucket']}** (n={int(u['n']):,})")
+                lines = [
+                    f"3-month median: **{_pct(u['med_fwd63'])}** vs base {_pct(u['base_fwd63'])}",
+                    f"Up after 3 months: {_prob(u['hit63'])}",
+                    f"≥15% drawdown within 3 months: {_prob(u['p_dd15_63'])}",
+                ]
+                lines += [f"{PE.EXTRA_LABELS[x]}: **{_prob(u.get(x))}**" for x in fl["extras"] if x in PE.EXTRA_LABELS]
+                lines.append(f"Years beating base: {u['years_beat_base']}")
+                st.markdown("\n".join(f"- {s}" for s in lines))
+            else:
+                st.caption("Universe stats will appear after the next library refresh (`python build_pattern_library.py`).")
+        with cols[1]:
+            if o and o.get("n"):
+                st.markdown(f"**This stock's own history** (n={o['n']})")
+                lines = [
+                    f"3-month median: **{_pct(o['med_fwd63'])}**",
+                    f"Up after 3 months: {_prob(o['hit63'])}",
+                    f"≥15% drawdown within 3 months: {_prob(o['p_dd15_63'])}",
+                ]
+                lines += [f"{PE.EXTRA_LABELS[x]}: **{_prob(o.get(x))}**" for x in fl["extras"] if x in PE.EXTRA_LABELS]
+                st.markdown("\n".join(f"- {s}" for s in lines))
+                if u and np.isfinite(o["med_fwd63"]) and o["med_fwd63"] - u["med_fwd63"] > 0.10:
+                    st.caption(
+                        "⚠️ Own record far above the universe — often a past re-rating seen in hindsight. "
+                        "Weight the universe & peer-stock odds at least as much."
+                    )
+            else:
+                st.caption("No prior occurrence in this stock's own history.")
+        if not compact and o and o.get("n"):
+            ev = fl["own_events"].sort_values("date", ascending=False).head(10)
+            show = pd.DataFrame({
+                "Date": ev["date"].dt.date,
+                "Dist. 50-DMA": ev["d50"].map(_pct),
+                "1m": ev["fwd21"].map(lambda v: _pct(v, 0)),
+                "3m": ev["fwd63"].map(lambda v: _pct(v, 0)),
+                "6m": ev["fwd126"].map(lambda v: _pct(v, 0)),
+                "Worst dip 3m": ev["mae63"].map(lambda v: _pct(v, 0)),
+            })
+            with st.expander(f"Past occurrences in this stock ({o['n']})"):
+                st.dataframe(show, hide_index=True, use_container_width=True)
+
+
+# ------------------------------------------------------------------ charts
+def _analog_chart(res):
+    d, an = res["d"], res["analogs"]
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=d.index, y=d["close"], name="Close", line=dict(width=1.3)))
+    if "ma100" in d.columns:
+        fig.add_trace(go.Scatter(x=d.index, y=d["ma100"], name="100-DMA", line=dict(width=1, dash="dash", color="#f59e0b")))
+    fig.add_trace(go.Scatter(x=d.index, y=d["ma200"], name="200-DMA", line=dict(width=1, dash="dot", color="#64748b")))
+    if not an.empty:
+        fig.add_trace(go.Scatter(
+            x=an["date"], y=an["close"], mode="markers", name="Own-Stock Past Twins",
+            marker=dict(size=10, symbol="diamond", line=dict(width=1)),
+            text=[f"{dt.date()} · 3m {_pct(r, 0)}" for dt, r in zip(an["date"], an["fwd63"])],
+            hovertemplate="%{text}<extra></extra>",
+        ))
+    fig.add_trace(go.Scatter(
+        x=[d.index[-1]], y=[d["close"].iloc[-1]], mode="markers", name="Today",
+        marker=dict(size=13, symbol="star"),
+    ))
+    fig.update_layout(
+        height=400, yaxis_type="log", margin=dict(l=10, r=10, t=40, b=10),
+        legend=dict(orientation="h", y=-0.15), title="Price history with closest past dates",
+    )
+    return fig
+
+
+def _fan_chart(res):
+    p = res["paths"] * 100
+    fig = go.Figure()
+    if not p.empty:
+        q25, q75 = p.quantile(0.25, axis=1), p.quantile(0.75, axis=1)
+        fig.add_trace(go.Scatter(x=p.index, y=q75, line=dict(width=0), showlegend=False, hoverinfo="skip"))
+        fig.add_trace(go.Scatter(
+            x=p.index, y=q25, line=dict(width=0), fill="tonexty", name="Middle half (25–75%)",
+            fillcolor="rgba(99,110,250,0.18)", hoverinfo="skip",
+        ))
+    for c in p.columns:
+        fig.add_trace(go.Scatter(
+            x=p.index, y=p[c], name=c, mode="lines", line=dict(width=1),
+            opacity=0.4, showlegend=False,
+        ))
+    if not p.empty:
+        fig.add_trace(go.Scatter(x=p.index, y=p.median(axis=1), name="Median path", line=dict(width=3)))
+        vals = p.values[np.isfinite(p.values)]
+        if len(vals):
+            lo, hi = np.percentile(vals, 2), np.percentile(vals, 95)
+            pad = max((hi - lo) * 0.1, 2.0)
+            fig.update_yaxes(range=[min(lo, 0) - pad, max(hi, 0) + pad])
+    fig.add_hline(y=0, line_dash="dot")
+    fig.update_layout(
+        height=400, margin=dict(l=10, r=10, t=40, b=10), title="What happened next (sessions after similar past days)",
+        xaxis_title="Trading sessions after match day", yaxis_title="Return %",
+        legend=dict(orientation="h", y=-0.2),
+    )
+    return fig
+
+
+# ------------------------------------------------------------------ tabs
+def _tab_library():
+    lib = _library()
+    if lib is None:
+        st.warning("Library not built yet. Run `python build_pattern_library.py`.")
+        return
+    st.markdown(
+        "How liquid Nifty-1000 stocks behaved after each chart situation, compared with the **base rate** "
+        "(every liquid stock-day in the same cap bucket). Use it to calibrate expectations before acting."
+    )
+    buckets = ["All"] + [n for _, n in PE.CAP_BUCKETS]
+    c1, c2 = st.columns([1, 2])
+    bucket = c1.selectbox("Market-cap bucket", buckets, index=2, key="pl_bucket")
+    groups = sorted(lib["group"].unique())
+    sel = c2.multiselect("Groups", groups, default=groups, key="pl_groups")
+    t = lib[(lib["bucket"] == bucket) & (lib["group"].isin(sel))].copy()
+    if t.empty:
+        st.info("No situations for this selection.")
+        return
+    view = pd.DataFrame({
+        "Group": t["group"],
+        "Situation": t["situation"],
+        "n": t["n"].astype(int),
+        "Stocks": t["n_stocks"].astype(int),
+        "3m median": t["med_fwd63"].map(_pct),
+        "vs base": t["excess63"].map(_pct),
+        "Up after 3m": t["hit63"].map(_prob),
+        "≥15% DD in 3m": t["p_dd15_63"].map(_prob),
+        "Reclaim 50-DMA ≤20d": t.get("x_reclaim50_20", pd.Series(np.nan, index=t.index)).map(_prob),
+        "Lose 200-DMA ≤63d": t.get("x_lose200_63", pd.Series(np.nan, index=t.index)).map(_prob),
+        "Fell ≥10% ≤21d": t.get("x_dd10_21", pd.Series(np.nan, index=t.index)).map(_prob),
+        "Years beating base": t["years_beat_base"],
+    })
+    st.dataframe(view, hide_index=True, use_container_width=True, height=min(40 + 36 * len(view), 620))
+
+    pause = lib[(lib["bucket"] == bucket) & lib["sit_id"].str.startswith("pause50")]
+    if not pause.empty:
+        st.markdown("#### 📌 How deep is a 'normal' 50-DMA pause?")
+        lines = [
+            f"- **{r.situation}** — reclaimed 50-DMA ≤20d **{_prob(r.x_reclaim50_20)}**; "
+            f"closed below 200-DMA within 3m **{_prob(r.x_lose200_63)}**; 3m median {_pct(r.med_fwd63)} (n={int(r.n):,})"
+            for r in pause.itertuples()
+        ]
+        st.markdown("\n".join(lines))
+    with st.expander("📖 Plain-English Notes for Every Situation"):
+        for s in PE.SITUATIONS:
+            st.markdown(f"- **{s['name']}** _({s['group']})_: {s['desc']}  \n  *Note:* {s.get('note', '')}")
+
+
+def _tab_analogs():
+    st.markdown(
+        "Pick any NSE stock (even outside Nifty-1000). The engine finds similar past moments in **both this stock's own history "
+        "and peer stocks in the same setup**, enriched with **real PIT earnings, FII+DII shareholding, Delivery %, and V3-Cycle sector state** — zero LLM needed."
+    )
+    st.session_state.setdefault("pl_ticker_input", "SAREGAMA")
+    c1, c2, c3, c4 = st.columns([1.4, 1, 1.2, 1.2])
+    ticker = c1.text_input("NSE ticker", key="pl_ticker_input").strip().upper()
+    k = c2.slider("Own-stock matches", 4, 15, 8, key="pl_k")
+    use_since = c3.checkbox(
+        "Only since…", key="pl_use_since",
+        help="Use after a major business re-rating (e.g. TDPOWERSYS since 2021) so older, different-business years don't dominate.",
+    )
+    since = c3.date_input("Since", value=pd.Timestamp("2021-01-01"), key="pl_since", label_visibility="collapsed") if use_since else None
+    use_asof = c4.checkbox("Replay as of…", key="pl_use_asof", help="Strict point-in-time replay: drops everything after this date.")
+    asof = c4.date_input("As of", value=pd.Timestamp.today() - pd.Timedelta(days=365), key="pl_asof", label_visibility="collapsed") if use_asof else None
+    if not ticker:
+        return
+
+    with st.spinner(f"Analysing {ticker} (own past + peer stocks + PIT fundamentals + flows)…"):
+        res = _analyze(ticker, k, str(since) if since else None, str(asof) if asof else None, True)
+    if "error" in res:
+        st.error(res["error"])
+        return
+
+    d, s = res["d"], res["summary"]
+    sec = res.get("sector_info") or {}
+    pit = res.get("today_pit") or {}
+    peers = res.get("peer_twins") or {}
+    mc = res["mcap_cr"]
+
+    st.markdown(
+        f"### {res['ticker']} · as of {res['asof'].date()} · {res['bucket']}"
+        + (f" · ₹{mc:,.0f} cr" if np.isfinite(mc) else "")
+        + f" · **{sec.get('sub_industry', 'Unknown')}** (`{sec.get('v3_state', 'Unknown')}`)"
+    )
+
+    today = d.iloc[-1]
+    m = st.columns(7)
+    m[0].metric("vs 50-DMA", _pct(today["d50"]))
+    m[1].metric("vs 100-DMA", _pct(today.get("d100")))
+    m[2].metric("vs 200-DMA", _pct(today["d200"]))
+    m[3].metric("Off 52W High", _pct(today["dd"]))
+    m[4].metric("Delivery %", f"{today['deliv_pct']:.0f}%" if pd.notna(today.get("deliv_pct")) else "—")
+    m[5].metric(
+        "FII + DII",
+        f"{pit['fii_dii_pct']:.1f}%" if pd.notna(pit.get("fii_dii_pct")) else "—",
+        delta=f"{pit['fii_dii_chg_q']:+.2f} pp QoQ" if pd.notna(pit.get("fii_dii_chg_q")) else None,
+    )
+    m[6].metric("PIT PAT YoY", _pct_raw(pit.get("pit_pat_yoy"), 0))
+
+    # Sector-Adaptive Discretionary Exit Watch Box
+    eg = sec.get("exit_guide") or {}
+    if eg:
+        b100 = int(today.get("consec_below_100", 0) or 0)
+        b200 = int(today.get("consec_below_200", 0) or 0)
+        climax = bool(today.get("climax_squat", False))
+        exit_status = (
+            "🚨 CLIMAX / SQUAT WARNING — stretched ≥50% over 200-DMA; tighten trail, do not chase!"
+            if climax else
+            f"🔴 EXIT WATCH TRIGGERED ({b100}d below 100-DMA)" if (eg["dma"] == "100-DMA" and b100 >= 5) else
+            f"🔴 EXIT WATCH TRIGGERED ({b200}d below 200-DMA)" if (eg["dma"] == "200-DMA" and b200 >= 3) else
+            f"🟢 Holding trend ({b100}d < 100-DMA · {b200}d < 200-DMA)"
+        )
+        st.info(
+            f"**🛡️ Discretionary Exit Watch ({eg['archetype']}):** Rule = **{eg['rule']}** · Status: **{exit_status}**  \n"
+            f"*Note:* {eg['note']} (Frozen model portfolios are untouched; this guide is for your own discretionary positions.)"
+        )
+
+    st.markdown("#### 🚩 Active situation flags")
+    if not res["flags"]:
+        st.info("No library situation is active on the latest bar.")
+    for fl in res["flags"]:
+        _flag_card(fl)
+
+    # Side-by-side: Own-Stock Past vs Peer-Stock Past
+    st.markdown("#### 🔁 Own-Stock Past vs. Peer Stocks in the Same Setup")
+    c_own, c_peer = st.columns(2)
+    with c_own:
+        with st.container(border=True):
+            st.markdown(f"**1. This Stock's Own Past** _(n={s.get('n', 0)} closest days)_")
+            if s:
+                base_lbl = f"since {res['since']}" if res.get("since") else "all history"
+                st.markdown(
+                    f"- **3-month median:** {_pct(s['med_fwd63'])} *(stock's own norm {base_lbl}: {_pct(s['stock_base_fwd63'])})*\n"
+                    f"- **Up after 3 months:** {_prob(s['hit63'])} · **6-month median:** {_pct(s['med_fwd126'])}\n"
+                    f"- **Median worst dip in 3m:** {_pct(s['med_mae63'])} *(worst: {_pct(s['worst_mae63'])})*"
+                )
+                if s["n"] < 6:
+                    st.caption("⚠️ Small sample (<6 past matches — young listing). Lean heavily on Peer Stocks on the right!")
+            else:
+                st.caption("Not enough own history for past matches.")
+    with c_peer:
+        with st.container(border=True):
+            n_p = peers.get("n_twins", 0)
+            st.markdown(f"**2. Peer Stocks in Same Setup — {peers.get('pool', 'NSE')}** _(n={n_p})_")
+            if n_p:
+                st.markdown(
+                    f"- **3-month median:** {_pct(peers.get('med_fwd63'))} · **6-month median:** {_pct(peers.get('med_fwd126'))}\n"
+                    f"- **Up after 3 months:** {_prob(peers.get('hit63'))} · **Big winners (≥+15%):** {_prob(peers.get('big_win_gt15'))}\n"
+                    f"- **Failed (≤-10% in 3m):** **{_prob(peers.get('fail_lt_neg10'))}** · **≥15% dip risk:** {_prob(peers.get('p_dd15_63'))}"
+                )
+                if s and np.isfinite(s.get("med_fwd63", np.nan)) and np.isfinite(peers.get("med_fwd63", np.nan)):
+                    gap = s["med_fwd63"] - peers["med_fwd63"]
+                    if gap > 0.12:
+                        st.caption("⚠️ Own past looks much rosier than peer stocks in the same setup — watch for hindsight bias!")
+            else:
+                st.caption("Peer twins unavailable (requires local NSE price parquets).")
+
+    an = res["analogs"]
+    if not an.empty:
+        g1, g2 = st.columns(2)
+        g1.plotly_chart(_analog_chart(res), use_container_width=True, key="pl_hist_chart")
+        g2.plotly_chart(_fan_chart(res), use_container_width=True, key="pl_fan_chart")
+
+        tbl = pd.DataFrame({
+            "Date": an["date"].dt.date,
+            "Match": an["similarity"].round(0).astype(int),
+            "vs 50D": an["d50"].map(_pct),
+            "Deliv %": an["deliv_pct"].map(lambda v: f"{v:.0f}%" if pd.notna(v) else "—"),
+            "PIT PAT YoY": an["pit_pat_yoy"].map(lambda v: _pct_raw(v, 0)),
+            "FII+DII %": an["fii_dii_pct"].map(lambda v: f"{v:.1f}%" if pd.notna(v) else "—"),
+            "1m after": an["fwd21"].map(lambda v: _pct(v, 0)),
+            "3m after": an["fwd63"].map(lambda v: _pct(v, 0)),
+            "6m after": an["fwd126"].map(lambda v: _pct(v, 0)),
+            "Worst dip 3m": an["mae63"].map(lambda v: _pct(v, 0)),
+        })
+        st.markdown("##### Own-Stock Past Matches (with PIT Fundamentals & Flows at Each Date)")
+        st.dataframe(tbl, hide_index=True, use_container_width=True)
+        with st.expander("How today differs from each past match (Chart + Earnings + Flows)"):
+            st.markdown("\n".join(
+                f"- **{r.date.date()}** (3m after {_pct(r.fwd63, 0)}): " + "; ".join(r.key_differences.split(" | "))
+                for r in an.itertuples()
+            ))
+
+    if peers.get("examples"):
+        with st.expander(f"👥 Closest Peer Stock Examples ({len(peers['examples'])} shown of {peers.get('n_twins', 0)})", expanded=False):
+            ptbl = pd.DataFrame(peers["examples"])
+            pshow = pd.DataFrame({
+                "Peer Stock": ptbl["symbol"],
+                "Date": ptbl["date"],
+                "Match": ptbl["similarity"].round(0).astype(int),
+                "vs 50D": ptbl["d50"].map(_pct),
+                "Deliv %": ptbl["deliv_pct"].map(lambda v: f"{v:.0f}%" if pd.notna(v) else "—"),
+                "PIT PAT YoY": ptbl["pit_pat_yoy"].map(lambda v: _pct_raw(v, 0)),
+                "1m after": ptbl["fwd21"].map(lambda v: _pct(v, 0)),
+                "3m after": ptbl["fwd63"].map(lambda v: _pct(v, 0)),
+                "6m after": ptbl["fwd126"].map(lambda v: _pct(v, 0)),
+                "Worst dip 3m": ptbl["mae63"].map(lambda v: _pct(v, 0)),
+            })
+            st.dataframe(pshow, hide_index=True, use_container_width=True)
+
+    with st.expander("📋 Local PIT Fundamentals & Shareholding Flows (8–10Y Annual + Quarterly)"):
+        fu = PE.fundamentals_snapshot(res["ticker"])
+        q_loc = fu.get("quarters_local")
+        a_loc = fu.get("annual_local")
+        if q_loc is not None and not q_loc.empty:
+            st.markdown("**Quarterly Results & Institutional Flows (Local Screener PIT)**")
+            st.dataframe(q_loc.round(1), use_container_width=True)
+        if a_loc is not None and not a_loc.empty:
+            st.markdown("**Annual Trajectory (8–10Y Local PIT)**")
+            st.dataframe(a_loc.round(1), use_container_width=True)
+        if (q_loc is None or q_loc.empty) and (a_loc is None or a_loc.empty):
+            st.info("No local PIT fundamentals found for this ticker.")
+
+    try:
+        from pattern_cli import render as _render_md
+        st.download_button(
+            "📥 Download as Markdown (paste into any AI or notes)",
+            _render_md(res),
+            file_name=f"{res['symbol']}_patterns.md",
+            mime="text/markdown",
+        )
+    except Exception:
+        pass
+
+
+def _tab_today():
+    fl = _latest_flags()
+    lib = _library()
+    if fl.empty:
+        st.info("No flags file yet — run `python build_pattern_library.py`.")
+        return
+    st.markdown(
+        f"Situations active on **{fl['date'].iloc[0]}** across the liquid Nifty-1000 "
+        f"({fl['ticker'].nunique()} stocks, {len(fl)} flags)."
+    )
+    c1, c2 = st.columns(2)
+    sits = sorted(fl["situation"].unique())
+    pick = c1.multiselect("Situations", sits, default=[x for x in sits if "50-DMA" in x or "Coil" in x] or sits, key="pl_today_sits")
+    buckets = sorted(fl["bucket"].dropna().unique())
+    bpick = c2.multiselect("Cap buckets", buckets, default=buckets, key="pl_today_buckets")
+    v = fl[fl["situation"].isin(pick) & fl["bucket"].isin(bpick)].copy()
+    if lib is not None and not v.empty:
+        v = v.merge(lib[["sit_id", "bucket", "med_fwd63", "x_reclaim50_20", "years_beat_base"]], on=["sit_id", "bucket"], how="left")
+    show = pd.DataFrame({
+        "Ticker": v["ticker"].str.replace(".NS", "", regex=False),
+        "Sub-industry": v["sub_industry"],
+        "Bucket": v["bucket"],
+        "Situation": v["situation"],
+        "vs 50-DMA %": v["d50"],
+        "vs 200-DMA %": v["d200"],
+        "3m ret %": v["ret63"],
+        "Hist. 3m median": v.get("med_fwd63", pd.Series(np.nan, index=v.index)).map(_pct),
+        "Hist. reclaim 50D ≤20d": v.get("x_reclaim50_20", pd.Series(np.nan, index=v.index)).map(_prob),
+    })
+    st.dataframe(show, hide_index=True, use_container_width=True, height=520)
+
+    def _send():
+        if st.session_state.get("pl_today_pick"):
+            st.session_state["pl_ticker_input"] = st.session_state["pl_today_pick"]
+
+    tk = st.selectbox("Open a stock in the Analog Finder", [""] + sorted(show["Ticker"].unique()), key="pl_today_pick", on_change=_send)
+    if tk:
+        st.success(f"{tk} loaded — switch to the 🔎 Stock Analog Finder tab.")
+
+
+def render_pattern_lab():
+    st.markdown("## 🧬 Pattern Lab")
+    st.caption("100% Python (no LLM needed): Statistical chart situations + Own-Stock & Peer-Stock Historical Twins + PIT Earnings & FII/DII/Delivery Flows.")
+    _plain_english_guide()
+    t1, t2, t3 = st.tabs(["🔎 Stock Analog Finder", "📚 Situation Library", "🚩 Today's Flags"])
+    with t1:
+        _tab_analogs()
+    with t2:
+        _tab_library()
+    with t3:
+        _tab_today()
+
+
+def render_situation_flags(ticker: str):
+    """Compact flag + peer-twin + exit-watch box for Deep Dive. Never raises."""
+    try:
+        res = _analyze(ticker, 6, None, None, True)
+        if "error" in res:
+            return
+        flags = res["flags"]
+        sec = res.get("sector_info") or {}
+        peers = res.get("peer_twins") or {}
+        title = f"🧬 Pattern Flags & Historical Twins ({len(flags)} active · {sec.get('v3_state', '—')})"
+        with st.expander(title, expanded=bool(flags)):
+            for fl in flags:
+                _flag_card(fl, compact=True)
+            s = res.get("summary") or {}
+            lines = []
+            if s:
+                lines.append(
+                    f"**Own past (n={s['n']}):** 3m median {_pct(s['med_fwd63'])} "
+                    f"(norm {_pct(s['stock_base_fwd63'])}; up {_prob(s['hit63'])})"
+                )
+            if peers.get("n_twins"):
+                lines.append(
+                    f"**Peer stocks ({peers['pool']}, n={peers['n_twins']}):** 3m median {_pct(peers.get('med_fwd63'))} "
+                    f"(up {_prob(peers.get('hit63'))}; failed ≤-10%: {_prob(peers.get('fail_lt_neg10'))})"
+                )
+            eg = sec.get("exit_guide") or {}
+            if eg:
+                lines.append(f"**Discretionary Exit Watch ({eg['archetype']}):** {eg['rule']}")
+            if lines:
+                st.markdown(" · ".join(lines))
+            st.caption("Open **Analysis Lab → 🧬 Pattern Lab** for the full fan chart, PIT earnings, and FII/DII/Delivery comparison.")
+    except Exception as e:
+        st.caption(f"Pattern flags unavailable: {e}")

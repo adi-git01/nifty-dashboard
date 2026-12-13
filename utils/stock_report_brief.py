@@ -1260,6 +1260,16 @@ def gather_institutional_brief(
         out_brief["business_levers"] = _bl.build_quantitative_levers(ticker, R, out_brief, df=df)
     except Exception:
         out_brief["business_levers"] = None
+    try:
+        from utils import winner_radar as _wr, pattern_engine as _pe
+        _wfp = _wr.lookup_symbol(ticker)
+        _eg = _pe.exit_archetype_for_industry(s1.get("industry") or "")
+        out_brief["winner_fingerprint"] = {
+            **(_wfp if isinstance(_wfp, dict) else {}),
+            "exit_watch": _eg,
+        }
+    except Exception:
+        out_brief["winner_fingerprint"] = None
     return out_brief
 
 
@@ -1285,6 +1295,17 @@ def brief_to_markdown(brief: Dict[str, Any], R: Optional[Dict[str, Any]] = None)
     ]
     if brief.get("cheat_sheet_tldr"):
         L += [f"> **In One Line:** {brief['cheat_sheet_tldr']}", ""]
+    wfp = brief.get("winner_fingerprint") or {}
+    if wfp.get("found"):
+        L += [
+            f"- **🎯 Winner Pattern Fingerprint:** **{int(wfp.get('winner_score', 0))}/5** "
+            f"(`{str(wfp.get('predicted_archetype', '—')).replace('_', ' ')}`) · {wfp.get('badges') or 'No active ignition badge'}",
+        ]
+        if wfp.get("climax_warn"):
+            L += ["- **🚨 Climax / Squat Warning:** Stretched ≥50% over 200-DMA (43% suffer ≥15% pullback in 3m) — do NOT chase fresh buys."]
+    if (wfp.get("exit_watch") or {}).get("rule"):
+        ew = wfp["exit_watch"]
+        L += [f"- **🛡️ Discretionary Exit Watch ({ew['archetype']}):** {ew['rule']}"]
     L += [
         f"- **Verdict:** {cs['Verdict']}",
         f"- **Best Play:** {cs['Best Play']}",
@@ -1663,12 +1684,17 @@ LLM_MASTER_SYSTEM_PROMPT = (
     "You are an institutional Indian equity portfolio manager and business forensics analyst writing a sharp, "
     "zero-fluff 4-pillar Stock Report strictly grounded in Nifty Dashboard telemetry. "
     "NEVER invent external financial numbers, dates, or events not present in the provided JSON. "
+    "EMPIRICAL RULES FROM OUR 10Y NSE WINNER-CAPTURE & BLINDED STUDIES: "
+    "(1) Do NOT reject a Stage-2 Earnings Inflection or Winner Pattern Score >=3/5 stock solely because P/E is >p90 — "
+    "high multiples are normal for early multi-baggers; manage risk via the sector-adaptive exit watch (Cyclicals: 5d < 100-DMA; Compounders: 3d < 200-DMA). "
+    "(2) Explicitly surface any active `winner_fingerprint` signals (Tight Spring Coil / Sleeping-Sector #1 / Big Delivery Jump / Qtr EI / OPM-CWIP / Climax Warning). "
+    "(3) Your core value-add as AI is risk forensics and writing 2-3 crisp, falsifiable 'I am wrong if...' (X-THESIS) break conditions — never override Tier-1 hard risk stops. "
     "Explicitly call out data gaps, Valuation Quality Grade / Failed Gates caveats (multiple-recovery vs zero-rerating Counterfactual), "
     "lagging quarterly SHP vs post-SHP heavy BEAR liquidation bars, NSE ASM/GSM surveillance status, and engine disagreements. "
     "Structure output cleanly with: "
     "1. Comprehensive Business Understanding (Cycle, Cash-Flow CFO/PAT & FCF/PAT, Smart Money, Multi-Engine Table, 3-Expert Bull/Bear/Contra), "
     "2. Best Potential Play (Strategy Fit, Sizing, Exact Entry Trigger, Macro Scaling), "
-    "3. Exact Stoploss (Zero-Collision >=1.5-2x ATR), V3-Lean #54 / Fundamental Invalidation & Tiered Targets (Counterfactual / P50 / Stretch with R:R), "
+    "3. Exact Stoploss (Zero-Collision >=1.5-2x ATR), Sector-Adaptive Exit Watch (5d<100D or 3d<200D), Fundamental Invalidation (2-3 falsifiable X-THESIS rules) & Tiered Targets, "
     "4. Future Business Directions (Path A Bull, Path B Base, Path C Bear + 5-Row Quarterly Monitoring Scorecard), "
     "and conclude with a 5-Line Executive Cheat Sheet (Verdict | Best Play | Entry | Hard Stop | Base/CF Target)."
 )
@@ -1684,6 +1710,7 @@ def build_llm_master_prompt(brief: Dict[str, Any]) -> Tuple[str, str]:
         "mcap_cr": brief["mcap_cr"],
         "caveats": brief["caveats"],
         "disagreements": brief["disagreements"],
+        "winner_fingerprint": brief.get("winner_fingerprint"),
         "sec1_business": {
             k: v for k, v in brief["sec1_business"].items() if k != "council"
         },

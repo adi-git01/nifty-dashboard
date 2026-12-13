@@ -117,8 +117,8 @@ def build_mcp_server(root: str = REPO_ROOT):
 
     @mcp.tool()
     def get_model_books(book: str = "all") -> dict:
-        """Inspect live NAV, holdings, next-open queues, and top-15 candidates for frozen model books:
-        'all', 'g4c', 'tf_max_alpha', 'v3_lean', 'v3_cycle', or 'optcomp_v22'."""
+        """Inspect live NAV, holdings, next-open queues, and top-15 candidates for model books:
+        'all', 'g4c', 'tf_max_alpha', 'v3_lean', 'v3_cycle', 'optcomp_v22', or 'wfv3_nextgen' (shadow)."""
         return at.get_model_books(book=book, root=root)
 
     @mcp.tool()
@@ -151,6 +151,34 @@ def build_mcp_server(root: str = REPO_ROOT):
         """Summarize live trade journal performance from alert-state:trade_journal.json, splitting LEGACY vs LIVE
         cohorts, enforcing N<100 ANECDOTAL guard, 15-code reason attribution, override audit, and add discipline."""
         return at.get_journal_insights(root=root)
+
+    @mcp.tool()
+    def get_pattern_analogs(
+        symbol: str,
+        k: int = 8,
+        since: Optional[str] = None,
+        asof: Optional[str] = None,
+        include_peers: bool = True,
+    ) -> dict:
+        """Run deterministic Pattern Lab on any NSE stock (including outside Nifty-1000 like SAREGAMA, MANORAMA,
+        TDPOWERSYS): active statistical situations, This Stock's Own Past matches, Peer Stocks in the Same Setup,
+        PIT earnings, FII+DII & Delivery flows, V3-Cycle sector state, and Sector-Adaptive Discretionary Exit Watch."""
+        return at.get_pattern_analogs(symbol=symbol, k=k, since=since, asof=asof, include_peers=include_peers, root=root)
+
+    @mcp.tool()
+    def get_winner_radar(
+        min_score: int = 2,
+        archetype: Optional[str] = None,
+        signal: Optional[str] = None,
+        hide_climax: bool = True,
+        limit: int = 20,
+    ) -> dict:
+        """Query the self-learning Winner Archetype Radar funnel: Tight Spring Coil (VolComp), First Leader in
+        Sleeping Sector (Dormant_Leader), Big Delivery Jump (Ignition_Thrust), 6M RS High, Qtr Earnings Jump (+48d PIT),
+        OPM/CWIP Jump, Bank Native, FII+DII buying, plus live self-learning win-rate stats."""
+        return at.get_winner_radar(
+            min_score=min_score, archetype=archetype, signal=signal, hide_climax=hide_climax, limit=limit, root=root
+        )
 
     return mcp
 

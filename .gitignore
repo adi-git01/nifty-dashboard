@@ -37,8 +37,9 @@ alerts.json
 .DS_Store
 Thumbs.db
 
-# Claude Code agent workspace
-.claude/
+# Claude Code agent workspace (local settings stay ignored; shared skills are tracked)
+.claude/*
+!.claude/skills/
 
 # Logs
 *.log

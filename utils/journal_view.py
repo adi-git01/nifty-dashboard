@@ -115,6 +115,11 @@ def render(df: pd.DataFrame):
                            "usually luck — treat it as a question to watch, not a rule to trade.")
         st.caption("'not recorded' = bought before the journal existed, so that day's readings were never captured.")
 
+    with st.expander("🏷️ 15 Fixed Workflow-v3 Reason Codes (Tag Cheat Sheet)", expanded=False):
+        st.caption("Use these exact codes in the **Tag** column below so `Journal` and MCP `get_journal_insights` track which rules make vs. leak money.")
+        rc_df = pd.DataFrame([{"Reason Code": k, "Plain-English Meaning": v} for k, v in tj.REASON_CODES.items()])
+        st.dataframe(rc_df, hide_index=True, use_container_width=True)
+
     # ------------------------------------------------------------------ closed
     edits = []
     if len(C):

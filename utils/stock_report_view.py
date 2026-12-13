@@ -291,6 +291,28 @@ def render(df: pd.DataFrame):
         delta_color="off",
     )
 
+    # Winner Pattern Fingerprint & Discretionary Exit Watch Strip
+    _wfp = brief.get("winner_fingerprint") or {}
+    if _wfp:
+        _ew = _wfp.get("exit_watch") or {}
+        _wf_c1, _wf_c2 = st.columns([4.2, 1.3])
+        with _wf_c1:
+            if _wfp.get("found"):
+                _clx = " · 🚨 **CLIMAX WARNING (≥50% over 200D — do NOT chase)**" if _wfp.get("climax_warn") else ""
+                st.info(
+                    f"🎯 **Winner Pattern Fingerprint:** **{int(_wfp.get('winner_score', 0))}/5** "
+                    f"(`{str(_wfp.get('predicted_archetype', '—')).replace('_', ' ')}`) · "
+                    f"{_wfp.get('badges') or 'No active ignition badge'}{_clx}  \n"
+                    f"🛡️ **Discretionary Exit Watch ({_ew.get('archetype', '—')}):** {_ew.get('rule', '—')}"
+                )
+            elif _ew.get("rule"):
+                st.caption(f"🛡️ **Discretionary Exit Watch ({_ew['archetype']}):** {_ew['rule']} — *{_ew.get('note', '')}*")
+        with _wf_c2:
+            if st.button("🧬 Pattern Lab", key="sr_to_pattern_lab", use_container_width=True, help="Check this stock's own past & peer stocks in the same chart setup"):
+                st.session_state["pl_ticker_input"] = t.replace(".NS", "")
+                st.session_state["nav_page"] = "🧬 Pattern Lab"
+                st.rerun()
+
     # Action Bar: Markdown, PDF, Optional LLM Memo, Jump to Expert Council
     md_full = sr.markdown(R, brief=brief)
     pdf_bytes = _brief_pdf_bytes(snap_k, t, brief, R)

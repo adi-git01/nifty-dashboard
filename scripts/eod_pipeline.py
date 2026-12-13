@@ -30,6 +30,7 @@ STEPS: Tuple[str, ...] = (
     "v3_lean_portfolio",
     "v3_cycle_book",
     "tf_max_alpha_book",
+    "wfv3_nextgen_shadow",
     "heartbeat",
     "dna3_morning_alert",
     "alert_daemon",
@@ -151,6 +152,18 @@ def _run_step(name: str, keep_snapshots: int = 30, retry_sleep: int = 180) -> bo
                 f"TF(nav=Rs {snap['tf_nav']:,.0f}, elig={snap['eligible_count']}, q={len(snap['action_queue'])}) | "
                 f"G4c(nav=Rs {snap.get('g4c_nav', 0):,.0f}, elig={snap.get('g4c_eligible_count', 0)}, "
                 f"thr={snap.get('g4c_throttle_pct', 0):.0f}%, q={len(snap.get('g4c_action_queue', []))})",
+                flush=True,
+            )
+        return True
+
+    if name == "wfv3_nextgen_shadow":
+        with _argv(["utils/workflow_v3_shadow.py"]):
+            from utils import workflow_v3_shadow as _sh
+            snap = _sh.update_shadow_book(root=".")
+            print(
+                f"[EOD] Workflow-v3-NextGen Shadow updated as_of={snap['as_of']} hash={snap['rule_hash']} "
+                f"nav=Rs {snap['nav']:,.0f} ({snap['return_pct']:+.2f}%) "
+                f"holdings={snap['holdings_count']} eligible={snap['eligible_count']} thr={snap['throttle_pct']:.0f}%",
                 flush=True,
             )
         return True

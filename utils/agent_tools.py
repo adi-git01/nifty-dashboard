@@ -995,16 +995,19 @@ def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
                 "pulse_source": cp_meta.get("pulse_source"),
             }
 
-    # Valuation detail
+    # Valuation detail (valuation_snapshot.csv stores bare symbols without .NS)
     val_df = _load_csv_cached(os.path.join(root, "data", "valuation_snapshot.csv"))
     val_detail = {}
     if not val_df.empty and "ticker" in val_df.columns:
-        vh = val_df[val_df["ticker"] == tk]
+        v_sym = val_df["ticker"].astype(str).str.upper().str.replace(".NS", "", regex=False).str.replace(".BO", "", regex=False)
+        vh = val_df[v_sym == sym_exact]
         if not vh.empty:
             v0 = vh.iloc[0]
             val_detail = {
+                "status": v0.get("status"),
                 "rating": v0.get("rating"),
                 "label": v0.get("label"),
+                "cmp_pct": v0.get("cmp_pct"),
                 "p10": v0.get("p10"),
                 "p50": v0.get("p50"),
                 "p90": v0.get("p90"),
@@ -1014,6 +1017,14 @@ def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
                 "quality_grade": v0.get("q_grade"),
                 "quality_note": v0.get("q_note"),
             }
+
+    # Winner Archetype Pattern Fingerprint (VolComp, Dormant_Leader, Ignition_Thrust, QtrEI, Climax, Exit Watch)
+    winner_fp = {}
+    try:
+        from utils import winner_radar as _wr
+        winner_fp = _wr.lookup_symbol(sym_exact, root=root)
+    except Exception:
+        winner_fp = {}
 
     # Recent breakout & consensus hits
     bo_df = _load_csv_cached(os.path.join(root, "data", "breakout_log.csv"))
@@ -1104,6 +1115,7 @@ def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
         },
         "sector_cycle": sec_detail,
         "valuation": val_detail,
+        "winner_pattern_fingerprint": winner_fp,
         "model_books": {
             "tf_max_alpha_eligible": bool(r["_tf_elig_now"]),
             "g4c_shielded_eligible": bool(r["_g4c_elig_now"]),
@@ -1193,6 +1205,7 @@ def get_model_books(book: str = "all", *, root: str = ".") -> dict:
     v3l_snap = _load_json_cached(os.path.join(root, "data", "v3_lean_snapshot.json")) or {}
     v3c_snap = _load_json_cached(os.path.join(root, "data", "v3_cycle_snapshot.json")) or {}
     dna_snap = _load_json_cached(os.path.join(root, "data", "dna3_portfolio_snapshot.json")) or {}
+    sh_snap = _load_json_cached(os.path.join(root, "data", "wfv3_nextgen_snapshot.json")) or {}
 
     out: Dict[str, Any] = {}
     if b in ("all", "g4c", "g4c_shielded"):
@@ -1267,6 +1280,22 @@ def get_model_books(book: str = "all", *, root: str = ".") -> dict:
             "regime": dna_snap.get("regime"),
             "holdings_count": len(dna_holds),
             "holdings": dna_holds[:20],
+        }
+    if b in ("all", "wfv3_nextgen", "nextgen", "shadow"):
+        out["wfv3_nextgen_shadow"] = {
+            "mode": "SHADOW_PAPER_TEST",
+            "as_of": sh_snap.get("as_of"),
+            "rule_hash": sh_snap.get("rule_hash"),
+            "sessions_live": sh_snap.get("sessions_live"),
+            "nav": sh_snap.get("nav"),
+            "return_pct": sh_snap.get("return_pct"),
+            "equity_pct": sh_snap.get("equity_pct"),
+            "cash_pct": sh_snap.get("cash_pct"),
+            "throttle_pct": sh_snap.get("throttle_pct"),
+            "eligible_count": sh_snap.get("eligible_count"),
+            "holdings": sh_snap.get("holdings") or [],
+            "action_queue": sh_snap.get("action_queue") or [],
+            "top_15": (sh_snap.get("top_ranked") or [])[:15],
         }
     return _sanitize(out)
 
@@ -1916,6 +1945,169 @@ def get_journal_insights(*, root: str = ".") -> dict:
     }
 
 
+# ===================================================================== TOOL 9
+def get_pattern_analogs(
+    symbol: str,
+    k: int = 8,
+    since: Optional[str] = None,
+    asof: Optional[str] = None,
+    include_peers: bool = True,
+    *,
+    root: str = ".",
+) -> dict:
+    """Deterministic Pattern Lab read: active statistical situations, Own-Stock Past matches,
+    Peer-Stock Past matches (same industry / liquid NSE), PIT earnings, FII+DII & Delivery flows,
+    V3-Cycle sector state, and Sector-Adaptive Discretionary Exit Watch."""
+    sym = _norm_sym(symbol)
+    if not sym:
+        return {"error": "Please provide a valid NSE symbol (e.g. SAREGAMA, MANORAMA, TDPOWERSYS)."}
+    from utils import pattern_engine as PE
+    res = PE.analyze_ticker(sym, k=max(3, min(15, int(k or 8))), since=since, asof=asof, include_peers=bool(include_peers), root=root)
+    if "error" in res:
+        return res
+    d = res["d"]
+    today = d.iloc[-1]
+    an = res["analogs"]
+    an_rows = []
+    if an is not None and not an.empty:
+        for r in an.itertuples():
+            an_rows.append({
+                "date": r.date.strftime("%Y-%m-%d"),
+                "match_score": float(r.similarity),
+                "dist_50dma_pct": round(float(r.d50) * 100, 1) if pd.notna(r.d50) else None,
+                "deliv_pct": round(float(r.deliv_pct), 1) if pd.notna(getattr(r, "deliv_pct", np.nan)) else None,
+                "pit_pat_yoy_pct": round(float(r.pit_pat_yoy), 1) if pd.notna(getattr(r, "pit_pat_yoy", np.nan)) else None,
+                "fii_dii_pct": round(float(r.fii_dii_pct), 1) if pd.notna(getattr(r, "fii_dii_pct", np.nan)) else None,
+                "fwd_1m_pct": round(float(r.fwd21) * 100, 1) if pd.notna(r.fwd21) else None,
+                "fwd_3m_pct": round(float(r.fwd63) * 100, 1) if pd.notna(r.fwd63) else None,
+                "fwd_6m_pct": round(float(r.fwd126) * 100, 1) if pd.notna(r.fwd126) else None,
+                "worst_dip_3m_pct": round(float(r.mae63) * 100, 1) if pd.notna(r.mae63) else None,
+                "key_differences": r.key_differences,
+            })
+    flags_out = []
+    for fl in res.get("flags") or []:
+        u = fl.get("universe") or {}
+        o = fl.get("own") or {}
+        flags_out.append({
+            "id": fl["id"],
+            "name": fl["name"],
+            "group": fl["group"],
+            "plain_english_note": fl.get("note", ""),
+            "universe_bucket": u.get("bucket"),
+            "universe_n": u.get("n"),
+            "universe_med_3m_pct": round(float(u["med_fwd63"]) * 100, 1) if pd.notna(u.get("med_fwd63")) else None,
+            "universe_hit_3m_pct": round(float(u["hit63"]) * 100, 0) if pd.notna(u.get("hit63")) else None,
+            "universe_reclaim50_20d_pct": round(float(u["x_reclaim50_20"]) * 100, 0) if pd.notna(u.get("x_reclaim50_20")) else None,
+            "universe_lose200_63d_pct": round(float(u["x_lose200_63"]) * 100, 0) if pd.notna(u.get("x_lose200_63")) else None,
+            "own_n": o.get("n", 0),
+            "own_med_3m_pct": round(float(o["med_fwd63"]) * 100, 1) if pd.notna(o.get("med_fwd63")) else None,
+        })
+    s = res.get("summary") or {}
+    peers = res.get("peer_twins") or {}
+    return _sanitize({
+        "symbol": res["symbol"],
+        "as_of": res["asof"].strftime("%Y-%m-%d"),
+        "cap_bucket": res["bucket"],
+        "mcap_cr": res["mcap_cr"],
+        "sector_info": res.get("sector_info"),
+        "current_chart_and_flows": {
+            "close": float(today["close"]),
+            "ma50": float(today["ma50"]) if pd.notna(today["ma50"]) else None,
+            "ma100": float(today["ma100"]) if pd.notna(today.get("ma100")) else None,
+            "ma200": float(today["ma200"]) if pd.notna(today["ma200"]) else None,
+            "high_52w": float(today["high252"]) if pd.notna(today["high252"]) else None,
+            "dist_50dma_pct": round(float(today["d50"]) * 100, 1) if pd.notna(today["d50"]) else None,
+            "dist_100dma_pct": round(float(today["d100"]) * 100, 1) if pd.notna(today.get("d100")) else None,
+            "dist_200dma_pct": round(float(today["d200"]) * 100, 1) if pd.notna(today["d200"]) else None,
+            "dist_52wh_pct": round(float(today["dd"]) * 100, 1) if pd.notna(today["dd"]) else None,
+            "consec_below_100dma": int(today.get("consec_below_100", 0) or 0),
+            "consec_below_200dma": int(today.get("consec_below_200", 0) or 0),
+            "vol_comp_ratio": round(float(today["volcomp"]), 3) if pd.notna(today.get("volcomp")) else None,
+            "climax_squat_warn": bool(today.get("climax_squat", False)),
+            "deliv_pct": round(float(today["deliv_pct"]), 1) if pd.notna(today.get("deliv_pct")) else None,
+            "rs63_pct": round(float(today["rs63"]) * 100, 1) if pd.notna(today.get("rs63")) else None,
+        },
+        "today_pit_fundamentals_and_flows": res.get("today_pit"),
+        "active_situation_flags": flags_out,
+        "own_stock_past_summary": {
+            "n": s.get("n", 0),
+            "med_1m_pct": round(float(s["med_fwd21"]) * 100, 1) if pd.notna(s.get("med_fwd21")) else None,
+            "med_3m_pct": round(float(s["med_fwd63"]) * 100, 1) if pd.notna(s.get("med_fwd63")) else None,
+            "med_6m_pct": round(float(s["med_fwd126"]) * 100, 1) if pd.notna(s.get("med_fwd126")) else None,
+            "hit_3m_pct": round(float(s["hit63"]) * 100, 0) if pd.notna(s.get("hit63")) else None,
+            "stock_own_norm_3m_pct": round(float(s["stock_base_fwd63"]) * 100, 1) if pd.notna(s.get("stock_base_fwd63")) else None,
+            "worst_dip_3m_pct": round(float(s["worst_mae63"]) * 100, 1) if pd.notna(s.get("worst_mae63")) else None,
+        },
+        "own_stock_past_matches": an_rows,
+        "peer_stocks_same_setup": {
+            "pool": peers.get("pool"),
+            "n_twins": peers.get("n_twins", 0),
+            "med_3m_pct": round(float(peers["med_fwd63"]) * 100, 1) if pd.notna(peers.get("med_fwd63")) else None,
+            "med_6m_pct": round(float(peers["med_fwd126"]) * 100, 1) if pd.notna(peers.get("med_fwd126")) else None,
+            "hit_3m_pct": round(float(peers["hit63"]) * 100, 0) if pd.notna(peers.get("hit63")) else None,
+            "big_win_gt15_pct": round(float(peers["big_win_gt15"]) * 100, 0) if pd.notna(peers.get("big_win_gt15")) else None,
+            "fail_lt_neg10_pct": round(float(peers["fail_lt_neg10"]) * 100, 0) if pd.notna(peers.get("fail_lt_neg10")) else None,
+            "top_examples": peers.get("examples", [])[:6],
+        },
+    })
+
+
+# ===================================================================== TOOL 10
+def get_winner_radar(
+    min_score: int = 2,
+    archetype: Optional[str] = None,
+    signal: Optional[str] = None,
+    hide_climax: bool = True,
+    limit: int = 20,
+    *,
+    root: str = ".",
+) -> dict:
+    """Query the Winner Archetype Radar (Tight Spring Coil / Sleeping-Sector #1 Leader / Big Delivery Jump /
+    Qtr EI / OPM-CWIP) and live self-learning ledger performance."""
+    from utils import winner_radar as WR
+    latest_path = os.path.join(root, WR.RADAR_LATEST)
+    if os.path.exists(latest_path):
+        df = _load_csv_cached(latest_path)
+    else:
+        df, _ = WR.scan_universe(root=root)
+    if df.empty:
+        return {"status": "empty", "candidates": [], "signal_notes": WR.SIGNAL_NOTES}
+
+    v = df[pd.to_numeric(df["winner_score"], errors="coerce") >= int(min_score)].copy()
+    if hide_climax and "climax_warn" in v.columns:
+        v = v[~v["climax_warn"].astype(str).str.lower().isin(["true", "1"])]
+    if archetype:
+        al = str(archetype).strip().lower().replace(" ", "_")
+        v = v[v["predicted_archetype"].astype(str).str.lower().str.contains(al, regex=False)]
+    sig_map = {
+        "vol_comp": "vol_comp", "tight_coil": "vol_comp",
+        "dormant_leader": "dormant_leader", "sleeping_sector": "dormant_leader",
+        "ignition_thrust": "ignition_thrust", "delivery_jump": "ignition_thrust",
+        "rs_126h": "rs_126h", "qtr_ei": "qtr_ei_48d", "opm_trough": "opm_trough",
+        "cwip": "cwip_inflect", "bank_native": "bank_native", "fii_dii": "fii_dii_accum",
+    }
+    if signal:
+        col = sig_map.get(str(signal).strip().lower(), str(signal).strip().lower())
+        if col in v.columns:
+            v = v[v[col].astype(str).str.lower().isin(["true", "1"])]
+
+    v = v.head(max(1, min(40, int(limit or 20))))
+    keep_cols = [c for c in (
+        "symbol", "name", "winner_score", "predicted_archetype", "badges", "signal_price",
+        "sub_industry", "v3_state", "vol_comp_ratio", "deliv_pct", "vol_x", "rs63_pct",
+        "pat_yoy", "sales_yoy", "fii_dii_chg_q", "exit_watch_rule",
+    ) if c in v.columns]
+    ls = WR.learning_summary(root=root)
+    return _sanitize({
+        "as_of": str(df["signal_date"].iloc[0]) if "signal_date" in df.columns else "",
+        "total_scanned": int(len(df)),
+        "matching_count": int(len(v)),
+        "candidates": v[keep_cols].to_dict(orient="records"),
+        "self_learning_summary": ls.to_dict(orient="records") if not ls.empty else [],
+        "signal_notes": WR.SIGNAL_NOTES,
+    })
+
+
 # ===================================================================== OPENAI TOOL SCHEMA & DISPATCHER
 OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
     {
@@ -1990,7 +2182,7 @@ OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "book": {"type": "string", "enum": ["all", "g4c", "tf_max_alpha", "v3_lean", "v3_cycle", "optcomp_v22"]},
+                    "book": {"type": "string", "enum": ["all", "g4c", "tf_max_alpha", "v3_lean", "v3_cycle", "optcomp_v22", "wfv3_nextgen"]},
                 },
             },
         },
@@ -2051,6 +2243,41 @@ OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
             "parameters": {"type": "object", "properties": {}},
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_pattern_analogs",
+            "description": "Run deterministic Pattern Lab on any NSE stock (including outside Nifty-1000 like SAREGAMA, MANORAMA, TDPOWERSYS): active statistical situations, This Stock's Own Past matches, Peer Stocks in the Same Setup (cross-sectional twins), PIT earnings, FII+DII & Delivery flows, V3-Cycle sector state, and Sector-Adaptive Discretionary Exit Watch.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "symbol": {"type": "string", "description": "NSE symbol (e.g. SAREGAMA, MANORAMA, TDPOWERSYS)."},
+                    "k": {"type": "integer", "description": "Number of own-stock past matches (default 8)."},
+                    "since": {"type": "string", "description": "Optional YYYY-MM-DD floor for own-stock matches after a business re-rating (e.g. 2021-01-01)."},
+                    "asof": {"type": "string", "description": "Optional YYYY-MM-DD point-in-time replay date."},
+                    "include_peers": {"type": "boolean", "description": "Include peer stocks in the same chart setup (default True)."},
+                },
+                "required": ["symbol"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_winner_radar",
+            "description": "Query the self-learning Winner Archetype Radar funnel: Tight Spring Coil (VolComp), First Leader in Sleeping Sector (Dormant_Leader), Big Delivery Jump (Ignition_Thrust), 6M RS High, Qtr Earnings Jump (+48d PIT), OPM/CWIP Jump, Bank Native, FII+DII buying, plus live self-learning win-rate stats.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "min_score": {"type": "integer", "description": "Minimum Winner Pattern Score 0-5 (default 2)."},
+                    "archetype": {"type": "string", "description": "Optional filter: Sleeping_Sector_Leader, Fast_Cyclical_Wave, Structural_Compounder."},
+                    "signal": {"type": "string", "description": "Optional filter: vol_comp, dormant_leader, ignition_thrust, rs_126h, qtr_ei, opm_trough, cwip, bank_native, fii_dii."},
+                    "hide_climax": {"type": "boolean", "description": "Hide stocks with Parabolic Climax / Squat warnings (default True)."},
+                    "limit": {"type": "integer", "description": "Max candidates (default 20)."},
+                },
+            },
+        },
+    },
 ]
 
 _DISPATCH_MAP = {
@@ -2062,6 +2289,8 @@ _DISPATCH_MAP = {
     "get_scans_and_breakouts": get_scans_and_breakouts,
     "audit_portfolio": audit_portfolio,
     "get_journal_insights": get_journal_insights,
+    "get_pattern_analogs": get_pattern_analogs,
+    "get_winner_radar": get_winner_radar,
 }
 
 
