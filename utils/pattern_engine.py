@@ -205,6 +205,12 @@ SITUATIONS = [
               "not delivered. Data from 2020.",
          fn=lambda d: _uptrend(d) & (d["d50"] < 0) & (d["d50"] >= -0.06) & (d["deliv_rel"] <= 0.85),
          extras=["x_reclaim50_20", "x_lose200_63"]),
+    dict(id="deliv_held_pause", group="Delivery (NSE bhavcopy)", name="50-DMA pause with delivery held up",
+         desc="Uptrend pause 0–6% below the 50-DMA while delivery % runs ≥1.05× its norm — holders keep taking "
+              "delivery into the dip. Within 2020–26 pauses, the high-delivery third beat the low-delivery third in "
+              "7 of 7 years. Data from 2020.",
+         fn=lambda d: _uptrend(d) & (d["d50"] < 0) & (d["d50"] >= -0.06) & (d["deliv_rel"] >= 1.05),
+         extras=["x_reclaim50_20", "x_lose200_63"]),
     dict(id="capitulation", group="Mean reversion", name="Capitulation day in deep drawdown",
          desc="≥40% below the 52-week high, falls ≥5% on ≥3× 50-day volume.",
          fn=lambda d: (d["dd"] <= -0.40) & (d["close"] / d["close"].shift(1) - 1 <= -0.05) & (d["volume"] >= 3 * d["vavg50"]),

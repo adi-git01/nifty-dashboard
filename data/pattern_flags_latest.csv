@@ -1,5 +1,6 @@
 ticker,sub_industry,bucket,mcap_cr,sit_id,situation,close,d50,d200,ret63,date
 ABCAPITAL.NS,Finance,Mid (₹30k–1L cr),96537.0,squeeze,Volatility squeeze in uptrend,414.0,5.6,10.6,4.3,2026-12-11
+ADANIGREEN.NS,Power,Large (>₹1L cr),244210.0,deliv_distrib,Delivery surge on a down-move,1158.0,-11.4,-9.4,-10.4,2026-12-11
 ADOR.NS,Industrial Manufacturing,Unknown,,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",1392.3,-3.3,8.8,-13.9,2026-12-11
 AEROFLEX.NS,Industrial Products,Unknown,,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",469.4,-7.3,11.9,-18.2,2026-12-11
 AEROFLEX.NS,Industrial Products,Unknown,,squeeze,Volatility squeeze in uptrend,469.4,-7.3,11.9,-18.2,2026-12-11
@@ -14,6 +15,7 @@ AJANTPHARM.NS,Pharmaceuticals & Biotechnology,Mid (₹30k–1L cr),38160.0,squee
 AJMERA.NS,Realty,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),139.61,3.6,11.7,19.3,2026-12-11
 ALIVUS.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),12902.0,pause50_0_3,Pause 0–3% below 50-DMA,1390.7,-0.2,16.4,1.4,2026-12-11
 ALIVUS.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),12902.0,squeeze,Volatility squeeze in uptrend,1390.7,-0.2,16.4,1.4,2026-12-11
+ALIVUS.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),12902.0,deliv_held_pause,50-DMA pause with delivery held up,1390.7,-0.2,16.4,1.4,2026-12-11
 ALLCARGO.NS,Transport Services,Micro (<₹5k cr),1375.0,dryup_pullback,Quiet pullback (volume dry-up),8.89,-8.2,-4.7,-31.7,2026-12-11
 ANTELOPUS.NS,Oil,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),774.3,-18.7,-5.1,-29.6,2026-12-11
 APARINDS.NS,Electrical Equipment,Mid (₹30k–1L cr),64223.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",14730.0,-5.8,3.9,-16.2,2026-12-11
@@ -95,6 +97,7 @@ GOCLCORP.NS,Chemicals & Petrochemicals,Unknown,,dryup_pullback,Quiet pullback (v
 GOODLUCK.NS,Ferrous Metals,Unknown,,pause50_3_6,Pause 3–6% below 50-DMA,511.85,-3.7,9.7,-0.6,2026-12-11
 GOODLUCK.NS,Ferrous Metals,Unknown,,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",511.85,-3.7,9.7,-0.6,2026-12-11
 GOODLUCK.NS,Ferrous Metals,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),511.85,-3.7,9.7,-0.6,2026-12-11
+GOODLUCK.NS,Ferrous Metals,Unknown,,deliv_held_pause,50-DMA pause with delivery held up,511.85,-3.7,9.7,-0.6,2026-12-11
 GRANULES.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),18548.0,squeeze,Volatility squeeze in uptrend,826.65,0.6,7.0,-7.7,2026-12-11
 GRAPHITE.NS,Electrical Equipment,Small (₹5k–30k cr),12913.0,squeeze,Volatility squeeze in uptrend,816.55,4.3,15.0,11.2,2026-12-11
 GREAVESCOT.NS,Industrial Manufacturing,Micro (<₹5k cr),4460.0,extended50,Stretched ≥25% above 50-DMA,342.35,38.5,71.1,77.3,2026-12-11

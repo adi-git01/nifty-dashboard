@@ -164,6 +164,15 @@ def _tab_library():
                  f"closed below the 200-DMA within 3 months **{_prob(r.x_lose200_63)}**; 3-month median {_pct(r.med_fwd63)} "
                  f"(n={int(r.n):,})" for r in pause.itertuples()]
         st.markdown("\n".join(lines))
+        dl = lib[(lib["bucket"] == bucket) & lib["sit_id"].isin(["deliv_held_pause", "deliv_dryup_pause"])]
+        if len(dl) == 2:
+            hi = dl[dl["sit_id"] == "deliv_held_pause"].iloc[0]
+            lo = dl[dl["sit_id"] == "deliv_dryup_pause"].iloc[0]
+            st.markdown(f"**Delivery matters more than depth for follow-through** (NSE bhavcopy, 2020+): pauses where "
+                        f"delivery held up returned {_pct(hi.med_fwd63)} median over 3 months with a ≥15% drawdown "
+                        f"{_prob(hi.p_dd15_63)} of the time (n={int(hi.n):,}), vs {_pct(lo.med_fwd63)} and "
+                        f"{_prob(lo.p_dd15_63)} when delivery dried up (n={int(lo.n):,}). A quiet, low-delivery dip is "
+                        "*not* the healthier one.")
         st.caption("Uptrend filter: 50-DMA above 200-DMA, +15% over 6 months, above the 50-DMA on ≥40 of the prior 60 sessions. "
                    "Deeper dips still resolve upward on median, but the odds of a quick reclaim fall and the odds of "
                    "losing the 200-DMA rise with depth.")
