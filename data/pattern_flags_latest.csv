@@ -2,6 +2,11 @@ ticker,sub_industry,bucket,mcap_cr,sit_id,situation,close,d50,d200,ret63,date
 ABCAPITAL.NS,Finance,Large (>₹1L cr),115399.0,squeeze,Volatility squeeze in uptrend,414.0,5.5,10.5,3.5,2026-12-11
 ACMESOLAR.NS,Power,Mid (₹30k–1L cr),30662.0,support_100dma_test,100-DMA Institutional Support Test,402.1,-2.5,14.0,0.1,2026-12-11
 ADOR.NS,Industrial Manufacturing,Micro (<₹5k cr),2556.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",1392.3,-3.3,7.4,-14.5,2026-12-11
+ADVANCE.NS,Fertilizers & Agrochemicals,Micro (<₹5k cr),780.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",118.77,-6.2,3.7,4.3,2026-12-11
+ADVANCE.NS,Fertilizers & Agrochemicals,Micro (<₹5k cr),780.0,support_100dma_test,100-DMA Institutional Support Test,118.77,-6.2,3.7,4.3,2026-12-11
+ADVANCE.NS,Fertilizers & Agrochemicals,Micro (<₹5k cr),780.0,squeeze,Volatility squeeze in uptrend,118.77,-6.2,3.7,4.3,2026-12-11
+AEQUS.NS,Aerospace & Defense,Small (₹5k–30k cr),15067.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",225.25,-6.2,7.0,-2.3,2026-12-11
+AEQUS.NS,Aerospace & Defense,Small (₹5k–30k cr),15067.0,confirmed_5d_below_100dma,5-Day Confirmed Break Below 100-DMA,225.25,-6.2,7.0,-2.3,2026-12-11
 AEROENTER.NS,Ferrous Metals,Micro (<₹5k cr),1408.0,support_100dma_test,100-DMA Institutional Support Test,129.1,1.5,14.3,-9.7,2026-12-11
 AEROFLEX.NS,Industrial Products,Small (₹5k–30k cr),6490.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",469.4,-7.2,11.5,-16.4,2026-12-11
 AEROFLEX.NS,Industrial Products,Small (₹5k–30k cr),6490.0,confirmed_5d_below_100dma,5-Day Confirmed Break Below 100-DMA,469.4,-7.2,11.5,-16.4,2026-12-11
@@ -14,6 +19,9 @@ AIIL.NS,Capital Markets,Mid (₹30k–1L cr),47293.0,squeeze,Volatility squeeze 
 AJANTPHARM.NS,Pharmaceuticals & Biotechnology,Mid (₹30k–1L cr),41725.0,pullback200,Pullback to 200-DMA in uptrend,3306.1,-1.6,2.0,-6.5,2026-12-11
 AJANTPHARM.NS,Pharmaceuticals & Biotechnology,Mid (₹30k–1L cr),41725.0,squeeze,Volatility squeeze in uptrend,3306.1,-1.6,2.0,-6.5,2026-12-11
 AJMERA.NS,Realty,Micro (<₹5k cr),3111.0,dryup_pullback,Quiet pullback (volume dry-up),139.61,3.4,11.1,19.2,2026-12-11
+ALGOQUANT.NS,Capital Markets,Micro (<₹5k cr),2122.0,healthy_50dma_dip_lowvol,Healthy Low-Vol 50-DMA Dip (above 100-DMA),73.8,-3.1,14.9,15.7,2026-12-11
+ALGOQUANT.NS,Capital Markets,Micro (<₹5k cr),2122.0,pause50_3_6,Pause 3–6% below 50-DMA,73.8,-3.1,14.9,15.7,2026-12-11
+ALGOQUANT.NS,Capital Markets,Micro (<₹5k cr),2122.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",73.8,-3.1,14.9,15.7,2026-12-11
 ALIVUS.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),17542.0,pause50_0_3,Pause 0–3% below 50-DMA,1390.7,-0.5,15.8,-0.7,2026-12-11
 ALIVUS.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),17542.0,support_100dma_test,100-DMA Institutional Support Test,1390.7,-0.5,15.8,-0.7,2026-12-11
 ALIVUS.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),17542.0,squeeze,Volatility squeeze in uptrend,1390.7,-0.5,15.8,-0.7,2026-12-11
@@ -30,6 +38,8 @@ ARIHANTCAP.NS,Capital Markets,Micro (<₹5k cr),935.0,below50_above200,"3–10% 
 ARIHANTCAP.NS,Capital Markets,Micro (<₹5k cr),935.0,dryup_pullback,Quiet pullback (volume dry-up),81.81,-9.6,5.3,6.2,2026-12-11
 ASKAUTOLTD.NS,Auto Components,Small (₹5k–30k cr),12496.0,squeeze,Volatility squeeze in uptrend,629.2,3.3,19.9,0.3,2026-12-11
 ATHERENERG.NS,Automobiles,Mid (₹30k–1L cr),77652.0,squeeze,Volatility squeeze in uptrend,2022.0,16.2,60.1,28.0,2026-12-11
+AURUM.NS,Realty,Micro (<₹5k cr),1617.0,support_100dma_test,100-DMA Institutional Support Test,220.9,0.8,8.0,0.3,2026-12-11
+AURUM.NS,Realty,Micro (<₹5k cr),1617.0,squeeze,Volatility squeeze in uptrend,220.9,0.8,8.0,0.3,2026-12-11
 AVALON.NS,Industrial Manufacturing,Small (₹5k–30k cr),13102.0,support_100dma_test,100-DMA Institutional Support Test,2120.4,3.8,25.6,-7.6,2026-12-11
 AXISCADES.NS,Construction,Small (₹5k–30k cr),8090.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",1879.0,-3.9,6.0,0.2,2026-12-11
 AXISCADES.NS,Construction,Small (₹5k–30k cr),8090.0,squeeze,Volatility squeeze in uptrend,1879.0,-3.9,6.0,0.2,2026-12-11
@@ -39,7 +49,6 @@ BALAMINES.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),6129.0,below50_ab
 BALAMINES.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),6129.0,pullback200,Pullback to 200-DMA in uptrend,1819.4,-4.5,0.1,-22.9,2026-12-11
 BALUFORGE.NS,Industrial Products,Small (₹5k–30k cr),6383.0,support_100dma_test,100-DMA Institutional Support Test,513.4,3.0,5.5,-5.2,2026-12-11
 BALUFORGE.NS,Industrial Products,Small (₹5k–30k cr),6383.0,squeeze,Volatility squeeze in uptrend,513.4,3.0,5.5,-5.2,2026-12-11
-BANCOINDIA.NS,Auto Components,Small (₹5k–30k cr),10023.0,first_52wh,First 52-week high after ≥6-month base,798.1,24.3,27.3,25.7,2026-12-11
 BECTORFOOD.NS,Food Products,Small (₹5k–30k cr),6682.0,support_100dma_test,100-DMA Institutional Support Test,218.56,3.6,7.4,-9.7,2026-12-11
 BEPL.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),2761.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",110.41,-3.2,3.6,-17.3,2026-12-11
 BEPL.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),2761.0,squeeze,Volatility squeeze in uptrend,110.41,-3.2,3.6,-17.3,2026-12-11
@@ -100,6 +109,7 @@ GABRIEL.NS,Auto Components,Small (₹5k–30k cr),28722.0,support_100dma_test,10
 GABRIEL.NS,Auto Components,Small (₹5k–30k cr),28722.0,squeeze,Volatility squeeze in uptrend,1460.9,1.3,18.0,7.4,2026-12-11
 GALAXYSURF.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),7659.0,support_100dma_test,100-DMA Institutional Support Test,2277.8,0.4,12.3,-0.5,2026-12-11
 GANDHAR.NS,Petroleum Products,Micro (<₹5k cr),2423.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",246.85,-8.0,18.9,-7.1,2026-12-11
+GKSL.NS,Healthcare Services,Micro (<₹5k cr),1144.0,dryup_pullback,Quiet pullback (volume dry-up),130.31,-20.1,-6.9,-26.0,2026-12-11
 GMRAIRPORT.NS,Transport Infrastructure,Large (>₹1L cr),106588.0,confirmed_5d_below_100dma,5-Day Confirmed Break Below 100-DMA,96.32,0.8,-2.7,-2.4,2026-12-11
 GNA.NS,Auto Components,Micro (<₹5k cr),2351.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",527.4,-4.2,9.3,-2.3,2026-12-11
 GNA.NS,Auto Components,Micro (<₹5k cr),2351.0,dryup_pullback,Quiet pullback (volume dry-up),527.4,-4.2,9.3,-2.3,2026-12-11
@@ -121,7 +131,6 @@ GUJTHEM.NS,Pharmaceuticals & Biotechnology,Micro (<₹5k cr),4480.0,dryup_pullba
 GULFOILLUB.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),5654.0,support_100dma_test,100-DMA Institutional Support Test,1113.7,1.5,6.9,3.0,2026-12-11
 HBLENGINE.NS,Electrical Equipment,Small (₹5k–30k cr),20866.0,healthy_50dma_dip_lowvol,Healthy Low-Vol 50-DMA Dip (above 100-DMA),745.3,-3.6,-0.4,2.1,2026-12-11
 HERITGFOOD.NS,Food Products,Micro (<₹5k cr),3433.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",362.6,-3.7,3.0,-4.6,2026-12-11
-HIKAL.NS,Pharmaceuticals & Biotechnology,Micro (<₹5k cr),2785.0,first_52wh,First 52-week high after ≥6-month base,257.12,17.2,23.9,6.8,2026-12-11
 HINDOILEXP.NS,Oil,Micro (<₹5k cr),3006.0,dryup_pullback,Quiet pullback (volume dry-up),220.39,18.2,33.5,12.5,2026-12-11
 HMAAGRO.NS,Food Products,Micro (<₹5k cr),2053.0,parabolic_climax_warning,Parabolic Climax / Squat Warning,39.95,32.4,60.9,99.6,2026-12-11
 HMAAGRO.NS,Food Products,Micro (<₹5k cr),2053.0,extended50,Stretched ≥25% above 50-DMA,39.95,32.4,60.9,99.6,2026-12-11
@@ -133,7 +142,6 @@ IIFLCAPS.NS,Capital Markets,Small (₹5k–30k cr),10937.0,confirmed_5d_below_10
 IIFLCAPS.NS,Capital Markets,Small (₹5k–30k cr),10937.0,confirmed_3d_below_200dma,3-Day Confirmed Break Below 200-DMA,317.15,-7.6,-3.8,-6.2,2026-12-11
 IIFLCAPS.NS,Capital Markets,Small (₹5k–30k cr),10937.0,dryup_pullback,Quiet pullback (volume dry-up),317.15,-7.6,-3.8,-6.2,2026-12-11
 INDIANB.NS,Banks,Large (>₹1L cr),124877.0,squeeze,Volatility squeeze in uptrend,928.35,4.9,6.5,8.4,2026-12-11
-INDIGO.NS,Transport Services,Large (>₹1L cr),218219.0,first_52wh,First 52-week high after ≥6-month base,5820.0,11.7,18.9,17.0,2026-12-11
 INDIGO.NS,Transport Services,Large (>₹1L cr),218219.0,squeeze,Volatility squeeze in uptrend,5820.0,11.7,18.9,17.0,2026-12-11
 INNOVACAP.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),5607.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",951.75,-8.3,1.6,-19.9,2026-12-11
 INNOVACAP.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),5607.0,pullback200,Pullback to 200-DMA in uptrend,951.75,-8.3,1.6,-19.9,2026-12-11
@@ -147,7 +155,6 @@ JINDWORLD.NS,Consumer Durables,Micro (<₹5k cr),3707.0,dryup_pullback,Quiet pul
 JKCEMENT.NS,Cement & Cement Products,Mid (₹30k–1L cr),42430.0,confirmed_5d_below_100dma,5-Day Confirmed Break Below 100-DMA,5031.5,-1.6,-4.6,0.8,2026-12-11
 JKPAPER.NS,"Paper, Forest & Jute Products",Small (₹5k–30k cr),6319.0,death_cross,Death cross (50 below 200-DMA),352.4,-4.5,-4.7,-13.8,2026-12-11
 JSWINFRA.NS,Transport Infrastructure,Mid (₹30k–1L cr),82157.0,support_100dma_test,100-DMA Institutional Support Test,331.85,-2.4,7.3,-2.8,2026-12-11
-JUBLPHARMA.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),15149.0,first_52wh,First 52-week high after ≥6-month base,1113.15,16.1,17.9,9.2,2026-12-11
 JUSTDIAL.NS,IT - Services,Small (₹5k–30k cr),6125.0,support_100dma_test,100-DMA Institutional Support Test,704.75,3.2,13.9,3.9,2026-12-11
 KAJARIACER.NS,Other Construction Materials,Small (₹5k–30k cr),19243.0,dryup_pullback,Quiet pullback (volume dry-up),1124.6,-5.5,-1.7,-9.2,2026-12-11
 KARURVYSYA.NS,Banks,Mid (₹30k–1L cr),34206.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",325.75,-7.9,1.9,-4.4,2026-12-11
@@ -200,6 +207,7 @@ POONAWALLA.NS,Finance,Mid (₹30k–1L cr),45857.0,squeeze,Volatility squeeze in
 PRICOLLTD.NS,Auto Components,Small (₹5k–30k cr),7462.0,dryup_pullback,Quiet pullback (volume dry-up),632.3,-3.8,-1.1,-15.2,2026-12-11
 PRINCEPIPE.NS,Industrial Manufacturing,Micro (<₹5k cr),3184.0,dryup_pullback,Quiet pullback (volume dry-up),264.3,-4.9,-1.1,-5.9,2026-12-11
 PVRINOX.NS,Entertainment,Small (₹5k–30k cr),16213.0,squeeze,Volatility squeeze in uptrend,1646.9,7.7,40.0,40.9,2026-12-11
+QUESS.NS,Industrial Manufacturing,Micro (<₹5k cr),4868.0,support_100dma_test,100-DMA Institutional Support Test,338.05,2.3,22.4,-4.8,2026-12-11
 RADICO.NS,Beverages,Mid (₹30k–1L cr),61603.0,squeeze,Volatility squeeze in uptrend,4650.4,3.6,19.6,5.4,2026-12-11
 RATEGAIN.NS,IT - Services,Small (₹5k–30k cr),7758.0,death_cross,Death cross (50 below 200-DMA),647.45,-13.2,-13.3,-23.1,2026-12-11
 SAPPHIRE.NS,Leisure Services,Small (₹5k–30k cr),6728.0,support_100dma_test,100-DMA Institutional Support Test,211.82,4.0,8.2,-6.9,2026-12-11

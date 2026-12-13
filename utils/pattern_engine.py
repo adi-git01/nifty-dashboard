@@ -1175,3 +1175,135 @@ def analyze_ticker(
         history=stock_situation_history(d),
         since=since,
     )
+
+
+def playbook_status_batch(tickers: List[str], root: str = ROOT) -> Dict[str, Dict[str, Any]]:
+    """Fast 1-glance Playbook status for My Book holdings (local NSE prices + V3-Cycle pulse, zero Yahoo calls).
+    Returns {ticker: {badge, v3_state, archetype, rule, b100, b200, climax_warn}}."""
+    out: Dict[str, Dict[str, Any]] = {}
+    if not tickers:
+        return out
+    syms = [bare_sym(t) for t in tickers]
+    sym_to_tk = {bare_sym(t): t for t in tickers}
+    nse = _load_local_nse_prices(root=root, max_months=18)
+    smap = _load_sub_industry_map(root=root)
+
+    cp_map: Dict[str, str] = {}
+    cp_path = os.path.join(root, "data", "sub_industry_cycle_pulse.csv")
+    if os.path.exists(cp_path):
+        try:
+            cp = pd.read_csv(cp_path, usecols=["industry", "v3_state"])
+            cp_map = {str(i).strip().lower(): str(s) for i, s in zip(cp["industry"], cp["v3_state"]) if pd.notna(i)}
+        except Exception:
+            pass
+
+    sub_nse = nse[nse["symbol"].isin(set(syms))] if not nse.empty else pd.DataFrame()
+    by_sym = {s: g.set_index("date").sort_index() for s, g in sub_nse.groupby("symbol", sort=False)} if not sub_nse.empty else {}
+
+    for sym in syms:
+        tk = sym_to_tk[sym]
+        ind = smap.get(sym, "Unknown")
+        v3_st = cp_map.get(ind.lower(), "Unknown")
+        eg = exit_archetype_for_industry(ind)
+        is_cyc = eg["dma"] == "100-DMA"
+        g = by_sym.get(sym)
+        if g is None or len(g) < 105:
+            badge = "🔴 SECTOR HARD_EXIT" if v3_st == "HARD_EXIT" else ("🟡 TRIM 50% (Sector Soft)" if v3_st == "SOFT_TRIM_50%" else "🟢 HOLD")
+            out[tk] = dict(badge=badge, v3_state=v3_st, archetype=eg["archetype"], rule=eg["rule"], b100=0, b200=0, climax_warn=False)
+            continue
+        c = pd.to_numeric(g["close"], errors="coerce")
+        h = pd.to_numeric(g["high"], errors="coerce")
+        l = pd.to_numeric(g["low"], errors="coerce")
+        v = pd.to_numeric(g["volume"], errors="coerce")
+        ma50 = c.rolling(50).mean()
+        ma100 = c.rolling(100).mean()
+        ma200 = c.rolling(200, min_periods=160).mean()
+        b100 = int(_consec_true(c < ma100).iloc[-1])
+        b200 = int(_consec_true(c < ma200).iloc[-1]) if pd.notna(ma200.iloc[-1]) else 0
+        below50 = bool(pd.notna(ma50.iloc[-1]) and c.iloc[-1] < ma50.iloc[-1])
+        d50 = (float(c.iloc[-1]) / float(ma50.iloc[-1]) - 1.0) if pd.notna(ma50.iloc[-1]) and ma50.iloc[-1] > 0 else 0.0
+        d200 = (float(c.iloc[-1]) / float(ma200.iloc[-1]) - 1.0) if pd.notna(ma200.iloc[-1]) and ma200.iloc[-1] > 0 else 0.0
+        vavg50 = float(v.iloc[-51:-1].mean()) if len(v) >= 51 else float(v.mean())
+        vol_x = float(v.iloc[-1]) / vavg50 if vavg50 > 0 else 1.0
+        cpos = (float(c.iloc[-1]) - float(l.iloc[-1])) / max(float(h.iloc[-1]) - float(l.iloc[-1]), 1e-6)
+        climax = bool(d200 >= 0.50 and (d50 >= 0.25 or (vol_x >= 2.0 and cpos <= 0.45)))
+
+        if is_cyc and b100 >= 5:
+            badge = f"🔴 EXIT WATCH ({b100}d < 100D)"
+        elif (not is_cyc) and b200 >= 3:
+            badge = f"🔴 EXIT WATCH ({b200}d < 200D)"
+        elif v3_st == "HARD_EXIT" and (below50 or b100 >= 1):
+            badge = "🔴 HARD_EXIT + <50D"
+        elif climax:
+            badge = "🟡 CLIMAX WARN (Trim?)"
+        elif v3_st == "SOFT_TRIM_50%":
+            badge = "🟡 TRIM 50% (Sector Soft)"
+        elif v3_st == "HARD_EXIT":
+            badge = "🟡 SECTOR HARD_EXIT"
+        elif is_cyc and b100 >= 2:
+            badge = f"🟡 WATCH ({b100}/5d < 100D)"
+        elif (not is_cyc) and b200 >= 1:
+            badge = f"🟡 WATCH ({b200}/3d < 200D)"
+        else:
+            badge = "🟢 HOLD CALMLY"
+
+        out[tk] = dict(badge=badge, v3_state=v3_st, archetype=eg["archetype"], rule=eg["rule"], b100=b100, b200=b200, climax_warn=climax)
+    return out
+
+
+def refresh_today_flags(root: str = ROOT) -> pd.DataFrame:
+    """Fast (~4s) nightly refresh of data/pattern_flags_latest.csv using local split-adjusted NSE prices (zero Yahoo calls)."""
+    nse = _load_local_nse_prices(root=root, max_months=18)
+    if nse.empty:
+        return pd.DataFrame()
+    latest_date = pd.to_datetime(nse["date"]).max()
+    nifty = fetch_nifty(period="2y", root=root)
+    uni_path = os.path.join(root, "data", "nifty1000_list.csv")
+    if os.path.exists(uni_path):
+        uni = pd.read_csv(uni_path)
+        uni_syms = {bare_sym(t): str(t) for t in uni["Ticker"].dropna().unique()}
+        sector_map = {bare_sym(t): s for t, s in zip(uni["Ticker"], uni.get("Sub_Industry", pd.Series(dtype=str)))}
+    else:
+        uni_syms = {s: f"{s}.NS" for s in nse["symbol"].unique()}
+        sector_map = _load_sub_industry_map(root=root)
+
+    caps: Dict[str, float] = {}
+    fc = os.path.join(root, "data", "fundamentals_cache.csv")
+    if os.path.exists(fc):
+        try:
+            fdf = pd.read_csv(fc, usecols=["ticker", "marketCap"])
+            caps = {bare_sym(t): float(mc) / 1e7 for t, mc in zip(fdf["ticker"], fdf["marketCap"]) if pd.notna(mc)}
+        except Exception:
+            pass
+
+    sub = nse[nse["symbol"].isin(set(uni_syms.keys()))]
+    flag_rows = []
+    for sym, g in sub.groupby("symbol", sort=False):
+        g = g.set_index("date").sort_index()
+        if len(g) < 220 or g.index[-1] != latest_date:
+            continue
+        if (pd.to_numeric(g["close"], errors="coerce").pct_change() <= -0.45).any():
+            continue
+        cols = [c for c in ("open", "high", "low", "close", "volume", "deliv_pct") if c in g.columns]
+        d = add_features(g[cols], nifty)
+        if not np.isfinite(d["turnover_cr"].iloc[-1]) or d["turnover_cr"].iloc[-1] < MIN_TURNOVER_CR:
+            continue
+        tk = uni_syms[sym]
+        mc = caps.get(sym, np.nan)
+        b = cap_bucket(mc)
+        r = d.iloc[-1]
+        for sid in active_situations(d):
+            flag_rows.append(dict(
+                ticker=tk, sub_industry=sector_map.get(sym), bucket=b,
+                mcap_cr=round(mc, 0) if np.isfinite(mc) else np.nan,
+                sit_id=sid, situation=SIT_BY_ID[sid]["name"],
+                close=round(float(r["close"]), 2),
+                d50=round(float(r["d50"]) * 100, 1) if pd.notna(r["d50"]) else np.nan,
+                d200=round(float(r["d200"]) * 100, 1) if pd.notna(r["d200"]) else np.nan,
+                ret63=round(float(r["ret63"]) * 100, 1) if pd.notna(r["ret63"]) else np.nan,
+                date=latest_date.date(),
+            ))
+    out_df = pd.DataFrame(flag_rows)
+    out_path = os.path.join(root, "data", "pattern_flags_latest.csv")
+    out_df.to_csv(out_path, index=False)
+    return out_df

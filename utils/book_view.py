@@ -397,6 +397,12 @@ def render(df: pd.DataFrame):
     # ------------------------------------------------------------------ holdings
     trail = _trail(df)
     st.markdown("#### 📈 Holdings")
+    pb_map = {}
+    try:
+        from utils import pattern_engine as _pe
+        pb_map = _pe.playbook_status_batch([res[p["ticker"]] for p in hold])
+    except Exception:
+        pb_map = {}
     H = []
     for p in hold:
         r = row(p["ticker"])
@@ -404,23 +410,31 @@ def render(df: pd.DataFrame):
         e, sl, tg = _num(p.get("entry_price")), _num(p.get("stop_loss")), _num(p.get("target"))
         g = exit_guide(px, float(r.ma50) if r is not None and pd.notna(r.ma50) else None,
                        peak_since(res[p["ticker"]], p.get("entry_date"), px), trail, sl)
+        pb = pb_map.get(res[p["ticker"]]) or {}
         H.append({"Stock": p["ticker"].replace(".NS", ""), "Entry": e, "Qty": p.get("quantity") or 1, "Stop": sl, "Target": tg,
                   "Notes": p.get("notes") or "", "Price": px, "P&L %": (px / e - 1) * 100 if px and e else None,
-                  "Above stop %": (px / sl - 1) * 100 if px and sl else None, "Exit below": g["level"], "Exit guide": g["text"],
+                  "Above stop %": (px / sl - 1) * 100 if px and sl else None,
+                  "Playbook": pb.get("badge", "—"), "Cycle State": pb.get("v3_state", "—"),
+                  "Exit below": g["level"], "Exit guide": g["text"],
                   "Sector": (r.industry if r is not None and r.industry else "Unclassified"),
                   "Daily traded": float(r.traded) if r is not None and pd.notna(r.traded) else None,
                   "Status": status(px, sl, tg, r.scanner if r is not None else "", bool(r.below50) if r is not None else False,
                                    float(r.caution) if r is not None else 0),
                   "Technicals": r.technicals if r is not None else "—", "NSE": nse_of(p["ticker"]),
                   "Industry": str(r.ind_group).title() if r is not None and r.ind_group else "—"})
-    Hall = pd.DataFrame(H, columns=["Stock", "Entry", "Qty", "Stop", "Target", "Notes", "Price", "P&L %", "Above stop %", "Status",
-                                    "NSE", "Exit below", "Exit guide", "Technicals", "Industry", "Sector", "Daily traded"])
+    Hall = pd.DataFrame(H, columns=["Stock", "Entry", "Qty", "Stop", "Target", "Notes", "Price", "P&L %", "Above stop %", "Playbook",
+                                    "Cycle State", "Status", "NSE", "Exit below", "Exit guide", "Technicals", "Industry", "Sector", "Daily traded"])
     Hd = Hall.drop(columns=["Sector", "Daily traded"])
     Hd["Sold"], Hd["Sold at"] = False, np.nan
-    need = Hd[~Hd.Status.str.startswith("✅") | Hd["Exit guide"].str.startswith("🔴")] if len(Hd) else Hd
+    need = Hd[
+        ~Hd.Status.str.startswith("✅")
+        | Hd["Exit guide"].str.startswith("🔴")
+        | Hd["Playbook"].str.startswith("🔴")
+    ] if len(Hd) else Hd
     if len(need):
         st.warning("Needs a look: " + ", ".join(
-            f"{r['Stock']} ({'exit rule hit' if str(r['Exit guide']).startswith('🔴') else r['Status']})" for _, r in need.iterrows()))
+            f"{r['Stock']} ({r['Playbook'] if str(r['Playbook']).startswith('🔴') else ('exit rule hit' if str(r['Exit guide']).startswith('🔴') else r['Status'])})"
+            for _, r in need.iterrows()))
     surv = Hd[Hd.NSE.str.contains("⚠️", na=False)] if len(Hd) else Hd
     if len(surv):
         st.warning("Under exchange surveillance (tighter margins, can trade in a narrow band or trade-for-trade): "
@@ -460,6 +474,9 @@ def render(df: pd.DataFrame):
         "Notes": st.column_config.TextColumn("Notes", width="medium"),
         "Price": st.column_config.NumberColumn(format="₹%.2f"), "P&L %": st.column_config.NumberColumn(format="%+.1f%%"),
         "Above stop %": st.column_config.NumberColumn(format="%.1f%%"),
+        "Playbook": st.column_config.TextColumn("Playbook", width="medium",
+                                                help="1-glance Playbook watch: Cyclicals 5d<100D · Compounders 3d<200D · Climax Warning · V3-Cycle Sector State"),
+        "Cycle State": st.column_config.TextColumn("Sector State", help="V3-Cycle sub-industry state (CLEAN_STAGE2 / START_v3 / SOFT_TRIM_50% / HARD_EXIT)"),
         "Exit below": st.column_config.NumberColumn(format="₹%.1f", help=f"Higher of the 50-day average and {trail * 100:.0f}% below the "
                                                     "highest close since entry — the live engine's exit, kept by the exit studies"),
         "Exit guide": st.column_config.TextColumn("Exit guide", width="medium"),

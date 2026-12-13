@@ -280,6 +280,14 @@ def main(argv=None):
     except Exception as e:
         print(f"  Winner Radar failed: {e}")
 
+    # ── 3c4. Pattern Lab: refresh Today's Flags from local NSE prices (~4s, zero Yahoo calls) ──
+    try:
+        from utils import pattern_engine as _pe_flags
+        _pf = _pe_flags.refresh_today_flags()
+        print(f"  Pattern Lab Today's Flags: {len(_pf)} active flag(s) -> data/pattern_flags_latest.csv")
+    except Exception as e:
+        print(f"  Pattern Lab Today's Flags failed: {e}")
+
     # ── 3d. Signal scorecard + model-portfolio benchmark (utils/signal_scorecard.py) ──
     try:
         from utils import signal_scorecard

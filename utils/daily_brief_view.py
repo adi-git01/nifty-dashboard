@@ -541,6 +541,31 @@ def render(df: pd.DataFrame, screen_df: pd.DataFrame | None = None):
         T_scr = T
     R = funnel.run(T_scr)
     _system_pulse(df, B, R)
+    with st.expander("📘 Playbook Quick-Flow Cheat Sheet (Daily · Weekly · Single Stock — Zero Jargon)", expanded=False):
+        c1, c2, c3 = st.columns(3)
+        with c1:
+            st.markdown(
+                "**1. Single Stock (Buy / Add / Hold / Sell)**\n"
+                "1. Check **Market Weather** & **Sector State** (avoid `HARD_EXIT`).\n"
+                "2. Open **🧬 Pattern Lab**: check **Own Past vs. 25 Peer Stocks**, Climax Warning & Exit Watch (`Cyclical: 5d < 100D`, `Compounder: 3d < 200D`).\n"
+                "3. Open **📋 Stock Report**: verify real profit growth + FII/DII + Delivery %.\n"
+                "4. **Rule:** Add ONLY in profit; never average down."
+            )
+        with c2:
+            st.markdown(
+                "**2. Weekend Idea Hunt (3 Paths)**\n"
+                "- **Path A (Core Leaders):** `🏆 TF-MaxAlpha` (`G4c` / `NextGen Shadow`) & `⚡ V3-Lean`.\n"
+                "- **Path B (Early Multi-Baggers):** `🎯 Winner Radar` (Score ≥ 3/5, Hide Climax) — *Tight Spring Coil*, *Sleeping-Sector #1*, *Big Delivery Jump*.\n"
+                "- **Path C (Swings & Dips):** `🧭 Investment Funnel` + `🧬 Pattern Lab → Today's Flags`."
+            )
+        with c3:
+            st.markdown(
+                "**3. Daily 8-Min Evening Routine**\n"
+                "- Check Market Weather & Telegram Brief.\n"
+                "- Open **Return Tracker → My Book**: scan the **Playbook** column (`🟢 HOLD` / `🟡 TRIM` / `🔴 EXIT WATCH`).\n"
+                "- Protect discretionary buys with **🛡️ Disaster-Only GTT (-12% / 200-DMA)** in **Orders**.\n"
+                "- Tag trades in **📓 Journal** dropdown (15 codes) & audit monthly in **🧪 Signal Lab**."
+            )
     _market(df)
     _industries(B)
     _funnel(df, B, R=R)
