@@ -147,7 +147,7 @@ def add_features(df: pd.DataFrame, nifty: Optional[pd.Series] = None) -> pd.Data
     d["d100"] = c / d["ma100"] - 1
     d["d200"] = c / d["ma200"] - 1
     d["ma50_slope"] = d["ma50"] / d["ma50"].shift(20) - 1
-    d["high252"] = c.rolling(252, min_periods=120).max()
+    d["high252"] = h.rolling(252, min_periods=120).max()
     d["dd"] = c / d["high252"] - 1
     for k in (5, 21, 63, 126, 252):
         d[f"ret{k}"] = c / c.shift(k) - 1
@@ -703,6 +703,68 @@ def _load_local_nse_prices(root: str = ROOT, max_months: int = 30) -> pd.DataFra
     out["symbol"] = out["symbol"].astype(str).str.upper().str.strip()
     out = out.dropna(subset=["date", "symbol", "close"])
     out = out.sort_values(["symbol", "date"]).drop_duplicates(["symbol", "date"], keep="last")
+
+    # Apply corporate-action split/bonus factors so peer returns never show phantom -80% split drops
+    ca_events: List[Tuple[str, pd.Timestamp, float]] = []
+    p_nse_ca = os.path.join(root, "data", "nse", "corp_actions.csv")
+    if os.path.exists(p_nse_ca):
+        try:
+            ca = pd.read_csv(p_nse_ca)
+            if {"symbol", "ex_date", "factor"} <= set(ca.columns):
+                ca["factor"] = pd.to_numeric(ca["factor"], errors="coerce")
+                ca = ca[ca["factor"].notna() & (ca["factor"] > 0) & ((ca["factor"] - 1.0).abs() > 0.02)]
+                for _, r in ca.iterrows():
+                    dt = pd.to_datetime(r["ex_date"], errors="coerce")
+                    if pd.notna(dt):
+                        ca_events.append((bare_sym(r["symbol"]), dt.normalize(), float(r["factor"])))
+        except Exception:
+            pass
+    p_det_ca = os.path.join(root, "data", "corporate_actions.csv")
+    if os.path.exists(p_det_ca):
+        try:
+            ca2 = pd.read_csv(p_det_ca)
+            if {"ticker", "date", "factor"} <= set(ca2.columns):
+                ca2["factor"] = pd.to_numeric(ca2["factor"], errors="coerce")
+                ca2 = ca2[ca2["factor"].notna() & (ca2["factor"] > 0) & ((ca2["factor"] - 1.0).abs() > 0.02)]
+                seen = {(s, d) for s, d, _ in ca_events}
+                for _, r in ca2.iterrows():
+                    s = bare_sym(r["ticker"])
+                    dt = pd.to_datetime(r["date"], errors="coerce")
+                    if pd.notna(dt) and not any(s == s0 and abs((dt.normalize() - d0).days) <= 5 for s0, d0 in seen):
+                        ca_events.append((s, dt.normalize(), float(r["factor"])))
+        except Exception:
+            pass
+    if ca_events:
+        # Fast O(N) vectorized corporate-action adjustment (avoids O(E*N) full-table scans)
+        ca_by_sym: Dict[str, List[Tuple[pd.Timestamp, float]]] = {}
+        for sym_ca, ex_dt, fac in ca_events:
+            ca_by_sym.setdefault(sym_ca, []).append((ex_dt, fac))
+        affected_syms = set(ca_by_sym.keys()) & set(out["symbol"].unique())
+        if affected_syms:
+            aff_mask = out["symbol"].isin(affected_syms)
+            aff = out.loc[aff_mask].copy()
+            px_cols = [c for c in ("open", "high", "low", "close") if c in aff.columns]
+            # Vectorize per affected symbol slice only (tiny subset of rows)
+            sym_arr = aff["symbol"].values
+            dt_arr = aff["date"].values
+            mult = np.ones(len(aff), dtype=np.float64)
+            # Build start/end index bounds since `out` is already sorted by (symbol, date)
+            change_idx = np.flatnonzero(sym_arr[1:] != sym_arr[:-1]) + 1
+            starts = np.concatenate(([0], change_idx))
+            ends = np.concatenate((change_idx, [len(aff)]))
+            for s0, e0 in zip(starts, ends):
+                s_name = sym_arr[s0]
+                dts_s = dt_arr[s0:e0]
+                for ex_dt, fac in ca_by_sym[s_name]:
+                    ex64 = np.datetime64(ex_dt)
+                    mult[s0:e0] = np.where(dts_s < ex64, mult[s0:e0] * fac, mult[s0:e0])
+            for c in px_cols:
+                aff[c] = pd.to_numeric(aff[c], errors="coerce").values * mult
+            if "volume" in aff.columns:
+                out["volume"] = pd.to_numeric(out["volume"], errors="coerce").astype(float)
+                aff["volume"] = pd.to_numeric(aff["volume"], errors="coerce").values / mult
+            for c in px_cols + (["volume"] if "volume" in aff.columns else []):
+                out.loc[aff_mask, c] = aff[c].values
     return out
 
 
@@ -735,7 +797,7 @@ def fmt_feature(f: str, v: Any) -> str:
 def find_analogs(
     d: pd.DataFrame,
     k: int = 8,
-    min_gap: int = 21,
+    min_gap: int = 42,
     horizon: int = 63,
     exclude_recent: int = 63,
     asof: Optional[str] = None,
@@ -827,16 +889,30 @@ def find_peer_twins(
     sym_self = bare_sym(ticker)
     smap = _load_sub_industry_map(root)
 
-    # Prefer same sub-industry peers; fallback to top liquid Nifty-1000 peers if < 6 peers in sub-industry
+    # Prefer same sub-industry peers ONLY when >=15 peers exist; otherwise use same cap-bucket liquid NSE peers
     same_sec_syms = [s for s, ind in smap.items() if ind.lower() == str(sub_industry).lower() and s != sym_self]
     pool_label = f"Same Industry ({sub_industry})"
     cand_syms = same_sec_syms
-    if len(cand_syms) < 6:
-        # Use liquid symbols present in nse prices (cap at 180 highest-turnover stocks for speed < 2s)
+    if len(cand_syms) < 15:
+        my_mc = market_cap_cr(ticker, root=root)
+        my_bkt = cap_bucket(my_mc)
         recent = nse[nse["date"] >= nse["date"].max() - pd.Timedelta(days=45)]
         liq = (recent["close"] * recent["volume"]).groupby(recent["symbol"]).median().sort_values(ascending=False)
-        cand_syms = [s for s in liq.index[:180] if s != sym_self]
-        pool_label = "Broad Liquid NSE Peers"
+        bkt_syms: List[str] = []
+        fc = os.path.join(root, "data", "fundamentals_cache.csv")
+        if my_bkt != "Unknown" and os.path.exists(fc):
+            try:
+                fdf = pd.read_csv(fc, usecols=["ticker", "marketCap"])
+                cap_map = {bare_sym(t): float(mc) / 1e7 for t, mc in zip(fdf["ticker"], fdf["marketCap"]) if pd.notna(mc)}
+                bkt_syms = [s for s in liq.index if s != sym_self and cap_bucket(cap_map.get(s)) == my_bkt][:180]
+            except Exception:
+                bkt_syms = []
+        if len(bkt_syms) >= 25:
+            cand_syms = bkt_syms
+            pool_label = f"Same Cap Bucket ({my_bkt})"
+        else:
+            cand_syms = [s for s in liq.index[:200] if s != sym_self]
+            pool_label = "Broad Liquid NSE Peers"
 
     peer_feats = ("d50", "d100", "d200", "dd", "ret63", "vratio", "volcomp")
     t_vec = np.array([float(today_row.get(f, np.nan)) for f in peer_feats], dtype=float)
@@ -852,6 +928,10 @@ def find_peer_twins(
         if len(g) < 230:
             continue
         c = pd.to_numeric(g["close"], errors="coerce")
+        # Guard against any unadjusted corporate-action split/bonus (>45% 1-day drop)
+        d1 = c.pct_change()
+        if (d1 <= -0.45).any():
+            continue
         h = pd.to_numeric(g["high"], errors="coerce")
         l = pd.to_numeric(g["low"], errors="coerce")
         v = pd.to_numeric(g["volume"], errors="coerce")
