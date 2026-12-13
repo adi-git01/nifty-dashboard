@@ -1,0 +1,4 @@
+# Reproducible data cache — regenerate with data_fetch.py + features.py (~435MB)
+data_cache/
+__pycache__/
+*.pyc
