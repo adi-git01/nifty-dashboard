@@ -1,0 +1,50 @@
+{
+  "paper_start_date": "2026-12-03",
+  "last_pit_close": "2026-12-02",
+  "live_macro_state": {
+    "rate_cycle": "EASING_STEEPENING",
+    "commodity_cycle": "COMMODITY_RANGE",
+    "fx_cycle": "INR_APPRECIATION",
+    "macro_risk_cycle": "NORMAL_EXPANSION",
+    "india_vix": 16.1,
+    "nifty500_vs_dma200": "ABOVE"
+  },
+  "eligible_v3_universe_count": 493,
+  "eligible_by_archetype": {
+    "A3_Capex_Infra_Discretionary": 233,
+    "A4_Export_Tech_Healthcare": 151,
+    "A1_BFSI_Credit": 64,
+    "A0_Unclassified": 18,
+    "A2_Commodities_Deep_Cyclicals": 16,
+    "A5_Domestic_Staples_Telecom": 11
+  },
+  "b1_top12_symbols": [
+    "CUPID",
+    "SIGMAADV",
+    "SHREEJISPG",
+    "SANSERA",
+    "NEOGEN",
+    "GHCLTEXTIL",
+    "SHILPAMED",
+    "SETL",
+    "TFCILTD",
+    "GCSL",
+    "LAURUSLABS",
+    "WELCORP"
+  ],
+  "s3_top12_symbols": [
+    "CUPID",
+    "SIGMAADV",
+    "SHREEJISPG",
+    "SANSERA",
+    "NEOGEN",
+    "GHCLTEXTIL",
+    "SHILPAMED",
+    "SETL",
+    "LAURUSLABS",
+    "KRISHANA",
+    "LENSKART",
+    "CPPLUS"
+  ],
+  "rebalance_schedule": "4 staggered tranches every 5 NSE sessions (Tranche 0 enters 2026-12-03 Open), benchmarked live against Nifty 500 Est. TRI & B1 net NAV."
+}

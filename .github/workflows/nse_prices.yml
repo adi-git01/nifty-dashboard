@@ -1,0 +1,62 @@
+name: NSE Prices (back-fill and NSE-vs-Yahoo check)
+
+# Builds / extends the NSE daily price store (utils/nse_prices.py) and compares the engine's snapshot built
+# from NSE with the one built from Yahoo (scripts/nse_vs_yahoo.py -> analysis/NSE_VS_YAHOO.md). Manual.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "backfill = fetch history; compare = NSE vs Yahoo report; both; tradingview = NSE vs TradingView report; context = back-fill FII index-futures positioning"
+        type: choice
+        options: [both, backfill, compare, tradingview, context]
+        default: both
+      years:
+        description: "Years of history to back-fill"
+        type: string
+        default: "2"
+
+concurrency:
+  group: repo-data-write
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    env:
+      REPO_STORE_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: 'pip'
+      - run: pip install -r requirements.txt
+      - name: Back-fill the NSE price store
+        if: inputs.mode == 'backfill' || inputs.mode == 'both'
+        run: python scripts/nse_backfill.py --years "${{ inputs.years }}" 2>&1 | tee nse_prices_output.txt
+      - name: Commit the store (before the long comparison)
+        if: inputs.mode == 'backfill' || inputs.mode == 'both'
+        run: bash scripts/commit_and_push.sh "NSE price store back-fill" 'data/nse/prices' 'data/nse/indices' data/nse/symbol_changes.csv data/nse/holidays.csv data/nse/corp_actions.csv nse_prices_output.txt
+      - name: NSE vs Yahoo
+        if: inputs.mode == 'compare' || inputs.mode == 'both'
+        run: python scripts/nse_vs_yahoo.py 2>&1 | tee -a nse_prices_output.txt
+      - name: Commit the report
+        if: inputs.mode == 'compare' || inputs.mode == 'both'
+        run: bash scripts/commit_and_push.sh "NSE vs Yahoo report" analysis/NSE_VS_YAHOO.md nse_prices_output.txt
+      - name: NSE vs TradingView
+        if: inputs.mode == 'tradingview'
+        run: python scripts/nse_vs_tradingview.py 2>&1 | tee tv_output.txt
+      - name: Commit the TradingView report
+        if: inputs.mode == 'tradingview'
+        run: bash scripts/commit_and_push.sh "NSE vs TradingView report" analysis/NSE_VS_TRADINGVIEW.md analysis/nse_vs_tradingview.csv
+      - name: Back-fill FII index-futures positioning
+        if: inputs.mode == 'context'
+        run: python scripts/nse_context_backfill.py --days 760 2>&1 | tee ctx_output.txt
+      - name: Commit the market context
+        if: inputs.mode == 'context'
+        run: bash scripts/commit_and_push.sh "NSE market context back-fill" data/nse/market_context.csv

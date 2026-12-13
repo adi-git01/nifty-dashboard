@@ -1,0 +1,72 @@
+sub_industry,archetype_id,style,valid_months,raw_sub_ic,parent_arch_ic,global_ic,shrinkage_w_sub,shrunk_ic,nw_t_ic,p_ic,raw_net_ex_bps,diff_vs_parent_t,q_bh_fdr,divergence_justified
+Auto Components,A3_Capex_Infra_Discretionary,momentum_leader,83,-0.0159,0.0367,0.0572,0.766,-0.0036,-0.699,0.4843,25.13,-2.318,0.74485,False
+Automobiles,A3_Capex_Infra_Discretionary,momentum_leader,82,0.0693,0.0367,0.0572,0.419,0.0504,1.435,0.1513,39.53,0.675,0.38992,False
+Banks,A1_BFSI_Credit,momentum_leader,83,0.1052,0.0765,0.0572,0.656,0.0953,3.541,0.0004,62.15,0.965,0.00808,False
+Capital Markets,A1_BFSI_Credit,momentum_leader,67,0.0246,0.0765,0.0572,0.632,0.0437,0.785,0.4325,-20.16,-1.659,0.69918,False
+Cement & Cement Products,A3_Capex_Infra_Discretionary,momentum_leader,53,-0.0679,0.0367,0.0572,0.584,-0.0244,-1.959,0.05009,-82.26,-3.018,0.22248,False
+Chemicals & Petrochemicals,A4_Export_Tech_Healthcare,momentum_leader,83,0.09,0.0583,0.0572,0.676,0.0797,3.169,0.00153,177.32,1.116,0.02035,False
+Construction,A3_Capex_Infra_Discretionary,momentum_leader,83,0.0288,0.0367,0.0572,0.623,0.0318,0.902,0.36711,12.12,-0.248,0.64555,False
+Consumer Durables,A3_Capex_Infra_Discretionary,momentum_leader,83,0.1011,0.0367,0.0572,0.728,0.0836,4.033,6e-05,97.02,2.569,0.00197,True
+Electrical Equipment,A3_Capex_Infra_Discretionary,momentum_leader,79,0.086,0.0367,0.0572,0.577,0.0651,2.449,0.01434,107.91,1.403,0.10217,False
+Ferrous Metals,A2_Commodities_Deep_Cyclicals,momentum_leader,79,0.0401,0.0261,0.0572,0.701,0.0359,1.495,0.13491,-4.52,0.522,0.36709,False
+Fertilizers & Agrochemicals,A4_Export_Tech_Healthcare,momentum_leader,79,0.001,0.0583,0.0572,0.625,0.0225,0.032,0.97482,-86.72,-1.804,0.98635,False
+Finance,A1_BFSI_Credit,momentum_leader,83,0.0767,0.0765,0.0572,0.663,0.0766,2.622,0.00873,33.41,0.007,0.07245,False
+Food Products,A4_Export_Tech_Healthcare,momentum_leader,83,0.0403,0.0583,0.0572,0.554,0.0484,1.095,0.27346,47.26,-0.488,0.54448,False
+Healthcare Services,A4_Export_Tech_Healthcare,momentum_leader,44,-0.0037,0.0583,0.0572,0.452,0.0302,-0.083,0.93404,-120.02,-1.374,0.96849,False
+IT - Services,A4_Export_Tech_Healthcare,momentum_leader,76,0.0353,0.0583,0.0572,0.543,0.0458,0.938,0.34829,95.53,-0.609,0.63015,False
+IT - Software,A4_Export_Tech_Healthcare,momentum_leader,83,0.0507,0.0583,0.0572,0.586,0.0538,1.47,0.14158,5.86,-0.22,0.37706,False
+Industrial Manufacturing,A3_Capex_Infra_Discretionary,momentum_leader,67,0.0849,0.0367,0.0572,0.525,0.062,2.176,0.02956,172.53,1.236,0.16255,False
+Industrial Products,A3_Capex_Infra_Discretionary,momentum_leader,60,0.0931,0.0367,0.0572,0.583,0.0696,2.681,0.00734,140.35,1.624,0.06402,False
+Leisure Services,A3_Capex_Infra_Discretionary,momentum_leader,42,0.0328,0.0367,0.0572,0.559,0.0345,0.901,0.36779,-17.22,-0.107,0.64555,False
+Other Construction Materials,A3_Capex_Infra_Discretionary,momentum_leader,78,-0.0293,0.0367,0.0572,0.646,-0.0059,-0.963,0.33565,-90.92,-2.171,0.61949,False
+Personal Products,A4_Export_Tech_Healthcare,momentum_leader,40,-0.1298,0.0583,0.0572,0.322,-0.0022,-2.179,0.02937,-181.81,-3.157,0.16255,False
+Petroleum Products,A3_Capex_Infra_Discretionary,momentum_leader,67,-0.0177,0.0367,0.0572,0.424,0.0136,-0.371,0.71068,-19.69,-1.139,0.85655,False
+Pharmaceuticals & Biotechnology,A4_Export_Tech_Healthcare,momentum_leader,83,0.0322,0.0583,0.0572,0.831,0.0366,1.738,0.08213,34.24,-1.407,0.29683,False
+Power,A3_Capex_Infra_Discretionary,momentum_leader,83,0.0066,0.0367,0.0572,0.681,0.0162,0.235,0.81408,62.55,-1.073,0.90532,False
+Realty,A3_Capex_Infra_Discretionary,momentum_leader,82,-0.0335,0.0367,0.0572,0.57,-0.0033,-0.941,0.34684,-170.77,-1.971,0.63015,False
+Textiles & Apparels,A3_Capex_Infra_Discretionary,momentum_leader,60,0.0283,0.0367,0.0572,0.707,0.0308,1.074,0.2829,50.89,-0.316,0.55269,False
+Transport Services,A3_Capex_Infra_Discretionary,momentum_leader,65,0.0262,0.0367,0.0572,0.5,0.0314,0.638,0.5233,-73.45,-0.257,0.76742,False
+Unclassified (Historical),A0_Unclassified,momentum_leader,47,0.0556,0.0556,0.0572,0.608,0.0556,1.688,0.09139,-80.64,0.0,0.31244,False
+Auto Components,A3_Capex_Infra_Discretionary,laggard_catchup,59,0.0278,-0.0225,-0.0093,0.624,0.0089,0.928,0.35325,-169.48,1.68,0.6304,False
+Banks,A1_BFSI_Credit,laggard_catchup,51,0.0687,0.0029,-0.0093,0.541,0.0385,1.933,0.05329,-85.38,1.851,0.22931,False
+Cement & Cement Products,A3_Capex_Infra_Discretionary,laggard_catchup,28,-0.0111,-0.0225,-0.0093,0.337,-0.0187,-0.205,0.83756,-129.73,0.21,0.91932,False
+Chemicals & Petrochemicals,A4_Export_Tech_Healthcare,laggard_catchup,74,-0.0188,-0.0057,-0.0093,0.563,-0.0131,-0.554,0.57988,-165.85,-0.386,0.78934,False
+Construction,A3_Capex_Infra_Discretionary,laggard_catchup,48,0.0224,-0.0225,-0.0093,0.373,-0.0058,0.446,0.65524,-92.51,0.896,0.83095,False
+Consumer Durables,A3_Capex_Infra_Discretionary,laggard_catchup,62,-0.0592,-0.0225,-0.0093,0.405,-0.0374,-1.267,0.20527,-232.97,-0.785,0.46576,False
+Electrical Equipment,A3_Capex_Infra_Discretionary,laggard_catchup,48,0.0468,-0.0225,-0.0093,0.505,0.0125,1.227,0.21986,-61.51,1.816,0.47576,False
+Ferrous Metals,A2_Commodities_Deep_Cyclicals,laggard_catchup,51,-0.0728,-0.0555,-0.0093,0.507,-0.0642,-1.913,0.05574,-227.93,-0.454,0.22931,False
+Fertilizers & Agrochemicals,A4_Export_Tech_Healthcare,laggard_catchup,47,0.0034,-0.0057,-0.0093,0.596,-0.0003,0.108,0.91429,-194.65,0.287,0.95783,False
+Finance,A1_BFSI_Credit,laggard_catchup,69,0.0295,0.0029,-0.0093,0.594,0.0187,0.927,0.35407,-32.05,0.836,0.6304,False
+Food Products,A4_Export_Tech_Healthcare,laggard_catchup,43,-0.0548,-0.0057,-0.0093,0.418,-0.0263,-1.206,0.22792,-170.43,-1.08,0.48661,False
+Healthcare Services,A4_Export_Tech_Healthcare,laggard_catchup,26,0.1854,-0.0057,-0.0093,0.346,0.0604,3.494,0.00048,-53.84,3.601,0.00892,False
+IT - Services,A4_Export_Tech_Healthcare,laggard_catchup,38,-0.0457,-0.0057,-0.0093,0.397,-0.0216,-0.961,0.33668,-245.31,-0.841,0.61949,False
+IT - Software,A4_Export_Tech_Healthcare,laggard_catchup,42,-0.0674,-0.0057,-0.0093,0.372,-0.0287,-1.345,0.17851,-262.7,-1.232,0.42853,False
+Industrial Manufacturing,A3_Capex_Infra_Discretionary,laggard_catchup,48,0.031,-0.0225,-0.0093,0.428,0.0004,0.695,0.48726,-114.86,1.199,0.74536,False
+Industrial Products,A3_Capex_Infra_Discretionary,laggard_catchup,48,-0.0226,-0.0225,-0.0093,0.387,-0.0225,-0.465,0.64159,-166.06,-0.002,0.81907,False
+Leisure Services,A3_Capex_Infra_Discretionary,laggard_catchup,29,0.0425,-0.0225,-0.0093,0.225,-0.0079,0.593,0.55288,-1.31,0.908,0.78131,False
+Other Construction Materials,A3_Capex_Infra_Discretionary,laggard_catchup,37,-0.0123,-0.0225,-0.0093,0.515,-0.0173,-0.329,0.74188,-27.31,0.272,0.873,False
+Pharmaceuticals & Biotechnology,A4_Export_Tech_Healthcare,laggard_catchup,71,-0.0162,-0.0057,-0.0093,0.655,-0.0126,-0.578,0.56306,-84.25,-0.375,0.78452,False
+Power,A3_Capex_Infra_Discretionary,laggard_catchup,40,0.0328,-0.0225,-0.0093,0.458,0.0028,0.78,0.43516,17.7,1.316,0.70124,False
+Realty,A3_Capex_Infra_Discretionary,laggard_catchup,45,-0.0226,-0.0225,-0.0093,0.503,-0.0226,-0.589,0.5557,-91.81,-0.003,0.78131,False
+Textiles & Apparels,A3_Capex_Infra_Discretionary,laggard_catchup,40,-0.0444,-0.0225,-0.0093,0.499,-0.0334,-1.147,0.25121,-176.98,-0.565,0.51671,False
+Transport Services,A3_Capex_Infra_Discretionary,laggard_catchup,32,0.0838,-0.0225,-0.0093,0.299,0.0093,1.418,0.15625,-19.73,1.799,0.39531,False
+Unclassified (Historical),A0_Unclassified,laggard_catchup,26,-0.067,-0.067,-0.0093,0.306,-0.067,-1.155,0.24798,-450.13,-0.001,0.51426,False
+Auto Components,A3_Capex_Infra_Discretionary,turnaround_ias,59,0.0386,-0.0095,-0.004,0.226,0.0014,0.93,0.35227,-85.86,1.159,0.6304,False
+Banks,A1_BFSI_Credit,turnaround_ias,74,-0.0319,-0.0262,-0.004,0.353,-0.0282,-1.05,0.29387,-144.1,-0.188,0.56762,False
+Capital Markets,A1_BFSI_Credit,turnaround_ias,24,-0.0315,-0.0262,-0.004,0.144,-0.027,-0.574,0.56591,23.42,-0.097,0.78452,False
+Chemicals & Petrochemicals,A4_Export_Tech_Healthcare,turnaround_ias,64,-0.0845,0.005,-0.004,0.285,-0.0205,-2.371,0.01772,-239.56,-2.512,0.11952,False
+Construction,A3_Capex_Infra_Discretionary,turnaround_ias,56,0.0012,-0.0095,-0.004,0.282,-0.0065,0.033,0.97397,-168.85,0.297,0.98635,False
+Consumer Durables,A3_Capex_Infra_Discretionary,turnaround_ias,47,-0.0133,-0.0095,-0.004,0.291,-0.0106,-0.38,0.70389,-257.84,-0.109,0.85208,False
+Ferrous Metals,A2_Commodities_Deep_Cyclicals,turnaround_ias,47,-0.0612,0.0039,-0.004,0.196,-0.0089,-1.345,0.1787,-119.53,-1.43,0.42853,False
+Fertilizers & Agrochemicals,A4_Export_Tech_Healthcare,turnaround_ias,32,-0.0541,0.005,-0.004,0.131,-0.0028,-0.936,0.34907,-181.79,-1.023,0.63015,False
+Finance,A1_BFSI_Credit,turnaround_ias,79,-0.0339,-0.0262,-0.004,0.368,-0.029,-1.152,0.24916,-151.63,-0.262,0.5146,False
+Food Products,A4_Export_Tech_Healthcare,turnaround_ias,35,0.0922,0.005,-0.004,0.082,0.0122,1.23,0.21857,98.31,1.164,0.47576,False
+IT - Software,A4_Export_Tech_Healthcare,turnaround_ias,45,0.0444,0.005,-0.004,0.211,0.0133,1.02,0.30775,54.1,0.905,0.57889,False
+Industrial Manufacturing,A3_Capex_Infra_Discretionary,turnaround_ias,30,0.0441,-0.0095,-0.004,0.173,-0.0002,0.899,0.3687,-222.16,1.092,0.64555,False
+Industrial Products,A3_Capex_Infra_Discretionary,turnaround_ias,26,-0.0985,-0.0095,-0.004,0.117,-0.02,-1.6,0.10965,-442.58,-1.445,0.33626,False
+Pharmaceuticals & Biotechnology,A4_Export_Tech_Healthcare,turnaround_ias,80,0.0048,0.005,-0.004,0.431,0.0049,0.186,0.85215,32.51,-0.007,0.93129,False
+Power,A3_Capex_Infra_Discretionary,turnaround_ias,31,-0.0887,-0.0095,-0.004,0.112,-0.0184,-1.404,0.16039,-273.61,-1.253,0.40176,False
+Realty,A3_Capex_Infra_Discretionary,turnaround_ias,34,0.0667,-0.0095,-0.004,0.207,0.0063,1.516,0.12949,-205.9,1.732,0.35956,False
+Textiles & Apparels,A3_Capex_Infra_Discretionary,turnaround_ias,24,0.0178,-0.0095,-0.004,0.219,-0.0035,0.419,0.67496,-188.23,0.644,0.84747,False
+Transport Services,A3_Capex_Infra_Discretionary,turnaround_ias,27,-0.0088,-0.0095,-0.004,0.119,-0.0094,-0.144,0.8858,-111.12,0.012,0.9456,False
+Unclassified (Historical),A0_Unclassified,turnaround_ias,27,0.0098,0.0098,-0.004,0.127,0.0098,0.167,0.86747,93.14,0.001,0.94074,False

@@ -1,0 +1,141 @@
+{
+  "priors": [
+    {
+      "prior_id": "P_A1_01",
+      "archetype_id": "A1_BFSI_Credit",
+      "leg": "Timing Beta",
+      "style": "timing_beta_leg",
+      "observable_cycle_state": "rate_cycle == EASING_STEEPENING AND macro_risk_cycle == RISK_ON_CALM",
+      "expected_sign": "+",
+      "economic_mechanism": "Declining short-term funding rates combined with a steeper yield curve and benign credit-risk appetite expand wholesale net interest spreads, reduce mark-to-market treasury losses, and lower credit-cost expectations for banks and NBFCs."
+    },
+    {
+      "prior_id": "P_A1_02",
+      "archetype_id": "A1_BFSI_Credit",
+      "leg": "Within-Archetype Alpha",
+      "style": "momentum_leader",
+      "observable_cycle_state": "rate_cycle == TIGHTENING_FLAT OR macro_risk_cycle == RISK_OFF_STRESS",
+      "expected_sign": "+",
+      "economic_mechanism": "During rising policy rates or risk-off stress, deposit franchises and balance-sheet quality diverge sharply; institutional flows concentrate into consistent smooth-momentum winners (high Ret_12M_10d + RawFIP) while penalizing weaker lenders."
+    },
+    {
+      "prior_id": "P_A1_03",
+      "archetype_id": "A1_BFSI_Credit",
+      "leg": "Within-Archetype Alpha",
+      "style": "laggard_catchup",
+      "observable_cycle_state": "macro_risk_cycle == RISK_ON_CALM AND rate_cycle == EASING_STEEPENING",
+      "expected_sign": "+",
+      "economic_mechanism": "When systemic risk appetite normalizes and funding conditions ease, credit-spread compression lifts pulled-back lenders in intact long-term uptrends fastest as valuation dispersion narrows."
+    },
+    {
+      "prior_id": "P_A2_01",
+      "archetype_id": "A2_Commodities_Deep_Cyclicals",
+      "leg": "Timing Beta",
+      "style": "timing_beta_leg",
+      "observable_cycle_state": "commodity_cycle == COMMODITY_UPCYCLE",
+      "expected_sign": "+",
+      "economic_mechanism": "Rising global metal and energy realizations pass through rapidly to upstream producers with high operating leverage and fixed cost bases, generating positive excess timing return vs the broad market; reverses under COMMODITY_DOWNCYCLE."
+    },
+    {
+      "prior_id": "P_A2_02",
+      "archetype_id": "A2_Commodities_Deep_Cyclicals",
+      "leg": "Within-Archetype Alpha",
+      "style": "turnaround_ias",
+      "observable_cycle_state": "commodity_cycle != COMMODITY_DOWNCYCLE (early recovery / non-contraction)",
+      "expected_sign": "+",
+      "economic_mechanism": "Deep cyclical troughs trigger institutional volume-climax accumulation in beaten-down producers well before lagging trailing 12M returns flip positive, making volume-velocity turnaround signals effective ahead of trend breakouts."
+    },
+    {
+      "prior_id": "P_A2_03",
+      "archetype_id": "A2_Commodities_Deep_Cyclicals",
+      "leg": "Within-Archetype Alpha",
+      "style": "momentum_leader",
+      "observable_cycle_state": "commodity_cycle == COMMODITY_DOWNCYCLE",
+      "expected_sign": "-",
+      "economic_mechanism": "When underlying commodity prices roll over sharply, late-stage trailing 12M commodity winners suffer severe inventory write-downs and mean-reversion unwinds, causing pure backward-looking momentum alpha inside deep cyclicals to flatten or invert."
+    },
+    {
+      "prior_id": "P_A3_01",
+      "archetype_id": "A3_Capex_Infra_Discretionary",
+      "leg": "Timing Beta",
+      "style": "timing_beta_leg",
+      "observable_cycle_state": "commodity_cycle == COMMODITY_DOWNCYCLE AND macro_risk_cycle != RISK_OFF_STRESS",
+      "expected_sign": "+",
+      "economic_mechanism": "Manufacturing, construction, and automotive convertors are net raw-material users; falling steel, polymer, and energy input costs expand gross margins when domestic demand is intact."
+    },
+    {
+      "prior_id": "P_A3_02",
+      "archetype_id": "A3_Capex_Infra_Discretionary",
+      "leg": "Within-Archetype Alpha",
+      "style": "momentum_leader",
+      "observable_cycle_state": "macro_risk_cycle == NORMAL_EXPANSION OR macro_risk_cycle == RISK_ON_CALM",
+      "expected_sign": "+",
+      "economic_mechanism": "Multi-year order-book visibility and capacity commissioning create persistent fundamental revisions across capital goods and discretionary chains, rewarding high-FIP steady momentum leaders during economic expansions."
+    },
+    {
+      "prior_id": "P_A3_03",
+      "archetype_id": "A3_Capex_Infra_Discretionary",
+      "leg": "Within-Archetype Alpha",
+      "style": "laggard_catchup",
+      "observable_cycle_state": "macro_risk_cycle == RISK_OFF_STRESS",
+      "expected_sign": "-",
+      "economic_mechanism": "Short-term pullback buyers in high-beta domestic cyclicals face falling-knife risk when volatility spikes and working-capital tightening hits balance-sheet-heavy contractors first."
+    },
+    {
+      "prior_id": "P_A4_01",
+      "archetype_id": "A4_Export_Tech_Healthcare",
+      "leg": "Timing Beta",
+      "style": "timing_beta_leg",
+      "observable_cycle_state": "fx_cycle == INR_DEPRECIATION OR macro_risk_cycle == RISK_OFF_STRESS",
+      "expected_sign": "+",
+      "economic_mechanism": "Dollar-denominated export revenues act as an automatic margin tailwind when the domestic currency weakens, while low domestic leverage and cash-generative balance sheets provide defensive relative outperformance during market stress."
+    },
+    {
+      "prior_id": "P_A4_02",
+      "archetype_id": "A4_Export_Tech_Healthcare",
+      "leg": "Within-Archetype Alpha",
+      "style": "momentum_leader",
+      "observable_cycle_state": "ALL_REGIMES (unconditional & fx_cycle == INR_DEPRECIATION)",
+      "expected_sign": "+",
+      "economic_mechanism": "Specialty IP, regulatory approvals, and multi-year outsourcing deal ramps create sticky post-earnings drift; smooth low-volatility momentum (Ret_12M_10d + RawFIP) separates structural market-share gainers from commoditized exporters."
+    },
+    {
+      "prior_id": "P_A4_03",
+      "archetype_id": "A4_Export_Tech_Healthcare",
+      "leg": "Within-Archetype Alpha",
+      "style": "turnaround_ias",
+      "observable_cycle_state": "fx_cycle == INR_DEPRECIATION",
+      "expected_sign": "+",
+      "economic_mechanism": "De-rated export or specialty-chemical franchises stabilizing off 52-week lows experience sudden FX-assisted margin inflections reflected first in rising delivery-backed relative-strength velocity."
+    },
+    {
+      "prior_id": "P_A5_01",
+      "archetype_id": "A5_Domestic_Staples_Telecom",
+      "leg": "Timing Beta",
+      "style": "timing_beta_leg",
+      "observable_cycle_state": "macro_risk_cycle == RISK_OFF_STRESS OR rate_cycle == TIGHTENING_FLAT",
+      "expected_sign": "+",
+      "economic_mechanism": "Inelastic daily-necessity consumption and recurring subscription cash flows insulate earnings when liquidity tightens or equity volatility spikes, creating defensive relative timing alpha."
+    },
+    {
+      "prior_id": "P_A5_02",
+      "archetype_id": "A5_Domestic_Staples_Telecom",
+      "leg": "Timing Beta",
+      "style": "timing_beta_leg",
+      "observable_cycle_state": "macro_risk_cycle == RISK_ON_CALM AND commodity_cycle == COMMODITY_UPCYCLE",
+      "expected_sign": "-",
+      "economic_mechanism": "When raw agricultural/packaging inputs inflate while risk appetite rotates aggressively toward high-beta cyclicals, low-beta consumer staples lag the broad market index."
+    },
+    {
+      "prior_id": "P_A5_03",
+      "archetype_id": "A5_Domestic_Staples_Telecom",
+      "leg": "Within-Archetype Alpha",
+      "style": "laggard_catchup",
+      "observable_cycle_state": "ALL_REGIMES (high mean-reversion defensive bucket)",
+      "expected_sign": "+",
+      "economic_mechanism": "Inside tightly correlated consumer-brand oligopolies with narrow fundamental dispersion, short-term 3M relative overshoots tend to mean-revert back toward peer trend, favoring laggard catch-up over aggressive chasing."
+    }
+  ],
+  "total_priors": 15,
+  "priors_hash": "8dd2442e3e98718d"
+}

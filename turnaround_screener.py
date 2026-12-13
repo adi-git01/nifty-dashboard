@@ -13,17 +13,28 @@ Output: data/turnaround_watchlist.csv
 Run   : python turnaround_screener.py   (or via GitHub Actions daily)
 """
 
+from __future__ import annotations
+
 import pandas as pd
 import numpy as np
 import yfinance as yf
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+from typing import Optional
 import os, sys, glob, warnings
+
+_IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def _now_ist() -> datetime:
+    return datetime.now(tz=_IST)
 
 warnings.filterwarnings("ignore")
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from utils.nifty1000_list import TICKERS_1000
 from utils.regime_manager import calculate_volume_quality as _calc_vq
+from utils.yf_safe import safe_history, safe_download
+from utils.atomic_io import atomic_json_dump, atomic_to_csv
 
 OUTPUT_CSV  = "data/turnaround_watchlist.csv"
 LOG_CSV     = "data/ias_signal_log.csv"
@@ -101,7 +112,7 @@ def _calc_ias_full(rs21_d5: float, lfl: float, pct_off_low: float, rs63: float,
 
 
 def score_ticker(t: str, close: pd.Series, volume: pd.Series, open_px: pd.Series,
-                 nifty: pd.Series, sub_map: dict) -> dict | None:
+                 nifty: pd.Series, sub_map: dict, high_px: Optional[pd.Series] = None) -> dict | None:
     """Compute today's IAS for a single ticker. Returns None if gates not met."""
     try:
         if len(close) < 70:
@@ -110,6 +121,9 @@ def score_ticker(t: str, close: pd.Series, volume: pd.Series, open_px: pd.Series
             close.index = close.index.tz_localize(None)
         if volume.index.tz is not None:
             volume.index = volume.index.tz_localize(None)
+        if high_px is not None and getattr(high_px.index, "tz", None) is not None:
+            high_px = high_px.copy()
+            high_px.index = high_px.index.tz_localize(None)
 
         nb = nifty.reindex(close.index, method="ffill")
 
@@ -123,7 +137,8 @@ def score_ticker(t: str, close: pd.Series, volume: pd.Series, open_px: pd.Series
         liq10_min = liq_daily.rolling(10).min().clip(lower=0.01)
         lfl       = (liq5 / liq10_min)
 
-        h252 = close.rolling(252, min_periods=50).max()
+        h_series = high_px.reindex(close.index) if (high_px is not None and not high_px.empty) else close
+        h252 = h_series.fillna(close).rolling(252, min_periods=50).max()
         l252 = close.rolling(252, min_periods=50).min()
 
         rs21_d5   = rs21.diff(5)
@@ -252,22 +267,37 @@ _LOG_COLS = [
 ]
 
 
-def _cagr(signal_price: float, current_price: float, signal_date_str: str) -> float | None:
-    """Annualised return (CAGR) from signal date to today. Returns None if < 1 day elapsed."""
+def _cagr(signal_price: float, current_price: float, signal_date_str: str, as_of=None) -> float | None:
+    """Annualised return (CAGR) from signal date to today. Returns None if < 30 days elapsed."""
     try:
-        days = (datetime.now() - datetime.strptime(str(signal_date_str)[:10], "%Y-%m-%d")).days
-        if days < 1 or signal_price <= 0 or current_price <= 0:
+        end_dt = pd.Timestamp(as_of).normalize() if as_of else pd.Timestamp(_now_ist().date())
+        days = (end_dt - pd.Timestamp(str(signal_date_str)[:10])).days
+        if days < 30 or signal_price <= 0 or current_price <= 0:
             return None
         return round(((current_price / signal_price) ** (365.0 / days) - 1) * 100, 1)
     except Exception:
         return None
 
 
+def _bulk_close(bulk, ticker):
+    """
+    Close series for `ticker` out of the bulk download.
+
+    NB: the download uses group_by="ticker", so the MultiIndex is
+    (ticker, field) — bulk[ticker]["Close"] — NOT bulk["Close"][ticker].
+    Both helpers here had the levels swapped, so every lookup raised, got
+    swallowed by their `except: return None`, and silently fell back to
+    signal_price. That is why every persisted row had current_price ==
+    signal_price and return/max_gain/xirr all 0.
+    """
+    s = bulk[ticker]["Close"] if isinstance(bulk.columns, pd.MultiIndex) else bulk["Close"]
+    return s.dropna()
+
+
 def _price_n_days_after(ticker: str, signal_date_str: str, n: int, bulk) -> float | None:
     """Return the closing price exactly N trading days after signal_date from bulk data."""
     try:
-        close_series = (bulk["Close"][ticker] if isinstance(bulk.columns, pd.MultiIndex)
-                        else bulk["Close"]).dropna()
+        close_series = _bulk_close(bulk, ticker)
         sig_dt = pd.Timestamp(signal_date_str[:10])
         after  = close_series[close_series.index.normalize() > sig_dt]
         return float(after.iloc[n - 1]) if len(after) >= n else None
@@ -289,6 +319,11 @@ def update_signal_log(today_df: pd.DataFrame, bulk, today_str: str) -> None:
 
     log = (pd.read_csv(LOG_CSV) if os.path.exists(LOG_CSV)
            else pd.DataFrame(columns=_LOG_COLS))
+    # date / text columns that are all blank read back as float64; pandas 3 refuses to put a string into them
+    for c in log.columns:
+        if (c.endswith("_date") or c.endswith("_tier") or c in ("status", "cycle", "name", "sub_industry")) \
+                and log[c].dtype != object:
+            log[c] = log[c].astype(object)
 
     existing = set(log["ticker"].tolist()) if not log.empty else set()
     today_map: dict[str, dict] = (
@@ -300,8 +335,7 @@ def update_signal_log(today_df: pd.DataFrame, bulk, today_str: str) -> None:
     # ── Current price lookup from bulk download ──────────────────────────────
     def _cur_price(ticker: str) -> float | None:
         try:
-            s = (bulk["Close"][ticker] if isinstance(bulk.columns, pd.MultiIndex)
-                 else bulk["Close"]).dropna()
+            s = _bulk_close(bulk, ticker)
             return float(s.iloc[-1]) if len(s) else None
         except Exception:
             return None
@@ -347,11 +381,18 @@ def update_signal_log(today_df: pd.DataFrame, bulk, today_str: str) -> None:
             "current_price": round(cur, 1),
             "return_since_signal": round((cur / r["CMP"] - 1) * 100, 1) if r["CMP"] else 0.0,
             "max_gain": 0.0, "max_gain_date": today_str,
-            "xirr": 0.0,
+            "xirr": None,
         })
 
     if new_rows:
         log = pd.concat([log, pd.DataFrame(new_rows)], ignore_index=True)
+
+    try:
+        from utils import corp_actions
+        ca = corp_actions.load()
+    except Exception:
+        corp_actions = None
+        ca = None
 
     # ── 2. Update every existing entry ───────────────────────────────────────
     for i, entry in log.iterrows():
@@ -361,17 +402,43 @@ def update_signal_log(today_df: pd.DataFrame, bulk, today_str: str) -> None:
         if sig_price <= 0:
             continue
 
-        cur = _cur_price(ticker) or sig_price
-        ret_now = round((cur / sig_price - 1) * 100, 1)
+        fac = corp_actions.cumulative_factor(ca, ticker, sig_date) if ca is not None and sig_date else 1.0
+        adj_sig = sig_price * fac
+        if adj_sig <= 0:
+            continue
+
+        cur = _cur_price(ticker) or adj_sig
+        ret_now = round((cur / adj_sig - 1) * 100, 1)
 
         log.at[i, "current_price"]       = round(cur, 1)
         log.at[i, "return_since_signal"] = ret_now
 
-        # Max gain (never decreases)
+        # Max gain — the true peak close between signal date and today,
+        # recomputed from the full price series rather than accumulated one
+        # engine-run at a time. Incremental sampling silently loses the peak
+        # whenever a run is skipped (weekend/holiday/failed CI), and it could
+        # never recover the all-zero rows left behind by the swapped-
+        # MultiIndex bug above. Recomputing is self-healing and exact to the
+        # daily close. Falls back to the incremental value if history is
+        # unavailable, so a bad fetch can never *lower* a recorded peak.
         prev_max = float(entry["max_gain"]) if pd.notna(entry.get("max_gain")) else 0.0
-        if ret_now > prev_max:
-            log.at[i, "max_gain"]      = ret_now
-            log.at[i, "max_gain_date"] = today_str
+        peak_ret, peak_dt = None, None
+        try:
+            cs = _bulk_close(bulk, ticker)
+            idx = cs.index.normalize()
+            if getattr(idx, "tz", None) is not None:
+                idx = idx.tz_localize(None)   # else comparing tz-aware vs naive raises
+            after = cs[idx >= pd.Timestamp(sig_date)]
+            if len(after):
+                peak_ret = round((float(after.max()) / adj_sig - 1) * 100, 1)
+                peak_dt = after.idxmax().strftime("%Y-%m-%d")
+        except Exception:
+            pass
+        if peak_ret is None:
+            peak_ret, peak_dt = ret_now, today_str
+        if peak_ret >= prev_max or (fac != 1.0 and peak_ret is not None):
+            log.at[i, "max_gain"]      = peak_ret
+            log.at[i, "max_gain_date"] = peak_dt
 
         # Freeze period returns when the N-th trading day arrives
         for n, col_p, col_r in [(5, "signal_price_at_5d", "return_5d"),
@@ -381,10 +448,10 @@ def update_signal_log(today_df: pd.DataFrame, bulk, today_str: str) -> None:
                 px = _price_n_days_after(ticker, sig_date, n, bulk)
                 if px is not None:
                     log.at[i, col_p] = round(px, 1)
-                    log.at[i, col_r] = round((px / sig_price - 1) * 100, 1)
+                    log.at[i, col_r] = round((px / adj_sig - 1) * 100, 1)
 
         # XIRR / CAGR
-        cagr = _cagr(sig_price, cur, sig_date)
+        cagr = _cagr(adj_sig, cur, sig_date, as_of=today_str)
         if cagr is not None:
             log.at[i, "xirr"] = cagr
 
@@ -393,8 +460,12 @@ def update_signal_log(today_df: pd.DataFrame, bulk, today_str: str) -> None:
         if status == "GRADUATED":
             continue  # Locked — never downgrade a graduate
 
+        already_counted = str(entry.get("last_seen_date", ""))[:10] == today_str
         if ticker in today_set:
             r = today_map[ticker]
+            if status == "DROPPED":
+                log.at[i, "status"] = "ACTIVE"
+                log.at[i, "dropped_date"] = None
             log.at[i, "last_seen_date"] = today_str
             log.at[i, "last_tier"]      = r["Tier"]
             log.at[i, "last_ias"]       = r["IAS"]
@@ -405,7 +476,7 @@ def update_signal_log(today_df: pd.DataFrame, bulk, today_str: str) -> None:
             log.at[i, "last_rs63"]      = r["RS63"]
 
             prev_days = int(entry["days_on_watchlist"]) if pd.notna(entry.get("days_on_watchlist")) else 0
-            log.at[i, "days_on_watchlist"] = prev_days + 1
+            log.at[i, "days_on_watchlist"] = prev_days if already_counted else (prev_days + 1)
 
             # Peak tier / IAS
             if _TIER_RANK.get(r["Tier"], 0) > _TIER_RANK.get(str(entry.get("peak_tier", "")), 0):
@@ -424,7 +495,7 @@ def update_signal_log(today_df: pd.DataFrame, bulk, today_str: str) -> None:
                 log.at[i, "status"]       = "DROPPED"
                 log.at[i, "dropped_date"] = today_str
 
-    log.to_csv(LOG_CSV, index=False)
+    atomic_to_csv(log, LOG_CSV, index=False)
     n_active = (log["status"] == "ACTIVE").sum()
     n_grad   = (log["status"] == "GRADUATED").sum()
     n_drop   = (log["status"] == "DROPPED").sum()
@@ -436,21 +507,22 @@ def update_signal_log(today_df: pd.DataFrame, bulk, today_str: str) -> None:
 def main():
     print("=" * 65)
     print("  INSTITUTIONAL TURNAROUND RADAR — Daily Scan")
-    print(f"  {datetime.now().strftime('%Y-%m-%d %H:%M')}")
+    print(f"  {_now_ist().strftime('%Y-%m-%d %H:%M IST')}")
     print("=" * 65)
 
     os.makedirs("data", exist_ok=True)
 
     # 1. Load Nifty benchmark
     print("\n  [1/4] Loading Nifty benchmark...")
-    start = (datetime.now() - timedelta(days=400)).strftime("%Y-%m-%d")
-    nifty_raw = yf.Ticker("^NSEI").history(start=start)
+    start = (_now_ist() - timedelta(days=400)).strftime("%Y-%m-%d")
+    nifty_raw = safe_history("^NSEI", start=start)
     if nifty_raw.empty:
-        print("  ERROR: Cannot fetch Nifty. Aborting.")
+        print("  ERROR: Cannot fetch Nifty after retries. Aborting.")
         return
     if nifty_raw.index.tz:
         nifty_raw.index = nifty_raw.index.tz_localize(None)
     nifty_close = nifty_raw["Close"]
+    bar_str = pd.Timestamp(nifty_close.index[-1]).strftime("%Y-%m-%d")
 
     # 2. Load sub-industry map
     print("  [2/4] Loading sub-industry map...")
@@ -458,15 +530,17 @@ def main():
     print(f"        {len(sub_map)} tickers mapped")
 
     # 3. Bulk download price + volume for Nifty 1000
+    # threads=False avoids the parallel-request storm that triggers Yahoo
+    # 401s on CI (same fix already applied in fast_data_engine.py /
+    # dna3_current_portfolio.py — this call site had drifted out of sync).
     tickers = [t for t in TICKERS_1000 if t != "DUMMYALCAR.NS"]
     print(f"\n  [3/4] Downloading {len(tickers)} tickers (2-4 min)...")
-    try:
-        bulk = yf.download(
-            tickers, start=start, group_by="ticker",
-            threads=True, progress=True, auto_adjust=True
-        )
-    except Exception as e:
-        print(f"  ERROR: {e}")
+    bulk = safe_download(
+        tickers, start=start, group_by="ticker",
+        threads=False, auto_adjust=True, min_coverage=0.5,
+    )
+    if bulk is None or bulk.empty:
+        print("  ERROR: Bulk download failed after retries. Aborting.")
         return
 
     # 4. Score each ticker
@@ -480,9 +554,10 @@ def main():
             close  = data["Close"].dropna()
             volume = data["Volume"].dropna()
             open_px = data["Open"].dropna()
+            high_px = data["High"].dropna() if "High" in data.columns else None
             if len(close) < 70:
                 continue
-            row = score_ticker(t, close, volume, open_px, nifty_close, sub_map)
+            row = score_ticker(t, close, volume, open_px, nifty_close, sub_map, high_px=high_px)
             if row:
                 results.append(row)
         except Exception:
@@ -490,19 +565,18 @@ def main():
 
     if not results:
         print("  No turnaround candidates found today.")
-        pd.DataFrame().to_csv(OUTPUT_CSV, index=False)
+        atomic_to_csv(pd.DataFrame(), OUTPUT_CSV, index=False)
         return
 
     df = (pd.DataFrame(results)
           .sort_values("IAS", ascending=False)
           .reset_index(drop=True))
 
-    df.to_csv(OUTPUT_CSV, index=False)
+    atomic_to_csv(df, OUTPUT_CSV, index=False)
 
     # ── Signal log ────────────────────────────────────────────────────────────
     try:
-        today_str = datetime.now().strftime("%Y-%m-%d")
-        update_signal_log(df, bulk, today_str)
+        update_signal_log(df, bulk, bar_str)
     except Exception as e:
         print(f"  [LOG] Signal log update failed: {e}")
 
@@ -511,10 +585,23 @@ def main():
     prev_state = {}
     if os.path.exists(STATE_FILE):
         import json
-        with open(STATE_FILE, 'r') as f:
-            prev_state = json.load(f)
+        try:
+            with open(STATE_FILE, 'r') as f:
+                prev_state = json.load(f)
+        except (json.JSONDecodeError, OSError) as e:
+            # This exact crash (JSONDecodeError: Expecting value) happened
+            # in production from a prior run's write getting interrupted
+            # mid-write, leaving a truncated/empty file. Non-atomic writes
+            # are now fixed (see the atomic_json_dump write below), but
+            # degrade gracefully instead of crashing the whole scan if a
+            # corrupt file is ever encountered again.
+            print(f"  [IAS] WARNING: {STATE_FILE} is corrupt ({e}); starting from empty state.")
+            prev_state = {}
     
-    current_state = {}
+    prev_meta = prev_state.get("_meta") if isinstance(prev_state.get("_meta"), dict) else {}
+    same_session = (prev_meta.get("session_date") == bar_str)
+
+    current_state = {"_meta": {"session_date": bar_str}}
     new_ready = []
     tc_alerts = []  # Turnaround Confirmation
     demotions = []  # READY -> WATCH
@@ -525,11 +612,15 @@ def main():
         ias = r.get('IAS', 0)
         
         # Tracking days >= 35 (the minimum gate)
-        prev_days = prev_state.get(t, {}).get('days_active', 0)
-        curr_days = prev_days + 1
+        prev_rec = prev_state.get(t, {}) if isinstance(prev_state.get(t), dict) else {}
+        prev_days = prev_rec.get('days_active', 0)
+        curr_days = prev_rec.get('days_active', 1) if (same_session and t in prev_state) else (prev_days + 1)
         current_state[t] = {'tier': tier, 'days_active': curr_days, 'ias': ias}
         
-        prev_tier = prev_state.get(t, {}).get('tier', 'NONE')
+        if same_session:
+            continue
+
+        prev_tier = prev_rec.get('tier', 'NONE')
         
         # 🟢 Turnaround Confirmation (3 days active)
         if curr_days == 3:
@@ -544,16 +635,18 @@ def main():
             demotions.append((t, r['Name'], prev_tier, tier, ias))
             
     # For stocks that dropped off the scanner completely (IAS < 35)
-    for t, p_st in prev_state.items():
-        if t not in current_state:
-            p_tier = p_st.get('tier')
-            if p_tier in ['READY', 'ALERT']:
-                # Dropped from a high tier to nothing
-                demotions.append((t, t.replace('.NS', ''), p_tier, 'DROPPED', 0))
+    if not same_session:
+        for t, p_st in prev_state.items():
+            if str(t).startswith("_") or not isinstance(p_st, dict):
+                continue
+            if t not in current_state:
+                p_tier = p_st.get('tier')
+                if p_tier in ['READY', 'ALERT']:
+                    # Dropped from a high tier to nothing
+                    demotions.append((t, t.replace('.NS', ''), p_tier, 'DROPPED', 0))
 
-    # Save state
-    with open(STATE_FILE, 'w') as f:
-        json.dump(current_state, f, indent=4)
+    # Save state (atomic — see the read-side comment above for why)
+    atomic_json_dump(current_state, STATE_FILE, indent=4)
         
     # Dispatch Alerts
     if tc_alerts or new_ready or demotions:

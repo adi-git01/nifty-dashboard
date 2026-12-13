@@ -7,9 +7,33 @@ import plotly.graph_objects as go
 from utils.data_engine import get_stock_info
 from utils.scoring import calculate_scores, calculate_trend_metrics
 from utils.analytics_engine import calculate_cycle_position, analyze_stock_health
+from utils.yf_safe import safe_download
 from utils.visuals import chart_score_radar, chart_gauge
 from utils.ui_components import card_metric, card_verdict
 import time
+import os
+
+# Tickers that no longer trade standalone after a merger/renaming, mapped to
+# the entity investors actually mean today. HDFC Ltd merged into HDFC Bank
+# in July 2023 and delisted — "HDFC" is the single most common gotcha here.
+TICKER_ALIASES = {
+    "HDFC": "HDFCBANK",
+}
+
+
+def _suggest_tickers(query, limit=5):
+    """Best-effort ticker/company-name suggestions when a lookup fails."""
+    path = os.path.join(os.path.dirname(__file__), "..", "data", "nifty1000_list.csv")
+    try:
+        df = pd.read_csv(path)
+    except Exception:
+        return []
+    q = query.upper()
+    by_ticker = df[df["Ticker"].str.upper().str.startswith(q)]
+    by_name = df[df["Company_Name"].str.upper().str.contains(q, na=False)]
+    hits = pd.concat([by_ticker, by_name]).drop_duplicates(subset="Ticker")
+    return list(hits["Ticker"].str.replace(".NS", "", regex=False).head(limit))
+
 
 def render_market_explorer():
     """
@@ -34,21 +58,33 @@ def render_market_explorer():
 
     # 2. Logic execution
     if query:
-        ticker = query.strip().upper()
+        raw = query.strip().upper()
+        # Redirect known merged/renamed tickers (e.g. HDFC -> HDFCBANK) before
+        # appending the exchange suffix, so a delisted-entity typo doesn't
+        # just dead-end with "check the symbol".
+        base = raw.split(".")[0]
+        redirected = TICKER_ALIASES.get(base)
+        ticker = redirected if redirected else raw
         # Smart suffix logic
         if not ticker.endswith(".NS") and not ticker.endswith(".BO") and not any(c.isdigit() for c in ticker) and "." not in ticker:
              # Assume NSE by default for simple alpha strings
              ticker += ".NS"
-        
+
+        if redirected:
+            st.info(f"ℹ️ **{base}** no longer trades standalone (merged) — showing **{ticker}** instead.")
+
         with st.spinner(f"🔍 Deep Diving into {ticker}..."):
             # A. Fetch Data
             try:
                 info = get_stock_info(ticker)
             except Exception as e:
                 info = None
-            
+
             if not info or not info.get("currentPrice"):
                 st.error(f"❌ Could not fetch data for **{ticker}**. Please check the symbol.")
+                suggestions = _suggest_tickers(base)
+                if suggestions:
+                    st.caption(f"Did you mean: {', '.join(suggestions)}?")
                 return
 
             # B. Calculate Metrics & Scores
@@ -122,27 +158,49 @@ def render_market_explorer():
                 m3.metric("Trend", cycle.get('trend', 'Flat').title())
 
             # Key Financials
+            # NB: dict.get(k, 0) returns None when the key EXISTS with a None
+            # value, and formatting None with :.2f raises TypeError — which is
+            # exactly how this page crashed on Debt/Equity. get_stock_info()
+            # deliberately stores None for unavailable/garbage fundamentals
+            # (Yahoo's "Infinity" sentinel etc.), so every one of these needs a
+            # None-safe format. "—" is shown rather than a fabricated 0, since
+            # a 0.00 Debt/Equity reads as "no debt" instead of "not reported".
+            def _fmt(key, suffix="", scale=1.0, dp=2):
+                v = info.get(key)
+                try:
+                    if v is None:
+                        return "—"
+                    f = float(v) * scale
+                    if f != f or f in (float("inf"), float("-inf")):  # NaN / Yahoo "Infinity"
+                        return "—"
+                    return f"{f:.{dp}f}{suffix}"
+                except (TypeError, ValueError):
+                    return "—"
+
             st.markdown("#### 🏗️ Key Fundamentals")
             f1, f2, f3, f4, f5 = st.columns(5)
-            f1.metric("P/E Ratio", f"{info.get('pe', 0):.1f}x")
-            f2.metric("ROE", f"{info.get('roe', 0)*100:.1f}%")
-            f3.metric("Earnings Growth", f"{info.get('earningsGrowth', 0)*100:.1f}%")
-            f4.metric("Debt/Equity", f"{info.get('debtToEquity', 0):.2f}")
-            f5.metric("PEG Ratio", f"{info.get('pegRatio', 0):.2f}")
+            f1.metric("P/E Ratio", _fmt('pe', 'x', dp=1))
+            f2.metric("ROE", _fmt('roe', '%', scale=100, dp=1))
+            f3.metric("Earnings Growth", _fmt('earningsGrowth', '%', scale=100, dp=1))
+            f4.metric("Debt/Equity", _fmt('debtToEquity', scale=0.01))
+            f5.metric("PEG Ratio", _fmt('pegRatio'))
             
             # ── 6-Month CompRS History ────────────────────────────────────────
             st.markdown("---")
             st.markdown("#### 📈 6-Month Composite RS vs Nifty")
-            st.caption("Daily CompRS = RS5×30% + RS21×50% + RS63×20% vs ^NSEI | Green = outperforming, Red = underperforming")
+            st.caption("Daily CompRS = RS5×10% + RS21×50% + RS63×40% vs ^NSEI | Green = outperforming, Red = underperforming")
 
             @st.cache_data(ttl=3600, show_spinner=False)
             def _fetch_comprs_history(tkr):
                 try:
-                    raw = yf.download(
+                    raw = safe_download(
                         [tkr, "^NSEI"], period="400d", interval="1d",
-                        group_by="ticker", threads=False, progress=False, auto_adjust=True
+                        group_by="ticker", threads=False, auto_adjust=True
                     )
-                    if isinstance(raw.columns, pd.MultiIndex):
+                    if raw is not None and isinstance(raw.columns, pd.MultiIndex):
+                        lv0 = raw.columns.get_level_values(0)
+                        if tkr not in lv0 or "^NSEI" not in lv0:
+                            return pd.DataFrame()
                         s_close = raw[tkr]["Close"].dropna()
                         n_close = raw["^NSEI"]["Close"].dropna()
                     else:
@@ -157,7 +215,7 @@ def render_market_explorer():
                     rs5  = (s.pct_change(5)  - n.pct_change(5))  * 100
                     rs21 = (s.pct_change(21) - n.pct_change(21)) * 100
                     rs63 = (s.pct_change(63) - n.pct_change(63)) * 100
-                    comp = rs5 * 0.30 + rs21 * 0.50 + rs63 * 0.20
+                    comp = rs5 * 0.10 + rs21 * 0.50 + rs63 * 0.40
                     out = pd.DataFrame({
                         "date":    common,
                         "CompRS":  comp.values,

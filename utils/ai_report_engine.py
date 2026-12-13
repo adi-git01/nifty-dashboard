@@ -1,7 +1,12 @@
+from __future__ import annotations
+
 import os
 import json
 import streamlit as st
-import google.generativeai as genai
+try:
+    import google.generativeai as genai
+except ImportError:
+    genai = None
 from fpdf import FPDF
 from datetime import datetime
 import textwrap
@@ -140,18 +145,29 @@ Your task is to write a highly professional, tabular, and terse "Deep Dive Resea
 """
 
 def configure_llm(api_key: str):
-    """Configure the Gemini API key."""
-    genai.configure(api_key=api_key)
+    """Legacy shim — the Gemini path is no longer the primary transport."""
+    if api_key and genai is not None:
+        try:
+            genai.configure(api_key=api_key)
+        except Exception:
+            pass
 
-def generate_ai_report_markdown(api_key: str, data_payload: dict) -> str:
-    """Passes the data payload + master prompt to Gemini to get the markdown report."""
-    configure_llm(api_key)
-    
-    # We use gemini-1.5-pro for complex reasoning and large context
-    model = genai.GenerativeModel('gemini-1.5-pro')
-    
-    payload_str = json.dumps(data_payload, indent=2)
-    
+
+def generate_ai_report_markdown(
+    api_key: str = "",
+    data_payload: dict | None = None,
+    *,
+    provider: str | None = None,
+    model: str | None = None,
+    base_url: str | None = None,
+) -> str:
+    """
+    Master prompt + payload -> markdown report.
+
+    Supports OpenCode Go (glm-5.3, kimi-k2.6), OpenCode Zen, DeepSeek API,
+    Gemini API, or any OpenAI-compatible endpoint via utils.expert_council / llm_client.
+    """
+    payload_str = json.dumps(data_payload or {}, indent=2, default=str)
     prompt = f"""
 {MASTER_PROMPT_V2_1}
 
@@ -159,12 +175,56 @@ def generate_ai_report_markdown(api_key: str, data_payload: dict) -> str:
 DATA PAYLOAD:
 {payload_str}
     """
-    
-    response = model.generate_content(prompt)
-    if response and response.text:
-        return response.text
-    else:
-        raise Exception("Failed to generate content from AI model.")
+
+    from utils import expert_council as ec, llm_client
+
+    cfg = ec.resolve_llm_config(
+        provider=provider,
+        api_key=(api_key or None) if provider != "gemini" else None,
+        model=model,
+        base_url=base_url,
+        gemini_key=(api_key or None) if (provider in (None, "gemini")) else None,
+    )
+    if cfg["provider"] in ("opencode_go", "opencode", "deepseek", "custom") and (
+        (cfg["api_key"] and cfg["api_key"] != "not-needed") or ("localhost" in cfg["base_url"])
+    ):
+        from openai import OpenAI
+        headers = ec._opencode_headers(cfg)
+        client = OpenAI(
+            base_url=cfg["base_url"],
+            api_key=(cfg["api_key"] or "not-needed"),
+            timeout=180,
+            default_headers=headers or None,
+        )
+        is_reasoner = "reasoner" in cfg["model"].lower()
+        kw = {"model": cfg["model"], "messages": [{"role": "user", "content": prompt}]}
+        if not is_reasoner:
+            kw["temperature"] = 0.2
+        resp = client.chat.completions.create(**kw)
+        return (resp.choices[0].message.content or "").strip()
+
+    if llm_client.is_configured("judgment"):
+        return llm_client.complete(prompt, role="judgment", temperature=0.2)
+
+    gkey = (api_key or cfg.get("api_key") or "").strip()
+    if gkey and genai is not None:
+        configure_llm(gkey)
+        last_err = None
+        for model_name in ((model,) if model else ("gemini-2.5-flash", "gemini-1.5-pro")):
+            try:
+                m = genai.GenerativeModel(model_name)
+                response = m.generate_content(prompt)
+                if response and response.text:
+                    return response.text
+            except Exception as e:
+                last_err = e
+        raise RuntimeError(f"Failed to generate content from Gemini fallback: {last_err}")
+
+    raise RuntimeError(
+        "No LLM configured. Select OpenCode Go / DeepSeek / Gemini in the sidebar, "
+        "or set OPENCODE_API_KEY / DEEPSEEK_API_KEY in Streamlit secrets. "
+        + llm_client.status("judgment")
+    )
 
 
 class PDFReport(FPDF):
@@ -194,10 +254,10 @@ def clean_text(text):
         '₹': 'INR ',
         '—': '-',
         '–': '-',
-        '"': '"',
-        '"': '"',
-        ''': "'",
-        ''': "'",
+        '\u201c': '"',
+        '\u201d': '"',
+        '\u2018': "'",
+        '\u2019': "'",
         '…': '...',
         '🟢': '[+] ', '🟡': '[=] ', '🟠': '[-] ', '🔴': '[x] ', 
         '✅': '[v] ', '⚠️': '[!] ', '🎯': '[Target] ', '💰': '[$] ',

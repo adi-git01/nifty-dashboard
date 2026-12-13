@@ -1,0 +1,16 @@
+prior_id,archetype_id,leg,style,expected_sign,is_n_m,is_ic,is_net_ex_bps,is_q_bh,is_wf,lb_n_m,lb_ic,lb_net_ex_bps,lb_nw_t,lb_inc_vs_global_ic,lb_sign_match,verdict
+P_A1_01,A1_BFSI_Credit,Timing Beta,timing_beta_leg,+,29,,-25.85,0.89234,1,9,,-9.91,-0.278,,False,NOT_PROVEN
+P_A1_02,A1_BFSI_Credit,Within-Archetype Alpha,momentum_leader,+,35,0.0984,115.6,0.07307,3,25,0.0366,-24.84,2.471,0.0007,True,NOT_PROVEN
+P_A1_03,A1_BFSI_Credit,Within-Archetype Alpha,laggard_catchup,+,29,-0.0593,-202.33,0.35956,0,9,-0.027,-121.15,-0.772,0.0,False,NOT_PROVEN
+P_A2_01,A2_Commodities_Deep_Cyclicals,Timing Beta,timing_beta_leg,+,35,,74.92,0.78288,1,7,,428.03,2.015,,True,NOT_PROVEN
+P_A2_02,A2_Commodities_Deep_Cyclicals,Within-Archetype Alpha,turnaround_ias,+,59,0.0104,-111.93,0.86582,2,34,0.007,-103.13,0.276,-0.0037,True,NOT_PROVEN
+P_A2_03,A2_Commodities_Deep_Cyclicals,Within-Archetype Alpha,momentum_leader,-,14,-0.068,-217.16,0.5733,0,1,-0.0639,-299.17,0.0,0.0307,True,NOT_PROVEN
+P_A3_01,A3_Capex_Infra_Discretionary,Timing Beta,timing_beta_leg,+,7,,14.81,0.90532,0,1,,-620.42,0.0,,False,NOT_PROVEN
+P_A3_02,A3_Capex_Infra_Discretionary,Within-Archetype Alpha,momentum_leader,+,55,0.0308,28.11,0.17455,3,18,0.0692,95.37,2.574,0.0003,True,NOT_PROVEN
+P_A3_03,A3_Capex_Infra_Discretionary,Within-Archetype Alpha,laggard_catchup,-,28,-0.0481,-137.36,0.33599,0,17,0.0148,-24.89,0.416,0.0,False,NOT_PROVEN
+P_A4_01,A4_Export_Tech_Healthcare,Timing Beta,timing_beta_leg,+,41,,35.84,0.74485,2,23,,-35.79,-0.436,,False,NOT_PROVEN
+P_A4_02,A4_Export_Tech_Healthcare,Within-Archetype Alpha,momentum_leader,+,83,0.0583,81.52,0.00197,3,35,0.0542,26.92,3.125,-0.0001,True,CONFIRMED_BOTH
+P_A4_03,A4_Export_Tech_Healthcare,Within-Archetype Alpha,turnaround_ias,+,28,0.0002,-97.82,0.99128,0,15,0.0105,-80.17,0.538,0.0012,True,NOT_PROVEN
+P_A5_01,A5_Domestic_Staples_Telecom,Timing Beta,timing_beta_leg,+,35,,36.18,0.80473,1,25,,1.82,0.02,,True,NOT_PROVEN
+P_A5_02,A5_Domestic_Staples_Telecom,Timing Beta,timing_beta_leg,-,17,,87.08,0.69866,1,2,,84.32,0.0,,False,NOT_PROVEN
+P_A5_03,A5_Domestic_Staples_Telecom,Within-Archetype Alpha,laggard_catchup,+,48,0.025,-15.39,0.74536,1,29,0.0151,62.27,0.232,0.0,True,NOT_PROVEN

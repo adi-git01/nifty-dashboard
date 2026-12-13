@@ -219,6 +219,26 @@ def find_live_earnings_shocks(market_df, full_history_dict):
 # Signal log helpers
 # ---------------------------------------------------------------------------
 
+def is_duplicate_snapshot(today_df, prev_df, threshold=0.9):
+    """
+    True when today's snapshot is a copy of the previous one.
+
+    The EOD engine runs on market holidays too. Yahoo then serves the last
+    close, so the snapshot repeats the previous day, change_p included, and
+    every scanner re-fires on a move that already happened -- logged under the
+    holiday's date. Eleven of the first 151 snapshots were copies like this.
+    A real session never leaves 90% of ~1,000 prices unchanged.
+    """
+    if today_df is None or prev_df is None or today_df.empty or prev_df.empty:
+        return False
+    a = today_df.set_index("ticker")["price"]
+    b = prev_df.set_index("ticker")["price"]
+    both = a.index.intersection(b.index)
+    if len(both) < 100:
+        return False
+    return float((a[both] == b[both]).mean()) > threshold
+
+
 def _append_to_log(log_file, new_rows_df, key_cols, cols):
     """
     Append new signal rows to a log CSV.
@@ -258,11 +278,18 @@ def _append_to_log(log_file, new_rows_df, key_cols, cols):
     return combined
 
 
-def save_rs_divergence_signals(rs_list):
-    """Append today's RS divergence signals to the log."""
+def save_rs_divergence_signals(rs_list, signal_date=None):
+    """
+    Append RS divergence signals to the log.
+
+    signal_date should be the date of the BAR the signal was computed from. The
+    headless logger passes the snapshot date; defaulting to the wall clock is
+    kept only for the dashboard, where the two coincide during market hours.
+    """
     if not rs_list:
         return
-    today = datetime.now().strftime("%Y-%m-%d")
+    today = (pd.Timestamp(signal_date).strftime("%Y-%m-%d") if signal_date is not None
+             else datetime.now().strftime("%Y-%m-%d"))
     rows = []
     for r in rs_list:
         rows.append({
@@ -283,11 +310,12 @@ def save_rs_divergence_signals(rs_list):
     _append_to_log(RS_LOG_FILE, pd.DataFrame(rows), ["signal_date", "ticker"], RS_LOG_COLS)
 
 
-def save_earnings_shock_signals(shock_list):
-    """Append today's earnings shock signals to the log."""
+def save_earnings_shock_signals(shock_list, signal_date=None):
+    """Append earnings shock signals to the log, dated by the session they were computed from."""
     if not shock_list:
         return
-    today = datetime.now().strftime("%Y-%m-%d")
+    today = (pd.Timestamp(signal_date).strftime("%Y-%m-%d") if signal_date is not None
+             else datetime.now().strftime("%Y-%m-%d"))
     rows = []
     for r in shock_list:
         rows.append({
@@ -325,18 +353,59 @@ def refresh_signal_log_prices(log_file, cols, price_map):
     today = pd.Timestamp.now().normalize()
     df["days_held"] = (today - df["signal_date"]).dt.days
 
+    # Close BEFORE pricing, and never re-price a closed row. These are 21-day
+    # signals: once closed, return_since_signal must stay the return at close.
+    # Re-pricing every row on every run turned it into a return over however
+    # long the row had existed — a variable horizon that makes the column
+    # useless for comparing signals (the same artifact that invalidated the
+    # first IAS result). A row that was never refreshed while open closes at
+    # its last recorded price rather than today's.
+    df.loc[df["days_held"] > 21, "status"] = "CLOSED"
+    is_open = df["status"].astype(str) != "CLOSED"
+
     sig_price  = pd.to_numeric(df["signal_price"], errors="coerce")
     live_price = df["ticker"].map(price_map)
     live_price = pd.to_numeric(live_price, errors="coerce")
 
-    has_live = live_price.notna() & (live_price > 0) & sig_price.notna() & (sig_price > 0)
+    # Splits and bonuses: put the signal price on the same basis as the price it is compared with
+    # (utils/corp_actions.py). For a closed row only actions up to its close count -- its stored
+    # closing price predates anything later.
+    try:
+        from utils import corp_actions
+        ca = corp_actions.load()
+        until = df["signal_date"] + pd.Timedelta(days=22)
+        fac_open = corp_actions.factor_map(ca, df["ticker"], df["signal_date"]).values
+        fac_closed = corp_actions.factor_map(ca, df["ticker"], df["signal_date"], until).values
+        fac = pd.Series(np.where(is_open, fac_open, fac_closed), index=df.index)
+    except Exception:
+        fac = pd.Series(1.0, index=df.index)
+    adj_sig = sig_price * fac
+
+    has_live = (is_open & live_price.notna() & (live_price > 0)
+                & sig_price.notna() & (sig_price > 0))
     if has_live.any():
         df.loc[has_live, "current_price"] = live_price[has_live].round(2)
-        ret = (live_price[has_live] / sig_price[has_live] - 1) * 100
+        ret = (live_price[has_live] / adj_sig[has_live] - 1) * 100
         df.loc[has_live, "return_since_signal"] = ret.round(2)
+    # Closed rows that straddled an action were frozen on the wrong basis: recompute from the
+    # stored closing price. Idempotent -- the factor is applied to the raw signal price each time.
+    fix = (~is_open) & (fac != 1.0) & sig_price.gt(0) & pd.to_numeric(df["current_price"], errors="coerce").gt(0)
+    if fix.any():
+        cur = pd.to_numeric(df.loc[fix, "current_price"], errors="coerce")
+        df.loc[fix, "return_since_signal"] = ((cur / adj_sig[fix] - 1) * 100).round(2)
+        if "return_21d" in df.columns:
+            df.loc[fix, "return_21d"] = df.loc[fix, "return_since_signal"]
 
-    # Auto-close after 21 days
-    df.loc[df["days_held"] > 21, "status"] = "CLOSED"
+    # 5- and 21-day returns (earnings-shock log): stamped once, when the row first reaches that
+    # age. They were declared as columns and never filled.
+    if "return_5d" in df.columns:
+        r5 = pd.to_numeric(df["return_5d"], errors="coerce")
+        hit = r5.isna() & has_live & df["days_held"].between(7, 9)        # 5 sessions = 7 calendar days
+        df.loc[hit, "return_5d"] = df.loc[hit, "return_since_signal"]
+    if "return_21d" in df.columns:
+        r21 = pd.to_numeric(df["return_21d"], errors="coerce")
+        done = r21.isna() & (~is_open) & pd.to_numeric(df["return_since_signal"], errors="coerce").notna()
+        df.loc[done, "return_21d"] = df.loc[done, "return_since_signal"]   # a closed row's return IS its ~21-day return
 
     df["signal_date"] = df["signal_date"].dt.strftime("%Y-%m-%d")
     df.to_csv(log_file, index=False)
@@ -431,11 +500,12 @@ def find_turnaround_catalysts(market_df, prev_scores_map=None, prev_rs21_map=Non
     return sorted(results, key=lambda x: x["TS_Gain"], reverse=True)
 
 
-def save_turnaround_catalyst_signals(tc_list, log_file=TC_LOG_FILE):
-    """Append today's turnaround catalyst signals to log."""
+def save_turnaround_catalyst_signals(tc_list, log_file=TC_LOG_FILE, signal_date=None):
+    """Append turnaround catalyst signals to the log, dated by the session they were computed from."""
     if not tc_list:
         return
-    today = datetime.now().strftime("%Y-%m-%d")
+    today = (pd.Timestamp(signal_date).strftime("%Y-%m-%d") if signal_date is not None
+             else datetime.now().strftime("%Y-%m-%d"))
     rows = []
     for r in tc_list:
         rows.append({
@@ -641,7 +711,8 @@ def backtest_vcp_us(tickers, n_months=6, top_n=15):
                 continue
 
             # Gate 4: not already within 1% of 52W high
-            hi_52w = hist["Close"].rolling(252).max().iloc[-1]
+            _yr = hist[hist.index > hist.index[-1] - pd.Timedelta(days=365)] if isinstance(hist.index, pd.DatetimeIndex) else hist.tail(252)
+            hi_52w = _yr["Close"].max() if len(hist) >= 200 else np.nan
             if pd.isna(hi_52w) or hi_52w <= 0:
                 continue
             dist_hi = (price / hi_52w - 1) * 100

@@ -1,0 +1,197 @@
+{
+    "LEMONTREE.NS": {
+        "tier": "ALERT",
+        "days_active": 2,
+        "ias": 97.6
+    },
+    "GOKEX.NS": {
+        "tier": "ALERT",
+        "days_active": 3,
+        "ias": 90.0
+    },
+    "MFSL.NS": {
+        "tier": "ALERT",
+        "days_active": 1,
+        "ias": 90.0
+    },
+    "VOLTAS.NS": {
+        "tier": "ALERT",
+        "days_active": 4,
+        "ias": 90.0
+    },
+    "TRENT.NS": {
+        "tier": "ALERT",
+        "days_active": 2,
+        "ias": 85.7
+    },
+    "ITC.NS": {
+        "tier": "ALERT",
+        "days_active": 4,
+        "ias": 82.7
+    },
+    "APTUS.NS": {
+        "tier": "ALERT",
+        "days_active": 2,
+        "ias": 82.5
+    },
+    "J&KBANK.NS": {
+        "tier": "READY",
+        "days_active": 3,
+        "ias": 73.2
+    },
+    "SYNGENE.NS": {
+        "tier": "READY",
+        "days_active": 2,
+        "ias": 68.4
+    },
+    "FORCEMOT.NS": {
+        "tier": "READY",
+        "days_active": 2,
+        "ias": 67.5
+    },
+    "APARINDS.NS": {
+        "tier": "READY",
+        "days_active": 2,
+        "ias": 64.6
+    },
+    "YESBANK.NS": {
+        "tier": "READY",
+        "days_active": 1,
+        "ias": 62.6
+    },
+    "FSL.NS": {
+        "tier": "READY",
+        "days_active": 1,
+        "ias": 60.0
+    },
+    "SIGNATURE.NS": {
+        "tier": "READY",
+        "days_active": 1,
+        "ias": 60.0
+    },
+    "NBCC.NS": {
+        "tier": "WATCH",
+        "days_active": 1,
+        "ias": 58.7
+    },
+    "KPIGREEN.NS": {
+        "tier": "WATCH",
+        "days_active": 2,
+        "ias": 57.0
+    },
+    "TATAELXSI.NS": {
+        "tier": "WATCH",
+        "days_active": 1,
+        "ias": 56.0
+    },
+    "AIAENG.NS": {
+        "tier": "WATCH",
+        "days_active": 3,
+        "ias": 55.2
+    },
+    "SENCO.NS": {
+        "tier": "WATCH",
+        "days_active": 1,
+        "ias": 55.0
+    },
+    "IOB.NS": {
+        "tier": "WATCH",
+        "days_active": 1,
+        "ias": 51.1
+    },
+    "GLOBUSSPR.NS": {
+        "tier": "WATCH",
+        "days_active": 2,
+        "ias": 51.0
+    },
+    "UPL.NS": {
+        "tier": "WATCH",
+        "days_active": 2,
+        "ias": 51.0
+    },
+    "DABUR.NS": {
+        "tier": "WATCH",
+        "days_active": 3,
+        "ias": 50.8
+    },
+    "HDFCLIFE.NS": {
+        "tier": "WATCH",
+        "days_active": 1,
+        "ias": 50.6
+    },
+    "V2RETAIL.NS": {
+        "tier": "WATCH",
+        "days_active": 1,
+        "ias": 50.0
+    },
+    "GODREJCP.NS": {
+        "tier": "WATCH",
+        "days_active": 2,
+        "ias": 50.0
+    },
+    "PRICOLLTD.NS": {
+        "tier": "WATCH",
+        "days_active": 2,
+        "ias": 50.0
+    },
+    "IRFC.NS": {
+        "tier": "WATCH",
+        "days_active": 1,
+        "ias": 49.6
+    },
+    "DALBHARAT.NS": {
+        "tier": "WATCH",
+        "days_active": 4,
+        "ias": 49.1
+    },
+    "VESUVIUS.NS": {
+        "tier": "WATCH",
+        "days_active": 2,
+        "ias": 49.1
+    },
+    "GALLANTT.NS": {
+        "tier": "WATCH",
+        "days_active": 2,
+        "ias": 48.3
+    },
+    "GPIL.NS": {
+        "tier": "WATCH",
+        "days_active": 2,
+        "ias": 48.0
+    },
+    "POLYCAB.NS": {
+        "tier": "WATCH",
+        "days_active": 1,
+        "ias": 47.5
+    },
+    "CROMPTON.NS": {
+        "tier": "WATCH",
+        "days_active": 2,
+        "ias": 44.4
+    },
+    "HUDCO.NS": {
+        "tier": "WATCH",
+        "days_active": 1,
+        "ias": 38.8
+    },
+    "AFCONS.NS": {
+        "tier": "WATCH",
+        "days_active": 1,
+        "ias": 38.3
+    },
+    "AWL.NS": {
+        "tier": "WATCH",
+        "days_active": 2,
+        "ias": 36.3
+    },
+    "BDL.NS": {
+        "tier": "WATCH",
+        "days_active": 1,
+        "ias": 35.8
+    },
+    "AMBUJACEM.NS": {
+        "tier": "WATCH",
+        "days_active": 1,
+        "ias": 35.7
+    }
+}

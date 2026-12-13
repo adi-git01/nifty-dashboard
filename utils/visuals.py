@@ -38,7 +38,7 @@ def chart_market_heatmap(df):
         height=600,
         paper_bgcolor='rgba(0,0,0,0)',
         plot_bgcolor='rgba(0,0,0,0)',
-        font=dict(color='white')
+        font=dict(color='#1F2937')
     )
     return fig
 
@@ -84,7 +84,7 @@ def chart_score_radar(scores):
         plot_bgcolor='rgba(0,0,0,0)',
         margin=dict(l=20, r=20, t=20, b=20),
         height=300,
-        font=dict(color='white', family='Inter')
+        font=dict(color='#1F2937', family='Inter')
     )
     return fig
 
@@ -129,13 +129,14 @@ def chart_price_history(hist_df):
             elif is_surge:
                 colors.append('#FF1744' if not is_up else '#69F0AE') # Bright
             else:
-                colors.append('rgba(255, 82, 82, 0.3)' if not is_up else 'rgba(0, 200, 83, 0.3)') # Dim
+                colors.append('rgba(229, 57, 53, 0.75)' if not is_up else 'rgba(46, 160, 87, 0.75)') # Dim
 
         fig.add_trace(go.Bar(
             x=hist_df.index,
             y=hist_df['Volume'],
             name='Smart Volume',
             marker_color=colors,
+            marker_line_width=0,          # the theme's white bar outline hid thin bars
             yaxis='y2',
             opacity=0.8
         ))
@@ -163,7 +164,7 @@ def chart_gauge(score):
         value = score,
         domain = {'x': [0, 1], 'y': [0, 1]},
         gauge = {
-            'axis': {'range': [0, 10], 'tickwidth': 1, 'tickcolor': "white"},
+            'axis': {'range': [0, 10], 'tickwidth': 1, 'tickcolor': "#1F2937"},
             'bar': {'color': "#00F0FF"},
             'bgcolor': "rgba(0,0,0,0)",
             'borderwidth': 2,
@@ -176,7 +177,7 @@ def chart_gauge(score):
     ))
     fig.update_layout(
         paper_bgcolor='rgba(0,0,0,0)', 
-        font={'color': "white", 'family': "Inter"},
+        font={'color': "#1F2937", 'family': "Inter"},
         margin=dict(l=20, r=20, t=30, b=20),
         height=200
     )
@@ -193,10 +194,14 @@ def chart_sector_rotation(sector_history):
     
     # Calculate Relative Strength (Sector / Nifty500 * 100)
     rel_strength = sector_history.copy()
-    benchmark = rel_strength['Nifty 500 (Eq Wt)']
+    # the benchmark column has been named both ways; a mismatch here used to crash the whole page
+    bench_col = next((c for c in ('Market (Eq Wt)', 'Nifty 500 (Eq Wt)') if c in rel_strength.columns), None)
+    if bench_col is None:
+        return None
+    benchmark = rel_strength[bench_col]
     
     for col in rel_strength.columns:
-        if col != 'Nifty 500 (Eq Wt)':
+        if col != bench_col:
             rel_strength[col] = (rel_strength[col] / benchmark) * 100
             
     # Visualize top performing sectors
@@ -204,7 +209,7 @@ def chart_sector_rotation(sector_history):
     
     # Add traces for sectors
     for col in rel_strength.columns:
-        if col == 'Nifty 500 (Eq Wt)': continue
+        if col == bench_col: continue
         
         # Highlight if it ends > 100 (Outperforming)
         last_val = rel_strength[col].iloc[-1]
@@ -221,10 +226,10 @@ def chart_sector_rotation(sector_history):
         ))
         
     # Add Baseline (100)
-    fig.add_hline(y=100, line_dash="dash", line_color="white", annotation_text="Market Perform")
+    fig.add_hline(y=100, line_dash="dash", line_color="gray", annotation_text="Market")
     
     fig.update_layout(
-        title="Sector Relative Strength (vs Nifty 500)",
+        title="Sector strength vs the equal-weight market (100 = in line)",
         template="plotly_white",
         paper_bgcolor='rgba(0,0,0,0)',
         plot_bgcolor='rgba(0,0,0,0)',
@@ -247,7 +252,7 @@ def chart_stock_cycle(trend_df):
     fig = make_subplots(rows=3, cols=1, shared_xaxes=True, 
                         vertical_spacing=0.05, 
                         row_heights=[0.50, 0.30, 0.20],
-                        subplot_titles=("📊 Trend Score Evolution", "📈 Price Action", "b📊 Smart Volume"))
+                        subplot_titles=("📊 Trend Score Evolution", "📈 Price Action", "📊 Smart Volume"))
 
     # 1. MAIN CHART: Trend Score Area with gradient coloring
     # Color the area based on trend score zones
@@ -321,7 +326,7 @@ def chart_stock_cycle(trend_df):
         if 'MA200' in trend_df.columns:
             fig.add_trace(go.Scatter(
                 x=trend_df.index, y=trend_df['MA200'], 
-                line=dict(color='white', width=1, dash='dot'), 
+                line=dict(color='#6B7280', width=1.5, dash='dot'), 
                 name='200 DMA'
             ), row=2, col=1)
 
@@ -346,13 +351,14 @@ def chart_stock_cycle(trend_df):
             elif is_surge:
                 vol_colors.append('#FF1744' if not is_up else '#69F0AE') # Bright
             else:
-                vol_colors.append('rgba(255, 82, 82, 0.3)' if not is_up else 'rgba(0, 200, 83, 0.3)') # Dim
+                vol_colors.append('rgba(229, 57, 53, 0.75)' if not is_up else 'rgba(46, 160, 87, 0.75)') # Dim
 
         fig.add_trace(go.Bar(
             x=trend_df.index,
             y=trend_df['Volume'],
             name='Smart Volume',
             marker_color=vol_colors,
+        marker_line_width=0,          # the theme's white bar outline hid thin bars
             hovertemplate='Volume: %{y:.2s}<extra></extra>'
         ), row=3, col=1)
 
@@ -423,7 +429,7 @@ def chart_score_history(hist_df, current_scores=None):
     fig = go.Figure()
     
     # Add lines for each pillar
-    colors = {'quality': '#00F0FF', 'value': '#34C759', 'growth': '#FF9500', 'momentum': '#AF52DE', 'overall': '#FFFFFF'}
+    colors = {'quality': '#00F0FF', 'value': '#34C759', 'growth': '#FF9500', 'momentum': '#AF52DE', 'overall': '#1F2937'}
     
     for col in ['quality', 'value', 'growth', 'momentum', 'overall']:
         if col in hist_df.columns:
@@ -496,7 +502,7 @@ def chart_volume_analysis(trend_df):
         elif is_surge:
             vol_colors.append('#FF1744' if not is_up else '#69F0AE') # Bright
         else:
-            vol_colors.append('rgba(255, 255, 255, 0.1)' if not is_up else 'rgba(255, 255, 255, 0.1)') # Dim/Neutral
+            vol_colors.append('rgba(107, 114, 128, 0.7)')  # ordinary volume: grey, visible on a light page
 
     # 1. Volume Bars
     fig.add_trace(go.Bar(
@@ -504,6 +510,7 @@ def chart_volume_analysis(trend_df):
         y=trend_df['Volume'],
         name='Volume',
         marker_color=vol_colors,
+        marker_line_width=0,          # the theme's white bar outline hid thin bars
         yaxis='y'
     ))
     
@@ -523,7 +530,7 @@ def chart_volume_analysis(trend_df):
             y=trend_df['Close'],
             name='Price',
             mode='lines',
-            line=dict(color='white', width=2),
+            line=dict(color='#1F2937', width=2),
             yaxis='y2'
         ))
 

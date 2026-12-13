@@ -1,0 +1,505 @@
+{
+  "verdict_scorecard": [
+    {
+      "Verdict": "PRIME_CYCLE_START",
+      "n_63d": 25,
+      "raw63_med": 2.97,
+      "ex63_med": 2.83,
+      "ex63_mean": 3.14,
+      "hit63_pct": 64.0,
+      "n_126d": 18,
+      "raw126_med": 4.19,
+      "ex126_med": 0.99,
+      "ex126_mean": -1.13,
+      "hit126_pct": 55.6
+    },
+    {
+      "Verdict": "RIDE_MID_UPCYCLE",
+      "n_63d": 123,
+      "raw63_med": 0.8,
+      "ex63_med": -1.35,
+      "ex63_mean": 0.23,
+      "hit63_pct": 43.1,
+      "n_126d": 107,
+      "raw126_med": 0.72,
+      "ex126_med": -1.61,
+      "ex126_mean": 0.42,
+      "hit126_pct": 47.7
+    },
+    {
+      "Verdict": "DEEP_TROUGH_WATCH",
+      "n_63d": 102,
+      "raw63_med": 0.29,
+      "ex63_med": -0.91,
+      "ex63_mean": 0.05,
+      "hit63_pct": 45.1,
+      "n_126d": 95,
+      "raw126_med": 2.13,
+      "ex126_med": -2.66,
+      "ex126_mean": -0.11,
+      "hit126_pct": 41.1
+    },
+    {
+      "Verdict": "NEUTRAL_MIXED",
+      "n_63d": 665,
+      "raw63_med": -1.2,
+      "ex63_med": -1.65,
+      "ex63_mean": -0.76,
+      "hit63_pct": 43.0,
+      "n_126d": 583,
+      "raw126_med": 0.2,
+      "ex126_med": -2.47,
+      "ex126_mean": -0.41,
+      "hit126_pct": 42.7
+    },
+    {
+      "Verdict": "LATE_CYCLE_TRIM_ALERT",
+      "n_63d": 354,
+      "raw63_med": -0.93,
+      "ex63_med": -0.09,
+      "ex63_mean": 1.02,
+      "hit63_pct": 49.7,
+      "n_126d": 326,
+      "raw126_med": 0.99,
+      "ex126_med": -0.93,
+      "ex126_mean": 2.83,
+      "hit126_pct": 49.1
+    },
+    {
+      "Verdict": "STAGE4_AVOID",
+      "n_63d": 453,
+      "raw63_med": 6.03,
+      "ex63_med": 2.83,
+      "ex63_mean": 3.63,
+      "hit63_pct": 59.6,
+      "n_126d": 426,
+      "raw126_med": 9.84,
+      "ex126_med": 3.98,
+      "ex126_mean": 4.68,
+      "hit126_pct": 62.0
+    },
+    {
+      "Verdict": ">> BUY CALLS (PRIME + RIDE)",
+      "n_63d": 148,
+      "raw63_med": 1.31,
+      "ex63_med": -0.99,
+      "ex63_mean": 0.72,
+      "hit63_pct": 46.6,
+      "n_126d": 125,
+      "raw126_med": 1.07,
+      "ex126_med": -1.41,
+      "ex126_mean": 0.19,
+      "hit126_pct": 48.8
+    },
+    {
+      "Verdict": ">> NAIVE TOP-10 RS_63 (OLD DASH)",
+      "n_63d": 320,
+      "raw63_med": 1.17,
+      "ex63_med": 0.47,
+      "ex63_mean": 1.19,
+      "hit63_pct": 51.2,
+      "n_126d": 290,
+      "raw126_med": 5.64,
+      "ex126_med": 1.93,
+      "ex126_mean": 2.97,
+      "hit126_pct": 57.6
+    },
+    {
+      "Verdict": ">> AVOID / TRIM (TRIM + S4)",
+      "n_63d": 807,
+      "raw63_med": 2.45,
+      "ex63_med": 1.73,
+      "ex63_mean": 2.49,
+      "hit63_pct": 55.3,
+      "n_126d": 752,
+      "raw126_med": 7.19,
+      "ex126_med": 2.12,
+      "ex126_mean": 3.88,
+      "hit126_pct": 56.4
+    }
+  ],
+  "year_breakdown": [
+    {
+      "yr": "2024",
+      "group": "BUY (PRIME+RIDE)",
+      "n": 61,
+      "raw63_med": 1.0,
+      "ex63_med": -4.15,
+      "hit63_pct": 36.1
+    },
+    {
+      "yr": "2024",
+      "group": "NAIVE TOP-10 RS63",
+      "n": 120,
+      "raw63_med": -1.2,
+      "ex63_med": -2.05,
+      "hit63_pct": 40.8
+    },
+    {
+      "yr": "2024",
+      "group": "DEEP_TROUGH_WATCH",
+      "n": 23,
+      "raw63_med": -12.43,
+      "ex63_med": -6.33,
+      "hit63_pct": 13.0
+    },
+    {
+      "yr": "2024",
+      "group": "TRIM_ALERT",
+      "n": 172,
+      "raw63_med": -3.82,
+      "ex63_med": -0.55,
+      "hit63_pct": 47.1
+    },
+    {
+      "yr": "2024",
+      "group": "STAGE4_AVOID",
+      "n": 37,
+      "raw63_med": -10.11,
+      "ex63_med": -2.58,
+      "hit63_pct": 24.3
+    },
+    {
+      "yr": "2025",
+      "group": "BUY (PRIME+RIDE)",
+      "n": 36,
+      "raw63_med": 1.23,
+      "ex63_med": 1.88,
+      "hit63_pct": 55.6
+    },
+    {
+      "yr": "2025",
+      "group": "NAIVE TOP-10 RS63",
+      "n": 120,
+      "raw63_med": 0.82,
+      "ex63_med": 0.12,
+      "hit63_pct": 50.0
+    },
+    {
+      "yr": "2025",
+      "group": "DEEP_TROUGH_WATCH",
+      "n": 48,
+      "raw63_med": -0.19,
+      "ex63_med": -1.06,
+      "hit63_pct": 43.8
+    },
+    {
+      "yr": "2025",
+      "group": "TRIM_ALERT",
+      "n": 126,
+      "raw63_med": -1.59,
+      "ex63_med": -2.17,
+      "hit63_pct": 43.7
+    },
+    {
+      "yr": "2025",
+      "group": "STAGE4_AVOID",
+      "n": 241,
+      "raw63_med": 4.34,
+      "ex63_med": 0.99,
+      "hit63_pct": 53.5
+    },
+    {
+      "yr": "2026",
+      "group": "BUY (PRIME+RIDE)",
+      "n": 51,
+      "raw63_med": 1.48,
+      "ex63_med": 0.14,
+      "hit63_pct": 52.9
+    },
+    {
+      "yr": "2026",
+      "group": "NAIVE TOP-10 RS63",
+      "n": 80,
+      "raw63_med": 4.31,
+      "ex63_med": 6.1,
+      "hit63_pct": 68.8
+    },
+    {
+      "yr": "2026",
+      "group": "DEEP_TROUGH_WATCH",
+      "n": 31,
+      "raw63_med": 7.33,
+      "ex63_med": 4.53,
+      "hit63_pct": 71.0
+    },
+    {
+      "yr": "2026",
+      "group": "TRIM_ALERT",
+      "n": 56,
+      "raw63_med": 4.62,
+      "ex63_med": 4.82,
+      "hit63_pct": 71.4
+    },
+    {
+      "yr": "2026",
+      "group": "STAGE4_AVOID",
+      "n": 175,
+      "raw63_med": 8.7,
+      "ex63_med": 7.52,
+      "hit63_pct": 75.4
+    }
+  ],
+  "target8_accuracy": [
+    {
+      "sub_industry": "Banks_Core",
+      "n_buy": 12,
+      "buy_ex63_med": 2.5,
+      "buy_hit63": 67.0,
+      "n_trim_s4": 2,
+      "trim_ex63_med": 1.6,
+      "trim_avoided_pct": 50.0,
+      "n_watch": 8,
+      "watch_ex63_med": -1.2,
+      "spread_buy_minus_trim": 0.9
+    },
+    {
+      "sub_industry": "MFI_Microfinance",
+      "n_buy": 2,
+      "buy_ex63_med": -1.6,
+      "buy_hit63": 50.0,
+      "n_trim_s4": 13,
+      "trim_ex63_med": -0.5,
+      "trim_avoided_pct": 54.0,
+      "n_watch": 5,
+      "watch_ex63_med": -21.7,
+      "spread_buy_minus_trim": -1.1
+    },
+    {
+      "sub_industry": "Dairy_Products",
+      "n_buy": 3,
+      "buy_ex63_med": -3.7,
+      "buy_hit63": 33.0,
+      "n_trim_s4": 16,
+      "trim_ex63_med": 5.7,
+      "trim_avoided_pct": 31.0,
+      "n_watch": 0,
+      "watch_ex63_med": NaN,
+      "spread_buy_minus_trim": -9.4
+    },
+    {
+      "sub_industry": "Ferrous Metals",
+      "n_buy": 4,
+      "buy_ex63_med": 0.1,
+      "buy_hit63": 50.0,
+      "n_trim_s4": 6,
+      "trim_ex63_med": 0.4,
+      "trim_avoided_pct": 33.0,
+      "n_watch": 4,
+      "watch_ex63_med": 10.4,
+      "spread_buy_minus_trim": -0.3
+    },
+    {
+      "sub_industry": "Non_Ferrous_Expanded",
+      "n_buy": 7,
+      "buy_ex63_med": 9.9,
+      "buy_hit63": 57.0,
+      "n_trim_s4": 12,
+      "trim_ex63_med": 5.5,
+      "trim_avoided_pct": 42.0,
+      "n_watch": 0,
+      "watch_ex63_med": NaN,
+      "spread_buy_minus_trim": 4.5
+    },
+    {
+      "sub_industry": "Chemicals & Petrochemicals",
+      "n_buy": 2,
+      "buy_ex63_med": -4.8,
+      "buy_hit63": 0.0,
+      "n_trim_s4": 10,
+      "trim_ex63_med": 8.4,
+      "trim_avoided_pct": 30.0,
+      "n_watch": 1,
+      "watch_ex63_med": -0.3,
+      "spread_buy_minus_trim": -13.3
+    },
+    {
+      "sub_industry": "Pharmaceuticals & Biotechnology",
+      "n_buy": 6,
+      "buy_ex63_med": 9.1,
+      "buy_hit63": 67.0,
+      "n_trim_s4": 7,
+      "trim_ex63_med": 9.0,
+      "trim_avoided_pct": 0.0,
+      "n_watch": 0,
+      "watch_ex63_med": NaN,
+      "spread_buy_minus_trim": 0.1
+    },
+    {
+      "sub_industry": "Defense_Expanded",
+      "n_buy": 3,
+      "buy_ex63_med": -14.7,
+      "buy_hit63": 0.0,
+      "n_trim_s4": 26,
+      "trim_ex63_med": 4.8,
+      "trim_avoided_pct": 35.0,
+      "n_watch": 0,
+      "watch_ex63_med": NaN,
+      "spread_buy_minus_trim": -19.6
+    }
+  ],
+  "best_predicted_subs": [
+    {
+      "sub_industry": "Oil",
+      "n_buy": 6,
+      "buy_ex63": 8.4,
+      "n_avoid": 7,
+      "avoid_ex63": -0.5,
+      "timing_spread_pp": 9.0
+    },
+    {
+      "sub_industry": "Non_Ferrous_Expanded",
+      "n_buy": 7,
+      "buy_ex63": 9.9,
+      "n_avoid": 12,
+      "avoid_ex63": 5.5,
+      "timing_spread_pp": 4.5
+    },
+    {
+      "sub_industry": "Electrical Equipment",
+      "n_buy": 3,
+      "buy_ex63": 10.7,
+      "n_avoid": 13,
+      "avoid_ex63": 6.9,
+      "timing_spread_pp": 3.8
+    },
+    {
+      "sub_industry": "Minerals & Mining",
+      "n_buy": 3,
+      "buy_ex63": 6.3,
+      "n_avoid": 7,
+      "avoid_ex63": 3.1,
+      "timing_spread_pp": 3.2
+    },
+    {
+      "sub_industry": "Transport Infrastructure",
+      "n_buy": 4,
+      "buy_ex63": -2.8,
+      "n_avoid": 27,
+      "avoid_ex63": -5.2,
+      "timing_spread_pp": 2.3
+    },
+    {
+      "sub_industry": "Capital Markets",
+      "n_buy": 3,
+      "buy_ex63": 14.9,
+      "n_avoid": 9,
+      "avoid_ex63": 13.3,
+      "timing_spread_pp": 1.7
+    },
+    {
+      "sub_industry": "Banks_Core",
+      "n_buy": 12,
+      "buy_ex63": 2.5,
+      "n_avoid": 2,
+      "avoid_ex63": 1.6,
+      "timing_spread_pp": 0.9
+    },
+    {
+      "sub_industry": "Pharmaceuticals & Biotechnology",
+      "n_buy": 6,
+      "buy_ex63": 9.1,
+      "n_avoid": 7,
+      "avoid_ex63": 9.0,
+      "timing_spread_pp": 0.1
+    },
+    {
+      "sub_industry": "Petroleum Products",
+      "n_buy": 7,
+      "buy_ex63": 4.6,
+      "n_avoid": 13,
+      "avoid_ex63": 4.5,
+      "timing_spread_pp": 0.1
+    },
+    {
+      "sub_industry": "Ferrous Metals",
+      "n_buy": 4,
+      "buy_ex63": 0.1,
+      "n_avoid": 6,
+      "avoid_ex63": 0.4,
+      "timing_spread_pp": -0.3
+    }
+  ],
+  "worst_predicted_subs": [
+    {
+      "sub_industry": "Diversified FMCG",
+      "n_buy": 7,
+      "buy_ex63": -2.5,
+      "n_avoid": 5,
+      "avoid_ex63": 6.0,
+      "timing_spread_pp": -8.5
+    },
+    {
+      "sub_industry": "Dairy_Products",
+      "n_buy": 3,
+      "buy_ex63": -3.7,
+      "n_avoid": 16,
+      "avoid_ex63": 5.7,
+      "timing_spread_pp": -9.4
+    },
+    {
+      "sub_industry": "Agricultural Food & other Products",
+      "n_buy": 3,
+      "buy_ex63": -1.4,
+      "n_avoid": 11,
+      "avoid_ex63": 8.3,
+      "timing_spread_pp": -9.7
+    },
+    {
+      "sub_industry": "Industrial Manufacturing",
+      "n_buy": 2,
+      "buy_ex63": -1.9,
+      "n_avoid": 18,
+      "avoid_ex63": 7.9,
+      "timing_spread_pp": -9.8
+    },
+    {
+      "sub_industry": "Non - Ferrous Metals",
+      "n_buy": 4,
+      "buy_ex63": 4.0,
+      "n_avoid": 4,
+      "avoid_ex63": 15.8,
+      "timing_spread_pp": -11.8
+    },
+    {
+      "sub_industry": "Chemicals & Petrochemicals",
+      "n_buy": 2,
+      "buy_ex63": -4.8,
+      "n_avoid": 10,
+      "avoid_ex63": 8.4,
+      "timing_spread_pp": -13.3
+    },
+    {
+      "sub_industry": "Industrial Products",
+      "n_buy": 3,
+      "buy_ex63": -6.8,
+      "n_avoid": 10,
+      "avoid_ex63": 7.3,
+      "timing_spread_pp": -14.1
+    },
+    {
+      "sub_industry": "Fertilizers & Agrochemicals",
+      "n_buy": 4,
+      "buy_ex63": -5.5,
+      "n_avoid": 12,
+      "avoid_ex63": 11.6,
+      "timing_spread_pp": -17.1
+    },
+    {
+      "sub_industry": "Defense_Expanded",
+      "n_buy": 3,
+      "buy_ex63": -14.7,
+      "n_avoid": 26,
+      "avoid_ex63": 4.8,
+      "timing_spread_pp": -19.6
+    },
+    {
+      "sub_industry": "Aerospace & Defense",
+      "n_buy": 3,
+      "buy_ex63": -16.0,
+      "n_avoid": 28,
+      "avoid_ex63": 5.4,
+      "timing_spread_pp": -21.4
+    }
+  ]
+}

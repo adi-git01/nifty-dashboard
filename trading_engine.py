@@ -1,9 +1,12 @@
 import argparse
 import pandas as pd
 import numpy as np
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 import os
+import sys
 import logging
+
+_IST = timezone(timedelta(hours=5, minutes=30))
 
 # ✅ Silence streamlit "missing ScriptRunContext" spam in headless CI mode
 # These are harmless when running as a plain Python script but flood the logs
@@ -14,13 +17,14 @@ from trading_db import TradingDatabase
 from utils.fast_data_engine import load_base_fundamentals, fetch_and_process_market_data, get_parquet_cache_path
 from utils.telegram_notifier import send_telegram_message
 from utils.email_notifier import send_trend_change_alert
-from utils.regime_manager import classify_regime, get_regime_params
+from utils.regime_manager import classify_regime, get_regime_params, load_recovery_signals
 from utils.market_mood import calculate_mood_metrics, save_mood_snapshot
 from utils.market_breadth import calculate_breadth_from_df, save_breadth_snapshot
+from utils.yf_safe import safe_history
 
 def _log(msg):
     """Timestamped print — makes CI log timelines readable."""
-    print(f"[{datetime.now().strftime('%H:%M:%S')}] {msg}", flush=True)
+    print(f"[{datetime.now(_IST).strftime('%H:%M:%S')}] {msg}", flush=True)
 
 def get_nifty1000_universe():
     fundamentals = load_base_fundamentals(live_mode=True)
@@ -33,16 +37,45 @@ def generate_daily_master_cache():
     """
     _log("START: generate_daily_master_cache")
     fundamentals = get_nifty1000_universe()
+    # Stocks you hold or watch that are outside the ranked universe ride along, so My Book, exit
+    # levels and the Telegram brief cover them from the snapshot (utils/extended.py).
+    try:
+        from utils import extended as _ext
+        fundamentals = _ext.add_tracked(fundamentals)
+    except Exception as _e:
+        _log(f"tracked extras skipped: {_e}")
     tickers = fundamentals['ticker'].dropna().tolist()
     _log(f"Universe loaded: {len(tickers)} tickers, fundamentals shape={fundamentals.shape}")
     
     # This also auto-saves the Parquet inside the function
-    df = fetch_and_process_market_data(tickers, fundamentals, live_mode=True)
+    df = fetch_and_process_market_data(tickers, fundamentals, live_mode=True, update_ath=True)
     _log(f"END: generate_daily_master_cache — result shape={df.shape}, columns={list(df.columns[:8])}{'...' if len(df.columns)>8 else ''}")
+
+    # The fetch failed its coverage gate and handed back an older snapshot. Recording that as
+    # today's mood / breadth / rotation wrote a phantom copy of Friday on 9 Nov 2026.
+    if df.attrs.get("stale_fallback"):
+        _log(f"STALE: today's fetch failed; got {df.attrs['stale_fallback']}. Not recording mood, breadth "
+             f"or rotation for today.")
+        return df
+
+    # Rows are dated by the session the prices are from, and a run on a market holiday (same
+    # session as the previous snapshot) records nothing.
+    from utils import snapshots as _snaps
+    _bar = _snaps.bar_date(df)
+    _files = [f for f in _snaps.latest(3) if _snaps.file_date(f) != pd.Timestamp(datetime.now(_IST).date())]
+    _prev = pd.read_parquet(_files[-1]) if _files else None
+    if not _snaps.is_new_session(df, _prev):
+        _log(f"HOLIDAY: prices are still from {_bar.date() if _bar is not None else 'the previous session'}. "
+             f"Not recording mood, breadth or rotation.")
+        df.attrs["no_new_session"] = True
+        return df
+    _bar_str = _bar.strftime("%Y-%m-%d") if _bar is not None else None
 
     # Save daily mood snapshot so the Market Mood History chart stays current
     try:
         mood_metrics = calculate_mood_metrics(df)
+        if mood_metrics and _bar_str:
+            mood_metrics['date'] = _bar_str
         if mood_metrics:
             save_mood_snapshot(mood_metrics)
             _log(f"Mood snapshot saved: avg_trend={mood_metrics.get('avg_trend_score')}, uptrends={mood_metrics.get('total_uptrends')}")
@@ -52,6 +85,8 @@ def generate_daily_master_cache():
     # Save daily breadth snapshot so the Market Breadth chart stays current
     try:
         breadth_metrics = calculate_breadth_from_df(df)
+        if breadth_metrics and _bar_str:
+            breadth_metrics['date'] = _bar_str
         if breadth_metrics:
             save_breadth_snapshot(breadth_metrics)
             _log(f"Breadth snapshot saved: {breadth_metrics.get('pct_above_50dma')}% above 50DMA, {breadth_metrics.get('pct_above_200dma')}% above 200DMA")
@@ -77,7 +112,7 @@ def generate_sub_industry_rotation(df, db):
     # stocks as "Unknown" (dropped), so groups were tiny and rankings were
     # driven by whichever 1-3 stocks happened to be mapped.
     from utils.nifty1000_list import SUB_INDUSTRY_MAP
-    work = df.copy()
+    work = df[df["extended"] != True].copy() if "extended" in df.columns else df.copy()
     mapped = work['ticker'].map(SUB_INDUSTRY_MAP)
     fallback_col = 'sector_granular' if 'sector_granular' in work.columns else 'sector'
     work['_grp'] = mapped.where(mapped.notna() & (mapped != 'Unknown'),
@@ -97,7 +132,9 @@ def generate_sub_industry_rotation(df, db):
     work['_pctile'] = work['comp_rs'].rank(pct=True) * 100
 
     MIN_MEMBERS = 3  # below this it's a stock bet, not industry rotation
-    today_str = datetime.now().strftime("%Y-%m-%d")
+    from utils import snapshots as _snaps
+    _bar = _snaps.bar_date(df)
+    today_str = (_bar or pd.Timestamp(datetime.now(_IST).date())).strftime("%Y-%m-%d")
     rotation_rows = []
 
     for sector, group in work.groupby('_grp'):
@@ -156,13 +193,12 @@ def check_portfolio_stops(df, db):
         return
 
     # V2.2: Compute current regime for adaptive trailing stop
-    import yfinance as yf
     try:
-        _nifty = yf.Ticker("^NSEI").history(period="2y")
+        _nifty = safe_history("^NSEI", period="2y")
         _n_close  = float(_nifty['Close'].iloc[-1])
         _n_ma200  = float(_nifty['Close'].rolling(200).mean().iloc[-1])
         _n_52w_hi = float(_nifty['High'].rolling(252).max().iloc[-1])
-        regime = classify_regime(_n_close, _n_ma200, _n_52w_hi)
+        regime = classify_regime(_n_close, _n_ma200, _n_52w_hi, recovery=load_recovery_signals())
     except Exception:
         regime = 'CAUTION'
 
@@ -194,13 +230,15 @@ def check_portfolio_stops(df, db):
             if exit_reason:
                 print(f"STOP HIT: {ticker} (Price: {current_price:.2f} | Reason: {exit_reason})")
                 sells.append((ticker, current_price, exit_reason))
-                alerts.append(f"\xf0\x9f\x9a\xa8 *STOP LOSS HIT* \xf0\x9f\x9a\xa8\\n*{ticker}*\\nPrice: {current_price:,.2f}\\nReason: {exit_reason}")
+                alerts.append(f"🚨 STOP LOSS HIT 🚨\n{ticker}\nPrice: {current_price:,.2f}\nReason: {exit_reason}")
                 
             # Update peak price for trailing
             if current_price > pos.get('peak_price', pos['entry_price']):
                 db.cursor.execute("UPDATE portfolio SET peak_price = ? WHERE ticker = ?", (current_price, ticker))
 
-    # Execute Sells
+    # Execute Sells (the email rows are built here: after the DELETE below the position can no longer be read,
+    # which is why stop-loss emails never went out)
+    email_alerts = []
     for ticker, exit_price, reason in sells:
         # Move from portfolio to ledger
         db.cursor.execute("SELECT * FROM portfolio WHERE ticker = ?", (ticker,))
@@ -215,6 +253,12 @@ def check_portfolio_stops(df, db):
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """, (ticker, pos[1], datetime.now().strftime("%Y-%m-%d"), entry_price, exit_price, pnl_pct, reason, pos[6]))
         
+        try:
+            _held = (datetime.now() - datetime.strptime(str(pos[1])[:10], "%Y-%m-%d")).days
+        except Exception:
+            _held = 0
+        email_alerts.append({'ticker': ticker, 'entry_trend_signal': 'ACTIVE', 'current_signal': f'🚨 STOP LOSS ({reason})',
+                             'return_pct': pnl_pct, 'days_tracked': _held})
         db.cursor.execute("DELETE FROM portfolio WHERE ticker = ?", (ticker,))
 
         # Also write to centralized trade log CSV
@@ -242,30 +286,15 @@ def check_portfolio_stops(df, db):
     
     # Send all alerts in ONE Telegram message
     if alerts:
-        send_telegram_message("\\n\\n".join(alerts))
+        send_telegram_message("\n\n".join(alerts))
         for alert in alerts:
             db.cursor.execute("INSERT INTO alerts_log (alert_date, ticker, alert_type, message) VALUES (?, ?, ?, ?)",
                               (datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "SYSTEM", "SELL", alert))
         db.conn.commit()
     
     # Send all alerts in ONE Email
-    if sells:
-        email_alerts = []
-        for ticker, exit_price, reason in sells:
-            db.cursor.execute("SELECT * FROM portfolio WHERE ticker = ?", (ticker,))
-            pos = db.cursor.fetchone()
-            if pos:
-                entry_price = pos[2]
-                pnl_pct = ((exit_price - entry_price) / entry_price) * 100
-                email_alerts.append({
-                    'ticker': ticker,
-                    'entry_trend_signal': 'ACTIVE',
-                    'current_signal': f'🚨 STOP LOSS ({reason})',
-                    'return_pct': pnl_pct,
-                    'days_tracked': 0
-                })
-        if email_alerts:
-            send_trend_change_alert(email_alerts)
+    if email_alerts:
+        send_trend_change_alert(email_alerts)
 
 def run_rebalance(df, db):
     """
@@ -278,37 +307,61 @@ def run_rebalance(df, db):
         return
     # Find active buys
     buyers = df[df['dna_signal'] == 'BUY']
+
+    # Retire watchlist rows whose stock is no longer a BUY, so it can alert again on a fresh
+    # signal. The list used to keep every ticker ACTIVE forever: once a name had alerted (since
+    # Feb 2026) it never could again, and the daily "top 5 new" shrank to whatever was left --
+    # 98% of the last 60 alerts had RS below the engine's own entry floor (median 2.3 vs 17).
+    today_s = (pd.Timestamp(df['bar_date'].dropna().iloc[0]).strftime("%Y-%m-%d")
+               if 'bar_date' in df.columns and df['bar_date'].notna().any() else datetime.now().strftime("%Y-%m-%d"))
+    still = set(buyers['ticker'])
+    db.cursor.execute("SELECT ticker, added_date FROM watchlist WHERE status = 'ACTIVE'")
+    stale = [(t, d) for t, d in db.cursor.fetchall() if t not in still]
+    for t, d in stale:
+        db.cursor.execute("UPDATE watchlist SET status = 'EXITED' WHERE ticker = ? AND added_date = ?", (t, d))
+    if stale:
+        db.conn.commit()
+        print(f"Watchlist: {len(stale)} name(s) no longer a BUY -- marked EXITED.")
+
     if buyers.empty:
         print("No BUY signals generated today.")
         return
-        
-    # Filter out stocks we already own or are already tracking
-    db.cursor.execute("SELECT ticker FROM watchlist UNION SELECT ticker FROM portfolio")
+
+    # Only names that clear the live engine's entry floor are worth a message.
+    from utils.regime_manager import REGIME_PARAMS
+    floor = 100 * min(v.get("min_comp_rs", 0.17) for v in REGIME_PARAMS.values())
+    buyers = buyers[pd.to_numeric(buyers['comp_rs'], errors='coerce') >= floor]
+
+    # Skip what we own, what is still on the watchlist, and anything alerted in the last 30 days
+    cutoff = (pd.Timestamp(today_s) - pd.Timedelta(days=30)).strftime("%Y-%m-%d")
+    db.cursor.execute("SELECT ticker FROM watchlist WHERE status = 'ACTIVE' OR added_date >= ? "
+                      "UNION SELECT ticker FROM portfolio", (cutoff,))
     existing_tickers = {row[0] for row in db.cursor.fetchall()}
     buyers = buyers[~buyers['ticker'].isin(existing_tickers)]
-    
+
     if buyers.empty:
-        print("No NEW, unalerted BUY signals generated today.")
+        print(f"No new BUY signals above the entry floor (RS >= {floor:.0f}) today.")
         return
-        
+
     top_buys = buyers.sort_values(by='comp_rs', ascending=False).head(5)
     alerts = []
-    
+
     for _, row in top_buys.iterrows():
         ticker = row['ticker']
         price = row['currentPrice']
         rs = row['comp_rs']
-        msg = f"🟢 *NEW BUY SIGNAL* 🟢\\n*{ticker}*\\nPrice: ₹{price:,.2f}\\nRS Score: {rs}"
+        msg = (f"🟢 SCANNER BUY 🟢\n{ticker}\nPrice: ₹{price:,.2f}\nRS vs Nifty: {rs:+.1f} "
+               f"(entry floor {floor:.0f})\nScanner signal, not a model-portfolio trade")
         alerts.append(msg)
-        
+
         # Add to watchlist natively
         db.cursor.execute("""
             INSERT OR REPLACE INTO watchlist (ticker, added_date, v3_score, rs_score, sector, status) 
             VALUES (?, ?, ?, ?, ?, ?)
-        """, (ticker, datetime.now().strftime("%Y-%m-%d"), row.get('overall', 0), rs, row.get('sector', ''), 'ACTIVE'))
-        
+        """, (ticker, today_s, row.get('overall', 0), rs, row.get('sector', ''), 'ACTIVE'))
+
     if alerts:
-        send_telegram_message("\\n\\n".join(alerts))
+        send_telegram_message("\n\n".join(alerts))
         for alert in alerts:
             db.cursor.execute("INSERT INTO alerts_log (alert_date, ticker, alert_type, message) VALUES (?, ?, ?, ?)",
                               (datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "SYSTEM", "BUY_ALERT", alert))
@@ -333,17 +386,17 @@ def send_daily_heartbeat(df, mode):
     Acts as a fail-safe check against silent GitHub Actions failures.
     """
     print("Sending Daily Heartbeat Confirmation...")
-    now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+    now_str = datetime.now(_IST).strftime("%Y-%m-%d %H:%M")
     universe_size = len(df) if not df.empty else 0
     
     # V2.2: Include regime state in heartbeat
     try:
-        import yfinance as yf
-        _nifty = yf.Ticker("^NSEI").history(period="2y")
+        _nifty = safe_history("^NSEI", period="2y")
         _regime = classify_regime(
             float(_nifty['Close'].iloc[-1]),
             float(_nifty['Close'].rolling(200).mean().iloc[-1]),
-            float(_nifty['High'].rolling(252).max().iloc[-1])
+            float(_nifty['High'].rolling(252).max().iloc[-1]),
+            recovery=load_recovery_signals(),
         )
     except Exception:
         _regime = 'UNKNOWN'
@@ -411,17 +464,38 @@ def send_daily_heartbeat(df, mode):
     except: pass
 
 
-if __name__ == "__main__":
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=['daily_cache', 'stop_check', 'rebalance', 'full'], default='full')
-    args = parser.parse_args()
-    
+    parser.add_argument("--no-heartbeat", action="store_true", help="Skip end-of-run Telegram/Email heartbeat")
+    parser.add_argument("--heartbeat-only", action="store_true", help="Send heartbeat from today's snapshot and exit")
+    args = parser.parse_args(argv)
+
+    if args.heartbeat_only:
+        parquet_path = get_parquet_cache_path()
+        df = pd.read_parquet(parquet_path) if os.path.exists(parquet_path) else pd.DataFrame()
+        send_daily_heartbeat(df, args.mode)
+        return 0
+
     db = TradingDatabase()
     
     try:
         if args.mode in ['daily_cache', 'full']:
             df = generate_daily_master_cache()
-            generate_sub_industry_rotation(df, db)
+            if df.attrs.get("stale_fallback"):
+                # Non-zero exit: the caller retries once after 3 minutes, and the health check
+                # at the end turns the run red if today's snapshot is still missing.
+                print("[ENGINE] No fresh data today -- exiting with an error so the run is retried.", flush=True)
+                return 1
+            if not df.attrs.get("no_new_session"):
+                generate_sub_industry_rotation(df, db)
+                try:
+                    from utils import cycle_pulse, industry_board as ib
+                    _b = ib.board(df, ib.month_ago_snapshot(current_df=df))
+                    cycle_pulse.persist_eod_pulse_and_paper_log(df, _b)
+                    print("[ENGINE] V3.0 Cycle Pulse & prospective paper log updated.", flush=True)
+                except Exception as _ce:
+                    print(f"[ENGINE] Cycle Pulse update skipped: {_ce}", flush=True)
         else:
             # Just load existing parquet cache for fast ops if daily scan already ran
             parquet_path = get_parquet_cache_path()
@@ -446,7 +520,13 @@ if __name__ == "__main__":
         
     db.close()
     
-    # Send confirming heartbeat before shutting down
-    send_daily_heartbeat(df, args.mode)
+    # Send confirming heartbeat before shutting down (unless deferred until after DNA3 runs)
+    if not args.no_heartbeat:
+        send_daily_heartbeat(df, args.mode)
     
     print("Trading Engine Execution Completed.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -15,63 +15,97 @@ Auto-Trigger:
 - Can be scheduled via cron/Task Scheduler
 """
 
-import requests
+import html
 import json
 import os
+import re
+import requests
 from datetime import datetime
 from typing import Dict, List, Optional, Tuple
 
 CONFIG_FILE = "config.json"
 
 
-def _load_config() -> Dict:
-    """Load notification configuration."""
-    # Try Streamlit secrets first (for cloud deployment)
-    try:
-        import streamlit as st
-        if hasattr(st, 'secrets') and 'telegram' in st.secrets:
-            return {
-                'telegram_bot_token': st.secrets.telegram.get('bot_token', ''),
-                'telegram_chat_id': st.secrets.telegram.get('chat_id', ''),
-                'telegram_enabled': st.secrets.telegram.get('enabled', False),
-                'auto_alert_enabled': st.secrets.get('auto_alert', {}).get('enabled', False),
-                'gmail_address': st.secrets.get('gmail', {}).get('address', ''),
-                'gmail_app_password': st.secrets.get('gmail', {}).get('app_password', ''),
-            }
-    except:
-        pass
-    
-    # Check Environment Variables (Best for GitHub Actions / Docker)
-    if os.environ.get('TELEGRAM_TOKEN') and os.environ.get('TELEGRAM_CHAT_ID'):
-        return {
-            'telegram_bot_token': os.environ.get('TELEGRAM_TOKEN'),
-            'telegram_chat_id': os.environ.get('TELEGRAM_CHAT_ID'),
-            'telegram_enabled': True
-        }
-
-    # Fall back to local config file
+def _read_local_config_file() -> Dict:
+    """Read only local config.json (never st.secrets or env vars)."""
     if os.path.exists(CONFIG_FILE):
         try:
-            with open(CONFIG_FILE, 'r') as f:
-                return json.load(f)
-        except:
+            with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                return data if isinstance(data, dict) else {}
+        except Exception:
             pass
-    
     return {}
 
 
-def _save_config(config: Dict) -> None:
-    """Save configuration to file."""
-    print(f"DEBUG: Saving config: {config}")
+def _redact_secrets(msg: str, *secrets: str) -> str:
+    """Scrub Telegram bot tokens and explicit secrets from error strings before UI display or logging."""
+    out = str(msg or "")
+    out = re.sub(r"bot[0-9A-Za-z:_-]+", "bot***", out)
+    for sec in secrets:
+        s = str(sec or "").strip()
+        if s and len(s) >= 4:
+            out = out.replace(s, "***")
+    return out
+
+
+def _load_config() -> Dict:
+    """Load notification configuration."""
+    local = _read_local_config_file()
+    cfg: Dict = {}
+
+    # Try Streamlit secrets first (for cloud deployment)
     try:
-        existing = _load_config()
-        print(f"DEBUG: Existing config before update: {existing}")
+        import streamlit as st
+        if hasattr(st, "secrets"):
+            has_tg = "telegram" in st.secrets
+            email_sec = st.secrets["email"] if "email" in st.secrets else (st.secrets["gmail"] if "gmail" in st.secrets else {})
+            if has_tg:
+                tg = st.secrets["telegram"]
+                auto_sec = st.secrets.get("auto_alert", {}) if hasattr(st.secrets, "get") else {}
+                cfg.update({
+                    "telegram_bot_token": tg.get("bot_token", ""),
+                    "telegram_chat_id": tg.get("chat_id", ""),
+                    "telegram_enabled": tg.get("enabled", False),
+                    "auto_alert_enabled": (
+                        auto_sec.get("enabled", local.get("auto_alert_enabled", False))
+                        if isinstance(auto_sec, dict) else local.get("auto_alert_enabled", False)
+                    ),
+                    "auto_alert_interval": local.get("auto_alert_interval", 30),
+                    "auto_alert_last_check": local.get("auto_alert_last_check"),
+                    "gmail_address": email_sec.get("gmail_address", email_sec.get("address", email_sec.get("email", ""))),
+                    "gmail_app_password": email_sec.get("app_password", email_sec.get("password", "")),
+                })
+                return cfg
+    except Exception:
+        pass
+
+    # Check Environment Variables (Best for GitHub Actions / Docker)
+    if os.environ.get("TELEGRAM_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID"):
+        return {
+            "telegram_bot_token": os.environ.get("TELEGRAM_TOKEN"),
+            "telegram_chat_id": os.environ.get("TELEGRAM_CHAT_ID"),
+            "telegram_enabled": True,
+        }
+
+    return local
+
+
+def _save_config(config: Dict) -> None:
+    """Save non-secret / explicitly passed local configuration to config.json (never writes st.secrets)."""
+    try:
+        existing = _read_local_config_file()
         existing.update(config)
-        with open(CONFIG_FILE, 'w') as f:
+        tmp = f"{CONFIG_FILE}.tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
             json.dump(existing, f, indent=2)
-        print("DEBUG: Config saved successfully to", os.path.abspath(CONFIG_FILE))
+        os.replace(tmp, CONFIG_FILE)
+        try:
+            os.chmod(CONFIG_FILE, 0o600)
+        except Exception:
+            pass
     except Exception as e:
-        print(f"ERROR: Failed to save config: {e}")
+        print(f"ERROR: Failed to save config: {_redact_secrets(str(e))}")
 
 
 # ==========================================
@@ -111,16 +145,206 @@ def disable_telegram() -> None:
     _save_config({'telegram_enabled': False})
 
 
+# ---------------------------------------------------------------------------------------------------
+# One daily brief. In the evening run every script's message used to arrive separately (five to eight
+# messages a night). With TELEGRAM_BATCH set to a file, messages are queued there instead, and the
+# workflow's last step (scripts/send_brief.py -> send_batch) sends them as one brief, in a fixed order.
+# ---------------------------------------------------------------------------------------------------
+BATCH_ORDER = ["run_daily_signals", "nse_daily", "dna3_current_portfolio", "dna3_morning_alert", "alert_daemon",
+               "eod_pipeline", "order_cards", "rs_alert_daemon", "industry_alert_daemon", "turnaround_screener",
+               "trading_engine"]
+TG_LIMIT = 4000                                   # Telegram allows 4096 characters per message
+
+
+def queue_message(message: str, path: str) -> Tuple[bool, str]:
+    import sys
+    src = os.path.splitext(os.path.basename(sys.argv[0] or "unknown"))[0]
+    try:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"src": src, "text": str(message)}) + "\n")
+        return True, "queued for the daily brief"
+    except Exception as e:
+        return False, f"could not queue: {e}"
+
+
+_TG_TAG_RE = re.compile(r"<(/?)(b|i|u|s|code|pre|a)(\b[^>]*)?>", re.I)
+
+
+def _balance_html_pair(chunk: str, carry_open: List[Tuple[str, str]]) -> Tuple[str, List[Tuple[str, str]]]:
+    """Prepend unclosed tags from previous chunk, track open tags in chunk, and close them at end."""
+    prefix = "".join(tag_str for _, tag_str in carry_open)
+    st: List[Tuple[str, str]] = list(carry_open)
+    for m in _TG_TAG_RE.finditer(chunk):
+        closing, name = bool(m.group(1)), m.group(2).lower()
+        if closing:
+            for idx in range(len(st) - 1, -1, -1):
+                if st[idx][0] == name:
+                    st.pop(idx)
+                    break
+        else:
+            st.append((name, m.group(0)))
+    suffix = "".join(f"</{n}>" for n, _ in reversed(st))
+    return prefix + chunk + suffix, st
+
+
+def _chunks(parts: List[str]) -> List[str]:
+    out, cur = [], ""
+    for p in parts:
+        if len(p) > TG_LIMIT:
+            if cur:
+                out.append(cur)
+                cur = ""
+            carry: List[Tuple[str, str]] = []
+            rem = p
+            while rem:
+                prefix_len = sum(len(t) for _, t in carry)
+                room = max(200, TG_LIMIT - prefix_len - 48)
+                if len(rem) <= room:
+                    piece, carry = _balance_html_pair(rem, carry)
+                    out.append(piece)
+                    break
+                cut = rem.rfind("\n", 0, room)
+                if cut <= 0:
+                    cut = room
+                lt = rem.rfind("<", 0, cut)
+                gt = rem.rfind(">", 0, cut)
+                if lt > gt and lt > 0:
+                    cut = lt
+                piece, carry = _balance_html_pair(rem[:cut], carry)
+                out.append(piece)
+                rem = rem[cut:].lstrip("\n")
+        elif cur and len(cur) + len(p) + 2 > TG_LIMIT:
+            out.append(cur)
+            cur = p
+        else:
+            cur = f"{cur}\n\n{p}" if cur else p
+    if cur:
+        out.append(cur)
+    return out
+
+
+def send_batch(path: str, clear: bool = False) -> Tuple[bool, str]:
+    """Send everything queued in `path` as one brief (split only where Telegram's length limit forces it)."""
+    if not os.path.exists(path):
+        return True, "nothing queued"
+    items = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            try:
+                items.append(json.loads(line))
+            except Exception:
+                pass
+    if not items:
+        return True, "nothing queued"
+    rank = {s: i for i, s in enumerate(BATCH_ORDER)}
+    items.sort(key=lambda x: rank.get(x["src"], len(rank)))          # stable: a script's own messages keep their order
+    parts = [x["text"].strip() for x in items if x.get("text", "").strip()]
+    chunks = _chunks([p + "\n" + "─" * 14 if i < len(parts) - 1 else p for i, p in enumerate(parts)])
+    ok_all, last = True, ""
+    for c in chunks:
+        ok, last = _send_now(c)
+        ok_all &= ok
+    if ok_all and clear:
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+    return ok_all, f"{len(parts)} message(s) sent as {len(chunks)} Telegram message(s)" if ok_all else last
+
+
+def queue_commit(spec: dict, batch_path: Optional[str] = None) -> bool:
+    """Defer alert-store state commits while TELEGRAM_BATCH is queuing until send_brief delivers."""
+    path = (batch_path if batch_path is not None else os.environ.get("TELEGRAM_BATCH", "")).strip()
+    if not path:
+        return False
+    cpath = path + ".commits.jsonl"
+    try:
+        with open(cpath, "a", encoding="utf-8") as f:
+            f.write(json.dumps(spec) + "\n")
+        return True
+    except Exception:
+        return False
+
+
+def replay_queued_commits(batch_path: str) -> int:
+    """Apply state commits deferred during a TELEGRAM_BATCH run after the brief sends."""
+    cpath = (batch_path or "").strip() + ".commits.jsonl"
+    if not batch_path or not os.path.exists(cpath):
+        return 0
+    specs = []
+    with open(cpath, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                specs.append(json.loads(line))
+            except Exception:
+                pass
+    if not specs:
+        try:
+            os.remove(cpath)
+        except OSError:
+            pass
+        return 0
+    done, failed = 0, []
+    import pandas as pd
+    for sp in specs:
+        try:
+            kind = sp.get("kind")
+            if kind == "positions_patch":
+                from utils.positions import STORE as POS_STORE
+                POS_STORE.commit({"patches": sp["patches"]}, sp.get("reason", "alerts sent"))
+            elif kind == "price_alerts_patch":
+                from utils.alerts import STORE as ALERTS_STORE
+                ALERTS_STORE.commit({"patches": sp["patches"]}, sp.get("reason", "price alerts sent"))
+            elif kind == "order_cards_patch":
+                from utils.order_cards import STORE as CARDS_STORE
+                CARDS_STORE.commit({"patches": sp["patches"]}, sp.get("reason", "order cards announced"))
+            elif kind == "rs_persist":
+                from utils.rs_alerts import check_rs_alerts
+                df = pd.read_parquet(sp["snapshot"])
+                check_rs_alerts(df, persist=True)
+            elif kind == "industry_persist":
+                from utils.industry_alerts import check_industry_alerts
+                df = pd.read_parquet(sp["snapshot"])
+                check_industry_alerts(df, sp["session"], persist=True)
+            done += 1
+        except Exception as e:
+            print(f"[brief] commit replay failed ({sp.get('kind')}): {e}")
+            failed.append(sp)
+    if failed:
+        try:
+            with open(cpath, "w", encoding="utf-8") as f:
+                for sp in failed:
+                    f.write(json.dumps(sp) + "\n")
+        except OSError:
+            pass
+    else:
+        try:
+            os.remove(cpath)
+        except OSError:
+            pass
+    return done
+
+
 def send_telegram_message(message: str) -> Tuple[bool, str]:
     """
-    Send a message via Telegram bot.
-    
+    Send a message via Telegram bot (or queue it for the daily brief when TELEGRAM_BATCH is set).
+
     Args:
         message: Text message to send (supports HTML formatting)
-    
+
     Returns:
         (success, message)
     """
+    batch = os.environ.get("TELEGRAM_BATCH", "").strip()
+    if batch:
+        return queue_message(message, batch)
+    return _send_now(message)
+
+
+def _send_now(message: str) -> Tuple[bool, str]:
     config = _load_config()
     bot_token = config.get('telegram_bot_token', '')
     chat_id = config.get('telegram_chat_id', '')
@@ -132,10 +356,10 @@ def send_telegram_message(message: str) -> Tuple[bool, str]:
         url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
         
         # Method to send with specific parse mode
-        def _attempt_send(mode=None):
+        def _attempt_send(mode=None, text=message):
             payload = {
                 "chat_id": chat_id,
-                "text": message,
+                "text": text,
                 "disable_web_page_preview": True
             }
             if mode:
@@ -145,7 +369,7 @@ def send_telegram_message(message: str) -> Tuple[bool, str]:
         # Attempt 1: HTML
         response = _attempt_send("HTML")
         
-        # Attempt 2: If Bad Request (likely formatting), try Plaintext
+        # Attempt 2: If Bad Request (likely formatting), strip HTML and try Plaintext
         if response.status_code == 400:
             # Try to log the error for debugging
             try:
@@ -153,19 +377,23 @@ def send_telegram_message(message: str) -> Tuple[bool, str]:
             except: 
                 pass
             
-            # Retry without parse_mode
-            response = _attempt_send(None)
+            plain = html.unescape(re.sub(r"</?(?:b|i|u|s|code|pre|a)(?:\s+[^>]*)?>", "", message, flags=re.I))
+            response = _attempt_send(None, text=plain)
         
         if response.status_code == 200:
             return True, "Message sent successfully"
         else:
-            error_data = response.json()
-            return False, f"API Error: {error_data.get('description', 'Unknown error')}"
+            try:
+                error_data = response.json()
+                desc = _redact_secrets(error_data.get('description', 'Unknown error'), bot_token)
+            except Exception:
+                desc = f"HTTP {response.status_code}"
+            return False, f"API Error: {desc}"
             
     except requests.exceptions.Timeout:
         return False, "Request timed out"
     except Exception as e:
-        return False, f"Error: {str(e)}"
+        return False, f"Error: {_redact_secrets(str(e), bot_token)}"
 
 
 def test_telegram() -> Tuple[bool, str]:

@@ -1,0 +1,3076 @@
+{
+  "flagships": {
+    "Core_Cash0": {
+      "full": {
+        "cagr": 23.09,
+        "max_dd": -38.86,
+        "vol": 20.1,
+        "sharpe": 0.86,
+        "calmar": 0.59
+      },
+      "is": {
+        "cagr": 20.46,
+        "max_dd": -38.86,
+        "vol": 20.6,
+        "sharpe": 0.73,
+        "calmar": 0.53
+      },
+      "oos": {
+        "cagr": 25.69,
+        "max_dd": -25.71,
+        "vol": 19.4,
+        "sharpe": 0.99,
+        "calmar": 1.0
+      },
+      "regimes": {
+        "R1: 2016-17 Bull": {
+          "cagr": 27.93,
+          "max_dd": -28.72,
+          "vol": 23.5,
+          "sharpe": 0.92,
+          "calmar": 0.97
+        },
+        "R2: 2018-19 NBFC Bear": {
+          "cagr": -8.37,
+          "max_dd": -27.33,
+          "vol": 16.9,
+          "sharpe": -0.8,
+          "calmar": -0.31
+        },
+        "R3: 2020 COVID Shock": {
+          "cagr": 38.28,
+          "max_dd": -18.65,
+          "vol": 19.7,
+          "sharpe": 1.46,
+          "calmar": 2.05
+        },
+        "R4: Post-COVID Bull": {
+          "cagr": 66.0,
+          "max_dd": -10.89,
+          "vol": 21.9,
+          "sharpe": 2.19,
+          "calmar": 6.06
+        },
+        "R5: 2022-23 Rate Chop": {
+          "cagr": -9.2,
+          "max_dd": -25.71,
+          "vol": 19.5,
+          "sharpe": -0.71,
+          "calmar": -0.36
+        },
+        "R6: 2023-24 Broad Bull": {
+          "cagr": 74.98,
+          "max_dd": -15.54,
+          "vol": 20.8,
+          "sharpe": 2.58,
+          "calmar": 4.82
+        },
+        "R7: 2024-26 Narrow Chop": {
+          "cagr": 20.09,
+          "max_dd": -14.05,
+          "vol": 18.2,
+          "sharpe": 0.78,
+          "calmar": 1.43
+        }
+      },
+      "roll_3y": [
+        [
+          "2016-2019",
+          12.0,
+          -28.72
+        ],
+        [
+          "2017-2020",
+          5.15,
+          -30.4
+        ],
+        [
+          "2018-2021",
+          5.63,
+          -38.86
+        ],
+        [
+          "2019-2022",
+          28.44,
+          -25.86
+        ],
+        [
+          "2020-2023",
+          31.85,
+          -25.71
+        ],
+        [
+          "2021-2024",
+          39.21,
+          -25.71
+        ],
+        [
+          "2022-2025",
+          30.6,
+          -25.71
+        ],
+        [
+          "2023-2026",
+          34.46,
+          -15.54
+        ]
+      ],
+      "dsr_m25": 0.7691,
+      "dsr_m40": 0.7078,
+      "tranche_cagrs": [
+        17.24,
+        16.96,
+        29.49,
+        24.38
+      ],
+      "post_tax_cagr": 19.89,
+      "avg_eq_pct": 81.8,
+      "avg_gold_pct": 0.0,
+      "win_rate": 50.0,
+      "avg_win": 33.0,
+      "avg_loss": -14.9,
+      "payoff": 2.21,
+      "ann_turn_pct": 231.0,
+      "uc_blocks": 2,
+      "lc_deferrals": 20,
+      "top_winners": [
+        [
+          "CUPID",
+          29.2
+        ],
+        [
+          "TITAGARH",
+          4.7
+        ],
+        [
+          "WEBELSOLAR",
+          4.5
+        ],
+        [
+          "CHOICEIN",
+          4.4
+        ],
+        [
+          "JINDALSAW",
+          3.9
+        ],
+        [
+          "SDBL",
+          3.2
+        ],
+        [
+          "JWL",
+          2.7
+        ],
+        [
+          "NITCO",
+          2.3
+        ],
+        [
+          "ANANDRATHI",
+          2.2
+        ],
+        [
+          "SIGMAADV",
+          2.2
+        ]
+      ]
+    },
+    "Funnel_Cash0": {
+      "full": {
+        "cagr": 23.87,
+        "max_dd": -30.2,
+        "vol": 22.6,
+        "sharpe": 0.81,
+        "calmar": 0.79
+      },
+      "is": {
+        "cagr": 25.97,
+        "max_dd": -30.2,
+        "vol": 23.1,
+        "sharpe": 0.87,
+        "calmar": 0.86
+      },
+      "oos": {
+        "cagr": 20.75,
+        "max_dd": -27.19,
+        "vol": 21.9,
+        "sharpe": 0.72,
+        "calmar": 0.76
+      },
+      "regimes": {
+        "R1: 2016-17 Bull": {
+          "cagr": 40.21,
+          "max_dd": -30.14,
+          "vol": 28.6,
+          "sharpe": 1.13,
+          "calmar": 1.33
+        },
+        "R2: 2018-19 NBFC Bear": {
+          "cagr": -2.14,
+          "max_dd": -23.94,
+          "vol": 18.1,
+          "sharpe": -0.36,
+          "calmar": -0.09
+        },
+        "R3: 2020 COVID Shock": {
+          "cagr": 42.26,
+          "max_dd": -19.37,
+          "vol": 21.3,
+          "sharpe": 1.5,
+          "calmar": 2.18
+        },
+        "R4: Post-COVID Bull": {
+          "cagr": 56.43,
+          "max_dd": -11.69,
+          "vol": 22.6,
+          "sharpe": 1.86,
+          "calmar": 4.83
+        },
+        "R5: 2022-23 Rate Chop": {
+          "cagr": -12.43,
+          "max_dd": -27.19,
+          "vol": 21.5,
+          "sharpe": -0.79,
+          "calmar": -0.46
+        },
+        "R6: 2023-24 Broad Bull": {
+          "cagr": 62.58,
+          "max_dd": -16.12,
+          "vol": 23.1,
+          "sharpe": 2.02,
+          "calmar": 3.88
+        },
+        "R7: 2024-26 Narrow Chop": {
+          "cagr": 17.64,
+          "max_dd": -23.97,
+          "vol": 21.1,
+          "sharpe": 0.6,
+          "calmar": 0.74
+        }
+      },
+      "roll_3y": [
+        [
+          "2016-2019",
+          18.28,
+          -30.14
+        ],
+        [
+          "2017-2020",
+          14.91,
+          -27.24
+        ],
+        [
+          "2018-2021",
+          9.67,
+          -30.2
+        ],
+        [
+          "2019-2022",
+          33.15,
+          -20.37
+        ],
+        [
+          "2020-2023",
+          26.98,
+          -27.19
+        ],
+        [
+          "2021-2024",
+          30.76,
+          -27.19
+        ],
+        [
+          "2022-2025",
+          23.39,
+          -27.19
+        ],
+        [
+          "2023-2026",
+          30.45,
+          -24.07
+        ]
+      ],
+      "dsr_m25": 0.7271,
+      "dsr_m40": 0.6608,
+      "tranche_cagrs": [
+        20.36,
+        17.74,
+        27.05,
+        27.64
+      ],
+      "post_tax_cagr": 20.55,
+      "avg_eq_pct": 81.4,
+      "avg_gold_pct": 0.0,
+      "win_rate": 47.3,
+      "avg_win": 35.5,
+      "avg_loss": -15.5,
+      "payoff": 2.3,
+      "ann_turn_pct": 263.0,
+      "uc_blocks": 2,
+      "lc_deferrals": 11,
+      "top_winners": [
+        [
+          "CUPID",
+          30.2
+        ],
+        [
+          "TITAGARH",
+          6.2
+        ],
+        [
+          "BHAGYANGR",
+          4.9
+        ],
+        [
+          "WEBELSOLAR",
+          4.8
+        ],
+        [
+          "VENUSREM",
+          3.5
+        ],
+        [
+          "NAHARSPING",
+          3.1
+        ],
+        [
+          "MASTEK",
+          2.6
+        ],
+        [
+          "MTARTECH",
+          2.5
+        ],
+        [
+          "POWERMECH",
+          2.4
+        ],
+        [
+          "APARINDS",
+          2.2
+        ]
+      ]
+    },
+    "Dual50_50_Cash0": {
+      "full": {
+        "cagr": 23.49,
+        "max_dd": -34.18,
+        "vol": 20.9,
+        "sharpe": 0.85,
+        "calmar": 0.69
+      },
+      "is": {
+        "cagr": 23.36,
+        "max_dd": -34.18,
+        "vol": 21.5,
+        "sharpe": 0.82,
+        "calmar": 0.68
+      },
+      "oos": {
+        "cagr": 22.99,
+        "max_dd": -26.22,
+        "vol": 20.1,
+        "sharpe": 0.85,
+        "calmar": 0.88
+      },
+      "regimes": {
+        "R1: 2016-17 Bull": {
+          "cagr": 34.17,
+          "max_dd": -28.33,
+          "vol": 25.6,
+          "sharpe": 1.06,
+          "calmar": 1.21
+        },
+        "R2: 2018-19 NBFC Bear": {
+          "cagr": -4.94,
+          "max_dd": -24.5,
+          "vol": 17.1,
+          "sharpe": -0.57,
+          "calmar": -0.2
+        },
+        "R3: 2020 COVID Shock": {
+          "cagr": 40.57,
+          "max_dd": -19.06,
+          "vol": 20.3,
+          "sharpe": 1.5,
+          "calmar": 2.13
+        },
+        "R4: Post-COVID Bull": {
+          "cagr": 60.46,
+          "max_dd": -11.34,
+          "vol": 21.8,
+          "sharpe": 2.04,
+          "calmar": 5.33
+        },
+        "R5: 2022-23 Rate Chop": {
+          "cagr": -11.02,
+          "max_dd": -26.22,
+          "vol": 20.0,
+          "sharpe": -0.79,
+          "calmar": -0.42
+        },
+        "R6: 2023-24 Broad Bull": {
+          "cagr": 68.17,
+          "max_dd": -15.51,
+          "vol": 21.5,
+          "sharpe": 2.31,
+          "calmar": 4.4
+        },
+        "R7: 2024-26 Narrow Chop": {
+          "cagr": 18.8,
+          "max_dd": -15.89,
+          "vol": 19.1,
+          "sharpe": 0.7,
+          "calmar": 1.18
+        }
+      },
+      "roll_3y": [
+        [
+          "2016-2019",
+          15.21,
+          -28.33
+        ],
+        [
+          "2017-2020",
+          10.3,
+          -27.79
+        ],
+        [
+          "2018-2021",
+          7.87,
+          -34.18
+        ],
+        [
+          "2019-2022",
+          31.01,
+          -19.82
+        ],
+        [
+          "2020-2023",
+          29.11,
+          -26.22
+        ],
+        [
+          "2021-2024",
+          34.5,
+          -26.22
+        ],
+        [
+          "2022-2025",
+          26.63,
+          -26.22
+        ],
+        [
+          "2023-2026",
+          32.32,
+          -15.89
+        ]
+      ],
+      "dsr_m25": 0.76,
+      "dsr_m40": 0.6976,
+      "post_tax_cagr": 20.22,
+      "avg_eq_pct": 81.6,
+      "avg_gold_pct": 0.0,
+      "win_rate": 48.6,
+      "avg_win": 34.2,
+      "avg_loss": -15.2,
+      "payoff": 2.25,
+      "ann_turn_pct": 247.0,
+      "uc_blocks": 2,
+      "lc_deferrals": 16,
+      "top_winners": [
+        [
+          "CUPID",
+          29.7
+        ],
+        [
+          "TITAGARH",
+          5.4
+        ],
+        [
+          "WEBELSOLAR",
+          4.6
+        ],
+        [
+          "JINDALSAW",
+          3.0
+        ],
+        [
+          "BHAGYANGR",
+          2.4
+        ],
+        [
+          "CHOICEIN",
+          2.2
+        ],
+        [
+          "ANANDRATHI",
+          2.2
+        ],
+        [
+          "NAHARSPING",
+          2.1
+        ],
+        [
+          "TANLA",
+          2.0
+        ],
+        [
+          "VENUSREM",
+          2.0
+        ]
+      ]
+    },
+    "Core_TBill6%": {
+      "full": {
+        "cagr": 24.34,
+        "max_dd": -36.81,
+        "vol": 20.1,
+        "sharpe": 0.91,
+        "calmar": 0.66
+      },
+      "is": {
+        "cagr": 21.59,
+        "max_dd": -36.81,
+        "vol": 20.6,
+        "sharpe": 0.78,
+        "calmar": 0.59
+      },
+      "oos": {
+        "cagr": 27.07,
+        "max_dd": -25.04,
+        "vol": 19.4,
+        "sharpe": 1.05,
+        "calmar": 1.08
+      },
+      "regimes": {
+        "R1: 2016-17 Bull": {
+          "cagr": 28.5,
+          "max_dd": -28.47,
+          "vol": 23.5,
+          "sharpe": 0.94,
+          "calmar": 1.0
+        },
+        "R2: 2018-19 NBFC Bear": {
+          "cagr": -6.96,
+          "max_dd": -26.25,
+          "vol": 16.8,
+          "sharpe": -0.71,
+          "calmar": -0.27
+        },
+        "R3: 2020 COVID Shock": {
+          "cagr": 40.36,
+          "max_dd": -18.47,
+          "vol": 19.6,
+          "sharpe": 1.54,
+          "calmar": 2.18
+        },
+        "R4: Post-COVID Bull": {
+          "cagr": 66.6,
+          "max_dd": -10.89,
+          "vol": 21.9,
+          "sharpe": 2.21,
+          "calmar": 6.12
+        },
+        "R5: 2022-23 Rate Chop": {
+          "cagr": -7.87,
+          "max_dd": -25.04,
+          "vol": 19.5,
+          "sharpe": -0.64,
+          "calmar": -0.31
+        },
+        "R6: 2023-24 Broad Bull": {
+          "cagr": 75.67,
+          "max_dd": -15.53,
+          "vol": 20.8,
+          "sharpe": 2.6,
+          "calmar": 4.87
+        },
+        "R7: 2024-26 Narrow Chop": {
+          "cagr": 21.75,
+          "max_dd": -13.48,
+          "vol": 18.2,
+          "sharpe": 0.86,
+          "calmar": 1.61
+        }
+      },
+      "roll_3y": [
+        [
+          "2016-2019",
+          12.9,
+          -28.47
+        ],
+        [
+          "2017-2020",
+          6.36,
+          -28.73
+        ],
+        [
+          "2018-2021",
+          7.12,
+          -36.81
+        ],
+        [
+          "2019-2022",
+          29.8,
+          -24.85
+        ],
+        [
+          "2020-2023",
+          33.14,
+          -25.04
+        ],
+        [
+          "2021-2024",
+          40.33,
+          -25.04
+        ],
+        [
+          "2022-2025",
+          31.77,
+          -25.04
+        ],
+        [
+          "2023-2026",
+          35.83,
+          -15.53
+        ]
+      ],
+      "dsr_m25": 0.8151,
+      "dsr_m40": 0.7606,
+      "tranche_cagrs": [
+        18.47,
+        18.17,
+        30.81,
+        25.57
+      ],
+      "post_tax_cagr": 21.22,
+      "avg_eq_pct": 81.8,
+      "avg_gold_pct": 0.0,
+      "win_rate": 50.0,
+      "avg_win": 33.0,
+      "avg_loss": -14.9,
+      "payoff": 2.21,
+      "ann_turn_pct": 231.0,
+      "uc_blocks": 2,
+      "lc_deferrals": 20,
+      "top_winners": [
+        [
+          "CUPID",
+          32.1
+        ],
+        [
+          "TITAGARH",
+          5.1
+        ],
+        [
+          "WEBELSOLAR",
+          4.8
+        ],
+        [
+          "CHOICEIN",
+          4.8
+        ],
+        [
+          "JINDALSAW",
+          4.2
+        ],
+        [
+          "SDBL",
+          3.5
+        ],
+        [
+          "JWL",
+          2.9
+        ],
+        [
+          "NITCO",
+          2.5
+        ],
+        [
+          "SIGMAADV",
+          2.4
+        ],
+        [
+          "LAURUSLABS",
+          2.4
+        ]
+      ]
+    },
+    "Funnel_TBill6%": {
+      "full": {
+        "cagr": 25.02,
+        "max_dd": -30.12,
+        "vol": 22.6,
+        "sharpe": 0.86,
+        "calmar": 0.83
+      },
+      "is": {
+        "cagr": 27.14,
+        "max_dd": -30.12,
+        "vol": 23.1,
+        "sharpe": 0.91,
+        "calmar": 0.9
+      },
+      "oos": {
+        "cagr": 21.86,
+        "max_dd": -26.61,
+        "vol": 21.8,
+        "sharpe": 0.76,
+        "calmar": 0.82
+      },
+      "regimes": {
+        "R1: 2016-17 Bull": {
+          "cagr": 40.84,
+          "max_dd": -30.12,
+          "vol": 28.6,
+          "sharpe": 1.15,
+          "calmar": 1.36
+        },
+        "R2: 2018-19 NBFC Bear": {
+          "cagr": -0.68,
+          "max_dd": -23.47,
+          "vol": 18.1,
+          "sharpe": -0.28,
+          "calmar": -0.03
+        },
+        "R3: 2020 COVID Shock": {
+          "cagr": 44.38,
+          "max_dd": -19.21,
+          "vol": 21.3,
+          "sharpe": 1.57,
+          "calmar": 2.31
+        },
+        "R4: Post-COVID Bull": {
+          "cagr": 57.06,
+          "max_dd": -11.7,
+          "vol": 22.6,
+          "sharpe": 1.88,
+          "calmar": 4.88
+        },
+        "R5: 2022-23 Rate Chop": {
+          "cagr": -11.1,
+          "max_dd": -26.61,
+          "vol": 21.5,
+          "sharpe": -0.72,
+          "calmar": -0.42
+        },
+        "R6: 2023-24 Broad Bull": {
+          "cagr": 62.03,
+          "max_dd": -16.27,
+          "vol": 23.1,
+          "sharpe": 2.0,
+          "calmar": 3.81
+        },
+        "R7: 2024-26 Narrow Chop": {
+          "cagr": 19.37,
+          "max_dd": -22.35,
+          "vol": 21.1,
+          "sharpe": 0.68,
+          "calmar": 0.87
+        }
+      },
+      "roll_3y": [
+        [
+          "2016-2019",
+          19.27,
+          -30.12
+        ],
+        [
+          "2017-2020",
+          16.21,
+          -26.07
+        ],
+        [
+          "2018-2021",
+          11.18,
+          -27.96
+        ],
+        [
+          "2019-2022",
+          34.49,
+          -20.2
+        ],
+        [
+          "2020-2023",
+          28.24,
+          -26.61
+        ],
+        [
+          "2021-2024",
+          31.64,
+          -26.61
+        ],
+        [
+          "2022-2025",
+          24.1,
+          -26.61
+        ],
+        [
+          "2023-2026",
+          31.49,
+          -22.35
+        ]
+      ],
+      "dsr_m25": 0.7691,
+      "dsr_m40": 0.7077,
+      "tranche_cagrs": [
+        21.63,
+        19.05,
+        27.92,
+        28.92
+      ],
+      "post_tax_cagr": 21.87,
+      "avg_eq_pct": 81.4,
+      "avg_gold_pct": 0.0,
+      "win_rate": 47.4,
+      "avg_win": 35.4,
+      "avg_loss": -15.5,
+      "payoff": 2.29,
+      "ann_turn_pct": 263.0,
+      "uc_blocks": 2,
+      "lc_deferrals": 11,
+      "top_winners": [
+        [
+          "CUPID",
+          32.9
+        ],
+        [
+          "TITAGARH",
+          6.6
+        ],
+        [
+          "BHAGYANGR",
+          5.4
+        ],
+        [
+          "WEBELSOLAR",
+          5.1
+        ],
+        [
+          "VENUSREM",
+          3.9
+        ],
+        [
+          "NAHARSPING",
+          3.3
+        ],
+        [
+          "MASTEK",
+          2.8
+        ],
+        [
+          "MTARTECH",
+          2.7
+        ],
+        [
+          "POWERMECH",
+          2.6
+        ],
+        [
+          "APARINDS",
+          2.4
+        ]
+      ]
+    },
+    "Dual50_50_TBill6%": {
+      "full": {
+        "cagr": 24.68,
+        "max_dd": -32.03,
+        "vol": 20.9,
+        "sharpe": 0.89,
+        "calmar": 0.77
+      },
+      "is": {
+        "cagr": 24.51,
+        "max_dd": -32.03,
+        "vol": 21.5,
+        "sharpe": 0.87,
+        "calmar": 0.77
+      },
+      "oos": {
+        "cagr": 24.23,
+        "max_dd": -25.59,
+        "vol": 20.1,
+        "sharpe": 0.9,
+        "calmar": 0.95
+      },
+      "regimes": {
+        "R1: 2016-17 Bull": {
+          "cagr": 34.77,
+          "max_dd": -28.31,
+          "vol": 25.6,
+          "sharpe": 1.08,
+          "calmar": 1.23
+        },
+        "R2: 2018-19 NBFC Bear": {
+          "cagr": -3.5,
+          "max_dd": -23.5,
+          "vol": 17.1,
+          "sharpe": -0.48,
+          "calmar": -0.15
+        },
+        "R3: 2020 COVID Shock": {
+          "cagr": 42.67,
+          "max_dd": -18.9,
+          "vol": 20.3,
+          "sharpe": 1.58,
+          "calmar": 2.26
+        },
+        "R4: Post-COVID Bull": {
+          "cagr": 61.08,
+          "max_dd": -11.34,
+          "vol": 21.8,
+          "sharpe": 2.06,
+          "calmar": 5.39
+        },
+        "R5: 2022-23 Rate Chop": {
+          "cagr": -9.69,
+          "max_dd": -25.59,
+          "vol": 20.0,
+          "sharpe": -0.72,
+          "calmar": -0.38
+        },
+        "R6: 2023-24 Broad Bull": {
+          "cagr": 68.19,
+          "max_dd": -15.47,
+          "vol": 21.5,
+          "sharpe": 2.31,
+          "calmar": 4.41
+        },
+        "R7: 2024-26 Narrow Chop": {
+          "cagr": 20.51,
+          "max_dd": -15.09,
+          "vol": 19.1,
+          "sharpe": 0.77,
+          "calmar": 1.36
+        }
+      },
+      "roll_3y": [
+        [
+          "2016-2019",
+          16.16,
+          -28.31
+        ],
+        [
+          "2017-2020",
+          11.56,
+          -26.14
+        ],
+        [
+          "2018-2021",
+          9.37,
+          -32.03
+        ],
+        [
+          "2019-2022",
+          32.36,
+          -19.65
+        ],
+        [
+          "2020-2023",
+          30.39,
+          -25.59
+        ],
+        [
+          "2021-2024",
+          35.49,
+          -25.59
+        ],
+        [
+          "2022-2025",
+          27.55,
+          -25.59
+        ],
+        [
+          "2023-2026",
+          33.51,
+          -15.47
+        ]
+      ],
+      "dsr_m25": 0.8037,
+      "dsr_m40": 0.7473,
+      "post_tax_cagr": 21.55,
+      "avg_eq_pct": 81.6,
+      "avg_gold_pct": 0.0,
+      "win_rate": 48.7,
+      "avg_win": 34.2,
+      "avg_loss": -15.2,
+      "payoff": 2.25,
+      "ann_turn_pct": 247.0,
+      "uc_blocks": 2,
+      "lc_deferrals": 16,
+      "top_winners": [
+        [
+          "CUPID",
+          32.5
+        ],
+        [
+          "TITAGARH",
+          5.9
+        ],
+        [
+          "WEBELSOLAR",
+          4.9
+        ],
+        [
+          "JINDALSAW",
+          3.2
+        ],
+        [
+          "BHAGYANGR",
+          2.7
+        ],
+        [
+          "CHOICEIN",
+          2.4
+        ],
+        [
+          "ANANDRATHI",
+          2.3
+        ],
+        [
+          "NAHARSPING",
+          2.3
+        ],
+        [
+          "VENUSREM",
+          2.2
+        ],
+        [
+          "TANLA",
+          2.1
+        ]
+      ]
+    },
+    "Core_Gold+TB": {
+      "full": {
+        "cagr": 25.97,
+        "max_dd": -36.72,
+        "vol": 20.1,
+        "sharpe": 0.97,
+        "calmar": 0.71
+      },
+      "is": {
+        "cagr": 22.53,
+        "max_dd": -36.72,
+        "vol": 20.6,
+        "sharpe": 0.81,
+        "calmar": 0.61
+      },
+      "oos": {
+        "cagr": 29.53,
+        "max_dd": -24.69,
+        "vol": 19.5,
+        "sharpe": 1.14,
+        "calmar": 1.2
+      },
+      "regimes": {
+        "R1: 2016-17 Bull": {
+          "cagr": 28.4,
+          "max_dd": -28.48,
+          "vol": 23.5,
+          "sharpe": 0.94,
+          "calmar": 1.0
+        },
+        "R2: 2018-19 NBFC Bear": {
+          "cagr": -6.22,
+          "max_dd": -24.65,
+          "vol": 16.7,
+          "sharpe": -0.67,
+          "calmar": -0.25
+        },
+        "R3: 2020 COVID Shock": {
+          "cagr": 47.32,
+          "max_dd": -19.6,
+          "vol": 20.1,
+          "sharpe": 1.75,
+          "calmar": 2.41
+        },
+        "R4: Post-COVID Bull": {
+          "cagr": 66.13,
+          "max_dd": -10.88,
+          "vol": 21.9,
+          "sharpe": 2.2,
+          "calmar": 6.08
+        },
+        "R5: 2022-23 Rate Chop": {
+          "cagr": -7.07,
+          "max_dd": -24.69,
+          "vol": 19.3,
+          "sharpe": -0.6,
+          "calmar": -0.29
+        },
+        "R6: 2023-24 Broad Bull": {
+          "cagr": 76.32,
+          "max_dd": -15.52,
+          "vol": 20.8,
+          "sharpe": 2.62,
+          "calmar": 4.92
+        },
+        "R7: 2024-26 Narrow Chop": {
+          "cagr": 26.41,
+          "max_dd": -10.84,
+          "vol": 18.6,
+          "sharpe": 1.05,
+          "calmar": 2.44
+        }
+      },
+      "roll_3y": [
+        [
+          "2016-2019",
+          12.62,
+          -28.48
+        ],
+        [
+          "2017-2020",
+          6.86,
+          -27.61
+        ],
+        [
+          "2018-2021",
+          8.73,
+          -36.72
+        ],
+        [
+          "2019-2022",
+          31.97,
+          -24.04
+        ],
+        [
+          "2020-2023",
+          34.7,
+          -24.69
+        ],
+        [
+          "2021-2024",
+          41.04,
+          -24.69
+        ],
+        [
+          "2022-2025",
+          32.37,
+          -24.69
+        ],
+        [
+          "2023-2026",
+          38.99,
+          -15.68
+        ]
+      ],
+      "dsr_m25": 0.8632,
+      "dsr_m40": 0.8177,
+      "tranche_cagrs": [
+        20.03,
+        19.17,
+        32.83,
+        27.07
+      ],
+      "post_tax_cagr": 22.89,
+      "avg_eq_pct": 81.7,
+      "avg_gold_pct": 6.5,
+      "win_rate": 50.0,
+      "avg_win": 33.0,
+      "avg_loss": -14.9,
+      "payoff": 2.21,
+      "ann_turn_pct": 230.0,
+      "uc_blocks": 2,
+      "lc_deferrals": 20,
+      "top_winners": [
+        [
+          "CUPID",
+          36.2
+        ],
+        [
+          "TITAGARH",
+          5.4
+        ],
+        [
+          "WEBELSOLAR",
+          5.1
+        ],
+        [
+          "CHOICEIN",
+          5.1
+        ],
+        [
+          "JINDALSAW",
+          4.4
+        ],
+        [
+          "SDBL",
+          3.7
+        ],
+        [
+          "JWL",
+          3.2
+        ],
+        [
+          "SIGMAADV",
+          2.9
+        ],
+        [
+          "LAURUSLABS",
+          2.8
+        ],
+        [
+          "NITCO",
+          2.6
+        ]
+      ]
+    },
+    "Funnel_Gold+TB": {
+      "full": {
+        "cagr": 26.5,
+        "max_dd": -30.14,
+        "vol": 22.7,
+        "sharpe": 0.91,
+        "calmar": 0.88
+      },
+      "is": {
+        "cagr": 27.83,
+        "max_dd": -30.14,
+        "vol": 23.1,
+        "sharpe": 0.94,
+        "calmar": 0.92
+      },
+      "oos": {
+        "cagr": 24.22,
+        "max_dd": -26.26,
+        "vol": 22.1,
+        "sharpe": 0.84,
+        "calmar": 0.92
+      },
+      "regimes": {
+        "R1: 2016-17 Bull": {
+          "cagr": 40.8,
+          "max_dd": -30.14,
+          "vol": 28.6,
+          "sharpe": 1.15,
+          "calmar": 1.35
+        },
+        "R2: 2018-19 NBFC Bear": {
+          "cagr": -0.28,
+          "max_dd": -23.22,
+          "vol": 18.0,
+          "sharpe": -0.26,
+          "calmar": -0.01
+        },
+        "R3: 2020 COVID Shock": {
+          "cagr": 50.86,
+          "max_dd": -20.62,
+          "vol": 21.8,
+          "sharpe": 1.74,
+          "calmar": 2.47
+        },
+        "R4: Post-COVID Bull": {
+          "cagr": 56.3,
+          "max_dd": -11.7,
+          "vol": 22.7,
+          "sharpe": 1.86,
+          "calmar": 4.81
+        },
+        "R5: 2022-23 Rate Chop": {
+          "cagr": -10.17,
+          "max_dd": -26.26,
+          "vol": 21.4,
+          "sharpe": -0.68,
+          "calmar": -0.39
+        },
+        "R6: 2023-24 Broad Bull": {
+          "cagr": 62.49,
+          "max_dd": -16.29,
+          "vol": 23.1,
+          "sharpe": 2.02,
+          "calmar": 3.84
+        },
+        "R7: 2024-26 Narrow Chop": {
+          "cagr": 23.89,
+          "max_dd": -16.54,
+          "vol": 21.7,
+          "sharpe": 0.84,
+          "calmar": 1.44
+        }
+      },
+      "roll_3y": [
+        [
+          "2016-2019",
+          18.89,
+          -30.14
+        ],
+        [
+          "2017-2020",
+          16.47,
+          -26.36
+        ],
+        [
+          "2018-2021",
+          12.35,
+          -28.67
+        ],
+        [
+          "2019-2022",
+          36.26,
+          -21.6
+        ],
+        [
+          "2020-2023",
+          29.46,
+          -26.26
+        ],
+        [
+          "2021-2024",
+          32.34,
+          -26.26
+        ],
+        [
+          "2022-2025",
+          24.68,
+          -26.26
+        ],
+        [
+          "2023-2026",
+          34.56,
+          -16.54
+        ]
+      ],
+      "dsr_m25": 0.8136,
+      "dsr_m40": 0.7587,
+      "tranche_cagrs": [
+        23.39,
+        20.32,
+        29.49,
+        30.28
+      ],
+      "post_tax_cagr": 23.56,
+      "avg_eq_pct": 81.3,
+      "avg_gold_pct": 6.7,
+      "win_rate": 47.4,
+      "avg_win": 35.4,
+      "avg_loss": -15.5,
+      "payoff": 2.29,
+      "ann_turn_pct": 263.0,
+      "uc_blocks": 2,
+      "lc_deferrals": 11,
+      "top_winners": [
+        [
+          "CUPID",
+          36.9
+        ],
+        [
+          "TITAGARH",
+          7.0
+        ],
+        [
+          "BHAGYANGR",
+          6.3
+        ],
+        [
+          "WEBELSOLAR",
+          5.3
+        ],
+        [
+          "VENUSREM",
+          4.4
+        ],
+        [
+          "NAHARSPING",
+          3.4
+        ],
+        [
+          "MTARTECH",
+          3.2
+        ],
+        [
+          "MASTEK",
+          2.9
+        ],
+        [
+          "POWERMECH",
+          2.7
+        ],
+        [
+          "TDPOWERSYS",
+          2.6
+        ]
+      ]
+    },
+    "Dual50_50_Gold+TB": {
+      "full": {
+        "cagr": 26.24,
+        "max_dd": -32.37,
+        "vol": 21.0,
+        "sharpe": 0.95,
+        "calmar": 0.81
+      },
+      "is": {
+        "cagr": 25.31,
+        "max_dd": -32.37,
+        "vol": 21.5,
+        "sharpe": 0.9,
+        "calmar": 0.78
+      },
+      "oos": {
+        "cagr": 26.65,
+        "max_dd": -25.23,
+        "vol": 20.3,
+        "sharpe": 0.99,
+        "calmar": 1.06
+      },
+      "regimes": {
+        "R1: 2016-17 Bull": {
+          "cagr": 34.7,
+          "max_dd": -28.33,
+          "vol": 25.6,
+          "sharpe": 1.07,
+          "calmar": 1.22
+        },
+        "R2: 2018-19 NBFC Bear": {
+          "cagr": -2.95,
+          "max_dd": -22.39,
+          "vol": 17.0,
+          "sharpe": -0.45,
+          "calmar": -0.13
+        },
+        "R3: 2020 COVID Shock": {
+          "cagr": 49.35,
+          "max_dd": -20.19,
+          "vol": 20.8,
+          "sharpe": 1.77,
+          "calmar": 2.44
+        },
+        "R4: Post-COVID Bull": {
+          "cagr": 60.47,
+          "max_dd": -11.34,
+          "vol": 21.8,
+          "sharpe": 2.04,
+          "calmar": 5.33
+        },
+        "R5: 2022-23 Rate Chop": {
+          "cagr": -8.81,
+          "max_dd": -25.23,
+          "vol": 19.8,
+          "sharpe": -0.67,
+          "calmar": -0.35
+        },
+        "R6: 2023-24 Broad Bull": {
+          "cagr": 68.77,
+          "max_dd": -15.49,
+          "vol": 21.5,
+          "sharpe": 2.33,
+          "calmar": 4.44
+        },
+        "R7: 2024-26 Narrow Chop": {
+          "cagr": 25.1,
+          "max_dd": -12.65,
+          "vol": 19.7,
+          "sharpe": 0.95,
+          "calmar": 1.99
+        }
+      },
+      "roll_3y": [
+        [
+          "2016-2019",
+          15.83,
+          -28.33
+        ],
+        [
+          "2017-2020",
+          11.93,
+          -25.52
+        ],
+        [
+          "2018-2021",
+          10.73,
+          -32.37
+        ],
+        [
+          "2019-2022",
+          34.3,
+          -20.93
+        ],
+        [
+          "2020-2023",
+          31.76,
+          -25.23
+        ],
+        [
+          "2021-2024",
+          36.22,
+          -25.23
+        ],
+        [
+          "2022-2025",
+          28.17,
+          -25.23
+        ],
+        [
+          "2023-2026",
+          36.64,
+          -15.49
+        ]
+      ],
+      "dsr_m25": 0.8493,
+      "dsr_m40": 0.8009,
+      "post_tax_cagr": 23.23,
+      "avg_eq_pct": 81.5,
+      "avg_gold_pct": 6.6,
+      "win_rate": 48.7,
+      "avg_win": 34.2,
+      "avg_loss": -15.2,
+      "payoff": 2.25,
+      "ann_turn_pct": 246.0,
+      "uc_blocks": 2,
+      "lc_deferrals": 16,
+      "top_winners": [
+        [
+          "CUPID",
+          36.6
+        ],
+        [
+          "TITAGARH",
+          6.2
+        ],
+        [
+          "WEBELSOLAR",
+          5.2
+        ],
+        [
+          "JINDALSAW",
+          3.4
+        ],
+        [
+          "BHAGYANGR",
+          3.1
+        ],
+        [
+          "CHOICEIN",
+          2.5
+        ],
+        [
+          "VENUSREM",
+          2.5
+        ],
+        [
+          "ANANDRATHI",
+          2.4
+        ],
+        [
+          "LAURUSLABS",
+          2.4
+        ],
+        [
+          "NAHARSPING",
+          2.3
+        ]
+      ]
+    },
+    "Core_Gold+TB_40bps": {
+      "full": {
+        "cagr": 27.72,
+        "max_dd": -35.08,
+        "vol": 20.1,
+        "sharpe": 1.04,
+        "calmar": 0.79
+      },
+      "is": {
+        "cagr": 24.22,
+        "max_dd": -35.08,
+        "vol": 20.6,
+        "sharpe": 0.88,
+        "calmar": 0.69
+      },
+      "oos": {
+        "cagr": 31.35,
+        "max_dd": -24.15,
+        "vol": 19.5,
+        "sharpe": 1.22,
+        "calmar": 1.3
+      },
+      "regimes": {
+        "R1: 2016-17 Bull": {
+          "cagr": 30.27,
+          "max_dd": -27.99,
+          "vol": 23.5,
+          "sharpe": 1.0,
+          "calmar": 1.08
+        },
+        "R2: 2018-19 NBFC Bear": {
+          "cagr": -5.17,
+          "max_dd": -23.73,
+          "vol": 16.7,
+          "sharpe": -0.6,
+          "calmar": -0.22
+        },
+        "R3: 2020 COVID Shock": {
+          "cagr": 49.26,
+          "max_dd": -19.41,
+          "vol": 20.1,
+          "sharpe": 1.82,
+          "calmar": 2.54
+        },
+        "R4: Post-COVID Bull": {
+          "cagr": 68.97,
+          "max_dd": -10.81,
+          "vol": 21.9,
+          "sharpe": 2.28,
+          "calmar": 6.38
+        },
+        "R5: 2022-23 Rate Chop": {
+          "cagr": -5.72,
+          "max_dd": -24.15,
+          "vol": 19.3,
+          "sharpe": -0.52,
+          "calmar": -0.24
+        },
+        "R6: 2023-24 Broad Bull": {
+          "cagr": 79.42,
+          "max_dd": -15.29,
+          "vol": 20.8,
+          "sharpe": 2.71,
+          "calmar": 5.19
+        },
+        "R7: 2024-26 Narrow Chop": {
+          "cagr": 27.85,
+          "max_dd": -10.62,
+          "vol": 18.6,
+          "sharpe": 1.11,
+          "calmar": 2.62
+        }
+      },
+      "roll_3y": [
+        [
+          "2016-2019",
+          14.1,
+          -27.99
+        ],
+        [
+          "2017-2020",
+          8.21,
+          -26.34
+        ],
+        [
+          "2018-2021",
+          10.07,
+          -35.08
+        ],
+        [
+          "2019-2022",
+          33.86,
+          -23.31
+        ],
+        [
+          "2020-2023",
+          36.78,
+          -24.15
+        ],
+        [
+          "2021-2024",
+          43.16,
+          -24.15
+        ],
+        [
+          "2022-2025",
+          34.48,
+          -24.15
+        ],
+        [
+          "2023-2026",
+          40.92,
+          -15.53
+        ]
+      ],
+      "dsr_m25": 0.9055,
+      "dsr_m40": 0.8698,
+      "tranche_cagrs": [
+        21.73,
+        20.82,
+        34.64,
+        28.88
+      ],
+      "post_tax_cagr": 24.68,
+      "avg_eq_pct": 81.7,
+      "avg_gold_pct": 6.5,
+      "win_rate": 51.1,
+      "avg_win": 33.0,
+      "avg_loss": -14.8,
+      "payoff": 2.24,
+      "ann_turn_pct": 230.0,
+      "uc_blocks": 2,
+      "lc_deferrals": 20,
+      "top_winners": [
+        [
+          "CUPID",
+          41.7
+        ],
+        [
+          "TITAGARH",
+          6.0
+        ],
+        [
+          "WEBELSOLAR",
+          5.8
+        ],
+        [
+          "CHOICEIN",
+          5.8
+        ],
+        [
+          "JINDALSAW",
+          4.9
+        ],
+        [
+          "SDBL",
+          4.1
+        ],
+        [
+          "JWL",
+          3.5
+        ],
+        [
+          "SIGMAADV",
+          3.4
+        ],
+        [
+          "LAURUSLABS",
+          3.3
+        ],
+        [
+          "NITCO",
+          3.0
+        ]
+      ]
+    },
+    "Funnel_Gold+TB_40bps": {
+      "full": {
+        "cagr": 28.42,
+        "max_dd": -30.06,
+        "vol": 22.7,
+        "sharpe": 0.97,
+        "calmar": 0.95
+      },
+      "is": {
+        "cagr": 29.7,
+        "max_dd": -30.06,
+        "vol": 23.1,
+        "sharpe": 1.0,
+        "calmar": 0.99
+      },
+      "oos": {
+        "cagr": 26.19,
+        "max_dd": -25.85,
+        "vol": 22.1,
+        "sharpe": 0.91,
+        "calmar": 1.01
+      },
+      "regimes": {
+        "R1: 2016-17 Bull": {
+          "cagr": 43.25,
+          "max_dd": -30.06,
+          "vol": 28.6,
+          "sharpe": 1.21,
+          "calmar": 1.44
+        },
+        "R2: 2018-19 NBFC Bear": {
+          "cagr": 0.84,
+          "max_dd": -22.84,
+          "vol": 18.0,
+          "sharpe": -0.2,
+          "calmar": 0.04
+        },
+        "R3: 2020 COVID Shock": {
+          "cagr": 52.42,
+          "max_dd": -20.6,
+          "vol": 21.8,
+          "sharpe": 1.79,
+          "calmar": 2.55
+        },
+        "R4: Post-COVID Bull": {
+          "cagr": 59.23,
+          "max_dd": -11.59,
+          "vol": 22.6,
+          "sharpe": 1.94,
+          "calmar": 5.11
+        },
+        "R5: 2022-23 Rate Chop": {
+          "cagr": -8.72,
+          "max_dd": -25.85,
+          "vol": 21.4,
+          "sharpe": -0.61,
+          "calmar": -0.34
+        },
+        "R6: 2023-24 Broad Bull": {
+          "cagr": 66.03,
+          "max_dd": -16.11,
+          "vol": 23.1,
+          "sharpe": 2.11,
+          "calmar": 4.1
+        },
+        "R7: 2024-26 Narrow Chop": {
+          "cagr": 25.32,
+          "max_dd": -15.34,
+          "vol": 21.7,
+          "sharpe": 0.89,
+          "calmar": 1.65
+        }
+      },
+      "roll_3y": [
+        [
+          "2016-2019",
+          20.62,
+          -30.06
+        ],
+        [
+          "2017-2020",
+          18.04,
+          -25.57
+        ],
+        [
+          "2018-2021",
+          13.66,
+          -27.04
+        ],
+        [
+          "2019-2022",
+          38.25,
+          -21.61
+        ],
+        [
+          "2020-2023",
+          31.56,
+          -25.85
+        ],
+        [
+          "2021-2024",
+          34.71,
+          -25.85
+        ],
+        [
+          "2022-2025",
+          26.97,
+          -25.85
+        ],
+        [
+          "2023-2026",
+          36.64,
+          -16.11
+        ]
+      ],
+      "dsr_m25": 0.8652,
+      "dsr_m40": 0.8199,
+      "tranche_cagrs": [
+        25.14,
+        22.23,
+        31.54,
+        32.19
+      ],
+      "post_tax_cagr": 25.56,
+      "avg_eq_pct": 81.3,
+      "avg_gold_pct": 6.7,
+      "win_rate": 48.7,
+      "avg_win": 35.2,
+      "avg_loss": -15.4,
+      "payoff": 2.29,
+      "ann_turn_pct": 263.0,
+      "uc_blocks": 2,
+      "lc_deferrals": 11,
+      "top_winners": [
+        [
+          "CUPID",
+          43.1
+        ],
+        [
+          "TITAGARH",
+          7.8
+        ],
+        [
+          "BHAGYANGR",
+          7.7
+        ],
+        [
+          "WEBELSOLAR",
+          6.1
+        ],
+        [
+          "VENUSREM",
+          5.3
+        ],
+        [
+          "MTARTECH",
+          3.9
+        ],
+        [
+          "NAHARSPING",
+          3.7
+        ],
+        [
+          "TDPOWERSYS",
+          3.2
+        ],
+        [
+          "MASTEK",
+          3.1
+        ],
+        [
+          "POWERMECH",
+          3.0
+        ]
+      ]
+    },
+    "Dual50_50_Gold+TB_40bps": {
+      "full": {
+        "cagr": 28.07,
+        "max_dd": -30.72,
+        "vol": 21.0,
+        "sharpe": 1.02,
+        "calmar": 0.91
+      },
+      "is": {
+        "cagr": 27.09,
+        "max_dd": -30.72,
+        "vol": 21.5,
+        "sharpe": 0.96,
+        "calmar": 0.88
+      },
+      "oos": {
+        "cagr": 28.55,
+        "max_dd": -24.75,
+        "vol": 20.3,
+        "sharpe": 1.07,
+        "calmar": 1.15
+      },
+      "regimes": {
+        "R1: 2016-17 Bull": {
+          "cagr": 36.88,
+          "max_dd": -28.25,
+          "vol": 25.6,
+          "sharpe": 1.14,
+          "calmar": 1.31
+        },
+        "R2: 2018-19 NBFC Bear": {
+          "cagr": -1.85,
+          "max_dd": -21.56,
+          "vol": 17.0,
+          "sharpe": -0.38,
+          "calmar": -0.09
+        },
+        "R3: 2020 COVID Shock": {
+          "cagr": 51.08,
+          "max_dd": -20.09,
+          "vol": 20.8,
+          "sharpe": 1.83,
+          "calmar": 2.54
+        },
+        "R4: Post-COVID Bull": {
+          "cagr": 63.35,
+          "max_dd": -11.24,
+          "vol": 21.8,
+          "sharpe": 2.13,
+          "calmar": 5.63
+        },
+        "R5: 2022-23 Rate Chop": {
+          "cagr": -7.4,
+          "max_dd": -24.75,
+          "vol": 19.8,
+          "sharpe": -0.6,
+          "calmar": -0.3
+        },
+        "R6: 2023-24 Broad Bull": {
+          "cagr": 72.09,
+          "max_dd": -15.26,
+          "vol": 21.5,
+          "sharpe": 2.43,
+          "calmar": 4.72
+        },
+        "R7: 2024-26 Narrow Chop": {
+          "cagr": 26.53,
+          "max_dd": -12.43,
+          "vol": 19.7,
+          "sharpe": 1.01,
+          "calmar": 2.13
+        }
+      },
+      "roll_3y": [
+        [
+          "2016-2019",
+          17.43,
+          -28.25
+        ],
+        [
+          "2017-2020",
+          13.4,
+          -24.3
+        ],
+        [
+          "2018-2021",
+          12.06,
+          -30.72
+        ],
+        [
+          "2019-2022",
+          36.25,
+          -20.83
+        ],
+        [
+          "2020-2023",
+          33.85,
+          -24.75
+        ],
+        [
+          "2021-2024",
+          38.47,
+          -24.75
+        ],
+        [
+          "2022-2025",
+          30.37,
+          -24.75
+        ],
+        [
+          "2023-2026",
+          38.64,
+          -15.26
+        ]
+      ],
+      "dsr_m25": 0.8949,
+      "dsr_m40": 0.8565,
+      "post_tax_cagr": 25.12,
+      "avg_eq_pct": 81.5,
+      "avg_gold_pct": 6.6,
+      "win_rate": 49.9,
+      "avg_win": 34.1,
+      "avg_loss": -15.1,
+      "payoff": 2.27,
+      "ann_turn_pct": 246.0,
+      "uc_blocks": 2,
+      "lc_deferrals": 16,
+      "top_winners": [
+        [
+          "CUPID",
+          42.4
+        ],
+        [
+          "TITAGARH",
+          6.9
+        ],
+        [
+          "WEBELSOLAR",
+          6.0
+        ],
+        [
+          "BHAGYANGR",
+          3.9
+        ],
+        [
+          "JINDALSAW",
+          3.8
+        ],
+        [
+          "VENUSREM",
+          3.0
+        ],
+        [
+          "CHOICEIN",
+          2.9
+        ],
+        [
+          "ANANDRATHI",
+          2.8
+        ],
+        [
+          "LAURUSLABS",
+          2.8
+        ],
+        [
+          "SIGMAADV",
+          2.7
+        ]
+      ]
+    },
+    "Dual50_50_NoRegime_Cash0": {
+      "full": {
+        "cagr": 27.89,
+        "max_dd": -48.32,
+        "vol": 25.2,
+        "sharpe": 0.88,
+        "calmar": 0.58
+      },
+      "is": {
+        "cagr": 29.04,
+        "max_dd": -48.32,
+        "vol": 25.0,
+        "sharpe": 0.92,
+        "calmar": 0.6
+      },
+      "oos": {
+        "cagr": 25.67,
+        "max_dd": -31.47,
+        "vol": 25.5,
+        "sharpe": 0.81,
+        "calmar": 0.82
+      },
+      "regimes": {
+        "R1: 2016-17 Bull": {
+          "cagr": 45.27,
+          "max_dd": -28.84,
+          "vol": 26.6,
+          "sharpe": 1.33,
+          "calmar": 1.57
+        },
+        "R2: 2018-19 NBFC Bear": {
+          "cagr": -4.78,
+          "max_dd": -30.43,
+          "vol": 21.4,
+          "sharpe": -0.41,
+          "calmar": -0.16
+        },
+        "R3: 2020 COVID Shock": {
+          "cagr": 43.89,
+          "max_dd": -36.25,
+          "vol": 33.4,
+          "sharpe": 1.09,
+          "calmar": 1.21
+        },
+        "R4: Post-COVID Bull": {
+          "cagr": 74.2,
+          "max_dd": -10.46,
+          "vol": 22.4,
+          "sharpe": 2.37,
+          "calmar": 7.1
+        },
+        "R5: 2022-23 Rate Chop": {
+          "cagr": -6.9,
+          "max_dd": -31.47,
+          "vol": 26.8,
+          "sharpe": -0.36,
+          "calmar": -0.22
+        },
+        "R6: 2023-24 Broad Bull": {
+          "cagr": 81.7,
+          "max_dd": -15.34,
+          "vol": 22.8,
+          "sharpe": 2.55,
+          "calmar": 5.33
+        },
+        "R7: 2024-26 Narrow Chop": {
+          "cagr": 13.88,
+          "max_dd": -31.45,
+          "vol": 26.3,
+          "sharpe": 0.41,
+          "calmar": 0.44
+        }
+      },
+      "roll_3y": [
+        [
+          "2016-2019",
+          22.04,
+          -28.84
+        ],
+        [
+          "2017-2020",
+          14.87,
+          -31.32
+        ],
+        [
+          "2018-2021",
+          10.45,
+          -48.32
+        ],
+        [
+          "2019-2022",
+          35.53,
+          -39.02
+        ],
+        [
+          "2020-2023",
+          36.56,
+          -36.91
+        ],
+        [
+          "2021-2024",
+          43.08,
+          -31.47
+        ],
+        [
+          "2022-2025",
+          35.33,
+          -31.47
+        ],
+        [
+          "2023-2026",
+          33.96,
+          -31.45
+        ]
+      ],
+      "dsr_m25": 0.7926,
+      "dsr_m40": 0.7347,
+      "post_tax_cagr": 24.16,
+      "avg_eq_pct": 99.2,
+      "avg_gold_pct": 0.0,
+      "win_rate": 49.6,
+      "avg_win": 34.5,
+      "avg_loss": -15.4,
+      "payoff": 2.25,
+      "ann_turn_pct": 298.0,
+      "uc_blocks": 2,
+      "lc_deferrals": 21,
+      "top_winners": [
+        [
+          "CUPID",
+          45.6
+        ],
+        [
+          "TITAGARH",
+          10.1
+        ],
+        [
+          "WEBELSOLAR",
+          6.7
+        ],
+        [
+          "BHAGYANGR",
+          5.1
+        ],
+        [
+          "LAURUSLABS",
+          4.5
+        ],
+        [
+          "ANANDRATHI",
+          3.8
+        ],
+        [
+          "DIXON",
+          3.7
+        ],
+        [
+          "MTARTECH",
+          3.4
+        ],
+        [
+          "JWL",
+          3.1
+        ],
+        [
+          "PGEL",
+          3.0
+        ]
+      ]
+    }
+  },
+  "stress": {
+    "BASE: Dual50_50 (100bps, T+1, 2Cr, UC/LC)": {
+      "full": {
+        "cagr": 26.24,
+        "max_dd": -32.37,
+        "vol": 21.0,
+        "sharpe": 0.95,
+        "calmar": 0.81
+      },
+      "is": {
+        "cagr": 25.31,
+        "max_dd": -32.37,
+        "vol": 21.5,
+        "sharpe": 0.9,
+        "calmar": 0.78
+      },
+      "oos": {
+        "cagr": 26.65,
+        "max_dd": -25.23,
+        "vol": 20.3,
+        "sharpe": 0.99,
+        "calmar": 1.06
+      }
+    },
+    "Gate 4: Jackknife ex-Top 3 (CUPID,TITAGARH,WEBELSOLAR)": {
+      "full": {
+        "cagr": 20.46,
+        "max_dd": -32.31,
+        "vol": 20.9,
+        "sharpe": 0.73,
+        "calmar": 0.63
+      },
+      "is": {
+        "cagr": 25.32,
+        "max_dd": -32.31,
+        "vol": 21.5,
+        "sharpe": 0.9,
+        "calmar": 0.78
+      },
+      "oos": {
+        "cagr": 14.4,
+        "max_dd": -25.24,
+        "vol": 20.1,
+        "sharpe": 0.49,
+        "calmar": 0.57
+      }
+    },
+    "Gate 4: Jackknife ex-Top 5 Stocks": {
+      "full": {
+        "cagr": 19.77,
+        "max_dd": -32.31,
+        "vol": 20.8,
+        "sharpe": 0.7,
+        "calmar": 0.61
+      },
+      "is": {
+        "cagr": 25.32,
+        "max_dd": -32.31,
+        "vol": 21.5,
+        "sharpe": 0.9,
+        "calmar": 0.78
+      },
+      "oos": {
+        "cagr": 12.98,
+        "max_dd": -25.24,
+        "vol": 19.9,
+        "sharpe": 0.42,
+        "calmar": 0.51
+      }
+    },
+    "Gate 5: LOCO ex-Personal Products": {
+      "full": {
+        "cagr": 21.74,
+        "max_dd": -32.95,
+        "vol": 21.0,
+        "sharpe": 0.78,
+        "calmar": 0.66
+      },
+      "is": {
+        "cagr": 25.08,
+        "max_dd": -32.95,
+        "vol": 21.5,
+        "sharpe": 0.89,
+        "calmar": 0.76
+      },
+      "oos": {
+        "cagr": 17.31,
+        "max_dd": -25.35,
+        "vol": 20.3,
+        "sharpe": 0.61,
+        "calmar": 0.68
+      }
+    },
+    "Gate 7: Harsh Slippage (150 bps RT)": {
+      "full": {
+        "cagr": 24.79,
+        "max_dd": -33.72,
+        "vol": 21.0,
+        "sharpe": 0.9,
+        "calmar": 0.74
+      },
+      "is": {
+        "cagr": 23.85,
+        "max_dd": -33.72,
+        "vol": 21.5,
+        "sharpe": 0.84,
+        "calmar": 0.71
+      },
+      "oos": {
+        "cagr": 25.22,
+        "max_dd": -25.63,
+        "vol": 20.3,
+        "sharpe": 0.94,
+        "calmar": 0.98
+      }
+    },
+    "Gate 7: No Circuit Block (comparison)": {
+      "full": {
+        "cagr": 26.88,
+        "max_dd": -31.97,
+        "vol": 21.0,
+        "sharpe": 0.98,
+        "calmar": 0.84
+      },
+      "is": {
+        "cagr": 26.06,
+        "max_dd": -31.97,
+        "vol": 21.5,
+        "sharpe": 0.93,
+        "calmar": 0.82
+      },
+      "oos": {
+        "cagr": 27.2,
+        "max_dd": -25.13,
+        "vol": 20.3,
+        "sharpe": 1.02,
+        "calmar": 1.08
+      }
+    },
+    "Gate 8: T+2 Open Latency Stress": {
+      "full": {
+        "cagr": 25.18,
+        "max_dd": -35.52,
+        "vol": 21.0,
+        "sharpe": 0.91,
+        "calmar": 0.71
+      },
+      "is": {
+        "cagr": 23.99,
+        "max_dd": -35.52,
+        "vol": 21.6,
+        "sharpe": 0.85,
+        "calmar": 0.68
+      },
+      "oos": {
+        "cagr": 25.89,
+        "max_dd": -25.67,
+        "vol": 20.3,
+        "sharpe": 0.96,
+        "calmar": 1.01
+      }
+    },
+    "Gate 9: Liquidity >= Rs 5 Cr/d": {
+      "full": {
+        "cagr": 23.08,
+        "max_dd": -36.44,
+        "vol": 20.8,
+        "sharpe": 0.83,
+        "calmar": 0.63
+      },
+      "is": {
+        "cagr": 21.27,
+        "max_dd": -36.44,
+        "vol": 20.9,
+        "sharpe": 0.76,
+        "calmar": 0.58
+      },
+      "oos": {
+        "cagr": 24.85,
+        "max_dd": -24.87,
+        "vol": 20.7,
+        "sharpe": 0.91,
+        "calmar": 1.0
+      }
+    },
+    "Gate 9: Liquidity >= Rs 10 Cr/d": {
+      "full": {
+        "cagr": 23.25,
+        "max_dd": -33.8,
+        "vol": 20.5,
+        "sharpe": 0.85,
+        "calmar": 0.69
+      },
+      "is": {
+        "cagr": 22.81,
+        "max_dd": -33.8,
+        "vol": 20.4,
+        "sharpe": 0.83,
+        "calmar": 0.67
+      },
+      "oos": {
+        "cagr": 23.46,
+        "max_dd": -24.99,
+        "vol": 20.7,
+        "sharpe": 0.85,
+        "calmar": 0.94
+      }
+    },
+    "Gate 9: Liquidity >= Rs 20 Cr/d": {
+      "full": {
+        "cagr": 24.06,
+        "max_dd": -31.8,
+        "vol": 19.9,
+        "sharpe": 0.9,
+        "calmar": 0.76
+      },
+      "is": {
+        "cagr": 23.09,
+        "max_dd": -31.8,
+        "vol": 19.4,
+        "sharpe": 0.88,
+        "calmar": 0.73
+      },
+      "oos": {
+        "cagr": 24.95,
+        "max_dd": -23.21,
+        "vol": 20.5,
+        "sharpe": 0.92,
+        "calmar": 1.08
+      }
+    }
+  },
+  "plateau": {
+    "n_hold=10 (-17%)": {
+      "full": {
+        "cagr": 24.87,
+        "max_dd": -33.03,
+        "vol": 21.3,
+        "sharpe": 0.89,
+        "calmar": 0.75
+      },
+      "oos": {
+        "cagr": 25.13,
+        "max_dd": -24.31,
+        "vol": 20.6,
+        "sharpe": 0.92,
+        "calmar": 1.03
+      }
+    },
+    "n_hold=15 (+25%)": {
+      "full": {
+        "cagr": 26.06,
+        "max_dd": -34.55,
+        "vol": 20.3,
+        "sharpe": 0.97,
+        "calmar": 0.75
+      },
+      "oos": {
+        "cagr": 26.36,
+        "max_dd": -24.88,
+        "vol": 20.0,
+        "sharpe": 0.99,
+        "calmar": 1.06
+      }
+    },
+    "rank_buf -20% (3.6/4)": {
+      "full": {
+        "cagr": 26.71,
+        "max_dd": -33.93,
+        "vol": 21.0,
+        "sharpe": 0.97,
+        "calmar": 0.79
+      },
+      "oos": {
+        "cagr": 26.44,
+        "max_dd": -24.27,
+        "vol": 20.5,
+        "sharpe": 0.98,
+        "calmar": 1.09
+      }
+    },
+    "rank_buf +20% (5.4/6)": {
+      "full": {
+        "cagr": 26.54,
+        "max_dd": -33.08,
+        "vol": 21.0,
+        "sharpe": 0.96,
+        "calmar": 0.8
+      },
+      "oos": {
+        "cagr": 25.61,
+        "max_dd": -24.52,
+        "vol": 20.4,
+        "sharpe": 0.95,
+        "calmar": 1.04
+      }
+    },
+    "rebal=16d (-24%)": {
+      "full": {
+        "cagr": 26.59,
+        "max_dd": -34.61,
+        "vol": 20.9,
+        "sharpe": 0.97,
+        "calmar": 0.77
+      },
+      "oos": {
+        "cagr": 25.62,
+        "max_dd": -25.4,
+        "vol": 20.3,
+        "sharpe": 0.95,
+        "calmar": 1.01
+      }
+    },
+    "rebal=26d (+24%)": {
+      "full": {
+        "cagr": 24.3,
+        "max_dd": -38.2,
+        "vol": 20.7,
+        "sharpe": 0.88,
+        "calmar": 0.64
+      },
+      "oos": {
+        "cagr": 25.09,
+        "max_dd": -27.07,
+        "vol": 19.7,
+        "sharpe": 0.95,
+        "calmar": 0.93
+      }
+    },
+    "drift_cap=20% (-20%)": {
+      "full": {
+        "cagr": 25.96,
+        "max_dd": -32.5,
+        "vol": 20.9,
+        "sharpe": 0.94,
+        "calmar": 0.8
+      },
+      "oos": {
+        "cagr": 25.6,
+        "max_dd": -25.2,
+        "vol": 20.2,
+        "sharpe": 0.96,
+        "calmar": 1.02
+      }
+    },
+    "drift_cap=30% (+20%)": {
+      "full": {
+        "cagr": 26.58,
+        "max_dd": -32.45,
+        "vol": 21.0,
+        "sharpe": 0.96,
+        "calmar": 0.82
+      },
+      "oos": {
+        "cagr": 27.43,
+        "max_dd": -25.23,
+        "vol": 20.4,
+        "sharpe": 1.02,
+        "calmar": 1.09
+      }
+    },
+    "pyr_add=5% (on)": {
+      "full": {
+        "cagr": 25.19,
+        "max_dd": -32.49,
+        "vol": 21.6,
+        "sharpe": 0.89,
+        "calmar": 0.78
+      },
+      "oos": {
+        "cagr": 25.37,
+        "max_dd": -23.6,
+        "vol": 21.1,
+        "sharpe": 0.91,
+        "calmar": 1.08
+      }
+    },
+    "pyr_add=8% (heavy)": {
+      "full": {
+        "cagr": 24.29,
+        "max_dd": -33.39,
+        "vol": 21.7,
+        "sharpe": 0.85,
+        "calmar": 0.73
+      },
+      "oos": {
+        "cagr": 24.88,
+        "max_dd": -22.78,
+        "vol": 21.4,
+        "sharpe": 0.89,
+        "calmar": 1.09
+      }
+    },
+    "crisis_thr=0.45 (-18%)": {
+      "full": {
+        "cagr": 24.97,
+        "max_dd": -33.25,
+        "vol": 21.0,
+        "sharpe": 0.9,
+        "calmar": 0.75
+      },
+      "oos": {
+        "cagr": 25.78,
+        "max_dd": -24.78,
+        "vol": 20.2,
+        "sharpe": 0.96,
+        "calmar": 1.04
+      }
+    },
+    "crisis_thr=0.65 (+18%)": {
+      "full": {
+        "cagr": 26.59,
+        "max_dd": -34.27,
+        "vol": 21.0,
+        "sharpe": 0.96,
+        "calmar": 0.78
+      },
+      "oos": {
+        "cagr": 26.38,
+        "max_dd": -24.54,
+        "vol": 20.4,
+        "sharpe": 0.98,
+        "calmar": 1.07
+      }
+    },
+    "funnel_q=70% (wider)": {
+      "full": {
+        "cagr": 25.56,
+        "max_dd": -32.39,
+        "vol": 20.9,
+        "sharpe": 0.93,
+        "calmar": 0.79
+      },
+      "oos": {
+        "cagr": 25.8,
+        "max_dd": -25.47,
+        "vol": 20.2,
+        "sharpe": 0.96,
+        "calmar": 1.01
+      }
+    },
+    "funnel_q=80% (tight)": {
+      "full": {
+        "cagr": 25.91,
+        "max_dd": -34.53,
+        "vol": 20.9,
+        "sharpe": 0.94,
+        "calmar": 0.75
+      },
+      "oos": {
+        "cagr": 26.84,
+        "max_dd": -25.06,
+        "vol": 20.3,
+        "sharpe": 1.0,
+        "calmar": 1.07
+      }
+    }
+  },
+  "benchmarks": {
+    "NIFTY_50": {
+      "full": {
+        "cagr": 10.77,
+        "max_dd": -38.44,
+        "vol": 16.1,
+        "sharpe": 0.36,
+        "calmar": 0.28
+      },
+      "is": {
+        "cagr": 14.98,
+        "max_dd": -38.44,
+        "vol": 17.8,
+        "sharpe": 0.55,
+        "calmar": 0.39
+      },
+      "oos": {
+        "cagr": 5.73,
+        "max_dd": -16.47,
+        "vol": 13.8,
+        "sharpe": 0.05,
+        "calmar": 0.35
+      },
+      "regimes": {
+        "R1: 2016-17 Bull": {
+          "cagr": 21.37,
+          "max_dd": -11.66,
+          "vol": 10.7,
+          "sharpe": 1.33,
+          "calmar": 1.83
+        },
+        "R2: 2018-19 NBFC Bear": {
+          "cagr": 4.21,
+          "max_dd": -14.55,
+          "vol": 13.5,
+          "sharpe": -0.06,
+          "calmar": 0.29
+        },
+        "R3: 2020 COVID Shock": {
+          "cagr": -5.31,
+          "max_dd": -37.63,
+          "vol": 37.1,
+          "sharpe": -0.12,
+          "calmar": -0.14
+        },
+        "R4: Post-COVID Bull": {
+          "cagr": 39.85,
+          "max_dd": -10.08,
+          "vol": 15.5,
+          "sharpe": 1.9,
+          "calmar": 3.95
+        },
+        "R5: 2022-23 Rate Chop": {
+          "cagr": -1.22,
+          "max_dd": -16.47,
+          "vol": 16.3,
+          "sharpe": -0.36,
+          "calmar": -0.07
+        },
+        "R6: 2023-24 Broad Bull": {
+          "cagr": 30.19,
+          "max_dd": -6.61,
+          "vol": 12.0,
+          "sharpe": 1.82,
+          "calmar": 4.57
+        },
+        "R7: 2024-26 Narrow Chop": {
+          "cagr": -5.27,
+          "max_dd": -15.56,
+          "vol": 13.3,
+          "sharpe": -0.8,
+          "calmar": -0.34
+        }
+      },
+      "roll_3y": [
+        [
+          "2016-2019",
+          13.01,
+          -14.55
+        ],
+        [
+          "2017-2020",
+          14.23,
+          -14.55
+        ],
+        [
+          "2018-2021",
+          10.34,
+          -38.44
+        ],
+        [
+          "2019-2022",
+          16.74,
+          -38.44
+        ],
+        [
+          "2020-2023",
+          14.14,
+          -38.44
+        ],
+        [
+          "2021-2024",
+          15.76,
+          -17.23
+        ],
+        [
+          "2022-2025",
+          10.46,
+          -16.47
+        ],
+        [
+          "2023-2026",
+          6.38,
+          -15.77
+        ]
+      ],
+      "dsr_m25": 0.1996,
+      "dsr_m40": 0.1508
+    },
+    "NIFTY_500": {
+      "full": {
+        "cagr": 12.07,
+        "max_dd": -38.3,
+        "vol": 16.0,
+        "sharpe": 0.43,
+        "calmar": 0.32
+      },
+      "is": {
+        "cagr": 15.55,
+        "max_dd": -38.3,
+        "vol": 17.3,
+        "sharpe": 0.59,
+        "calmar": 0.41
+      },
+      "oos": {
+        "cagr": 7.86,
+        "max_dd": -18.84,
+        "vol": 14.4,
+        "sharpe": 0.19,
+        "calmar": 0.42
+      },
+      "regimes": {
+        "R1: 2016-17 Bull": {
+          "cagr": 24.59,
+          "max_dd": -12.01,
+          "vol": 11.3,
+          "sharpe": 1.5,
+          "calmar": 2.05
+        },
+        "R2: 2018-19 NBFC Bear": {
+          "cagr": 0.9,
+          "max_dd": -15.76,
+          "vol": 13.6,
+          "sharpe": -0.31,
+          "calmar": 0.06
+        },
+        "R3: 2020 COVID Shock": {
+          "cagr": -4.12,
+          "max_dd": -37.8,
+          "vol": 34.9,
+          "sharpe": -0.12,
+          "calmar": -0.11
+        },
+        "R4: Post-COVID Bull": {
+          "cagr": 44.61,
+          "max_dd": -9.98,
+          "vol": 15.0,
+          "sharpe": 2.19,
+          "calmar": 4.47
+        },
+        "R5: 2022-23 Rate Chop": {
+          "cagr": -3.45,
+          "max_dd": -17.94,
+          "vol": 16.4,
+          "sharpe": -0.5,
+          "calmar": -0.19
+        },
+        "R6: 2023-24 Broad Bull": {
+          "cagr": 40.38,
+          "max_dd": -6.76,
+          "vol": 12.6,
+          "sharpe": 2.35,
+          "calmar": 5.97
+        },
+        "R7: 2024-26 Narrow Chop": {
+          "cagr": -4.84,
+          "max_dd": -18.09,
+          "vol": 14.3,
+          "sharpe": -0.7,
+          "calmar": -0.27
+        }
+      },
+      "roll_3y": [
+        [
+          "2016-2019",
+          13.14,
+          -15.76
+        ],
+        [
+          "2017-2020",
+          12.21,
+          -15.76
+        ],
+        [
+          "2018-2021",
+          7.05,
+          -38.3
+        ],
+        [
+          "2019-2022",
+          17.71,
+          -38.3
+        ],
+        [
+          "2020-2023",
+          16.06,
+          -38.3
+        ],
+        [
+          "2021-2024",
+          18.94,
+          -18.48
+        ],
+        [
+          "2022-2025",
+          13.95,
+          -17.94
+        ],
+        [
+          "2023-2026",
+          9.41,
+          -18.84
+        ]
+      ],
+      "dsr_m25": 0.273,
+      "dsr_m40": 0.2141
+    },
+    "GOLDBEES": {
+      "full": {
+        "cagr": 14.86,
+        "max_dd": -24.44,
+        "vol": 15.8,
+        "sharpe": 0.59,
+        "calmar": 0.61
+      },
+      "is": {
+        "cagr": 7.9,
+        "max_dd": -22.37,
+        "vol": 13.1,
+        "sharpe": 0.2,
+        "calmar": 0.35
+      },
+      "oos": {
+        "cagr": 23.45,
+        "max_dd": -24.44,
+        "vol": 18.5,
+        "sharpe": 0.93,
+        "calmar": 0.96
+      },
+      "regimes": {
+        "R1: 2016-17 Bull": {
+          "cagr": 0.16,
+          "max_dd": -14.56,
+          "vol": 10.5,
+          "sharpe": -0.51,
+          "calmar": 0.01
+        },
+        "R2: 2018-19 NBFC Bear": {
+          "cagr": 14.99,
+          "max_dd": -7.15,
+          "vol": 11.3,
+          "sharpe": 0.79,
+          "calmar": 2.1
+        },
+        "R3: 2020 COVID Shock": {
+          "cagr": 35.02,
+          "max_dd": -11.92,
+          "vol": 22.9,
+          "sharpe": 1.18,
+          "calmar": 2.94
+        },
+        "R4: Post-COVID Bull": {
+          "cagr": -4.79,
+          "max_dd": -16.71,
+          "vol": 11.8,
+          "sharpe": -0.88,
+          "calmar": -0.29
+        },
+        "R5: 2022-23 Rate Chop": {
+          "cagr": 17.73,
+          "max_dd": -8.51,
+          "vol": 12.3,
+          "sharpe": 0.92,
+          "calmar": 2.08
+        },
+        "R6: 2023-24 Broad Bull": {
+          "cagr": 16.16,
+          "max_dd": -8.11,
+          "vol": 11.1,
+          "sharpe": 0.9,
+          "calmar": 1.99
+        },
+        "R7: 2024-26 Narrow Chop": {
+          "cagr": 33.12,
+          "max_dd": -24.44,
+          "vol": 24.8,
+          "sharpe": 1.06,
+          "calmar": 1.36
+        }
+      },
+      "roll_3y": [
+        [
+          "2016-2019",
+          1.61,
+          -14.56
+        ],
+        [
+          "2017-2020",
+          10.34,
+          -7.31
+        ],
+        [
+          "2018-2021",
+          18.33,
+          -13.99
+        ],
+        [
+          "2019-2022",
+          13.77,
+          -22.37
+        ],
+        [
+          "2020-2023",
+          10.87,
+          -22.37
+        ],
+        [
+          "2021-2024",
+          7.05,
+          -15.48
+        ],
+        [
+          "2022-2025",
+          15.56,
+          -8.51
+        ],
+        [
+          "2023-2026",
+          26.3,
+          -24.44
+        ]
+      ],
+      "dsr_m25": 0.4621,
+      "dsr_m40": 0.3876
+    }
+  }
+}

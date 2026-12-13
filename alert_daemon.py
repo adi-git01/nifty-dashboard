@@ -10,6 +10,7 @@ Usage:
 """
 
 import os
+import re
 import sys
 import pandas as pd
 import yfinance as yf
@@ -27,84 +28,147 @@ def now_ist():
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from utils.positions import get_all_positions
-from utils.telegram_notifier import send_telegram_message, is_telegram_configured
+from utils.telegram_notifier import send_telegram_message, is_telegram_configured, queue_commit
 
 from utils.volume_monitor import scan_volume_changes
 from utils.nifty500_list import TICKERS
+from utils.yf_safe import safe_download
 
 # Track last volume scan date to avoid repetition
 LAST_VOLUME_SCAN = None
 
+def _clean_sym(ticker: str) -> str:
+    return re.sub(r"\.(NS|BO)$", "", str(ticker or ""))
+
+
 def check_alerts():
-    print(f"⏰ Starting Alert Check: {datetime.now()}")
+    print(f"⏰ Starting Alert Check: {now_ist():%Y-%m-%d %H:%M:%S} IST")
     
     # --- 1. POSITION & PRICE ALERTS (Runs Every Time) ---
-    # 1. Load active positions
+    # Positions and price alerts come from the GitHub-backed store (alert-state branch), the same
+    # copy the dashboard edits. Symbols are resolved against the universe first: FEDERALBANK.NS
+    # (NSE symbol FEDERALBNK) used to get "Price not found" on every run.
+    from utils.positions import STORE as POS_STORE, resolve_ticker
+    from utils.alerts import STORE as ALERTS_STORE, load_alerts
+    from utils.nifty1000_list import TICKERS_1000
     positions = get_all_positions(status='active')
-    
+    try:
+        price_alerts = [a for a in load_alerts() if a.get('stop_loss') or a.get('target')]
+    except Exception as e:
+        print(f"⚠️ Price alerts unreadable: {e}")
+        price_alerts = []
+
     alerts_triggered = [] # Initialize for position alerts
+    today = now_ist().strftime('%Y-%m-%d')
 
-    if not positions:
-        print("ℹ️ No active positions to check.")
+    if not positions and not price_alerts:
+        print("ℹ️ No active positions or price alerts to check.")
     else:
-        tickers = [p['ticker'] for p in positions]
-        print(f"📋 Checking {len(tickers)} positions: {tickers}")
+        sym = {}
+        for item in positions + price_alerts:
+            t = item['ticker']
+            sym[t] = resolve_ticker(t, TICKERS_1000) or t
+            if sym[t] != t:
+                print(f"   {t} priced as {sym[t]}")
+        tickers = sorted(set(sym.values()))
+        print(f"📋 Checking {len(positions)} position(s) and {len(price_alerts)} price alert(s): {tickers}")
 
-        # 2. Fetch live prices
+        # 2. Fetch live prices — retry-with-backoff instead of a single
+        # unguarded attempt (a transient Yahoo blip here used to just
+        # silently skip every stop-loss/target check for the whole run).
         current_prices = {}
-        try:
-            # Use period='1d' to get latest data
-            df = yf.download(tickers, period='1d', progress=False)['Close']
-            if df.empty:
-                print("❌ No price data fetched for positions.")
-            else:
-                # Handle single ticker case (Series) vs multiple (DataFrame)
-                if isinstance(df, pd.Series):
-                    current_prices = {tickers[0]: df.iloc[-1]}
-                else:
-                    current_prices = df.iloc[-1].to_dict()
-                
-        except Exception as e:
-            print(f"❌ Error fetching prices for positions: {e}")
+        data = safe_download(tickers, period='1d', group_by='ticker', auto_adjust=True, threads=False, min_coverage=0.5)
+        if data is None or data.empty:
+            print("❌ No price data fetched for positions after retries.")
+        elif isinstance(data.columns, pd.MultiIndex):
+            lvl0 = data.columns.get_level_values(0)
+            lvl1 = data.columns.get_level_values(1)
+            for t in tickers:
+                try:
+                    if t in lvl0:
+                        s = data[t]["Close"]
+                    elif "Close" in lvl0 and t in lvl1:
+                        s = data["Close"][t]
+                    else:
+                        continue
+                    if isinstance(s, pd.DataFrame):
+                        s = s.iloc[:, 0]
+                    close = s.dropna()
+                    if not close.empty:
+                        current_prices[t] = float(close.iloc[-1])
+                except Exception:
+                    pass
+        else:
+            close = data['Close'].dropna() if 'Close' in data.columns else pd.Series(dtype=float)
+            if isinstance(close, pd.DataFrame):
+                close = close.iloc[:, 0]
+            if not close.empty and len(tickers) == 1:
+                current_prices = {tickers[0]: float(close.iloc[-1])}
 
-        # 3. Check conditions
-        if current_prices: # Only proceed if prices were fetched
-            for pos in positions:
+        # 3. Check conditions. An alert that already went out is not repeated for 5 days: the
+        # daemon used to resend the same stop-loss message on every run while price stayed below.
+        def recently_sent(item, kind):
+            last = item.get('last_alert') or {}
+            try:
+                return last.get('type') == kind and (pd.Timestamp(today) - pd.Timestamp(last.get('date'))).days < 5
+            except Exception:
+                return False
+
+        missing, patches, pa_patches = [], {}, {}
+        try:
+            from utils import corp_actions
+            ca = corp_actions.load()
+        except Exception:
+            ca = None
+        for kind_label, items in (("position", positions), ("price alert", price_alerts)):
+            for pos in items:
                 ticker = pos['ticker']
-                # Handle ticker formatting differences in yfinance result
-                # YF might return "HDFCBANK.NS" or just "HDFCBANK"
-                price = current_prices.get(ticker)
-                
+                price = current_prices.get(sym[ticker])
                 if not price:
-                    # Try removing suffix
-                    simple_ticker = ticker.replace('.NS', '').replace('.BO', '')
-                    price = current_prices.get(simple_ticker)
-                    
-                if not price:
+                    missing.append(ticker)
                     print(f"Price not found for {ticker}")
                     continue
-                    
-                # SL Check
+                fac = 1.0
+                if ca is not None and pos.get('entry_date'):
+                    fac = corp_actions.cumulative_factor(ca, sym[ticker], pos['entry_date'])
+                name = _clean_sym(ticker)
                 sl = pos.get('stop_loss')
-                if sl and price <= sl:
-                    msg = f"🔴 STOP LOSS HIT: {ticker}\nPrice: ₹{price:.2f}\nSL: ₹{sl:.2f}"
-                    alerts_triggered.append(msg)
-                    
-                # Target Check
                 target = pos.get('target')
-                if target and price >= target:
-                    msg = f"🎯 TARGET HIT: {ticker}\nPrice: ₹{price:.2f}\nTarget: ₹{target:.2f}"
-                    alerts_triggered.append(msg)
+                hit = None
+                if sl and price <= sl * fac:
+                    hit = ('STOP_LOSS', f"🔴 STOP LOSS HIT: {name} ({kind_label})\nPrice: ₹{price:.2f}\nSL: ₹{sl * fac:.2f}")
+                elif target and price >= target * fac:
+                    hit = ('TARGET', f"🎯 TARGET HIT: {name} ({kind_label})\nPrice: ₹{price:.2f}\nTarget: ₹{target * fac:.2f}")
+                if hit and not recently_sent(pos, hit[0]):
+                    alerts_triggered.append(hit[1])
+                    if pos.get('id'):
+                        patch = {'last_alert': {'type': hit[0], 'date': today, 'price': round(float(price), 2)}}
+                        if kind_label == "position":
+                            patches[pos['id']] = patch
+                        else:
+                            pa_patches[pos['id']] = patch
+                elif hit:
+                    print(f"   {name}: {hit[0]} still in force (already sent {pos['last_alert']['date']})")
+        if missing:
+            alerts_triggered.append("⚠️ NO PRICE for: " + ", ".join(_clean_sym(t) for t in missing)
+                                    + "\nStop-loss and target could not be checked. Fix the symbol in the Position Manager.")
 
         # 4. Send Notifications for positions
         if alerts_triggered:
             print(f"Triggering {len(alerts_triggered)} position alerts...")
             
             if is_telegram_configured():
-                full_msg = "🚨 **MARKET ALERT** 🚨\n\n" + "\n\n".join(alerts_triggered)
+                full_msg = "🚨 <b>MARKET ALERT</b> 🚨\n\n" + "\n\n".join(alerts_triggered)
                 success, err = send_telegram_message(full_msg)
                 if success:
                     print("Telegram sent successfully for position alerts.")
+                    queued = bool(os.environ.get("TELEGRAM_BATCH", "").strip())
+                    if patches:
+                        if not (queued and queue_commit({"kind": "positions_patch", "patches": patches, "reason": f"{len(patches)} alert(s) sent"})):
+                            POS_STORE.commit({"patches": patches}, f"{len(patches)} alert(s) sent")
+                    if pa_patches:
+                        if not (queued and queue_commit({"kind": "price_alerts_patch", "patches": pa_patches, "reason": f"{len(pa_patches)} price alert(s) sent"})):
+                            ALERTS_STORE.commit({"patches": pa_patches}, f"{len(pa_patches)} price alert(s) sent")
                 else:
                     print(f"❌ Telegram failed for position alerts: {err}")
             else:
@@ -148,23 +212,23 @@ def check_alerts():
 
             messages = []
             if held_alerts:
-                messages.append("🏠 **YOUR PORTFOLIO**")
+                messages.append("🏠 <b>YOUR PORTFOLIO</b>")
                 for a in held_alerts:
                     icon = "🟢" if a['change'] > 0 else "🔴"
-                    msg = f"{icon} **{a['ticker'].replace('.NS','')}**: Vol Score {a['previous']:.1f} → {a['current']:.1f} ({a['signal']})"
+                    msg = f"{icon} <b>{_clean_sym(a['ticker'])}</b>: Vol Score {a['previous']:.1f} → {a['current']:.1f} ({a['signal']})"
                     messages.append(msg)
                 messages.append("")
 
-            messages.append("🔊 **UNIVERSE (Top 10)**")
+            messages.append("🔊 <b>UNIVERSE (Top 10)</b>")
             for a in universe_alerts[:10]:
                 icon = "🟢" if a['change'] > 0 else "🔴"
-                msg = f"{icon} **{a['ticker'].replace('.NS','')}**: Vol Score {a['previous']:.1f} → {a['current']:.1f} ({a['signal']})"
+                msg = f"{icon} <b>{_clean_sym(a['ticker'])}</b>: Vol Score {a['previous']:.1f} → {a['current']:.1f} ({a['signal']})"
                 messages.append(msg)
             
             if len(universe_alerts) > 10:
                 messages.append(f"...and {len(universe_alerts)-10} more.")
             
-            full_msg = "🔊 **SMART VOLUME ALERTS** 🔊\n\n" + "\n".join(messages)
+            full_msg = "🔊 <b>SMART VOLUME ALERTS</b> 🔊\n\n" + "\n".join(messages)
             
             # Send via Telegram
             if is_telegram_configured():
@@ -186,7 +250,7 @@ def check_alerts():
                      bg_color = "rgba(0,200,83,0.1)" if a['change'] > 0 else "rgba(255,82,82,0.1)"
                      html_rows += f"""
                      <tr style="background-color: {bg_color};">
-                        <td style="padding: 10px; border-bottom: 1px solid #444;"><strong>{a['ticker'].replace('.NS','')}</strong></td>
+                        <td style="padding: 10px; border-bottom: 1px solid #444;"><strong>{_clean_sym(a['ticker'])}</strong></td>
                         <td style="padding: 10px; border-bottom: 1px solid #444; color: {color};"><strong>{a['previous']:.1f} → {a['current']:.1f}</strong></td>
                          <td style="padding: 10px; border-bottom: 1px solid #444;">{a['signal']}</td>
                          <td style="padding: 10px; border-bottom: 1px solid #444;">₹{a['price']:.2f}</td>

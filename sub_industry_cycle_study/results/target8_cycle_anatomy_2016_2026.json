@@ -1,0 +1,2234 @@
+{
+  "Banks_Core": {
+    "summary_clock": {
+      "sub_industry": "Banks_Core",
+      "is_target_8": true,
+      "n_liq2_now": 34,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 9.5,
+      "breadth_200_pct": 75.0,
+      "breadth_50_pct": 75.0,
+      "min_b200_180d": 33.3,
+      "rs_63d_pct": 0.7,
+      "rs_126d_pct": 8.1,
+      "rs_252d_pct": 10.5,
+      "dd_52w_pct": -2.6,
+      "dd_3y_pct": -2.6,
+      "is_timing_cagr": 16.54,
+      "is_bh_cagr": 8.46,
+      "is_timing_sharpe": 0.586,
+      "is_bh_sharpe": 0.092,
+      "is_sharpe_delta": 0.494,
+      "is_maxdd_timing": -31.56,
+      "is_maxdd_bh": -72.88,
+      "lb_timing_cagr": 5.14,
+      "lb_bh_cagr": 10.63,
+      "lb_timing_sharpe": -0.049,
+      "lb_bh_sharpe": 0.212,
+      "lb_sharpe_delta": -0.261,
+      "lb_maxdd_timing": -18.92,
+      "lb_maxdd_bh": -25.27,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "PNB, ESAFSFB, SOUTHBANK"
+    },
+    "is_timing_audit_2017_2023": {
+      "valid": true,
+      "timing_cagr": 16.54,
+      "bh_cagr": 8.46,
+      "timing_sharpe": 0.586,
+      "bh_sharpe": 0.092,
+      "timing_maxdd": -31.56,
+      "bh_maxdd": -72.88,
+      "sharpe_delta": 0.494,
+      "cagr_delta": 8.08,
+      "n_cycles": 8,
+      "pct_time_in": 57.9,
+      "win_rate_pct": 37.5
+    },
+    "lb_timing_audit_2024_2026": {
+      "valid": true,
+      "timing_cagr": 5.14,
+      "bh_cagr": 10.63,
+      "timing_sharpe": -0.049,
+      "bh_sharpe": 0.212,
+      "timing_maxdd": -18.92,
+      "bh_maxdd": -25.27,
+      "sharpe_delta": -0.261,
+      "cagr_delta": -5.49,
+      "n_cycles": 5,
+      "pct_time_in": 74.9,
+      "win_rate_pct": 80.0
+    },
+    "stage2_upcycle_episodes_2017_2026": [
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2017-01-05",
+        "end": "2017-09-27",
+        "sessions": 180,
+        "total_ret_pct": 19.6,
+        "intra_maxdd_pct": -15.5
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2017-10-25",
+        "end": "2018-01-30",
+        "sessions": 67,
+        "total_ret_pct": -6.7,
+        "intra_maxdd_pct": -7.5
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2019-03-07",
+        "end": "2019-07-19",
+        "sessions": 90,
+        "total_ret_pct": -9.3,
+        "intra_maxdd_pct": -19.0
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2020-11-10",
+        "end": "2021-12-17",
+        "sessions": 272,
+        "total_ret_pct": 40.8,
+        "intra_maxdd_pct": -17.1
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2022-08-01",
+        "end": "2024-09-09",
+        "sessions": 520,
+        "total_ret_pct": 130.8,
+        "intra_maxdd_pct": -21.8
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2025-05-19",
+        "end": "2026-03-23",
+        "sessions": 212,
+        "total_ret_pct": 2.0,
+        "intra_maxdd_pct": -17.3
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2026-04-08",
+        "end": "2026-10-23",
+        "sessions": 135,
+        "total_ret_pct": 3.2,
+        "intra_maxdd_pct": -9.2
+      }
+    ],
+    "top_constituents_2026_12_02": [
+      {
+        "symbol": "HDFCBANK",
+        "close_rs": 858.15,
+        "med_turn_20d_cr": 3417.89,
+        "ret_1y_pct": -11.9,
+        "dist_dma200_pct": 11.4,
+        "dd_52w_pct": -13.6,
+        "rs_6m_pct": 9.2
+      },
+      {
+        "symbol": "ICICIBANK",
+        "close_rs": 1650.0,
+        "med_turn_20d_cr": 2535.06,
+        "ret_1y_pct": 22.5,
+        "dist_dma200_pct": 20.5,
+        "dd_52w_pct": -2.1,
+        "rs_6m_pct": 28.3
+      },
+      {
+        "symbol": "SBIN",
+        "close_rs": 1133.5,
+        "med_turn_20d_cr": 1703.08,
+        "ret_1y_pct": 17.3,
+        "dist_dma200_pct": 9.3,
+        "dd_52w_pct": -6.0,
+        "rs_6m_pct": 11.1
+      },
+      {
+        "symbol": "KOTAKBANK",
+        "close_rs": 519.35,
+        "med_turn_20d_cr": 958.78,
+        "ret_1y_pct": 25.7,
+        "dist_dma200_pct": 27.2,
+        "dd_52w_pct": -0.1,
+        "rs_6m_pct": 29.9
+      },
+      {
+        "symbol": "AXISBANK",
+        "close_rs": 1408.8,
+        "med_turn_20d_cr": 954.85,
+        "ret_1y_pct": 11.3,
+        "dist_dma200_pct": 9.5,
+        "dd_52w_pct": -2.6,
+        "rs_6m_pct": 5.3
+      },
+      {
+        "symbol": "PNB",
+        "close_rs": 149.83,
+        "med_turn_20d_cr": 533.37,
+        "ret_1y_pct": 25.3,
+        "dist_dma200_pct": 30.7,
+        "dd_52w_pct": -3.5,
+        "rs_6m_pct": 40.7
+      },
+      {
+        "symbol": "CANBK",
+        "close_rs": 130.85,
+        "med_turn_20d_cr": 329.12,
+        "ret_1y_pct": -9.1,
+        "dist_dma200_pct": 1.2,
+        "dd_52w_pct": -15.0,
+        "rs_6m_pct": -2.7
+      },
+      {
+        "symbol": "BANKBARODA",
+        "close_rs": 277.95,
+        "med_turn_20d_cr": 318.24,
+        "ret_1y_pct": -0.1,
+        "dist_dma200_pct": 7.8,
+        "dd_52w_pct": -11.6,
+        "rs_6m_pct": 0.6
+      },
+      {
+        "symbol": "UNIONBANK",
+        "close_rs": 212.15,
+        "med_turn_20d_cr": 269.99,
+        "ret_1y_pct": 42.9,
+        "dist_dma200_pct": 19.9,
+        "dd_52w_pct": -3.1,
+        "rs_6m_pct": 26.9
+      },
+      {
+        "symbol": "INDUSINDBK",
+        "close_rs": 935.0,
+        "med_turn_20d_cr": 240.71,
+        "ret_1y_pct": 11.5,
+        "dist_dma200_pct": 1.2,
+        "dd_52w_pct": -12.6,
+        "rs_6m_pct": -4.8
+      },
+      {
+        "symbol": "FEDERALBNK",
+        "close_rs": 357.0,
+        "med_turn_20d_cr": 227.32,
+        "ret_1y_pct": 39.9,
+        "dist_dma200_pct": 11.9,
+        "dd_52w_pct": -5.5,
+        "rs_6m_pct": 14.8
+      },
+      {
+        "symbol": "YESBANK",
+        "close_rs": 17.62,
+        "med_turn_20d_cr": 207.49,
+        "ret_1y_pct": -22.4,
+        "dist_dma200_pct": -16.0,
+        "dd_52w_pct": -30.8,
+        "rs_6m_pct": -30.2
+      },
+      {
+        "symbol": "MAHABANK",
+        "close_rs": 99.6,
+        "med_turn_20d_cr": 204.07,
+        "ret_1y_pct": 72.2,
+        "dist_dma200_pct": 25.4,
+        "dd_52w_pct": -0.1,
+        "rs_6m_pct": 20.8
+      },
+      {
+        "symbol": "IDFCFIRSTB",
+        "close_rs": 87.59,
+        "med_turn_20d_cr": 196.06,
+        "ret_1y_pct": 10.7,
+        "dist_dma200_pct": 14.3,
+        "dd_52w_pct": -1.6,
+        "rs_6m_pct": 15.3
+      },
+      {
+        "symbol": "BANKINDIA",
+        "close_rs": 164.86,
+        "med_turn_20d_cr": 187.94,
+        "ret_1y_pct": 15.6,
+        "dist_dma200_pct": 14.7,
+        "dd_52w_pct": -3.9,
+        "rs_6m_pct": 12.7
+      },
+      {
+        "symbol": "INDIANB",
+        "close_rs": 921.0,
+        "med_turn_20d_cr": 177.42,
+        "ret_1y_pct": 7.7,
+        "dist_dma200_pct": 6.6,
+        "dd_52w_pct": -5.1,
+        "rs_6m_pct": 6.5
+      },
+      {
+        "symbol": "AUBANK",
+        "close_rs": 972.9,
+        "med_turn_20d_cr": 173.63,
+        "ret_1y_pct": 3.2,
+        "dist_dma200_pct": -2.5,
+        "dd_52w_pct": -13.8,
+        "rs_6m_pct": -7.7
+      },
+      {
+        "symbol": "KARURVYSYA",
+        "close_rs": 352.7,
+        "med_turn_20d_cr": 123.46,
+        "ret_1y_pct": 43.4,
+        "dist_dma200_pct": 10.9,
+        "dd_52w_pct": -10.4,
+        "rs_6m_pct": 13.9
+      },
+      {
+        "symbol": "RBLBANK",
+        "close_rs": 395.1,
+        "med_turn_20d_cr": 110.75,
+        "ret_1y_pct": 28.5,
+        "dist_dma200_pct": 10.4,
+        "dd_52w_pct": -7.7,
+        "rs_6m_pct": 7.7
+      },
+      {
+        "symbol": "CUB",
+        "close_rs": 236.7,
+        "med_turn_20d_cr": 85.65,
+        "ret_1y_pct": 16.3,
+        "dist_dma200_pct": 12.8,
+        "dd_52w_pct": -4.9,
+        "rs_6m_pct": 20.2
+      }
+    ]
+  },
+  "MFI_Microfinance": {
+    "summary_clock": {
+      "sub_industry": "MFI_Microfinance",
+      "is_target_8": true,
+      "n_liq2_now": 9,
+      "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE",
+      "dist_dma200_pct": -11.1,
+      "breadth_200_pct": 10.0,
+      "breadth_50_pct": 10.0,
+      "min_b200_180d": 0.0,
+      "rs_63d_pct": -20.1,
+      "rs_126d_pct": -19.7,
+      "rs_252d_pct": -4.9,
+      "dd_52w_pct": -27.7,
+      "dd_3y_pct": -38.2,
+      "is_timing_cagr": 10.62,
+      "is_bh_cagr": 12.17,
+      "is_timing_sharpe": 0.237,
+      "is_bh_sharpe": 0.199,
+      "is_sharpe_delta": 0.038,
+      "is_maxdd_timing": -33.4,
+      "is_maxdd_bh": -61.12,
+      "lb_timing_cagr": -4.6,
+      "lb_bh_cagr": -13.97,
+      "lb_timing_sharpe": -0.681,
+      "lb_bh_sharpe": -0.762,
+      "lb_sharpe_delta": 0.081,
+      "lb_maxdd_timing": -30.11,
+      "lb_maxdd_bh": -53.16,
+      "timing_beats_bh_both": true,
+      "top3_live_leaders": "UJJIVANSFB, SATIN, ARMANFIN"
+    },
+    "is_timing_audit_2017_2023": {
+      "valid": true,
+      "timing_cagr": 10.62,
+      "bh_cagr": 12.17,
+      "timing_sharpe": 0.237,
+      "bh_sharpe": 0.199,
+      "timing_maxdd": -33.4,
+      "bh_maxdd": -61.12,
+      "sharpe_delta": 0.038,
+      "cagr_delta": -1.55,
+      "n_cycles": 11,
+      "pct_time_in": 59.9,
+      "win_rate_pct": 45.5
+    },
+    "lb_timing_audit_2024_2026": {
+      "valid": true,
+      "timing_cagr": -4.6,
+      "bh_cagr": -13.97,
+      "timing_sharpe": -0.681,
+      "bh_sharpe": -0.762,
+      "timing_maxdd": -30.11,
+      "bh_maxdd": -53.16,
+      "sharpe_delta": 0.081,
+      "cagr_delta": 9.37,
+      "n_cycles": 7,
+      "pct_time_in": 50.1,
+      "win_rate_pct": 28.6
+    },
+    "stage2_upcycle_episodes_2017_2026": [
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2017-02-01",
+        "end": "2017-04-06",
+        "sessions": 43,
+        "total_ret_pct": -4.1,
+        "intra_maxdd_pct": -14.5
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2017-08-30",
+        "end": "2017-09-27",
+        "sessions": 20,
+        "total_ret_pct": -0.0,
+        "intra_maxdd_pct": -9.4
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2017-11-03",
+        "end": "2018-09-11",
+        "sessions": 213,
+        "total_ret_pct": 19.8,
+        "intra_maxdd_pct": -14.2
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2019-03-05",
+        "end": "2019-07-24",
+        "sessions": 95,
+        "total_ret_pct": -2.2,
+        "intra_maxdd_pct": -18.5
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2019-08-27",
+        "end": "2020-03-09",
+        "sessions": 132,
+        "total_ret_pct": 0.9,
+        "intra_maxdd_pct": -22.8
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2020-11-10",
+        "end": "2021-04-15",
+        "sessions": 105,
+        "total_ret_pct": 6.2,
+        "intra_maxdd_pct": -15.0
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2021-06-03",
+        "end": "2021-08-04",
+        "sessions": 43,
+        "total_ret_pct": -2.9,
+        "intra_maxdd_pct": -8.0
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2022-05-18",
+        "end": "2022-06-20",
+        "sessions": 23,
+        "total_ret_pct": -20.7,
+        "intra_maxdd_pct": -20.7
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2022-07-19",
+        "end": "2023-03-24",
+        "sessions": 169,
+        "total_ret_pct": 16.5,
+        "intra_maxdd_pct": -14.6
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2023-04-03",
+        "end": "2024-03-11",
+        "sessions": 233,
+        "total_ret_pct": 53.0,
+        "intra_maxdd_pct": -18.4
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2025-06-09",
+        "end": "2025-08-11",
+        "sessions": 45,
+        "total_ret_pct": -9.7,
+        "intra_maxdd_pct": -13.1
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2025-09-01",
+        "end": "2026-03-04",
+        "sessions": 126,
+        "total_ret_pct": 7.5,
+        "intra_maxdd_pct": -8.4
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2026-04-08",
+        "end": "2026-10-05",
+        "sessions": 122,
+        "total_ret_pct": 11.9,
+        "intra_maxdd_pct": -19.3
+      }
+    ],
+    "top_constituents_2026_12_02": [
+      {
+        "symbol": "BANDHANBNK",
+        "close_rs": 165.45,
+        "med_turn_20d_cr": 140.13,
+        "ret_1y_pct": 11.5,
+        "dist_dma200_pct": -7.1,
+        "dd_52w_pct": -23.0,
+        "rs_6m_pct": -26.5
+      },
+      {
+        "symbol": "UJJIVANSFB",
+        "close_rs": 57.19,
+        "med_turn_20d_cr": 95.61,
+        "ret_1y_pct": 6.2,
+        "dist_dma200_pct": -5.9,
+        "dd_52w_pct": -21.1,
+        "rs_6m_pct": 0.1
+      },
+      {
+        "symbol": "EQUITASBNK",
+        "close_rs": 51.11,
+        "med_turn_20d_cr": 45.0,
+        "ret_1y_pct": -20.5,
+        "dist_dma200_pct": -24.8,
+        "dd_52w_pct": -38.5,
+        "rs_6m_pct": -34.1
+      },
+      {
+        "symbol": "CREDITACC",
+        "close_rs": 972.35,
+        "med_turn_20d_cr": 36.94,
+        "ret_1y_pct": -30.0,
+        "dist_dma200_pct": -25.6,
+        "dd_52w_pct": -39.8,
+        "rs_6m_pct": -33.5
+      },
+      {
+        "symbol": "FUSION",
+        "close_rs": 152.5,
+        "med_turn_20d_cr": 6.17,
+        "ret_1y_pct": -8.1,
+        "dist_dma200_pct": -15.9,
+        "dd_52w_pct": -35.7,
+        "rs_6m_pct": -20.1
+      },
+      {
+        "symbol": "SATIN",
+        "close_rs": 242.87,
+        "med_turn_20d_cr": 5.56,
+        "ret_1y_pct": 62.9,
+        "dist_dma200_pct": 13.7,
+        "dd_52w_pct": -10.0,
+        "rs_6m_pct": -2.3
+      },
+      {
+        "symbol": "MUTHOOTMF",
+        "close_rs": 156.83,
+        "med_turn_20d_cr": 5.12,
+        "ret_1y_pct": -18.4,
+        "dist_dma200_pct": -16.2,
+        "dd_52w_pct": -38.7,
+        "rs_6m_pct": -20.1
+      },
+      {
+        "symbol": "SPANDANA",
+        "close_rs": 169.59,
+        "med_turn_20d_cr": 4.04,
+        "ret_1y_pct": -37.0,
+        "dist_dma200_pct": -28.0,
+        "dd_52w_pct": -45.4,
+        "rs_6m_pct": -41.0
+      },
+      {
+        "symbol": "ARMANFIN",
+        "close_rs": 1572.7,
+        "med_turn_20d_cr": 3.5,
+        "ret_1y_pct": -3.8,
+        "dist_dma200_pct": -7.3,
+        "dd_52w_pct": -24.0,
+        "rs_6m_pct": -8.4
+      },
+      {
+        "symbol": "SURYODAY",
+        "close_rs": 141.59,
+        "med_turn_20d_cr": 1.97,
+        "ret_1y_pct": 1.1,
+        "dist_dma200_pct": -6.6,
+        "dd_52w_pct": -27.1,
+        "rs_6m_pct": -22.9
+      }
+    ]
+  },
+  "Dairy_Products": {
+    "summary_clock": {
+      "sub_industry": "Dairy_Products",
+      "is_target_8": true,
+      "n_liq2_now": 5,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 19.2,
+      "breadth_200_pct": 80.0,
+      "breadth_50_pct": 80.0,
+      "min_b200_180d": 0.0,
+      "rs_63d_pct": 3.7,
+      "rs_126d_pct": 18.2,
+      "rs_252d_pct": 4.8,
+      "dd_52w_pct": -0.1,
+      "dd_3y_pct": -0.1,
+      "is_timing_cagr": 15.75,
+      "is_bh_cagr": 6.24,
+      "is_timing_sharpe": 0.507,
+      "is_bh_sharpe": 0.008,
+      "is_sharpe_delta": 0.499,
+      "is_maxdd_timing": -31.72,
+      "is_maxdd_bh": -84.57,
+      "lb_timing_cagr": 16.43,
+      "lb_bh_cagr": 20.64,
+      "lb_timing_sharpe": 0.527,
+      "lb_bh_sharpe": 0.572,
+      "lb_sharpe_delta": -0.045,
+      "lb_maxdd_timing": -15.69,
+      "lb_maxdd_bh": -30.26,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "VADILALIND, PARAGMILK, HATSUN"
+    },
+    "is_timing_audit_2017_2023": {
+      "valid": true,
+      "timing_cagr": 15.75,
+      "bh_cagr": 6.24,
+      "timing_sharpe": 0.507,
+      "bh_sharpe": 0.008,
+      "timing_maxdd": -31.72,
+      "bh_maxdd": -84.57,
+      "sharpe_delta": 0.499,
+      "cagr_delta": 9.51,
+      "n_cycles": 6,
+      "pct_time_in": 58.1,
+      "win_rate_pct": 50.0
+    },
+    "lb_timing_audit_2024_2026": {
+      "valid": true,
+      "timing_cagr": 16.43,
+      "bh_cagr": 20.64,
+      "timing_sharpe": 0.527,
+      "bh_sharpe": 0.572,
+      "timing_maxdd": -15.69,
+      "bh_maxdd": -30.26,
+      "sharpe_delta": -0.045,
+      "cagr_delta": -4.21,
+      "n_cycles": 3,
+      "pct_time_in": 66.2,
+      "win_rate_pct": 100.0
+    },
+    "stage2_upcycle_episodes_2017_2026": [
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2017-01-02",
+        "end": "2018-03-22",
+        "sessions": 303,
+        "total_ret_pct": 27.5,
+        "intra_maxdd_pct": -19.0
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2019-09-13",
+        "end": "2019-12-11",
+        "sessions": 59,
+        "total_ret_pct": -3.8,
+        "intra_maxdd_pct": -11.9
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2020-01-22",
+        "end": "2020-02-18",
+        "sessions": 20,
+        "total_ret_pct": -15.9,
+        "intra_maxdd_pct": -17.3
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2020-07-23",
+        "end": "2021-12-16",
+        "sessions": 348,
+        "total_ret_pct": 55.3,
+        "intra_maxdd_pct": -15.5
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2022-08-18",
+        "end": "2023-02-10",
+        "sessions": 121,
+        "total_ret_pct": -5.9,
+        "intra_maxdd_pct": -14.3
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2023-05-18",
+        "end": "2024-12-30",
+        "sessions": 402,
+        "total_ret_pct": 105.0,
+        "intra_maxdd_pct": -14.6
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2025-05-20",
+        "end": "2026-01-09",
+        "sessions": 162,
+        "total_ret_pct": 3.2,
+        "intra_maxdd_pct": -12.4
+      },
+      {
+        "state": "UPCYCLE_ONGOING",
+        "start": "2026-08-20",
+        "end": "2026-12-02",
+        "sessions": 70,
+        "total_ret_pct": 14.7,
+        "intra_maxdd_pct": -12.2
+      }
+    ],
+    "top_constituents_2026_12_02": [
+      {
+        "symbol": "PARAGMILK",
+        "close_rs": 334.1,
+        "med_turn_20d_cr": 46.71,
+        "ret_1y_pct": 3.2,
+        "dist_dma200_pct": 39.6,
+        "dd_52w_pct": -2.9,
+        "rs_6m_pct": 31.8
+      },
+      {
+        "symbol": "HERITGFOOD",
+        "close_rs": 372.6,
+        "med_turn_20d_cr": 3.84,
+        "ret_1y_pct": -19.1,
+        "dist_dma200_pct": 6.3,
+        "dd_52w_pct": -22.2,
+        "rs_6m_pct": 8.9
+      },
+      {
+        "symbol": "VADILALIND",
+        "close_rs": 7849.0,
+        "med_turn_20d_cr": 3.44,
+        "ret_1y_pct": 48.4,
+        "dist_dma200_pct": 28.8,
+        "dd_52w_pct": -0.4,
+        "rs_6m_pct": 39.5
+      },
+      {
+        "symbol": "DODLA",
+        "close_rs": 1052.7,
+        "med_turn_20d_cr": 2.15,
+        "ret_1y_pct": -12.2,
+        "dist_dma200_pct": -0.9,
+        "dd_52w_pct": -17.4,
+        "rs_6m_pct": -11.1
+      },
+      {
+        "symbol": "HATSUN",
+        "close_rs": 1110.0,
+        "med_turn_20d_cr": 2.01,
+        "ret_1y_pct": 6.7,
+        "dist_dma200_pct": 12.7,
+        "dd_52w_pct": -12.9,
+        "rs_6m_pct": 12.9
+      }
+    ]
+  },
+  "Ferrous Metals": {
+    "summary_clock": {
+      "sub_industry": "Ferrous Metals",
+      "is_target_8": true,
+      "n_liq2_now": 25,
+      "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE",
+      "dist_dma200_pct": -3.3,
+      "breadth_200_pct": 25.8,
+      "breadth_50_pct": 25.0,
+      "min_b200_180d": 16.7,
+      "rs_63d_pct": -13.6,
+      "rs_126d_pct": -14.0,
+      "rs_252d_pct": 8.9,
+      "dd_52w_pct": -11.7,
+      "dd_3y_pct": -11.7,
+      "is_timing_cagr": 45.45,
+      "is_bh_cagr": 42.25,
+      "is_timing_sharpe": 1.858,
+      "is_bh_sharpe": 1.247,
+      "is_sharpe_delta": 0.611,
+      "is_maxdd_timing": -27.39,
+      "is_maxdd_bh": -69.62,
+      "lb_timing_cagr": 1.4,
+      "lb_bh_cagr": 8.98,
+      "lb_timing_sharpe": -0.24,
+      "lb_bh_sharpe": 0.122,
+      "lb_sharpe_delta": -0.362,
+      "lb_maxdd_timing": -20.51,
+      "lb_maxdd_bh": -26.52,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "WELCORP, SHYAMMETL, AEROENTER"
+    },
+    "is_timing_audit_2017_2023": {
+      "valid": true,
+      "timing_cagr": 45.45,
+      "bh_cagr": 42.25,
+      "timing_sharpe": 1.858,
+      "bh_sharpe": 1.247,
+      "timing_maxdd": -27.39,
+      "bh_maxdd": -69.62,
+      "sharpe_delta": 0.611,
+      "cagr_delta": 3.2,
+      "n_cycles": 7,
+      "pct_time_in": 67.2,
+      "win_rate_pct": 57.1
+    },
+    "lb_timing_audit_2024_2026": {
+      "valid": true,
+      "timing_cagr": 1.4,
+      "bh_cagr": 8.98,
+      "timing_sharpe": -0.24,
+      "bh_sharpe": 0.122,
+      "timing_maxdd": -20.51,
+      "bh_maxdd": -26.52,
+      "sharpe_delta": -0.362,
+      "cagr_delta": -7.58,
+      "n_cycles": 6,
+      "pct_time_in": 76.9,
+      "win_rate_pct": 33.3
+    },
+    "stage2_upcycle_episodes_2017_2026": [
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2017-01-02",
+        "end": "2018-05-18",
+        "sessions": 341,
+        "total_ret_pct": 103.9,
+        "intra_maxdd_pct": -26.9
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2019-12-18",
+        "end": "2020-02-28",
+        "sessions": 51,
+        "total_ret_pct": -1.7,
+        "intra_maxdd_pct": -18.0
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2020-08-04",
+        "end": "2022-02-24",
+        "sessions": 389,
+        "total_ret_pct": 180.1,
+        "intra_maxdd_pct": -18.9
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2022-02-28",
+        "end": "2022-05-11",
+        "sessions": 47,
+        "total_ret_pct": 4.0,
+        "intra_maxdd_pct": -17.4
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2022-09-07",
+        "end": "2025-01-10",
+        "sessions": 582,
+        "total_ret_pct": 170.4,
+        "intra_maxdd_pct": -16.4
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2025-06-09",
+        "end": "2025-12-18",
+        "sessions": 133,
+        "total_ret_pct": -4.3,
+        "intra_maxdd_pct": -13.5
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2026-04-10",
+        "end": "2026-10-23",
+        "sessions": 133,
+        "total_ret_pct": 3.1,
+        "intra_maxdd_pct": -12.6
+      }
+    ],
+    "top_constituents_2026_12_02": [
+      {
+        "symbol": "TATASTEEL",
+        "close_rs": 161.4,
+        "med_turn_20d_cr": 612.1,
+        "ret_1y_pct": -1.0,
+        "dist_dma200_pct": -15.3,
+        "dd_52w_pct": -25.5,
+        "rs_6m_pct": -29.2
+      },
+      {
+        "symbol": "JSWSTEEL",
+        "close_rs": 1322.5,
+        "med_turn_20d_cr": 253.24,
+        "ret_1y_pct": 19.6,
+        "dist_dma200_pct": 5.3,
+        "dd_52w_pct": -2.5,
+        "rs_6m_pct": -5.9
+      },
+      {
+        "symbol": "APLAPOLLO",
+        "close_rs": 1620.0,
+        "med_turn_20d_cr": 234.47,
+        "ret_1y_pct": -4.2,
+        "dist_dma200_pct": -19.1,
+        "dd_52w_pct": -28.7,
+        "rs_6m_pct": -15.5
+      },
+      {
+        "symbol": "SAIL",
+        "close_rs": 161.65,
+        "med_turn_20d_cr": 219.28,
+        "ret_1y_pct": 23.8,
+        "dist_dma200_pct": -5.5,
+        "dd_52w_pct": -20.5,
+        "rs_6m_pct": -27.8
+      },
+      {
+        "symbol": "WELCORP",
+        "close_rs": 2364.2,
+        "med_turn_20d_cr": 211.13,
+        "ret_1y_pct": 174.1,
+        "dist_dma200_pct": 40.0,
+        "dd_52w_pct": -16.8,
+        "rs_6m_pct": 63.7
+      },
+      {
+        "symbol": "JINDALSTEL",
+        "close_rs": 1134.3,
+        "med_turn_20d_cr": 99.39,
+        "ret_1y_pct": 11.1,
+        "dist_dma200_pct": -0.6,
+        "dd_52w_pct": -11.8,
+        "rs_6m_pct": -13.0
+      },
+      {
+        "symbol": "LLOYDSME",
+        "close_rs": 1520.0,
+        "med_turn_20d_cr": 54.26,
+        "ret_1y_pct": 27.9,
+        "dist_dma200_pct": -9.9,
+        "dd_52w_pct": -27.7,
+        "rs_6m_pct": -23.9
+      },
+      {
+        "symbol": "SHYAMMETL",
+        "close_rs": 1360.4,
+        "med_turn_20d_cr": 38.59,
+        "ret_1y_pct": 67.0,
+        "dist_dma200_pct": 36.5,
+        "dd_52w_pct": -2.1,
+        "rs_6m_pct": 31.4
+      },
+      {
+        "symbol": "JSL",
+        "close_rs": 713.95,
+        "med_turn_20d_cr": 24.58,
+        "ret_1y_pct": -3.8,
+        "dist_dma200_pct": -1.9,
+        "dd_52w_pct": -17.1,
+        "rs_6m_pct": -2.9
+      },
+      {
+        "symbol": "GPIL",
+        "close_rs": 206.4,
+        "med_turn_20d_cr": 23.66,
+        "ret_1y_pct": -12.5,
+        "dist_dma200_pct": -17.8,
+        "dd_52w_pct": -32.2,
+        "rs_6m_pct": -35.0
+      },
+      {
+        "symbol": "VISL",
+        "close_rs": 23.86,
+        "med_turn_20d_cr": 23.3,
+        "ret_1y_pct": null,
+        "dist_dma200_pct": null,
+        "dd_52w_pct": null,
+        "rs_6m_pct": null
+      },
+      {
+        "symbol": "JINDALSAW",
+        "close_rs": 236.67,
+        "med_turn_20d_cr": 18.87,
+        "ret_1y_pct": 47.2,
+        "dist_dma200_pct": -3.3,
+        "dd_52w_pct": -25.5,
+        "rs_6m_pct": -9.2
+      },
+      {
+        "symbol": "MAHSEAMLES",
+        "close_rs": 480.0,
+        "med_turn_20d_cr": 16.17,
+        "ret_1y_pct": -16.7,
+        "dist_dma200_pct": -19.4,
+        "dd_52w_pct": -34.9,
+        "rs_6m_pct": -27.5
+      },
+      {
+        "symbol": "GOODLUCK",
+        "close_rs": 513.7,
+        "med_turn_20d_cr": 13.32,
+        "ret_1y_pct": 38.5,
+        "dist_dma200_pct": 11.0,
+        "dd_52w_pct": -13.9,
+        "rs_6m_pct": 9.6
+      },
+      {
+        "symbol": "GALLANTT",
+        "close_rs": 541.6,
+        "med_turn_20d_cr": 13.1,
+        "ret_1y_pct": -7.6,
+        "dist_dma200_pct": -12.2,
+        "dd_52w_pct": -41.4,
+        "rs_6m_pct": -25.8
+      },
+      {
+        "symbol": "USHAMART",
+        "close_rs": 450.55,
+        "med_turn_20d_cr": 11.69,
+        "ret_1y_pct": 10.0,
+        "dist_dma200_pct": -4.0,
+        "dd_52w_pct": -15.8,
+        "rs_6m_pct": -15.1
+      },
+      {
+        "symbol": "SARDAEN",
+        "close_rs": 474.7,
+        "med_turn_20d_cr": 10.31,
+        "ret_1y_pct": -2.6,
+        "dist_dma200_pct": -7.2,
+        "dd_52w_pct": -22.2,
+        "rs_6m_pct": -15.8
+      },
+      {
+        "symbol": "NSLNISP",
+        "close_rs": 38.35,
+        "med_turn_20d_cr": 8.64,
+        "ret_1y_pct": -6.4,
+        "dist_dma200_pct": -8.3,
+        "dd_52w_pct": -27.0,
+        "rs_6m_pct": -34.4
+      },
+      {
+        "symbol": "AEROENTER",
+        "close_rs": 128.01,
+        "med_turn_20d_cr": 8.43,
+        "ret_1y_pct": 50.3,
+        "dist_dma200_pct": 15.4,
+        "dd_52w_pct": -17.3,
+        "rs_6m_pct": 26.0
+      },
+      {
+        "symbol": "PRAKASH",
+        "close_rs": 109.75,
+        "med_turn_20d_cr": 5.17,
+        "ret_1y_pct": -15.5,
+        "dist_dma200_pct": -13.8,
+        "dd_52w_pct": -27.4,
+        "rs_6m_pct": -31.7
+      }
+    ]
+  },
+  "Non_Ferrous_Expanded": {
+    "summary_clock": {
+      "sub_industry": "Non_Ferrous_Expanded",
+      "is_target_8": true,
+      "n_liq2_now": 9,
+      "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING",
+      "dist_dma200_pct": 3.9,
+      "breadth_200_pct": 30.0,
+      "breadth_50_pct": 41.7,
+      "min_b200_180d": 20.0,
+      "rs_63d_pct": -6.1,
+      "rs_126d_pct": -9.2,
+      "rs_252d_pct": 46.5,
+      "dd_52w_pct": -6.5,
+      "dd_3y_pct": -6.5,
+      "is_timing_cagr": 35.26,
+      "is_bh_cagr": 31.37,
+      "is_timing_sharpe": 1.233,
+      "is_bh_sharpe": 0.812,
+      "is_sharpe_delta": 0.421,
+      "is_maxdd_timing": -33.18,
+      "is_maxdd_bh": -69.95,
+      "lb_timing_cagr": 30.94,
+      "lb_bh_cagr": 42.5,
+      "lb_timing_sharpe": 0.945,
+      "lb_bh_sharpe": 1.231,
+      "lb_sharpe_delta": -0.286,
+      "lb_maxdd_timing": -28.23,
+      "lb_maxdd_bh": -27.94,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "ARFIN, GRAVITA, HINDZINC"
+    },
+    "is_timing_audit_2017_2023": {
+      "valid": true,
+      "timing_cagr": 35.26,
+      "bh_cagr": 31.37,
+      "timing_sharpe": 1.233,
+      "bh_sharpe": 0.812,
+      "timing_maxdd": -33.18,
+      "bh_maxdd": -69.95,
+      "sharpe_delta": 0.421,
+      "cagr_delta": 3.89,
+      "n_cycles": 6,
+      "pct_time_in": 64.1,
+      "win_rate_pct": 50.0
+    },
+    "lb_timing_audit_2024_2026": {
+      "valid": true,
+      "timing_cagr": 30.94,
+      "bh_cagr": 42.5,
+      "timing_sharpe": 0.945,
+      "bh_sharpe": 1.231,
+      "timing_maxdd": -28.23,
+      "bh_maxdd": -27.94,
+      "sharpe_delta": -0.286,
+      "cagr_delta": -11.56,
+      "n_cycles": 3,
+      "pct_time_in": 83.7,
+      "win_rate_pct": 66.7
+    },
+    "stage2_upcycle_episodes_2017_2026": [
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2017-01-02",
+        "end": "2018-05-21",
+        "sessions": 342,
+        "total_ret_pct": 55.1,
+        "intra_maxdd_pct": -18.3
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2020-07-08",
+        "end": "2020-10-15",
+        "sessions": 70,
+        "total_ret_pct": -5.5,
+        "intra_maxdd_pct": -17.8
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2020-10-20",
+        "end": "2022-05-13",
+        "sessions": 386,
+        "total_ret_pct": 231.7,
+        "intra_maxdd_pct": -24.3
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2022-11-04",
+        "end": "2025-01-06",
+        "sessions": 538,
+        "total_ret_pct": 157.4,
+        "intra_maxdd_pct": -16.9
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2025-07-01",
+        "end": "2026-11-25",
+        "sessions": 347,
+        "total_ret_pct": 65.1,
+        "intra_maxdd_pct": -23.3
+      }
+    ],
+    "top_constituents_2026_12_02": [
+      {
+        "symbol": "HINDALCO",
+        "close_rs": 921.4,
+        "med_turn_20d_cr": 851.21,
+        "ret_1y_pct": 17.3,
+        "dist_dma200_pct": -5.6,
+        "dd_52w_pct": -19.4,
+        "rs_6m_pct": -26.6
+      },
+      {
+        "symbol": "VEDL",
+        "close_rs": 238.9,
+        "med_turn_20d_cr": 252.88,
+        "ret_1y_pct": 31.2,
+        "dist_dma200_pct": -10.7,
+        "dd_52w_pct": -31.3,
+        "rs_6m_pct": -34.3
+      },
+      {
+        "symbol": "VAML",
+        "close_rs": 401.1,
+        "med_turn_20d_cr": 237.13,
+        "ret_1y_pct": null,
+        "dist_dma200_pct": null,
+        "dd_52w_pct": null,
+        "rs_6m_pct": null
+      },
+      {
+        "symbol": "NATIONALUM",
+        "close_rs": 304.55,
+        "med_turn_20d_cr": 230.02,
+        "ret_1y_pct": 24.0,
+        "dist_dma200_pct": -15.6,
+        "dd_52w_pct": -29.5,
+        "rs_6m_pct": -36.1
+      },
+      {
+        "symbol": "HINDZINC",
+        "close_rs": 544.6,
+        "med_turn_20d_cr": 224.06,
+        "ret_1y_pct": 19.9,
+        "dist_dma200_pct": -3.8,
+        "dd_52w_pct": -23.7,
+        "rs_6m_pct": -20.3
+      },
+      {
+        "symbol": "HINDCOPPER",
+        "close_rs": 405.4,
+        "med_turn_20d_cr": 180.81,
+        "ret_1y_pct": 27.3,
+        "dist_dma200_pct": -19.8,
+        "dd_52w_pct": -46.4,
+        "rs_6m_pct": -32.9
+      },
+      {
+        "symbol": "AUGMONT",
+        "close_rs": 938.65,
+        "med_turn_20d_cr": 18.39,
+        "ret_1y_pct": null,
+        "dist_dma200_pct": null,
+        "dd_52w_pct": null,
+        "rs_6m_pct": null
+      },
+      {
+        "symbol": "GRAVITA",
+        "close_rs": 1494.7,
+        "med_turn_20d_cr": 17.93,
+        "ret_1y_pct": -17.2,
+        "dist_dma200_pct": -6.4,
+        "dd_52w_pct": -19.9,
+        "rs_6m_pct": -14.9
+      },
+      {
+        "symbol": "ARFIN",
+        "close_rs": 101.24,
+        "med_turn_20d_cr": 13.66,
+        "ret_1y_pct": 75.6,
+        "dist_dma200_pct": 14.8,
+        "dd_52w_pct": -6.5,
+        "rs_6m_pct": 4.2
+      },
+      {
+        "symbol": "MMP",
+        "close_rs": 460.5,
+        "med_turn_20d_cr": 1.57,
+        "ret_1y_pct": 82.2,
+        "dist_dma200_pct": 39.5,
+        "dd_52w_pct": -9.5,
+        "rs_6m_pct": 65.2
+      },
+      {
+        "symbol": "CUBEXTUB",
+        "close_rs": 239.58,
+        "med_turn_20d_cr": 0.42,
+        "ret_1y_pct": 174.7,
+        "dist_dma200_pct": 111.0,
+        "dd_52w_pct": 0.0,
+        "rs_6m_pct": 165.3
+      },
+      {
+        "symbol": "BHAGYANGR",
+        "close_rs": 73.59,
+        "med_turn_20d_cr": 0.27,
+        "ret_1y_pct": -46.2,
+        "dist_dma200_pct": -71.8,
+        "dd_52w_pct": -83.8,
+        "rs_6m_pct": -84.6
+      },
+      {
+        "symbol": "CENTEXT",
+        "close_rs": 16.25,
+        "med_turn_20d_cr": 0.1,
+        "ret_1y_pct": -31.8,
+        "dist_dma200_pct": -17.2,
+        "dd_52w_pct": -32.5,
+        "rs_6m_pct": -23.4
+      }
+    ]
+  },
+  "Chemicals & Petrochemicals": {
+    "summary_clock": {
+      "sub_industry": "Chemicals & Petrochemicals",
+      "is_target_8": true,
+      "n_liq2_now": 72,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 4.1,
+      "breadth_200_pct": 51.5,
+      "breadth_50_pct": 36.4,
+      "min_b200_180d": 9.6,
+      "rs_63d_pct": -8.2,
+      "rs_126d_pct": -1.7,
+      "rs_252d_pct": 5.8,
+      "dd_52w_pct": -7.7,
+      "dd_3y_pct": -8.9,
+      "is_timing_cagr": 23.49,
+      "is_bh_cagr": 28.19,
+      "is_timing_sharpe": 1.065,
+      "is_bh_sharpe": 1.014,
+      "is_sharpe_delta": 0.051,
+      "is_maxdd_timing": -35.11,
+      "is_maxdd_bh": -51.12,
+      "lb_timing_cagr": -5.68,
+      "lb_bh_cagr": 5.68,
+      "lb_timing_sharpe": -0.787,
+      "lb_bh_sharpe": -0.015,
+      "lb_sharpe_delta": -0.772,
+      "lb_maxdd_timing": -26.49,
+      "lb_maxdd_bh": -31.99,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "BHAGERIA, AETHER, YASHO"
+    },
+    "is_timing_audit_2017_2023": {
+      "valid": true,
+      "timing_cagr": 23.49,
+      "bh_cagr": 28.19,
+      "timing_sharpe": 1.065,
+      "bh_sharpe": 1.014,
+      "timing_maxdd": -35.11,
+      "bh_maxdd": -51.12,
+      "sharpe_delta": 0.051,
+      "cagr_delta": -4.7,
+      "n_cycles": 8,
+      "pct_time_in": 68.6,
+      "win_rate_pct": 37.5
+    },
+    "lb_timing_audit_2024_2026": {
+      "valid": true,
+      "timing_cagr": -5.68,
+      "bh_cagr": 5.68,
+      "timing_sharpe": -0.787,
+      "bh_sharpe": -0.015,
+      "timing_maxdd": -26.49,
+      "bh_maxdd": -31.99,
+      "sharpe_delta": -0.772,
+      "cagr_delta": -11.36,
+      "n_cycles": 6,
+      "pct_time_in": 63.8,
+      "win_rate_pct": 33.3
+    },
+    "stage2_upcycle_episodes_2017_2026": [
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2017-01-02",
+        "end": "2018-06-05",
+        "sessions": 353,
+        "total_ret_pct": 65.8,
+        "intra_maxdd_pct": -21.4
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2019-05-24",
+        "end": "2019-07-08",
+        "sessions": 30,
+        "total_ret_pct": -8.0,
+        "intra_maxdd_pct": -11.3
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2019-10-31",
+        "end": "2020-03-09",
+        "sessions": 90,
+        "total_ret_pct": -8.2,
+        "intra_maxdd_pct": -15.2
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2020-06-05",
+        "end": "2022-02-24",
+        "sessions": 431,
+        "total_ret_pct": 165.9,
+        "intra_maxdd_pct": -19.3
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2022-03-11",
+        "end": "2022-05-10",
+        "sessions": 38,
+        "total_ret_pct": -0.3,
+        "intra_maxdd_pct": -12.1
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2022-08-01",
+        "end": "2022-12-16",
+        "sessions": 92,
+        "total_ret_pct": -1.1,
+        "intra_maxdd_pct": -11.8
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2023-06-07",
+        "end": "2024-03-12",
+        "sessions": 191,
+        "total_ret_pct": 7.2,
+        "intra_maxdd_pct": -9.5
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2024-04-03",
+        "end": "2024-06-04",
+        "sessions": 41,
+        "total_ret_pct": -6.9,
+        "intra_maxdd_pct": -10.7
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2024-06-10",
+        "end": "2025-01-13",
+        "sessions": 148,
+        "total_ret_pct": 7.8,
+        "intra_maxdd_pct": -15.8
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2025-07-01",
+        "end": "2025-11-11",
+        "sessions": 90,
+        "total_ret_pct": -7.7,
+        "intra_maxdd_pct": -8.6
+      },
+      {
+        "state": "UPCYCLE_ONGOING",
+        "start": "2026-05-26",
+        "end": "2026-12-02",
+        "sessions": 130,
+        "total_ret_pct": 4.2,
+        "intra_maxdd_pct": -12.0
+      }
+    ],
+    "top_constituents_2026_12_02": [
+      {
+        "symbol": "ASIANPAINT",
+        "close_rs": 2573.8,
+        "med_turn_20d_cr": 230.11,
+        "ret_1y_pct": -9.5,
+        "dist_dma200_pct": 3.0,
+        "dd_52w_pct": -12.3,
+        "rs_6m_pct": -9.6
+      },
+      {
+        "symbol": "NAVINFLUOR",
+        "close_rs": 10910.0,
+        "med_turn_20d_cr": 208.96,
+        "ret_1y_pct": 89.1,
+        "dist_dma200_pct": 43.1,
+        "dd_52w_pct": 0.0,
+        "rs_6m_pct": 47.6
+      },
+      {
+        "symbol": "SOLARINDS",
+        "close_rs": 20300.0,
+        "med_turn_20d_cr": 195.54,
+        "ret_1y_pct": 53.1,
+        "dist_dma200_pct": 15.7,
+        "dd_52w_pct": -9.6,
+        "rs_6m_pct": 3.1
+      },
+      {
+        "symbol": "ACUTAAS",
+        "close_rs": 4135.0,
+        "med_turn_20d_cr": 161.74,
+        "ret_1y_pct": 131.9,
+        "dist_dma200_pct": 35.4,
+        "dd_52w_pct": 0.0,
+        "rs_6m_pct": 28.8
+      },
+      {
+        "symbol": "BLSPOLY",
+        "close_rs": 278.3,
+        "med_turn_20d_cr": 147.15,
+        "ret_1y_pct": null,
+        "dist_dma200_pct": null,
+        "dd_52w_pct": null,
+        "rs_6m_pct": null
+      },
+      {
+        "symbol": "PIDILITIND",
+        "close_rs": 1591.5,
+        "med_turn_20d_cr": 120.79,
+        "ret_1y_pct": 9.3,
+        "dist_dma200_pct": 5.7,
+        "dd_52w_pct": -6.5,
+        "rs_6m_pct": 2.8
+      },
+      {
+        "symbol": "TATACHEM",
+        "close_rs": 674.8,
+        "med_turn_20d_cr": 73.78,
+        "ret_1y_pct": -14.8,
+        "dist_dma200_pct": -0.1,
+        "dd_52w_pct": -16.0,
+        "rs_6m_pct": -14.6
+      },
+      {
+        "symbol": "ANURAS",
+        "close_rs": 1362.7,
+        "med_turn_20d_cr": 59.5,
+        "ret_1y_pct": 11.4,
+        "dist_dma200_pct": 8.5,
+        "dd_52w_pct": -0.8,
+        "rs_6m_pct": -4.4
+      },
+      {
+        "symbol": "FCL",
+        "close_rs": 46.77,
+        "med_turn_20d_cr": 54.46,
+        "ret_1y_pct": 94.1,
+        "dist_dma200_pct": 20.2,
+        "dd_52w_pct": -22.7,
+        "rs_6m_pct": 3.1
+      },
+      {
+        "symbol": "HSCL",
+        "close_rs": 542.15,
+        "med_turn_20d_cr": 54.01,
+        "ret_1y_pct": 23.2,
+        "dist_dma200_pct": -10.2,
+        "dd_52w_pct": -32.3,
+        "rs_6m_pct": -18.1
+      },
+      {
+        "symbol": "SRF",
+        "close_rs": 2612.0,
+        "med_turn_20d_cr": 53.44,
+        "ret_1y_pct": -6.2,
+        "dist_dma200_pct": 0.9,
+        "dd_52w_pct": -15.7,
+        "rs_6m_pct": -12.1
+      },
+      {
+        "symbol": "FLUOROCHEM",
+        "close_rs": 4872.2,
+        "med_turn_20d_cr": 43.51,
+        "ret_1y_pct": 43.5,
+        "dist_dma200_pct": 20.8,
+        "dd_52w_pct": -2.1,
+        "rs_6m_pct": 26.0
+      },
+      {
+        "symbol": "DEEPAKFERT",
+        "close_rs": 1525.0,
+        "med_turn_20d_cr": 36.54,
+        "ret_1y_pct": 11.5,
+        "dist_dma200_pct": 16.3,
+        "dd_52w_pct": -7.7,
+        "rs_6m_pct": 1.8
+      },
+      {
+        "symbol": "PRIVISCL",
+        "close_rs": 3709.3,
+        "med_turn_20d_cr": 36.54,
+        "ret_1y_pct": 21.7,
+        "dist_dma200_pct": 11.6,
+        "dd_52w_pct": -0.7,
+        "rs_6m_pct": 6.0
+      },
+      {
+        "symbol": "AETHER",
+        "close_rs": 1917.6,
+        "med_turn_20d_cr": 36.05,
+        "ret_1y_pct": 114.9,
+        "dist_dma200_pct": 39.9,
+        "dd_52w_pct": 0.0,
+        "rs_6m_pct": 67.1
+      },
+      {
+        "symbol": "GRWRHITECH",
+        "close_rs": 7623.0,
+        "med_turn_20d_cr": 32.94,
+        "ret_1y_pct": 100.5,
+        "dist_dma200_pct": 26.9,
+        "dd_52w_pct": -4.3,
+        "rs_6m_pct": 22.2
+      },
+      {
+        "symbol": "NEOGEN",
+        "close_rs": 2993.2,
+        "med_turn_20d_cr": 23.88,
+        "ret_1y_pct": 152.3,
+        "dist_dma200_pct": 51.6,
+        "dd_52w_pct": 0.0,
+        "rs_6m_pct": 52.2
+      },
+      {
+        "symbol": "BALAMINES",
+        "close_rs": 1925.6,
+        "med_turn_20d_cr": 21.21,
+        "ret_1y_pct": 65.1,
+        "dist_dma200_pct": 7.8,
+        "dd_52w_pct": -25.0,
+        "rs_6m_pct": -11.4
+      },
+      {
+        "symbol": "DEEPAKNTR",
+        "close_rs": 1562.2,
+        "med_turn_20d_cr": 20.17,
+        "ret_1y_pct": -0.7,
+        "dist_dma200_pct": -3.1,
+        "dd_52w_pct": -16.3,
+        "rs_6m_pct": -14.3
+      },
+      {
+        "symbol": "AARTIIND",
+        "close_rs": 445.8,
+        "med_turn_20d_cr": 19.12,
+        "ret_1y_pct": 17.6,
+        "dist_dma200_pct": -4.9,
+        "dd_52w_pct": -17.8,
+        "rs_6m_pct": -12.3
+      }
+    ]
+  },
+  "Pharmaceuticals & Biotechnology": {
+    "summary_clock": {
+      "sub_industry": "Pharmaceuticals & Biotechnology",
+      "is_target_8": true,
+      "n_liq2_now": 79,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 15.9,
+      "breadth_200_pct": 75.3,
+      "breadth_50_pct": 54.2,
+      "min_b200_180d": 22.8,
+      "rs_63d_pct": 1.6,
+      "rs_126d_pct": 13.9,
+      "rs_252d_pct": 34.2,
+      "dd_52w_pct": -1.5,
+      "dd_3y_pct": -1.5,
+      "is_timing_cagr": 14.8,
+      "is_bh_cagr": 19.31,
+      "is_timing_sharpe": 0.637,
+      "is_bh_sharpe": 0.716,
+      "is_sharpe_delta": -0.079,
+      "is_maxdd_timing": -31.91,
+      "is_maxdd_bh": -32.13,
+      "lb_timing_cagr": 14.6,
+      "lb_bh_cagr": 23.99,
+      "lb_timing_sharpe": 0.559,
+      "lb_bh_sharpe": 0.946,
+      "lb_sharpe_delta": -0.387,
+      "lb_maxdd_timing": -24.73,
+      "lb_maxdd_bh": -20.69,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "AHCL, INDSWFTLAB, SYNCOMF"
+    },
+    "is_timing_audit_2017_2023": {
+      "valid": true,
+      "timing_cagr": 14.8,
+      "bh_cagr": 19.31,
+      "timing_sharpe": 0.637,
+      "bh_sharpe": 0.716,
+      "timing_maxdd": -31.91,
+      "bh_maxdd": -32.13,
+      "sharpe_delta": -0.079,
+      "cagr_delta": -4.51,
+      "n_cycles": 11,
+      "pct_time_in": 60.8,
+      "win_rate_pct": 27.3
+    },
+    "lb_timing_audit_2024_2026": {
+      "valid": true,
+      "timing_cagr": 14.6,
+      "bh_cagr": 23.99,
+      "timing_sharpe": 0.559,
+      "bh_sharpe": 0.946,
+      "timing_maxdd": -24.73,
+      "bh_maxdd": -20.69,
+      "sharpe_delta": -0.387,
+      "cagr_delta": -9.39,
+      "n_cycles": 4,
+      "pct_time_in": 75.4,
+      "win_rate_pct": 50.0
+    },
+    "stage2_upcycle_episodes_2017_2026": [
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2017-01-02",
+        "end": "2017-05-23",
+        "sessions": 95,
+        "total_ret_pct": 3.5,
+        "intra_maxdd_pct": -8.7
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2017-10-31",
+        "end": "2018-05-18",
+        "sessions": 136,
+        "total_ret_pct": -5.8,
+        "intra_maxdd_pct": -15.7
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2018-08-24",
+        "end": "2018-10-01",
+        "sessions": 24,
+        "total_ret_pct": -8.9,
+        "intra_maxdd_pct": -13.5
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2019-01-09",
+        "end": "2019-02-11",
+        "sessions": 23,
+        "total_ret_pct": -2.2,
+        "intra_maxdd_pct": -4.9
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2019-03-13",
+        "end": "2019-05-10",
+        "sessions": 37,
+        "total_ret_pct": -3.8,
+        "intra_maxdd_pct": -5.7
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2019-10-30",
+        "end": "2020-03-12",
+        "sessions": 93,
+        "total_ret_pct": -4.6,
+        "intra_maxdd_pct": -19.0
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2020-04-07",
+        "end": "2021-12-20",
+        "sessions": 423,
+        "total_ret_pct": 135.9,
+        "intra_maxdd_pct": -14.6
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2022-12-02",
+        "end": "2023-01-24",
+        "sessions": 37,
+        "total_ret_pct": -4.9,
+        "intra_maxdd_pct": -5.1
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2023-05-11",
+        "end": "2025-02-14",
+        "sessions": 442,
+        "total_ret_pct": 84.3,
+        "intra_maxdd_pct": -16.0
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2025-06-11",
+        "end": "2025-08-08",
+        "sessions": 42,
+        "total_ret_pct": -6.1,
+        "intra_maxdd_pct": -7.7
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2025-08-18",
+        "end": "2025-12-08",
+        "sessions": 76,
+        "total_ret_pct": -4.0,
+        "intra_maxdd_pct": -8.0
+      },
+      {
+        "state": "UPCYCLE_ONGOING",
+        "start": "2026-05-04",
+        "end": "2026-12-02",
+        "sessions": 146,
+        "total_ret_pct": 30.2,
+        "intra_maxdd_pct": -11.6
+      }
+    ],
+    "top_constituents_2026_12_02": [
+      {
+        "symbol": "DIVISLAB",
+        "close_rs": 12450.0,
+        "med_turn_20d_cr": 824.28,
+        "ret_1y_pct": 95.0,
+        "dist_dma200_pct": 58.7,
+        "dd_52w_pct": 0.0,
+        "rs_6m_pct": 84.0
+      },
+      {
+        "symbol": "LAURUSLABS",
+        "close_rs": 2571.4,
+        "med_turn_20d_cr": 550.8,
+        "ret_1y_pct": 163.4,
+        "dist_dma200_pct": 60.7,
+        "dd_52w_pct": -0.1,
+        "rs_6m_pct": 78.7
+      },
+      {
+        "symbol": "SUNPHARMA",
+        "close_rs": 1895.5,
+        "med_turn_20d_cr": 408.41,
+        "ret_1y_pct": 7.7,
+        "dist_dma200_pct": 3.6,
+        "dd_52w_pct": -5.3,
+        "rs_6m_pct": -1.2
+      },
+      {
+        "symbol": "AUROPHARMA",
+        "close_rs": 1830.0,
+        "med_turn_20d_cr": 230.27,
+        "ret_1y_pct": 52.1,
+        "dist_dma200_pct": 20.3,
+        "dd_52w_pct": -1.5,
+        "rs_6m_pct": 21.1
+      },
+      {
+        "symbol": "CIPLA",
+        "close_rs": 1433.2,
+        "med_turn_20d_cr": 215.58,
+        "ret_1y_pct": -4.0,
+        "dist_dma200_pct": 5.0,
+        "dd_52w_pct": -5.5,
+        "rs_6m_pct": -2.5
+      },
+      {
+        "symbol": "GLENMARK",
+        "close_rs": 2912.4,
+        "med_turn_20d_cr": 193.6,
+        "ret_1y_pct": 54.9,
+        "dist_dma200_pct": 26.9,
+        "dd_52w_pct": -0.1,
+        "rs_6m_pct": 26.1
+      },
+      {
+        "symbol": "DRREDDY",
+        "close_rs": 1365.8,
+        "med_turn_20d_cr": 182.48,
+        "ret_1y_pct": 11.2,
+        "dist_dma200_pct": 8.4,
+        "dd_52w_pct": -2.5,
+        "rs_6m_pct": 0.5
+      },
+      {
+        "symbol": "TORNTPHARM",
+        "close_rs": 5075.0,
+        "med_turn_20d_cr": 168.19,
+        "ret_1y_pct": 36.7,
+        "dist_dma200_pct": 10.4,
+        "dd_52w_pct": -2.0,
+        "rs_6m_pct": 10.1
+      },
+      {
+        "symbol": "ZYDUSLIFE",
+        "close_rs": 1199.0,
+        "med_turn_20d_cr": 162.77,
+        "ret_1y_pct": 29.2,
+        "dist_dma200_pct": 12.4,
+        "dd_52w_pct": -3.7,
+        "rs_6m_pct": 3.9
+      },
+      {
+        "symbol": "WOCKPHARMA",
+        "close_rs": 2385.0,
+        "med_turn_20d_cr": 158.11,
+        "ret_1y_pct": 87.8,
+        "dist_dma200_pct": 33.9,
+        "dd_52w_pct": -2.5,
+        "rs_6m_pct": 13.9
+      },
+      {
+        "symbol": "LUPIN",
+        "close_rs": 2136.6,
+        "med_turn_20d_cr": 148.4,
+        "ret_1y_pct": 5.4,
+        "dist_dma200_pct": -3.7,
+        "dd_52w_pct": -15.0,
+        "rs_6m_pct": -11.7
+      },
+      {
+        "symbol": "SAILIFE",
+        "close_rs": 1877.5,
+        "med_turn_20d_cr": 113.13,
+        "ret_1y_pct": 114.7,
+        "dist_dma200_pct": 44.8,
+        "dd_52w_pct": -2.7,
+        "rs_6m_pct": 59.0
+      },
+      {
+        "symbol": "GRANULES",
+        "close_rs": 834.9,
+        "med_turn_20d_cr": 104.05,
+        "ret_1y_pct": 53.3,
+        "dist_dma200_pct": 9.3,
+        "dd_52w_pct": -8.2,
+        "rs_6m_pct": 0.2
+      },
+      {
+        "symbol": "BIOCON",
+        "close_rs": 365.25,
+        "med_turn_20d_cr": 98.81,
+        "ret_1y_pct": -7.0,
+        "dist_dma200_pct": -6.2,
+        "dd_52w_pct": -17.1,
+        "rs_6m_pct": -19.7
+      },
+      {
+        "symbol": "PPLPHARMA",
+        "close_rs": 247.45,
+        "med_turn_20d_cr": 98.74,
+        "ret_1y_pct": 33.9,
+        "dist_dma200_pct": 33.2,
+        "dd_52w_pct": -0.8,
+        "rs_6m_pct": 40.9
+      },
+      {
+        "symbol": "MANKIND",
+        "close_rs": 2723.1,
+        "med_turn_20d_cr": 98.29,
+        "ret_1y_pct": 21.5,
+        "dist_dma200_pct": 15.1,
+        "dd_52w_pct": -0.9,
+        "rs_6m_pct": 11.1
+      },
+      {
+        "symbol": "GLAND",
+        "close_rs": 3443.1,
+        "med_turn_20d_cr": 90.23,
+        "ret_1y_pct": 94.5,
+        "dist_dma200_pct": 41.5,
+        "dd_52w_pct": -1.8,
+        "rs_6m_pct": 45.0
+      },
+      {
+        "symbol": "NEULANDLAB",
+        "close_rs": 21520.0,
+        "med_turn_20d_cr": 87.53,
+        "ret_1y_pct": 28.0,
+        "dist_dma200_pct": 18.5,
+        "dd_52w_pct": -10.3,
+        "rs_6m_pct": 20.1
+      },
+      {
+        "symbol": "ALKEM",
+        "close_rs": 5131.5,
+        "med_turn_20d_cr": 66.6,
+        "ret_1y_pct": -9.1,
+        "dist_dma200_pct": -4.6,
+        "dd_52w_pct": -12.0,
+        "rs_6m_pct": -9.3
+      },
+      {
+        "symbol": "SYMBIOTEC",
+        "close_rs": 1539.2,
+        "med_turn_20d_cr": 52.31,
+        "ret_1y_pct": null,
+        "dist_dma200_pct": null,
+        "dd_52w_pct": null,
+        "rs_6m_pct": null
+      }
+    ]
+  },
+  "Defense_Expanded": {
+    "summary_clock": {
+      "sub_industry": "Defense_Expanded",
+      "is_target_8": true,
+      "n_liq2_now": 23,
+      "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION",
+      "dist_dma200_pct": 18.9,
+      "breadth_200_pct": 68.2,
+      "breadth_50_pct": 77.3,
+      "min_b200_180d": 10.5,
+      "rs_63d_pct": 3.0,
+      "rs_126d_pct": 12.0,
+      "rs_252d_pct": 46.1,
+      "dd_52w_pct": 0.0,
+      "dd_3y_pct": 0.0,
+      "is_timing_cagr": 36.06,
+      "is_bh_cagr": 33.72,
+      "is_timing_sharpe": 1.321,
+      "is_bh_sharpe": 1.015,
+      "is_sharpe_delta": 0.306,
+      "is_maxdd_timing": -24.09,
+      "is_maxdd_bh": -51.18,
+      "lb_timing_cagr": 19.97,
+      "lb_bh_cagr": 36.5,
+      "lb_timing_sharpe": 0.536,
+      "lb_bh_sharpe": 0.959,
+      "lb_sharpe_delta": -0.423,
+      "lb_maxdd_timing": -40.2,
+      "lb_maxdd_bh": -41.57,
+      "timing_beats_bh_both": false,
+      "top3_live_leaders": "SIGMAADV, UNIMECH, CYIENTDLM"
+    },
+    "is_timing_audit_2017_2023": {
+      "valid": true,
+      "timing_cagr": 36.06,
+      "bh_cagr": 33.72,
+      "timing_sharpe": 1.321,
+      "bh_sharpe": 1.015,
+      "timing_maxdd": -24.09,
+      "bh_maxdd": -51.18,
+      "sharpe_delta": 0.306,
+      "cagr_delta": 2.34,
+      "n_cycles": 4,
+      "pct_time_in": 78.1,
+      "win_rate_pct": 100.0
+    },
+    "lb_timing_audit_2024_2026": {
+      "valid": true,
+      "timing_cagr": 19.97,
+      "bh_cagr": 36.5,
+      "timing_sharpe": 0.536,
+      "bh_sharpe": 0.959,
+      "timing_maxdd": -40.2,
+      "bh_maxdd": -41.57,
+      "sharpe_delta": -0.423,
+      "cagr_delta": -16.53,
+      "n_cycles": 6,
+      "pct_time_in": 76.5,
+      "win_rate_pct": 50.0
+    },
+    "stage2_upcycle_episodes_2017_2026": [
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2017-01-03",
+        "end": "2018-03-08",
+        "sessions": 292,
+        "total_ret_pct": 7.7,
+        "intra_maxdd_pct": -24.1
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2019-05-24",
+        "end": "2020-03-09",
+        "sessions": 196,
+        "total_ret_pct": 14.5,
+        "intra_maxdd_pct": -21.0
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2020-06-17",
+        "end": "2022-06-20",
+        "sessions": 500,
+        "total_ret_pct": 86.7,
+        "intra_maxdd_pct": -20.9
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2022-07-11",
+        "end": "2024-10-25",
+        "sessions": 568,
+        "total_ret_pct": 347.0,
+        "intra_maxdd_pct": -26.5
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2024-11-28",
+        "end": "2025-01-10",
+        "sessions": 30,
+        "total_ret_pct": -2.5,
+        "intra_maxdd_pct": -7.4
+      },
+      {
+        "state": "UPCYCLE_STAGE2",
+        "start": "2025-04-29",
+        "end": "2025-12-08",
+        "sessions": 153,
+        "total_ret_pct": 8.2,
+        "intra_maxdd_pct": -18.4
+      },
+      {
+        "state": "UPCYCLE_ONGOING",
+        "start": "2026-04-17",
+        "end": "2026-12-02",
+        "sessions": 156,
+        "total_ret_pct": 38.0,
+        "intra_maxdd_pct": -13.0
+      }
+    ],
+    "top_constituents_2026_12_02": [
+      {
+        "symbol": "HAL",
+        "close_rs": 5460.0,
+        "med_turn_20d_cr": 425.35,
+        "ret_1y_pct": 24.2,
+        "dist_dma200_pct": 21.1,
+        "dd_52w_pct": 0.0,
+        "rs_6m_pct": 20.5
+      },
+      {
+        "symbol": "APOLLO",
+        "close_rs": 439.45,
+        "med_turn_20d_cr": 407.97,
+        "ret_1y_pct": 61.3,
+        "dist_dma200_pct": 24.0,
+        "dd_52w_pct": -7.6,
+        "rs_6m_pct": -6.8
+      },
+      {
+        "symbol": "BEL",
+        "close_rs": 417.5,
+        "med_turn_20d_cr": 357.03,
+        "ret_1y_pct": 2.3,
+        "dist_dma200_pct": 1.2,
+        "dd_52w_pct": -10.8,
+        "rs_6m_pct": -4.9
+      },
+      {
+        "symbol": "DATAPATTNS",
+        "close_rs": 4370.0,
+        "med_turn_20d_cr": 197.96,
+        "ret_1y_pct": 48.6,
+        "dist_dma200_pct": 8.3,
+        "dd_52w_pct": -11.4,
+        "rs_6m_pct": 1.4
+      },
+      {
+        "symbol": "SOLARINDS",
+        "close_rs": 20300.0,
+        "med_turn_20d_cr": 195.54,
+        "ret_1y_pct": 53.1,
+        "dist_dma200_pct": 15.7,
+        "dd_52w_pct": -9.6,
+        "rs_6m_pct": 3.1
+      },
+      {
+        "symbol": "TONBO",
+        "close_rs": 1490.2,
+        "med_turn_20d_cr": 171.19,
+        "ret_1y_pct": null,
+        "dist_dma200_pct": null,
+        "dd_52w_pct": null,
+        "rs_6m_pct": null
+      },
+      {
+        "symbol": "COCHINSHIP",
+        "close_rs": 1133.0,
+        "med_turn_20d_cr": 148.51,
+        "ret_1y_pct": -32.3,
+        "dist_dma200_pct": -19.5,
+        "dd_52w_pct": -37.3,
+        "rs_6m_pct": -29.9
+      },
+      {
+        "symbol": "BDL",
+        "close_rs": 1127.0,
+        "med_turn_20d_cr": 136.65,
+        "ret_1y_pct": -22.6,
+        "dist_dma200_pct": -9.1,
+        "dd_52w_pct": -27.9,
+        "rs_6m_pct": -13.9
+      },
+      {
+        "symbol": "MAZDOCK",
+        "close_rs": 1907.0,
+        "med_turn_20d_cr": 105.8,
+        "ret_1y_pct": -27.3,
+        "dist_dma200_pct": -17.5,
+        "dd_52w_pct": -30.8,
+        "rs_6m_pct": -29.0
+      },
+      {
+        "symbol": "GRSE",
+        "close_rs": 2178.5,
+        "med_turn_20d_cr": 73.45,
+        "ret_1y_pct": -19.2,
+        "dist_dma200_pct": -11.5,
+        "dd_52w_pct": -29.4,
+        "rs_6m_pct": -23.8
+      },
+      {
+        "symbol": "AEQUS",
+        "close_rs": 236.66,
+        "med_turn_20d_cr": 55.36,
+        "ret_1y_pct": null,
+        "dist_dma200_pct": 14.2,
+        "dd_52w_pct": -17.9,
+        "rs_6m_pct": 22.9
+      },
+      {
+        "symbol": "PARAS",
+        "close_rs": 1426.7,
+        "med_turn_20d_cr": 48.84,
+        "ret_1y_pct": 101.0,
+        "dist_dma200_pct": 32.4,
+        "dd_52w_pct": -6.5,
+        "rs_6m_pct": 59.8
+      },
+      {
+        "symbol": "ZENTEC",
+        "close_rs": 1935.3,
+        "med_turn_20d_cr": 45.68,
+        "ret_1y_pct": 38.6,
+        "dist_dma200_pct": 17.3,
+        "dd_52w_pct": -3.0,
+        "rs_6m_pct": 8.4
+      },
+      {
+        "symbol": "UNIMECH",
+        "close_rs": 1914.2,
+        "med_turn_20d_cr": 29.07,
+        "ret_1y_pct": 103.0,
+        "dist_dma200_pct": 50.5,
+        "dd_52w_pct": -3.4,
+        "rs_6m_pct": 85.3
+      },
+      {
+        "symbol": "MIDHANI",
+        "close_rs": 384.2,
+        "med_turn_20d_cr": 26.75,
+        "ret_1y_pct": 17.3,
+        "dist_dma200_pct": -2.2,
+        "dd_52w_pct": -19.2,
+        "rs_6m_pct": -13.6
+      },
+      {
+        "symbol": "IDEAFORGE",
+        "close_rs": 835.3,
+        "med_turn_20d_cr": 19.93,
+        "ret_1y_pct": 79.5,
+        "dist_dma200_pct": 19.7,
+        "dd_52w_pct": -13.4,
+        "rs_6m_pct": -6.6
+      },
+      {
+        "symbol": "SIGMAADV",
+        "close_rs": 1055.05,
+        "med_turn_20d_cr": 17.32,
+        "ret_1y_pct": 482.6,
+        "dist_dma200_pct": 89.8,
+        "dd_52w_pct": -6.7,
+        "rs_6m_pct": 146.2
+      },
+      {
+        "symbol": "CYIENTDLM",
+        "close_rs": 860.6,
+        "med_turn_20d_cr": 16.61,
+        "ret_1y_pct": 98.8,
+        "dist_dma200_pct": 46.2,
+        "dd_52w_pct": -17.1,
+        "rs_6m_pct": 78.1
+      },
+      {
+        "symbol": "KRISHNADEF",
+        "close_rs": 1427.9,
+        "med_turn_20d_cr": 13.62,
+        "ret_1y_pct": null,
+        "dist_dma200_pct": 26.4,
+        "dd_52w_pct": 0.0,
+        "rs_6m_pct": 17.1
+      },
+      {
+        "symbol": "ROSSTECH",
+        "close_rs": 1585.8,
+        "med_turn_20d_cr": 13.41,
+        "ret_1y_pct": 128.9,
+        "dist_dma200_pct": 47.3,
+        "dd_52w_pct": -2.3,
+        "rs_6m_pct": 39.4
+      }
+    ]
+  }
+}

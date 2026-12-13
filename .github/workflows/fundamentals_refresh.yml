@@ -3,14 +3,18 @@ name: Bi-Weekly Fundamentals Refresh
 on:
   schedule:
     # 1st and 15th of each month at 11 PM IST (5:30 PM UTC)
-    # Runs after markets close, before the nightly engine at 3:45 PM IST next day
     - cron: '30 17 1 * *'
     - cron: '30 17 15 * *'
   workflow_dispatch:  # Allow manual trigger
 
+concurrency:
+  group: repo-data-write
+  cancel-in-progress: false
+
 jobs:
   fetch-fundamentals:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     permissions:
       contents: write
 
@@ -33,19 +37,19 @@ jobs:
     - name: Install dependencies
       run: pip install -r requirements.txt
 
-    - name: Fetch fundamentals for all Nifty 1000 stocks
+    - name: Fundamentals for all Nifty 1000 stocks (NSE quote API + Screener files + NSE price store; Yahoo only for gaps)
       run: python fetch_fundamentals.py
-      # ~750 stocks × 0.6s delay ≈ 7-8 minutes. Sequential to stay under Yahoo rate limits.
+      # ~1,170 NSE quote calls (≈ 8-15 min; stops after 15 failures in a row or 30 min) + Yahoo for gaps (capped at 25 min). `--source yahoo` runs the old Yahoo fetch.
 
     - name: Commit fundamentals cache
-      uses: stefanzweifel/git-auto-commit-action@v5
-      with:
-        commit_message: "🤖 System: Bi-weekly fundamentals refresh (PE, ROE, margins, growth)"
-        file_pattern: 'data/fundamentals_cache.csv'
-        push_options: '--force-with-lease'
+      # Rebase-and-retry instead of a force push (see scripts/commit_and_push.sh).
+      run: >
+        bash scripts/commit_and_push.sh
+        "🤖 System: Bi-weekly fundamentals refresh (PE, ROE, margins, growth)"
+        data/fundamentals_cache.csv analysis/FUNDAMENTALS_NSE_VS_YAHOO.md
 
     - name: Notify on failure
-      if: failure()
+      if: failure() || cancelled()     # a timed-out job counts as cancelled, not failed
       run: |
         python -c "
         import os, requests

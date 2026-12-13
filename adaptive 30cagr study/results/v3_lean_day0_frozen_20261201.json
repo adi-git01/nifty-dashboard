@@ -1,0 +1,461 @@
+{
+  "frozen_rule_hash": "c34c47ef4218",
+  "signal_date": "2026-11-30",
+  "target_execution": "2026-12-01 Open (Tranche 1 of 4; Tranches 2-4 weekly on Dec 8, Dec 15, Dec 22)",
+  "market_state": {
+    "nifty50": 26150.55,
+    "india_vix": 16.16,
+    "vix_regime": "RISK_ON"
+  },
+  "in_sample_dev_2016_2026": {
+    "V3A-0: 1F Ret_12_1 ONLY | Always-In (0 Reg)": {
+      "full": {
+        "cagr": 24.27,
+        "max_dd": -50.44,
+        "vol": 27.5,
+        "sharpe": 0.73,
+        "calmar": 0.48
+      },
+      "is": {
+        "cagr": 22.95,
+        "max_dd": -50.44,
+        "vol": 26.5,
+        "sharpe": 0.7,
+        "calmar": 0.45
+      },
+      "oos": {
+        "cagr": 25.17,
+        "max_dd": -44.56,
+        "vol": 28.7,
+        "sharpe": 0.73,
+        "calmar": 0.56
+      },
+      "ex_top3": 19.6,
+      "top3": [
+        "CUPID",
+        "BHAGYANGR",
+        "TITAGARH"
+      ]
+    },
+    "V3A-1: 1F Ret_12_1 ONLY | VIX>25 Shield (TBill)": {
+      "full": {
+        "cagr": 20.01,
+        "max_dd": -44.69,
+        "vol": 26.7,
+        "sharpe": 0.61,
+        "calmar": 0.45
+      },
+      "is": {
+        "cagr": 17.91,
+        "max_dd": -40.5,
+        "vol": 25.0,
+        "sharpe": 0.56,
+        "calmar": 0.44
+      },
+      "oos": {
+        "cagr": 21.86,
+        "max_dd": -44.69,
+        "vol": 28.5,
+        "sharpe": 0.64,
+        "calmar": 0.49
+      },
+      "ex_top3": 15.51,
+      "top3": [
+        "CUPID",
+        "BHAGYANGR",
+        "TITAGARH"
+      ]
+    },
+    "V3B-0: 2F EqWt (R12+RawFIP) | Always-In (0 Reg)": {
+      "full": {
+        "cagr": 33.41,
+        "max_dd": -41.53,
+        "vol": 24.0,
+        "sharpe": 1.09,
+        "calmar": 0.8
+      },
+      "is": {
+        "cagr": 36.32,
+        "max_dd": -41.53,
+        "vol": 22.6,
+        "sharpe": 1.24,
+        "calmar": 0.87
+      },
+      "oos": {
+        "cagr": 29.53,
+        "max_dd": -30.24,
+        "vol": 25.6,
+        "sharpe": 0.92,
+        "calmar": 0.98
+      },
+      "ex_top3": 27.62,
+      "top3": [
+        "CUPID",
+        "LAURUSLABS",
+        "TITAGARH"
+      ]
+    },
+    "V3B-1: 2F EqWt (R12+RawFIP) | VIX>25 (TBill)": {
+      "full": {
+        "cagr": 29.83,
+        "max_dd": -33.86,
+        "vol": 23.2,
+        "sharpe": 1.01,
+        "calmar": 0.88
+      },
+      "is": {
+        "cagr": 30.46,
+        "max_dd": -33.86,
+        "vol": 21.0,
+        "sharpe": 1.11,
+        "calmar": 0.9
+      },
+      "oos": {
+        "cagr": 28.56,
+        "max_dd": -31.4,
+        "vol": 25.5,
+        "sharpe": 0.9,
+        "calmar": 0.91
+      },
+      "ex_top3": 24.44,
+      "top3": [
+        "CUPID",
+        "LAURUSLABS",
+        "TITAGARH"
+      ]
+    },
+    "V3B-2: 2F EqWt (R12+RawFIP) | VIX>25 (40 bps)": {
+      "full": {
+        "cagr": 31.73,
+        "max_dd": -32.59,
+        "vol": 23.2,
+        "sharpe": 1.07,
+        "calmar": 0.97
+      },
+      "is": {
+        "cagr": 32.25,
+        "max_dd": -32.59,
+        "vol": 21.0,
+        "sharpe": 1.17,
+        "calmar": 0.99
+      },
+      "oos": {
+        "cagr": 30.55,
+        "max_dd": -30.76,
+        "vol": 25.4,
+        "sharpe": 0.96,
+        "calmar": 0.99
+      },
+      "ex_top3": 26.33,
+      "top3": [
+        "CUPID",
+        "LAURUSLABS",
+        "TITAGARH"
+      ]
+    }
+  },
+  "day0_picks_V3B_EqWt_2F": [
+    {
+      "rank": 1,
+      "symbol": "CUPID",
+      "close_nov30": 419.95,
+      "ret_12m_10d_pct": 460.5,
+      "fip_ppos_pct": 66.7,
+      "med_turn_20d_cr": 288.6,
+      "vol_63d_pct": 51.1,
+      "score": 4.185
+    },
+    {
+      "rank": 2,
+      "symbol": "SIGMAADV",
+      "close_nov30": 974.9,
+      "ret_12m_10d_pct": 361.7,
+      "fip_ppos_pct": 57.1,
+      "med_turn_20d_cr": 16.4,
+      "vol_63d_pct": 57.2,
+      "score": 4.111
+    },
+    {
+      "rank": 3,
+      "symbol": "SHREEJISPG",
+      "close_nov30": 922.55,
+      "ret_12m_10d_pct": 207.1,
+      "fip_ppos_pct": 65.1,
+      "med_turn_20d_cr": 64.0,
+      "vol_63d_pct": 26.4,
+      "score": 3.906
+    },
+    {
+      "rank": 4,
+      "symbol": "SANSERA",
+      "close_nov30": 4871.1,
+      "ret_12m_10d_pct": 193.1,
+      "fip_ppos_pct": 58.7,
+      "med_turn_20d_cr": 76.5,
+      "vol_63d_pct": 45.0,
+      "score": 3.506
+    },
+    {
+      "rank": 5,
+      "symbol": "NEOGEN",
+      "close_nov30": 2934.3,
+      "ret_12m_10d_pct": 125.8,
+      "fip_ppos_pct": 59.5,
+      "med_turn_20d_cr": 34.0,
+      "vol_63d_pct": 50.9,
+      "score": 3.249
+    },
+    {
+      "rank": 6,
+      "symbol": "SKYGOLD",
+      "close_nov30": 872.4,
+      "ret_12m_10d_pct": 190.7,
+      "fip_ppos_pct": 55.6,
+      "med_turn_20d_cr": 101.1,
+      "vol_63d_pct": 54.7,
+      "score": 3.218
+    },
+    {
+      "rank": 7,
+      "symbol": "SHILPAMED",
+      "close_nov30": 890.85,
+      "ret_12m_10d_pct": 182.8,
+      "fip_ppos_pct": 57.9,
+      "med_turn_20d_cr": 59.8,
+      "vol_63d_pct": 49.2,
+      "score": 3.054
+    },
+    {
+      "rank": 8,
+      "symbol": "GCSL",
+      "close_nov30": 853.8,
+      "ret_12m_10d_pct": 122.8,
+      "fip_ppos_pct": 63.5,
+      "med_turn_20d_cr": 20.1,
+      "vol_63d_pct": 21.5,
+      "score": 2.915
+    },
+    {
+      "rank": 9,
+      "symbol": "TFCILTD",
+      "close_nov30": 174.52,
+      "ret_12m_10d_pct": 154.9,
+      "fip_ppos_pct": 62.7,
+      "med_turn_20d_cr": 161.6,
+      "vol_63d_pct": 31.9,
+      "score": 2.827
+    },
+    {
+      "rank": 10,
+      "symbol": "GHCLTEXTIL",
+      "close_nov30": 154.7,
+      "ret_12m_10d_pct": 71.7,
+      "fip_ppos_pct": 57.1,
+      "med_turn_20d_cr": 6.6,
+      "vol_63d_pct": 43.7,
+      "score": 2.823
+    },
+    {
+      "rank": 11,
+      "symbol": "LENSKART",
+      "close_nov30": 734.15,
+      "ret_12m_10d_pct": 74.2,
+      "fip_ppos_pct": 57.1,
+      "med_turn_20d_cr": 290.6,
+      "vol_63d_pct": 31.2,
+      "score": 2.818
+    },
+    {
+      "rank": 12,
+      "symbol": "RPEL",
+      "close_nov30": 2005.7,
+      "ret_12m_10d_pct": 86.2,
+      "fip_ppos_pct": 57.9,
+      "med_turn_20d_cr": 18.8,
+      "vol_63d_pct": 56.6,
+      "score": 2.694
+    },
+    {
+      "rank": 13,
+      "symbol": "ANANDRATHI",
+      "close_nov30": 2440.0,
+      "ret_12m_10d_pct": 66.8,
+      "fip_ppos_pct": 60.3,
+      "med_turn_20d_cr": 45.9,
+      "vol_63d_pct": 18.0,
+      "score": 2.672
+    },
+    {
+      "rank": 14,
+      "symbol": "AAREYDRUGS",
+      "close_nov30": 113.46,
+      "ret_12m_10d_pct": 24.3,
+      "fip_ppos_pct": 57.1,
+      "med_turn_20d_cr": 2.6,
+      "vol_63d_pct": 39.0,
+      "score": 2.544
+    },
+    {
+      "rank": 15,
+      "symbol": "WELCORP",
+      "close_nov30": 2319.8,
+      "ret_12m_10d_pct": 157.0,
+      "fip_ppos_pct": 57.1,
+      "med_turn_20d_cr": 210.6,
+      "vol_63d_pct": 59.1,
+      "score": 2.53
+    }
+  ],
+  "day0_picks_V3A_Plain_1F": [
+    {
+      "rank": 1,
+      "symbol": "CUPID",
+      "close_nov30": 419.95,
+      "ret_12m_10d_pct": 460.5,
+      "fip_ppos_pct": 66.7,
+      "med_turn_20d_cr": 288.6,
+      "vol_63d_pct": 51.1,
+      "score": 3.125
+    },
+    {
+      "rank": 2,
+      "symbol": "SIGMAADV",
+      "close_nov30": 974.9,
+      "ret_12m_10d_pct": 361.7,
+      "fip_ppos_pct": 57.1,
+      "med_turn_20d_cr": 16.4,
+      "vol_63d_pct": 57.2,
+      "score": 2.915
+    },
+    {
+      "rank": 3,
+      "symbol": "MENONBE",
+      "close_nov30": 334.7,
+      "ret_12m_10d_pct": 220.6,
+      "fip_ppos_pct": 49.2,
+      "med_turn_20d_cr": 10.0,
+      "vol_63d_pct": 66.7,
+      "score": 2.692
+    },
+    {
+      "rank": 4,
+      "symbol": "SHREEJISPG",
+      "close_nov30": 922.55,
+      "ret_12m_10d_pct": 207.1,
+      "fip_ppos_pct": 65.1,
+      "med_turn_20d_cr": 64.0,
+      "vol_63d_pct": 26.4,
+      "score": 2.617
+    },
+    {
+      "rank": 5,
+      "symbol": "SANSERA",
+      "close_nov30": 4871.1,
+      "ret_12m_10d_pct": 193.1,
+      "fip_ppos_pct": 58.7,
+      "med_turn_20d_cr": 76.5,
+      "vol_63d_pct": 45.0,
+      "score": 2.554
+    },
+    {
+      "rank": 6,
+      "symbol": "SKYGOLD",
+      "close_nov30": 872.4,
+      "ret_12m_10d_pct": 190.7,
+      "fip_ppos_pct": 55.6,
+      "med_turn_20d_cr": 101.1,
+      "vol_63d_pct": 54.7,
+      "score": 2.5
+    },
+    {
+      "rank": 7,
+      "symbol": "SSWL",
+      "close_nov30": 505.5,
+      "ret_12m_10d_pct": 186.6,
+      "fip_ppos_pct": 54.0,
+      "med_turn_20d_cr": 26.6,
+      "vol_63d_pct": 71.4,
+      "score": 2.452
+    },
+    {
+      "rank": 8,
+      "symbol": "WHEELS",
+      "close_nov30": 2265.8,
+      "ret_12m_10d_pct": 182.9,
+      "fip_ppos_pct": 49.2,
+      "med_turn_20d_cr": 16.6,
+      "vol_63d_pct": 68.7,
+      "score": 2.371
+    },
+    {
+      "rank": 9,
+      "symbol": "SHILPAMED",
+      "close_nov30": 890.85,
+      "ret_12m_10d_pct": 182.8,
+      "fip_ppos_pct": 57.9,
+      "med_turn_20d_cr": 59.8,
+      "vol_63d_pct": 49.2,
+      "score": 2.335
+    },
+    {
+      "rank": 10,
+      "symbol": "ATHERENERG",
+      "close_nov30": 2002.8,
+      "ret_12m_10d_pct": 179.5,
+      "fip_ppos_pct": 52.4,
+      "med_turn_20d_cr": 407.7,
+      "vol_63d_pct": 52.5,
+      "score": 2.272
+    },
+    {
+      "rank": 11,
+      "symbol": "SGMART",
+      "close_nov30": 882.15,
+      "ret_12m_10d_pct": 169.5,
+      "fip_ppos_pct": 49.2,
+      "med_turn_20d_cr": 51.0,
+      "vol_63d_pct": 64.9,
+      "score": 2.243
+    },
+    {
+      "rank": 12,
+      "symbol": "SBC",
+      "close_nov30": 70.1,
+      "ret_12m_10d_pct": 167.3,
+      "fip_ppos_pct": 56.3,
+      "med_turn_20d_cr": 86.8,
+      "vol_63d_pct": 35.5,
+      "score": 2.217
+    },
+    {
+      "rank": 13,
+      "symbol": "KMEW",
+      "close_nov30": 705.4,
+      "ret_12m_10d_pct": 162.9,
+      "fip_ppos_pct": 54.0,
+      "med_turn_20d_cr": 31.1,
+      "vol_63d_pct": 49.4,
+      "score": 2.191
+    },
+    {
+      "rank": 14,
+      "symbol": "DIACABS",
+      "close_nov30": 355.65,
+      "ret_12m_10d_pct": 161.0,
+      "fip_ppos_pct": 53.2,
+      "med_turn_20d_cr": 57.5,
+      "vol_63d_pct": 44.4,
+      "score": 2.168
+    },
+    {
+      "rank": 15,
+      "symbol": "WELCORP",
+      "close_nov30": 2319.8,
+      "ret_12m_10d_pct": 157.0,
+      "fip_ppos_pct": 57.1,
+      "med_turn_20d_cr": 210.6,
+      "vol_63d_pct": 59.1,
+      "score": 2.145
+    }
+  ]
+}

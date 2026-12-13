@@ -1,0 +1,72 @@
+{
+  "version": "Sprint2-Phase1-OptionB-Locked",
+  "universe_eligibility_causal": {
+    "operating_equity_only": true,
+    "min_med_turn_20d_cr": 2.0,
+    "min_close_rs": 20.0,
+    "min_vol_63d_ann": 0.12,
+    "max_lock_frac_63d": 0.1,
+    "max_rho1_63d": 0.35,
+    "exclude_t2t_be_bz_at_entry": true,
+    "within_bucket_z_standardization": "Winsorized cross-sectional Gaussian rank norm.ppf(rank / (n + 1)) inside each bucket per rebalance date (strictly >= 8 eligible names)."
+  },
+  "option_b_active_styles": {
+    "timing_beta_leg": {
+      "definition": "Excess monthly Total Return (TR) of archetype / sub-industry equal-weighted & liquidity-weighted index vs Nifty 500 Est. TRI, conditioned strictly on lagged observable cycle state at t-1.",
+      "role": "Macro / Sub-Industry Timing Beta"
+    },
+    "momentum_leader": {
+      "definition": "0.50 * Z_within(Ret_12M_10d) + 0.50 * Z_within(RawFIP_126), where Ret_12M_10d = TR(t-10)/TR(t-252) - 1 and RawFIP_126 = Z_within(%pos_days[t-130..t-5]) - Z_within(top3_pos_share[t-130..t-5]). Secondary benchmark: Z_within(OptComp 6M RS) & CompRS (0.10*R5 + 0.50*R21 + 0.40*R63).",
+      "role": "Within-Bucket Style Alpha"
+    },
+    "laggard_catchup": {
+      "definition": "-Z_within(Ret_63d_skip5d) gated on long-term primary uptrend (Ret_12M_10d > 0 and Close > DMA200). Captures short-term pulled-back peers inside trending buckets.",
+      "role": "Within-Bucket Style Alpha"
+    },
+    "turnaround_ias": {
+      "definition": "0.50 * Z_within(log1p(Vol_20d / Vol_63d) * Signed_CLV_20d) + 0.50 * Z_within(RS_21d - RS_63d), gated on deep pullback (Close / High_252d - 1 <= -0.15) and RS_21d > -0.40 (re-derives Turnaround IAS price/volume accumulation telemetry without future hindsight thresholds).",
+      "role": "Within-Bucket Style Alpha"
+    }
+  },
+  "option_a_blocked_styles": [
+    "garp (blocked: missing filing-date PIT XBRL & 98.4% delisted fundamental attrition)",
+    "value (blocked: missing filing-date PIT XBRL pre-2023)",
+    "margin_inflection (blocked: missing pre-2023 quarterly XBRL filings)",
+    "dickinson_cashflow_pattern (blocked: missing semi-annual H1 cash flows & delisted XBRL)"
+  ],
+  "exogenous_cycle_indicators": {
+    "rate_cycle": {
+      "formula": "Lagged India Short Rate (FRED +31d) 6M diff (d6_r) & Term Spread (10Y G-Sec - Short Rate, sp)",
+      "states": {
+        "EASING_STEEPENING": "d6_r <= -0.25 pp OR sp >= 1.25 pp",
+        "TIGHTENING_FLAT": "d6_r >= +0.25 pp OR sp <= 0.35 pp",
+        "NEUTRAL_RATES": "Otherwise"
+      }
+    },
+    "commodity_cycle": {
+      "formula": "Equal-weighted 6M % change of lagged Brent Crude (+1d) & Global Copper/Alum/Iron Ore (+31d)",
+      "states": {
+        "COMMODITY_UPCYCLE": "6M basket >= +10%",
+        "COMMODITY_DOWNCYCLE": "6M basket <= -10%",
+        "COMMODITY_RANGE": "Otherwise"
+      }
+    },
+    "fx_cycle": {
+      "formula": "Lagged INR/USD (+1d) 6M % change (positive = INR depreciation / USD strength)",
+      "states": {
+        "INR_DEPRECIATION": "6M INR/USD >= +2.5%",
+        "INR_APPRECIATION": "6M INR/USD <= -1.5%",
+        "INR_STABLE": "Otherwise"
+      }
+    },
+    "macro_risk_cycle": {
+      "formula": "Trailing 252d India VIX percentile (vp) & Nifty 500 Close vs 200-DMA at t-1",
+      "states": {
+        "RISK_OFF_STRESS": "vp >= 75th pct OR Nifty 500 <= 200-DMA",
+        "RISK_ON_CALM": "vp <= 45th pct AND Nifty 500 > 200-DMA",
+        "NORMAL_EXPANSION": "Otherwise"
+      }
+    }
+  },
+  "spec_hash": "d22370b2b7d187ec"
+}

@@ -2,14 +2,44 @@ name: Alpha Trend Engine
 
 on:
   schedule:
-    # 5:30 PM IST = 12:00 UTC (Mon-Fri). NSE closes 3:30 PM IST; Yahoo's daily
-    # bar needs ~1-2h to settle to the official close. Running at 3:45 PM caught
-    # near-close intraday prices, overstating change_p and firing false signals.
-    - cron: '0 12 * * 1-5'
+    # Early UTC slots land in 19:00-23:59 IST when GitHub's cron queue is 6-12h delayed
+    # (when on time, scripts/engine_gate.py skips them in ~5s).
+    - cron: '17 4 * * 1-5'    # 09:47 IST (+10h delay -> ~19:47 IST)
+    - cron: '23 6 * * 1-5'    # 11:53 IST (+8h delay  -> ~19:53 IST)
+    - cron: '31 8 * * 1-5'    # 14:01 IST (+6h delay  -> ~20:01 IST)
+    # Evening IST slots (land on time at 0-4h delay, or in overnight 00:00-08:59 IST catch-up if delayed 8-12h):
+    - cron: '15 10 * * 1-5'   # 15:45 IST
+    - cron: '47 11 * * 1-5'   # 17:17 IST
+    - cron: '37 13 * * 1-5'   # 19:07 IST
+    - cron: '53 15 * * 1-5'   # 21:23 IST
+    - cron: '41 17 * * 1-5'   # 23:11 IST
+    # Pre-market catch-up slot (05:47 IST Tue-Sat; skips in ~5s if evening run already captured the session):
+    - cron: '17 0 * * 2-6'
   workflow_dispatch:  # Allow manual trigger
 
+# serialize repo data commits across workflows (engine, fundamentals, nse_prices, etc.)
+concurrency:
+  group: repo-data-write
+  cancel-in-progress: false
+
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.c.outputs.skip }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        sparse-checkout: |
+          data/engine_last_run.json
+          scripts/engine_gate.py
+        sparse-checkout-cone-mode: false
+    - id: c
+      run: python3 scripts/engine_gate.py check
+
   run-trading-engine:
+    needs: check
+    if: needs.check.outputs.skip != 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write  # Crucial for git-auto-commit-action
@@ -17,6 +47,8 @@ jobs:
     env:
       TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      # every step queues its Telegram message here; "Send the evening brief" sends them as one (scripts/send_brief.py)
+      TELEGRAM_BATCH: /tmp/telegram_batch.jsonl
       GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
       GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
     
@@ -37,48 +69,49 @@ jobs:
     - name: Install dependencies
       run: |
         pip install -r requirements.txt
-        
-    - name: "Step 1/5: Trading Engine (Cache + Sub-Industry Rotation)"
-      run: |
-        python trading_engine.py --mode full
 
-    - name: "Step 2/5: Turnaround Screener (Institutional Accumulation Radar)"
-      continue-on-error: true  # Screener failure must not block portfolio engine or commit
-      run: |
-        python turnaround_screener.py
-
-    - name: "Step 3/5: OptComp-V22 Portfolio Engine (Live Prices + Exits/Rebalance)"
-      continue-on-error: true  # Portfolio engine failure must not block alerts or commit
-      run: |
-        python dna3_current_portfolio.py
-
-    - name: "Step 4/5: DNA3 Morning Alert (Telegram + Email)"
-      continue-on-error: true  # Alert failure must not block commit
-      run: |
-        python dna3_morning_alert.py
-      # ✅ FIX #2: Portfolio snapshot is written in Step 3 (same run), so it
-      #    is available here — but only if checkout succeeded (fix #1 above).
-
-    - name: "Step 5/6: Position & Volume Alert Daemon (Stop-Loss / Volume Spikes)"
-      # ✅ FIX #3: alert_daemon.py was never called by the workflow.
-      # --force-volume bypasses the IST 4PM check (server runs UTC, check was always failing)
-      run: |
-        python alert_daemon.py --force-volume
-      continue-on-error: true  # Don't let alert failures block the commit
-
-    - name: "Step 6/6: Daily Signal Logger (Earnings Shock + Turnaround Catalyst)"
-      run: |
-        python run_daily_signals.py
+    - name: Run EOD Pipeline (single-process orchestrator)
+      # Runs log hygiene, NSE daily feed, trading engine (2 attempts), model portfolio,
+      # heartbeat, alerts, RS divergence & daily signals (retiring nightly IAS/TC),
+      # valuation snapshot, alert daemons, and safe snapshot pruning.
       continue-on-error: true
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GITHUB_BRANCH: ${{ github.ref_name }}
+      run: |
+        python scripts/eod_pipeline.py
+
+    - name: Send the evening brief (one Telegram message for the whole run)
+      if: always()
+      continue-on-error: true
+      env:
+        TELEGRAM_BATCH: ""
+      run: |
+        python scripts/send_brief.py /tmp/telegram_batch.jsonl
+
+    - name: Mark today's run (later schedules skip)
+      run: |
+        # records the session the snapshot holds; later firings skip only once that is today's (scripts/engine_gate.py)
+        python scripts/engine_gate.py mark
 
     - name: Commit State Changes (All Data Files)
-      uses: stefanzweifel/git-auto-commit-action@v5
-      continue-on-error: true  # Don't fail the job if nothing changed or push conflicts
-      with:
-        commit_message: "🤖 System: EOD Engine Run (Cache, Portfolio, Sub-Industries, Turnaround Radar, Alerts)"
-        file_pattern: 'data/*.csv data/*.json data/cache/*.parquet positions.json'
-        push_options: '--force-with-lease'  # Safely handle non-fast-forward errors
+      # Rebase-and-retry instead of a force push, which overwrote commits that
+      # landed during the run (see scripts/commit_and_push.sh).
+      run: >
+        bash scripts/commit_and_push.sh
+        "🤖 System: EOD Engine Run (Cache, Portfolio, Sub-Industries, Signals, Alerts)"
+        'data/*.csv' 'data/*.json' 'data/*.parquet' 'data/cache/*.parquet' 'data/nse/*' positions.json
 
+
+    - name: Data health check (fails the run if today's snapshot is missing)
+      # Runs after the commit so good data is saved either way. Not continue-on-error:
+      # a failure here turns the run red and fires the crash notification below.
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GITHUB_BRANCH: ${{ github.ref_name }}
+        TELEGRAM_BATCH: ""          # after the brief: a failure is sent at once
+      run: |
+        python scripts/health_check.py
 
     - name: 🚨 Notify on Crash (Telegram & Email)
       if: failure()

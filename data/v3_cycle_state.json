@@ -1,0 +1,147 @@
+{
+  "rule_hash": "c5ba26258868",
+  "inception_date": "2026-12-04",
+  "last_date": "2026-12-11",
+  "session_idx": 5,
+  "cycle_ew_nav": 1000299.2184142147,
+  "cycle_ew_sectors": [
+    "Aerospace & Defense",
+    "Banks",
+    "Agricultural Food & other Products",
+    "Realty",
+    "Diversified FMCG"
+  ],
+  "cycle_ew_throttle": 0.4677242311221031,
+  "tranches": [
+    {
+      "id": 1,
+      "offset": 0,
+      "cash": 266499.8833888009,
+      "unsettled_cash": 0.0,
+      "active_sectors": [
+        "Aerospace & Defense",
+        "Banks",
+        "Agricultural Food & other Products",
+        "Realty",
+        "Diversified FMCG"
+      ],
+      "positions": {
+        "UNIMECH": {
+          "sh": 8.122115966799566,
+          "cost": 15590.807704070105,
+          "avg_px": 1919.5499999999997,
+          "entry_date": "2026-12-07",
+          "sector": "Aerospace & Defense"
+        },
+        "CYIENTDLM": {
+          "sh": 18.680524410364466,
+          "cost": 15590.807704070105,
+          "avg_px": 834.6022499999999,
+          "entry_date": "2026-12-07",
+          "sector": "Aerospace & Defense"
+        },
+        "ROSSTECH": {
+          "sh": 10.099766599340606,
+          "cost": 15590.807704070105,
+          "avg_px": 1543.6799999999998,
+          "entry_date": "2026-12-07",
+          "sector": "Aerospace & Defense"
+        },
+        "SBIN": {
+          "sh": 13.800588467740566,
+          "cost": 15590.807704070105,
+          "avg_px": 1129.7205,
+          "entry_date": "2026-12-07",
+          "sector": "Banks"
+        },
+        "SOUTHBANK": {
+          "sh": 282.21287059463657,
+          "cost": 15590.807704070105,
+          "avg_px": 55.24484999999999,
+          "entry_date": "2026-12-07",
+          "sector": "Banks"
+        },
+        "KOTAKBANK": {
+          "sh": 29.378357156684352,
+          "cost": 15590.807704070105,
+          "avg_px": 530.6902499999999,
+          "entry_date": "2026-12-07",
+          "sector": "Banks"
+        },
+        "DBOL": {
+          "sh": 96.18228964341975,
+          "cost": 15590.807704070105,
+          "avg_px": 162.09644999999998,
+          "entry_date": "2026-12-07",
+          "sector": "Agricultural Food & other Products"
+        },
+        "AVADHSUGAR": {
+          "sh": 16.53246815856255,
+          "cost": 15590.807704070105,
+          "avg_px": 943.04175,
+          "entry_date": "2026-12-07",
+          "sector": "Agricultural Food & other Products"
+        },
+        "TRIVENI": {
+          "sh": 57.45857808284444,
+          "cost": 15590.807704070105,
+          "avg_px": 271.33995,
+          "entry_date": "2026-12-07",
+          "sector": "Agricultural Food & other Products"
+        },
+        "DLF": {
+          "sh": 19.512284128780795,
+          "cost": 15590.807704070105,
+          "avg_px": 799.0252499999999,
+          "entry_date": "2026-12-07",
+          "sector": "Realty"
+        },
+        "LOTUSDEV": {
+          "sh": 66.87030258453886,
+          "cost": 15590.807704070105,
+          "avg_px": 233.14995,
+          "entry_date": "2026-12-07",
+          "sector": "Realty"
+        },
+        "OBEROIRLTY": {
+          "sh": 8.062596277005962,
+          "cost": 15590.807704070105,
+          "avg_px": 1933.7204999999997,
+          "entry_date": "2026-12-07",
+          "sector": "Realty"
+        },
+        "TI": {
+          "sh": 28.26241846709268,
+          "cost": 15590.807704070105,
+          "avg_px": 551.6444999999999,
+          "entry_date": "2026-12-07",
+          "sector": "Diversified FMCG"
+        },
+        "KRBL": {
+          "sh": 37.291445905257625,
+          "cost": 15590.807704070105,
+          "avg_px": 418.0799999999999,
+          "entry_date": "2026-12-07",
+          "sector": "Diversified FMCG"
+        },
+        "ITC": {
+          "sh": 51.1988168204197,
+          "cost": 15590.807704070105,
+          "avg_px": 304.515,
+          "entry_date": "2026-12-07",
+          "sector": "Diversified FMCG"
+        }
+      },
+      "pending": []
+    },
+    {
+      "id": 2,
+      "offset": 10,
+      "cash": 500578.39885217726,
+      "unsettled_cash": 0.0,
+      "active_sectors": [],
+      "positions": {},
+      "pending": []
+    }
+  ]
+}

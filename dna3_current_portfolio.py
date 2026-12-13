@@ -45,7 +45,10 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from utils.nifty1000_list import TICKERS_1000 as TICKERS, SUB_INDUSTRY_MAP as SECTOR_MAP
 from utils.regime_manager import (classify_regime, get_regime_params,
                                    is_circuit_breaker_active,
-                                   calculate_volume_quality)
+                                   calculate_volume_quality,
+                                   load_recovery_signals)
+from utils.yf_safe import safe_history, safe_download
+from utils.atomic_io import atomic_to_csv, atomic_json_dump
 
 # ============================================================
 # ALERT HELPERS — send Telegram + Email for trade events
@@ -78,6 +81,11 @@ def _send_trade_alerts(trade_events, regime=''):
         from utils.email_notifier import send_trend_change_alert, is_email_configured
         if is_email_configured():
             email_changes = []
+            try:                                     # how long each sold stock was held: its last BUY in the trade log
+                _tl = pd.read_csv(TRADE_LOG_FILE) if os.path.exists(TRADE_LOG_FILE) else pd.DataFrame()
+                _buys = _tl[_tl.Action == 'BUY'].groupby('Ticker').Date.max().to_dict() if len(_tl) else {}
+            except Exception:
+                _buys = {}
             for ev in trade_events:
                 ticker = ev['Ticker']
                 action = ev['Action']
@@ -90,7 +98,8 @@ def _send_trade_alerts(trade_events, regime=''):
                     'entry_trend_signal': 'ACTIVE' if action == 'SELL' else 'CASH',
                     'current_signal': signal,
                     'return_pct': ev.get('PnL%', 0),
-                    'days_tracked': 0,
+                    'days_tracked': (int((pd.Timestamp(ev.get('Date')) - pd.Timestamp(_buys[ticker])).days)
+                                     if action == 'SELL' and ticker in _buys else 0),
                 })
             send_trend_change_alert(email_changes)
     except Exception as e:
@@ -111,6 +120,27 @@ RS_WEIGHTS = [
     (21,  0.50),   # 1 Month
     (63,  0.40),   # 3 Months (Quarter)
 ]
+
+# Ranking lookback for filling free slots, in bars. CompRS still decides WHO is
+# eligible (the regime floor); 6-month RS decides the ORDER eligible names are
+# bought in. In the 10-year point-in-time backtest (ranking_robustness_backtest.py,
+# analysis/RANKING_BREADTH_VERDICT.md) ranking by 6-month RS beat ranking by
+# CompRS in 8/8 staggered starts and 3/3 separate periods, and beat every
+# random-ranking seed; CompRS's 50% one-month weight is what drags it down.
+RANK_LOOKBACK = 126
+# Split / bonus detection for held stocks. Yahoo rescales the whole adjusted
+# history after a split or bonus, but the stored entry and peak stay in old
+# units, so a 1:1 bonus reads as a -50% fall. PGIL (1:1, 11 Sep 2026) was sold
+# on that "-52% trailing stop" while it was flat. Dividend adjustments are a few
+# percent; the smallest common bonus (1:10) moves prices by 9%.
+CORP_ACTION_TOL = 0.07
+# Price ratios (new / old) of the corporate actions NSE stocks actually do:
+# bonus p:q -> q/(p+q), face-value splits -> 1/2, 2/5, 1/5, 1/10, and their
+# inverses for consolidations. Snapping to this list, not to any fraction,
+# stops a 1% entry-vs-close gap turning a 1:10 bonus into 11/12.
+_BONUS = {(p, q) for p in range(1, 6) for q in range(1, 6)} | {(1, 10)}
+CORP_ACTION_RATIOS = sorted({q / (p + q) for p, q in _BONUS} | {1 / 2, 2 / 5, 1 / 5, 1 / 10}
+                            | {2.0, 2.5, 5.0, 10.0})
 
 # Breadth Gate Threshold
 BREADTH_NARROW_THRESHOLD = 30  # % of stocks above 50DMA — below this = skip buys
@@ -175,23 +205,20 @@ class OptCompV21Engine:
         start_date = (datetime.now() - timedelta(days=400)).strftime('%Y-%m-%d')
 
         # 1. Nifty
-        nifty = yf.Ticker("^NSEI").history(start=start_date)
+        nifty = safe_history("^NSEI", start=start_date)
         if nifty.empty:
-            print("  ERROR: Could not fetch Nifty data.")
+            print("  ERROR: Could not fetch Nifty data after retries.")
             return False
         nifty.index = nifty.index.tz_localize(None)
         self.data_cache['NIFTY'] = nifty
 
         # 2. Bulk download
         print(f"  Bulk downloading {len(self.tickers)} stocks...")
-        try:
-            bulk_data = yf.download(
-                self.tickers, start=start_date,
-                group_by='ticker', threads=False, progress=False, auto_adjust=True
-            )
-        except Exception as e:
-            print(f"  Bulk download failed: {e}")
-            bulk_data = None
+        bulk_data = safe_download(
+            self.tickers, start=start_date,
+            group_by='ticker', threads=False, auto_adjust=True, min_coverage=0.5,
+            actions=True,   # 'Stock Splits' tells a real split/bonus from a dividend adjustment (adjust_for_corporate_actions)
+        )
 
         loaded = 0
         if bulk_data is not None and not bulk_data.empty:
@@ -240,8 +267,8 @@ class OptCompV21Engine:
         for t in [h for h in held if h not in self.data_cache]:
             for _attempt in range(2):
                 try:
-                    df = yf.Ticker(t).history(start=start_date)
-                    if not df.empty and len(df) >= 64:
+                    df = safe_history(t, start=start_date)
+                    if df is not None and not df.empty and len(df) >= 64:
                         df.index = df.index.tz_localize(None) if df.index.tz is not None else df.index
                         self.data_cache[t] = df
                         loaded += 1
@@ -254,8 +281,66 @@ class OptCompV21Engine:
                 print(f"  [HELD RETRY] WARNING: no data for held ticker {t} — "
                       f"will value at last known price")
 
+        # A row with no close (Yahoo sometimes returns a partial last row) makes
+        # iloc[-1] NaN: every comparison with it is False, so the stock's exits
+        # silently stop firing, and a held one turns equity into NaN (the blank
+        # equity rows on 26-27 Aug 2026). Keep only rows that have a close.
+        for t in list(self.data_cache):
+            df = self.data_cache[t].dropna(subset=['Close'])
+            if df.empty:
+                del self.data_cache[t]
+            else:
+                self.data_cache[t] = df
+
         print(f"  Loaded {loaded} stocks. Nifty: {len(nifty)} days.")
         return True
+
+    def adjust_for_corporate_actions(self, holdings):
+        """
+        Rescale a holding to Yahoo's adjusted units after a split or bonus.
+
+        The engine buys at the day's close, so Yahoo's adjusted close on the
+        entry date should match the stored entry price to within dividend
+        adjustments. A bigger gap is a split or bonus: snap it to a simple
+        known ratio (1:1 bonus -> 1/2, 1:5 split -> 1/5, 1:10 bonus -> 10/11) and
+        scale entry and peak by it and shares by its inverse. Position value
+        is unchanged. Idempotent: once rescaled the ratio is ~1.
+        Returns a list of (ticker, ratio) that were adjusted.
+        """
+        done = []
+        for t, h in holdings.items():
+            df = self.data_cache.get(t)
+            ed = pd.Timestamp(h.get('entry_date', ''))
+            if df is None or ed not in df.index or not h.get('entry_price'):
+                continue
+            c_ed = df.at[ed, 'Close']
+            if isinstance(c_ed, pd.Series):
+                c_ed = c_ed.iloc[-1]
+            raw = float(c_ed) / float(h['entry_price'])
+            if not np.isfinite(raw) or abs(raw - 1) <= CORP_ACTION_TOL:
+                continue
+            ratio = min(CORP_ACTION_RATIOS, key=lambda r: abs(r / raw - 1))
+            if 'Stock Splits' in df.columns:
+                # Yahoo also rescales history for dividends: a 7-12% special dividend looked like a 1:10 bonus and
+                # added ~10% phantom shares. Only a split or bonus Yahoo itself records after the entry counts.
+                sp = pd.to_numeric(df.loc[df.index > ed, 'Stock Splits'], errors='coerce').fillna(0)
+                sp = sp[sp > 0]
+                if sp.empty:
+                    print(f"  [CORP ACTION?] {t}: entry-date close / entry = {raw:.3f} but no split or bonus recorded "
+                          f"-- a dividend adjustment, NOT adjusted")
+                    continue
+                ratio = float(1.0 / sp.prod())
+            if abs(ratio / raw - 1) > 0.03:
+                print(f"  [CORP ACTION?] {t}: entry-date close / entry = {raw:.3f}, "
+                      f"no simple split ratio -- NOT adjusted, check manually")
+                continue
+            h['entry_price'] = float(h['entry_price']) * ratio
+            h['peak_price'] = float(h.get('peak_price', h['entry_price'] / ratio)) * ratio
+            h['shares'] = int(round(h['shares'] / ratio))
+            done.append((t, ratio))
+            print(f"  [CORP ACTION] {t}: split/bonus, price x{ratio:.4f} -> "
+                  f"entry Rs{h['entry_price']:.2f}, peak Rs{h['peak_price']:.2f}, {h['shares']} shares")
+        return done
 
     def held_price(self, ticker, holdings, prev_state):
         """
@@ -302,6 +387,15 @@ class OptCompV21Engine:
 
         return rs_total
 
+    def rs_period(self, ticker, period):
+        """Excess return over Nifty across `period` bars, in points; None if too short."""
+        df, nifty = self.data_cache[ticker], self.data_cache['NIFTY']
+        if len(df) < period + 2 or len(nifty) < period + 2:
+            return None
+        stock = df['Close'].iloc[-1] / df['Close'].iloc[-(period + 1)] - 1
+        index = nifty['Close'].iloc[-1] / nifty['Close'].iloc[-(period + 1)] - 1
+        return (stock - index) * 100
+
     def calculate_metrics(self, ticker):
         """Calculate all entry metrics for a stock."""
         df = self.data_cache[ticker]
@@ -318,6 +412,7 @@ class OptCompV21Engine:
             'price': price,
             'ma50': ma50,
             'rs_score': rs,
+            'rs_6m': self.rs_period(ticker, RANK_LOOKBACK),
             'liquidity': vol_avg,
         }
 
@@ -385,9 +480,15 @@ class OptCompV21Engine:
         holdings = state['holdings']
         recently_exited = state.get('recently_exited', {})  # stop-loss cooldown tracker
         trade_log = []
-        
+        self.adjust_for_corporate_actions(holdings)
+
         today = self.data_cache['NIFTY'].index[-1].strftime('%Y-%m-%d')
         self.current_date = today
+        if state.get('date') and today < str(state['date'])[:10]:
+            # Yahoo served data older than the last run (seen 17 Nov 2026: 13 Nov bars after a 16 Nov run). Running on
+            # it re-wrote the 13 Nov equity row with Monday's holdings and cash. Keep the book as it is.
+            print(f"  ⚠️  Market data ends {today}, before the last run ({state['date']}). Nothing changed.")
+            return
 
         # ============================================================
         # V2.2 REGIME CLASSIFICATION
@@ -397,7 +498,8 @@ class OptCompV21Engine:
             n_close  = float(nifty_df['Close'].iloc[-1])
             n_ma200  = float(nifty_df['Close'].rolling(200).mean().iloc[-1])
             n_52w_hi = float(nifty_df['High'].rolling(252).max().iloc[-1])
-            regime   = classify_regime(n_close, n_ma200, n_52w_hi)
+            _rec     = load_recovery_signals(as_of=today)
+            regime   = classify_regime(n_close, n_ma200, n_52w_hi, recovery=_rec)
         except Exception:
             regime = 'CAUTION'  # safe fallback
 
@@ -407,7 +509,7 @@ class OptCompV21Engine:
         min_liq_cr  = params['min_liquidity']    # 1 / 1.2 / 1.5 / 2 (in Cr)
         min_liq_raw = min_liq_cr * 1e7           # convert Cr -> raw Rs
         min_comp_rs = params['min_comp_rs'] * 100  # 0.17 -> 17.0 (match *100 scaling)
-        rebal_days  = params['rebalance_freq']   # 13 / 13 / 21 / 999
+        rebal_days  = params['rebalance_freq']   # 13 / 10 / 13 / 21 / 999
         can_enter   = params['new_entries']       # True / True / True / False
 
         # Circuit Breaker
@@ -418,7 +520,7 @@ class OptCompV21Engine:
 
         self.regime = regime  # store for snapshot
 
-        regime_icon = {'BULL': '[BULL]', 'CAUTION': '[CAUTION]',
+        regime_icon = {'BULL': '[BULL]', 'RECOVERY': '[RECOVERY]', 'CAUTION': '[CAUTION]',
                        'BEAR': '[BEAR]', 'CRISIS': '[CRISIS]'}.get(regime, '[?]')
 
         print(f"\n  {'='*70}")
@@ -558,7 +660,14 @@ class OptCompV21Engine:
                 breadth = self.calculate_breadth()
                 print(f"     Market Breadth: {breadth:.0f}% above 50DMA", end="")
 
-                if breadth < BREADTH_NARROW_THRESHOLD:
+                # The gate used to be print-only: the scan and buy block below
+                # sit after this if/else, so they ran on narrow days too. That
+                # let the book fill with 25 names on 5 and 24 Mar 2026 (breadth
+                # 27% and 18%) -- median -7.8%, 32% winners -- and left 2 free
+                # slots on each of the next two rebalances, when the April
+                # leaders ranked. breadth_ok now zeroes the free slots.
+                breadth_ok = breadth >= BREADTH_NARROW_THRESHOLD
+                if not breadth_ok:
                     print(f" -> NARROW MARKET (< {BREADTH_NARROW_THRESHOLD}%) -> SKIPPING NEW BUYS")
                 else:
                     print(f" -> Healthy (>= {BREADTH_NARROW_THRESHOLD}%) -> Scanning...")
@@ -610,18 +719,23 @@ class OptCompV21Engine:
                             'Price': m['price'],
                             'MA50': m['ma50'],
                             'RS_Score': m['rs_score'],
+                            'RS_6M': m['rs_6m'],
                         })
 
-                candidates.sort(key=lambda x: -x['RS_Score'])
+                # Fill order: 6-month RS, highest first. A name without 126 bars
+                # (cannot happen past the 200-bar history rule) goes last.
+                candidates.sort(key=lambda x: -(x['RS_6M'] if x['RS_6M'] is not None else float('-inf')))
 
                 # ============================================================
                 # 4. BUY NEW POSITIONS (fill empty slots)
                 # ============================================================
-                free_slots = MAX_POSITIONS - len(holdings)
+                free_slots = (MAX_POSITIONS - len(holdings)) if breadth_ok else 0
                 if free_slots > 0 and candidates:
                     print(f"     {len(candidates)} candidates found, {free_slots} slots open")
                     
-                    for cand in candidates[:free_slots]:
+                    for cand in candidates:
+                        if free_slots <= 0:
+                            break
                         # Equal-weight sizing (held_price never values a
                         # fetch-missed position at zero, which would deflate
                         # total_equity and under-size every new buy)
@@ -636,6 +750,10 @@ class OptCompV21Engine:
                             price = cand['Price']
                             shares = int(invest_amount / price)
                             cost = shares * price * 1.002  # Impact cost
+                            if shares <= 0:
+                                # one share costs more than a slot (MRF at Rs 1.28 lakh): a 0-share "position" took a slot
+                                print(f"    SKIP {cand['Ticker']}: one share (Rs{price:,.0f}) is more than a slot (Rs{invest_amount:,.0f})")
+                                continue
 
                             if cash >= cost:
                                 cash -= cost
@@ -648,10 +766,12 @@ class OptCompV21Engine:
                                 trade_log.append({
                                     'Ticker': cand['Ticker'], 'Action': 'BUY', 'Date': today,
                                     'Price': round(price, 2), 'PnL': 0, 'PnL%': 0,
-                                    'Reason': f"Composite RS: {cand['RS_Score']:+.1f}"
+                                    'Reason': (f"6M RS: {cand['RS_6M']:+.1f} | Composite RS: {cand['RS_Score']:+.1f}"
+                                               if cand['RS_6M'] is not None else f"Composite RS: {cand['RS_Score']:+.1f}")
                                 })
                                 free_slots -= 1
-                                print(f"    BUY  {cand['Ticker']}: RS={cand['RS_Score']:+.1f} @ Rs.{price:.0f}")
+                                print(f"    BUY  {cand['Ticker']}: 6M RS={cand['RS_6M'] or 0:+.1f} "
+                                      f"(CompRS {cand['RS_Score']:+.1f}) @ Rs.{price:.0f}")
 
                 # 🔔 SEND BUY ALERTS (Telegram + Email)
                 buy_events = [e for e in trade_log if e['Action'] == 'BUY']
@@ -769,6 +889,7 @@ class OptCompV21Engine:
             'config': {
                 'initial_capital': INITIAL_CAPITAL,
                 'rs_weights': RS_WEIGHTS,
+                'rank_lookback_bars': RANK_LOOKBACK,
                 'rebalance_days': rebal_days,
                 'max_positions': MAX_POSITIONS,
                 'breadth_threshold': BREADTH_NARROW_THRESHOLD,
@@ -778,14 +899,25 @@ class OptCompV21Engine:
             }
         }
 
-        with open(SNAPSHOT_FILE, 'w') as f:
-            json.dump(new_state, f, indent=4)
+        # Atomic write: this JSON is the entire live portfolio state
+        # (holdings, cash, rebalance counters). A process killed mid-write
+        # would leave a truncated file — and load_state()'s parse-failure
+        # fallback is get_initial_state(), which would silently wipe every
+        # real holding and restart the portfolio from scratch on the next
+        # run.
+        atomic_json_dump(new_state, SNAPSHOT_FILE, indent=4)
 
         # 7. APPEND LOGS
+        # Read-full + atomic rewrite instead of mode='a' append: a process
+        # killed mid-append can leave a truncated/malformed last line with
+        # no way to detect it later, same failure class as the equity-curve
+        # phantom -27% loss and the breadth/mood zero-row corruption.
         if trade_log:
             df_log = pd.DataFrame(trade_log)
-            hdr = not os.path.exists(TRADE_LOG_FILE)
-            df_log.to_csv(TRADE_LOG_FILE, mode='a', header=hdr, index=False)
+            if os.path.exists(TRADE_LOG_FILE):
+                existing_log = pd.read_csv(TRADE_LOG_FILE)
+                df_log = pd.concat([existing_log, df_log], ignore_index=True)
+            atomic_to_csv(df_log, TRADE_LOG_FILE, index=False)
 
         eq_record = {
             'Date': today, 'Equity': round(equity_val, 2),
@@ -797,9 +929,9 @@ class OptCompV21Engine:
             existing_eq = pd.read_csv(EQUITY_CURVE_FILE)
             existing_eq = existing_eq[existing_eq['Date'] != today]
             existing_eq = pd.concat([existing_eq, pd.DataFrame([eq_record])], ignore_index=True)
-            existing_eq.to_csv(EQUITY_CURVE_FILE, index=False)
+            atomic_to_csv(existing_eq, EQUITY_CURVE_FILE, index=False)
         else:
-            pd.DataFrame([eq_record]).to_csv(EQUITY_CURVE_FILE, index=False)
+            atomic_to_csv(pd.DataFrame([eq_record]), EQUITY_CURVE_FILE, index=False)
 
         # Print summary
         ret_pct = (equity_val - INITIAL_CAPITAL) / INITIAL_CAPITAL * 100

@@ -11,8 +11,10 @@ Tracks market-wide health metrics over time:
 import pandas as pd
 import numpy as np
 import os
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+from utils.atomic_io import atomic_to_csv
 
+_IST = timezone(timedelta(hours=5, minutes=30))
 MOOD_FILE = "data/market_mood_history.csv"
 
 def ensure_data_dir():
@@ -25,11 +27,20 @@ def calculate_mood_metrics(df):
     """
     if df.empty:
         return None
-        
+    if 'extended' in df.columns:
+        df = df[df['extended'] != True]
     total_stocks = len(df)
     if total_stocks == 0:
         return None
-    
+
+    # A degraded upstream fetch (e.g. yfinance download failure) can return a
+    # df with one row per ticker but none of the *computed* columns
+    # (trend_score, trend_signal, dist_52w...). Every metric below silently
+    # defaults to 0 (or 50 for avg_trend_score) in that case, producing a
+    # fake "market mood collapsed" data point instead of a skipped day.
+    if 'trend_score' not in df.columns or df['trend_score'].notna().sum() == 0:
+        return None
+
     # 1. Strong Momentum: trend_score >= 80 (as % of universe)
     strong_momentum_count = len(df[df.get('trend_score', pd.Series([0]*len(df))) >= 80])
     strong_momentum = (strong_momentum_count / total_stocks) * 100
@@ -52,14 +63,23 @@ def calculate_mood_metrics(df):
         breakout_alerts_count = len(df[df['dist_52w'] >= -5])
         breakout_alerts = (breakout_alerts_count / total_stocks) * 100
     elif 'fiftyTwoWeekHigh' in df.columns and 'price' in df.columns:
-        df['_dist'] = ((df['price'] - df['fiftyTwoWeekHigh']) / df['fiftyTwoWeekHigh']) * 100
-        breakout_alerts_count = len(df[df['_dist'] >= -5])
+        _hi52 = pd.to_numeric(df['fiftyTwoWeekHigh'], errors='coerce').where(lambda s: s > 0)
+        _px = pd.to_numeric(df['price'], errors='coerce')
+        _dist = ((_px - _hi52) / _hi52) * 100
+        breakout_alerts_count = int((_dist >= -5).sum())
         breakout_alerts = (breakout_alerts_count / total_stocks) * 100
     else:
         breakout_alerts = 0
-    
+
+    try:
+        from utils.snapshots import bar_date as _snap_bar_date
+        _bd = _snap_bar_date(df)
+        _date_str = _bd.strftime('%Y-%m-%d') if _bd is not None else datetime.now(_IST).strftime('%Y-%m-%d')
+    except Exception:
+        _date_str = datetime.now(_IST).strftime('%Y-%m-%d')
+
     return {
-        'date': datetime.now().strftime('%Y-%m-%d'),
+        'date': _date_str,
         'strong_momentum': round(strong_momentum, 1),
         'total_uptrends': round(total_uptrends, 1),
         'avg_trend_score': round(avg_trend_score, 1),
@@ -94,7 +114,7 @@ def save_mood_snapshot(metrics):
     history = history[history['date'] >= cutoff]
     history['date'] = history['date'].dt.strftime('%Y-%m-%d')
     
-    history.to_csv(MOOD_FILE, index=False)
+    atomic_to_csv(history, MOOD_FILE, index=False)
 
 def load_mood_history(days=365):
     """

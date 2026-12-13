@@ -1,0 +1,334 @@
+{
+  "n_sub_industries_evaluated": 63,
+  "is_portfolios_2017_2023": {
+    "window": "2017-01-02..2023-12-29 (1731d)",
+    "B1_V3_Lean": {
+      "total_ret_pct": 465.66,
+      "cagr_pct": 28.71,
+      "excess_vs_n500_pct": 11.29,
+      "ann_vol_pct": 22.41,
+      "sharpe_rf6": 1.013,
+      "sortino_rf6": 1.207,
+      "max_dd_pct": -42.1,
+      "calmar": 0.682,
+      "ulcer_idx": 17.86,
+      "one_way_ann_to_x": 2.82,
+      "end_nav_cr": 5.6566
+    },
+    "C1_Trough_Thrust_Cycle": {
+      "total_ret_pct": 166.48,
+      "cagr_pct": 15.35,
+      "excess_vs_n500_pct": -2.08,
+      "ann_vol_pct": 19.78,
+      "sharpe_rf6": 0.472,
+      "sortino_rf6": 0.6,
+      "max_dd_pct": -47.71,
+      "calmar": 0.322,
+      "ulcer_idx": 24.68,
+      "one_way_ann_to_x": 1.02,
+      "end_nav_cr": 2.6648,
+      "entries": 135,
+      "daily_corr_vs_b1": 0.691,
+      "monthly_corr_vs_b1": 0.746,
+      "down_month_corr_vs_b1": 0.79
+    },
+    "C2_Top5_Stage2_Rotator": {
+      "total_ret_pct": 428.73,
+      "cagr_pct": 27.45,
+      "excess_vs_n500_pct": 10.03,
+      "ann_vol_pct": 23.78,
+      "sharpe_rf6": 0.902,
+      "sortino_rf6": 1.073,
+      "max_dd_pct": -37.93,
+      "calmar": 0.724,
+      "ulcer_idx": 11.63,
+      "one_way_ann_to_x": 2.1,
+      "end_nav_cr": 5.2873,
+      "entries": 233,
+      "daily_corr_vs_b1": 0.746,
+      "monthly_corr_vs_b1": 0.73,
+      "down_month_corr_vs_b1": 0.746
+    },
+    "Blend_70B1_30C1": {
+      "total_ret_pct": 360.57,
+      "cagr_pct": 24.92,
+      "excess_vs_n500_pct": 7.49,
+      "ann_vol_pct": 20.25,
+      "sharpe_rf6": 0.934,
+      "sortino_rf6": 1.104,
+      "max_dd_pct": -42.1,
+      "calmar": 0.592,
+      "ulcer_idx": 19.33,
+      "one_way_ann_to_x": 0.0,
+      "end_nav_cr": 4.6057
+    },
+    "Blend_70B1_30C2": {
+      "total_ret_pct": 465.27,
+      "cagr_pct": 28.7,
+      "excess_vs_n500_pct": 11.28,
+      "ann_vol_pct": 21.54,
+      "sharpe_rf6": 1.054,
+      "sortino_rf6": 1.221,
+      "max_dd_pct": -40.14,
+      "calmar": 0.715,
+      "ulcer_idx": 14.99,
+      "one_way_ann_to_x": 0.0,
+      "end_nav_cr": 5.6527
+    },
+    "Blend_50B1_50C2": {
+      "total_ret_pct": 459.77,
+      "cagr_pct": 28.52,
+      "excess_vs_n500_pct": 11.09,
+      "ann_vol_pct": 21.58,
+      "sharpe_rf6": 1.043,
+      "sortino_rf6": 1.202,
+      "max_dd_pct": -39.38,
+      "calmar": 0.724,
+      "ulcer_idx": 13.72,
+      "one_way_ann_to_x": 0.0,
+      "end_nav_cr": 5.5977
+    },
+    "Nifty500_TRI": {
+      "total_ret_pct": 201.23,
+      "cagr_pct": 17.42,
+      "excess_vs_n500_pct": 0.0,
+      "ann_vol_pct": 16.76,
+      "sharpe_rf6": 0.681,
+      "sortino_rf6": 0.778,
+      "max_dd_pct": -38.16,
+      "calmar": 0.457,
+      "ulcer_idx": 7.45,
+      "one_way_ann_to_x": 0.0,
+      "end_nav_cr": 3.0123
+    }
+  },
+  "lb_portfolios_2024_2026": {
+    "window": "2024-01-01..2026-12-02 (725d)",
+    "B1_V3_Lean": {
+      "total_ret_pct": 65.28,
+      "cagr_pct": 19.11,
+      "excess_vs_n500_pct": 10.26,
+      "ann_vol_pct": 26.31,
+      "sharpe_rf6": 0.498,
+      "sortino_rf6": 0.631,
+      "max_dd_pct": -40.83,
+      "calmar": 0.468,
+      "ulcer_idx": 21.39,
+      "one_way_ann_to_x": 3.73,
+      "end_nav_cr": 1.6528
+    },
+    "C1_Trough_Thrust_Cycle": {
+      "total_ret_pct": 14.13,
+      "cagr_pct": 4.71,
+      "excess_vs_n500_pct": -4.15,
+      "ann_vol_pct": 26.0,
+      "sharpe_rf6": -0.05,
+      "sortino_rf6": -0.053,
+      "max_dd_pct": -34.77,
+      "calmar": 0.135,
+      "ulcer_idx": 17.4,
+      "one_way_ann_to_x": 1.48,
+      "end_nav_cr": 1.1413,
+      "entries": 79,
+      "daily_corr_vs_b1": 0.648,
+      "monthly_corr_vs_b1": 0.455,
+      "down_month_corr_vs_b1": 0.721
+    },
+    "C2_Top5_Stage2_Rotator": {
+      "total_ret_pct": -10.97,
+      "cagr_pct": -3.96,
+      "excess_vs_n500_pct": -12.82,
+      "ann_vol_pct": 28.21,
+      "sharpe_rf6": -0.353,
+      "sortino_rf6": -0.439,
+      "max_dd_pct": -39.69,
+      "calmar": -0.1,
+      "ulcer_idx": 25.92,
+      "one_way_ann_to_x": 2.28,
+      "end_nav_cr": 0.8903,
+      "entries": 106,
+      "daily_corr_vs_b1": 0.775,
+      "monthly_corr_vs_b1": 0.735,
+      "down_month_corr_vs_b1": 0.692
+    },
+    "Blend_70B1_30C1": {
+      "total_ret_pct": 50.14,
+      "cagr_pct": 15.19,
+      "excess_vs_n500_pct": 6.34,
+      "ann_vol_pct": 24.21,
+      "sharpe_rf6": 0.38,
+      "sortino_rf6": 0.453,
+      "max_dd_pct": -36.39,
+      "calmar": 0.418,
+      "ulcer_idx": 18.73,
+      "one_way_ann_to_x": 0.0,
+      "end_nav_cr": 1.5014
+    },
+    "Blend_70B1_30C2": {
+      "total_ret_pct": 38.68,
+      "cagr_pct": 12.06,
+      "excess_vs_n500_pct": 3.2,
+      "ann_vol_pct": 25.54,
+      "sharpe_rf6": 0.237,
+      "sortino_rf6": 0.287,
+      "max_dd_pct": -38.14,
+      "calmar": 0.316,
+      "ulcer_idx": 20.54,
+      "one_way_ann_to_x": 0.0,
+      "end_nav_cr": 1.3868
+    },
+    "Blend_50B1_50C2": {
+      "total_ret_pct": 22.78,
+      "cagr_pct": 7.4,
+      "excess_vs_n500_pct": -1.45,
+      "ann_vol_pct": 25.68,
+      "sharpe_rf6": 0.055,
+      "sortino_rf6": 0.066,
+      "max_dd_pct": -36.4,
+      "calmar": 0.203,
+      "ulcer_idx": 20.2,
+      "one_way_ann_to_x": 0.0,
+      "end_nav_cr": 1.2278
+    },
+    "Nifty500_TRI": {
+      "total_ret_pct": 27.6,
+      "cagr_pct": 8.85,
+      "excess_vs_n500_pct": 0.0,
+      "ann_vol_pct": 14.65,
+      "sharpe_rf6": 0.195,
+      "sortino_rf6": 0.25,
+      "max_dd_pct": -18.45,
+      "calmar": 0.48,
+      "ulcer_idx": 6.27,
+      "one_way_ann_to_x": 0.0,
+      "end_nav_cr": 1.276
+    }
+  },
+  "c3_summary_liq4": {
+    "total_liq4_buckets": 55,
+    "timing_beats_bh_is_pct": 76.4,
+    "timing_beats_bh_lb_pct": 23.6,
+    "timing_beats_bh_both_count": 11,
+    "top10_cycle_timable": [
+      {
+        "sub_industry": "Unclassified (Historical)",
+        "is_sharpe_delta": 1.323,
+        "lb_sharpe_delta": -0.164,
+        "is_maxdd_timing": -30.25,
+        "is_maxdd_bh": -94.52,
+        "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING"
+      },
+      {
+        "sub_industry": "Commercial Services & Supplies",
+        "is_sharpe_delta": 0.431,
+        "lb_sharpe_delta": 0.399,
+        "is_maxdd_timing": -32.04,
+        "is_maxdd_bh": -78.24,
+        "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION"
+      },
+      {
+        "sub_industry": "IT - Software",
+        "is_sharpe_delta": 0.078,
+        "lb_sharpe_delta": 0.636,
+        "is_maxdd_timing": -33.43,
+        "is_maxdd_bh": -51.95,
+        "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE"
+      },
+      {
+        "sub_industry": "Media",
+        "is_sharpe_delta": 0.226,
+        "lb_sharpe_delta": 0.476,
+        "is_maxdd_timing": -29.03,
+        "is_maxdd_bh": -65.31,
+        "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING"
+      },
+      {
+        "sub_industry": "Industrial Products",
+        "is_sharpe_delta": 0.835,
+        "lb_sharpe_delta": -0.146,
+        "is_maxdd_timing": -27.8,
+        "is_maxdd_bh": -73.6,
+        "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION"
+      },
+      {
+        "sub_industry": "Entertainment",
+        "is_sharpe_delta": 0.431,
+        "lb_sharpe_delta": 0.147,
+        "is_maxdd_timing": -28.62,
+        "is_maxdd_bh": -80.69,
+        "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION"
+      },
+      {
+        "sub_industry": "Construction",
+        "is_sharpe_delta": 0.43,
+        "lb_sharpe_delta": 0.062,
+        "is_maxdd_timing": -38.81,
+        "is_maxdd_bh": -73.37,
+        "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE"
+      },
+      {
+        "sub_industry": "Consumer Durables",
+        "is_sharpe_delta": 0.242,
+        "lb_sharpe_delta": 0.246,
+        "is_maxdd_timing": -23.57,
+        "is_maxdd_bh": -47.31,
+        "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING"
+      },
+      {
+        "sub_industry": "Dairy_Products",
+        "is_sharpe_delta": 0.499,
+        "lb_sharpe_delta": -0.045,
+        "is_maxdd_timing": -31.72,
+        "is_maxdd_bh": -84.57,
+        "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION"
+      },
+      {
+        "sub_industry": "Diversified Metals",
+        "is_sharpe_delta": 0.488,
+        "lb_sharpe_delta": -0.097,
+        "is_maxdd_timing": -29.34,
+        "is_maxdd_bh": -71.58,
+        "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE"
+      }
+    ],
+    "bottom5_non_cyclical": [
+      {
+        "sub_industry": "Food Products",
+        "is_sharpe_delta": 0.152,
+        "lb_sharpe_delta": -1.217,
+        "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING"
+      },
+      {
+        "sub_industry": "Gas",
+        "is_sharpe_delta": -0.434,
+        "lb_sharpe_delta": -0.532,
+        "live_stage_2026_12_02": "STAGE_3_LATE_TOPPING"
+      },
+      {
+        "sub_industry": "Cement & Cement Products",
+        "is_sharpe_delta": -0.293,
+        "lb_sharpe_delta": -0.537,
+        "live_stage_2026_12_02": "STAGE_1_TROUGH_BASE"
+      },
+      {
+        "sub_industry": "Diversified FMCG",
+        "is_sharpe_delta": -0.178,
+        "lb_sharpe_delta": -0.596,
+        "live_stage_2026_12_02": "STAGE_2A_EARLY_INFLECTION"
+      },
+      {
+        "sub_industry": "Paper, Forest & Jute Products",
+        "is_sharpe_delta": 0.015,
+        "lb_sharpe_delta": -0.753,
+        "live_stage_2026_12_02": "STAGE_4_DOWNCYCLE"
+      }
+    ]
+  },
+  "live_stage_counts_2026_12_02": {
+    "STAGE_2A_EARLY_INFLECTION": 24,
+    "STAGE_4_DOWNCYCLE": 18,
+    "STAGE_3_LATE_TOPPING": 16,
+    "STAGE_1_TROUGH_BASE": 4,
+    "STAGE_2B_MID_UPCYCLE": 1
+  }
+}

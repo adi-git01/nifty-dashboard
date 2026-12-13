@@ -21,8 +21,17 @@ nifty500_cache.csv
 
 # Sensitive data - DON'T COMMIT THESE
 config.json
+# Streamlit secrets hold the GitHub PAT and mail/telegram credentials. This repo
+# is public: an unignored secrets.toml is a live credential leak, not a warning.
+.streamlit/secrets.toml
+.env
+*.pem
 tracker_data.json
 alerts.json
+# Legacy root-level RS alert store only. data/rs_alerts.json IS tracked — the
+# EOD workflow evaluates those alerts and commits their state back, so an
+# unanchored pattern here would silently stop that ever being committed.
+/rs_alerts.json
 
 # OS files
 .DS_Store
@@ -34,6 +43,7 @@ Thumbs.db
 
 # Logs
 *.log
+data/.alert_cache/
 
 # NSE bhavcopy cache (rebuild with: python -m utils.bhavcopy)
 data/bhavcopy/
