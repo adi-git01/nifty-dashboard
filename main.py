@@ -503,9 +503,17 @@ if page == "⚖️ Compare Stocks":
             end_date = datetime.now()
             start_date = end_date - timedelta(days=180)
             
+            def _close_series(ticker):
+                # Newer yfinance returns MultiIndex columns even for one ticker, so
+                # ['Close'] is a 1-column DataFrame; squeeze it to a 1-D Series.
+                close = yf.download(ticker, start=start_date, end=end_date, progress=False)['Close']
+                if isinstance(close, pd.DataFrame):
+                    close = close.iloc[:, 0]
+                return close.dropna()
+
             with st.spinner("Fetching price data..."):
-                prices_a = yf.download(stock_a, start=start_date, end=end_date, progress=False)['Close']
-                prices_b = yf.download(stock_b, start=start_date, end=end_date, progress=False)['Close']
+                prices_a = _close_series(stock_a)
+                prices_b = _close_series(stock_b)
             
             if not prices_a.empty and not prices_b.empty:
                 # Normalize to base 100

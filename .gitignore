@@ -34,3 +34,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# NSE bhavcopy cache (rebuild with: python -m utils.bhavcopy)
+data/bhavcopy/

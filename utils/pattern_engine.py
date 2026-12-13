@@ -53,9 +53,11 @@ def _rsi(c: pd.Series, n=14) -> pd.Series:
     return 100 - 100 / (1 + up / dn.replace(0, np.nan))
 
 
-def add_features(df: pd.DataFrame, nifty: pd.Series | None = None) -> pd.DataFrame:
+def add_features(df: pd.DataFrame, nifty: pd.Series | None = None,
+                 deliv: pd.DataFrame | None = None) -> pd.DataFrame:
     """df: one ticker, DatetimeIndex, columns open/high/low/close/volume. Returns copy with
-    causal state features + forward outcomes (fwd_* / mae / mfe / situation extras)."""
+    causal state features + forward outcomes (fwd_* / mae / mfe / situation extras).
+    deliv: optional NSE bhavcopy panel (utils.bhavcopy.load_symbol) adding delivery features."""
     d = df.sort_index().copy()
     c, h, l, o, v = d["close"], d["high"], d["low"], d["open"], d["volume"].astype(float)
     d["ma20"], d["ma50"], d["ma200"] = c.rolling(20).mean(), c.rolling(50).mean(), c.rolling(200).mean()
@@ -87,6 +89,20 @@ def add_features(df: pd.DataFrame, nifty: pd.Series | None = None) -> pd.DataFra
     else:
         d["nifty_d200"] = np.nan
         d["rs63"] = np.nan
+
+    # ---- NSE bhavcopy delivery / participation (2020+ only; NaN elsewhere) ----
+    if deliv is not None and not deliv.empty:
+        b = deliv.reindex(d.index)
+        dp, dq = b["deliv_per"].astype(float), b["deliv_qty"].astype(float)
+        d["deliv_per"] = dp
+        d["deliv20"] = dp.rolling(20, min_periods=10).mean()
+        d["deliv_rel"] = d["deliv20"] / dp.rolling(252, min_periods=120).median()
+        d["dqty_ratio"] = dq.rolling(20, min_periods=10).mean() / dq.rolling(63, min_periods=40).mean()
+        tsz = b["turnover_lacs"].astype(float) * 1e5 / b["trades"].replace(0, np.nan)
+        d["ticket_rel"] = tsz.rolling(20, min_periods=10).mean() / tsz.rolling(252, min_periods=120).median()
+    else:
+        for col in ("deliv_per", "deliv20", "deliv_rel", "dqty_ratio", "ticket_rel"):
+            d[col] = np.nan
 
     # ---- forward outcomes (statistics only) ----
     for k in (21, 63, 126):
@@ -175,6 +191,20 @@ SITUATIONS = [
          desc="Close at least 25% above the 50-DMA.",
          fn=lambda d: d["d50"] >= 0.25,
          extras=["x_dd10_21"]),
+    dict(id="deliv_accum", group="Delivery (NSE bhavcopy)", name="Delivery surge on an up-move",
+         desc="Delivered quantity (20d avg) ≥1.8× its 63d avg, delivery % ≥1.2× its 1-year norm, and +5% over 1 month "
+              "— genuine buying, not intraday churn. Data from 2020.",
+         fn=lambda d: (d["dqty_ratio"] >= 1.8) & (d["deliv_rel"] >= 1.2) & (d["ret21"] >= 0.05),
+         extras=["x_dd10_21"]),
+    dict(id="deliv_distrib", group="Delivery (NSE bhavcopy)", name="Delivery surge on a down-move",
+         desc="Same delivery surge but the stock is −5% or worse over 1 month — holders delivering out. Data from 2020.",
+         fn=lambda d: (d["dqty_ratio"] >= 1.8) & (d["deliv_rel"] >= 1.2) & (d["ret21"] <= -0.05),
+         extras=["x_dd10_21"]),
+    dict(id="deliv_dryup_pause", group="Delivery (NSE bhavcopy)", name="50-DMA pause on falling delivery",
+         desc="Uptrend pause 0–6% below the 50-DMA while delivery % runs ≤85% of its norm — the dip is traded, "
+              "not delivered. Data from 2020.",
+         fn=lambda d: _uptrend(d) & (d["d50"] < 0) & (d["d50"] >= -0.06) & (d["deliv_rel"] <= 0.85),
+         extras=["x_reclaim50_20", "x_lose200_63"]),
     dict(id="capitulation", group="Mean reversion", name="Capitulation day in deep drawdown",
          desc="≥40% below the 52-week high, falls ≥5% on ≥3× 50-day volume.",
          fn=lambda d: (d["dd"] <= -0.40) & (d["close"] / d["close"].shift(1) - 1 <= -0.05) & (d["volume"] >= 3 * d["vavg50"]),
@@ -283,12 +313,17 @@ def current_flags(d: pd.DataFrame, bucket: str, lib: pd.DataFrame | None = None)
 ANALOG_FEATURES = {          # feature: weight
     "d50": 1.5, "d200": 1.0, "ma50_slope": 1.0, "ret21": 1.0, "ret63": 1.5, "ret126": 1.0,
     "dd": 1.5, "vratio": 0.75, "volrel": 0.5, "rs63": 1.0, "rsi14": 0.75, "nifty_d200": 0.75,
+    "deliv_rel": 0.75, "dqty_ratio": 0.5,
 }
+# Optional features (bhavcopy, 2020+): used in the distance when both days have them,
+# so pre-2020 analogs remain eligible on the core features.
+OPTIONAL_FEATURES = {"deliv_rel", "dqty_ratio"}
 FEATURE_LABELS = {
     "d50": "distance from 50-DMA", "d200": "distance from 200-DMA", "ma50_slope": "50-DMA slope (20d)",
     "ret21": "1-month return", "ret63": "3-month return", "ret126": "6-month return",
     "dd": "drawdown from 52w high", "vratio": "volume (20d vs 63d)", "volrel": "volatility vs its norm",
     "rs63": "3-month RS vs Nifty", "rsi14": "RSI(14)", "nifty_d200": "Nifty vs its 200-DMA",
+    "deliv_rel": "delivery % vs its 1y norm", "dqty_ratio": "delivered qty (20d vs 63d)",
 }
 PCT_FEATURES = {"d50", "d200", "ma50_slope", "ret21", "ret63", "ret126", "dd", "rs63", "nifty_d200"}
 
@@ -298,8 +333,10 @@ def fmt_feature(f, v):
         return "—"
     if f in PCT_FEATURES:
         return f"{v * 100:+.1f}%"
-    if f in ("vratio", "volrel"):
+    if f in ("vratio", "volrel", "deliv_rel", "dqty_ratio", "ticket_rel"):
         return f"{v:.2f}×"
+    if f in ("deliv_per", "deliv20"):
+        return f"{v:.0f}%"
     return f"{v:.0f}"
 
 
@@ -323,8 +360,15 @@ def find_analogs(d: pd.DataFrame, k=8, min_gap=21, horizon=63, exclude_recent=63
     zt = (today[feats].astype(float) - mu) / sd
     usable = [f for f in feats if pd.notna(zt[f])]
     w = np.array([ANALOG_FEATURES[f] for f in usable])
+    wsr = pd.Series(w, index=usable)
+    core = [f for f in usable if f not in OPTIONAL_FEATURES]
     diff = (Z[usable] - zt[usable]) * w
-    dist = np.sqrt((diff ** 2).sum(axis=1, min_count=len(usable)) / w.sum())
+    # NaN-aware: optional (bhavcopy) features count only where the candidate day has them,
+    # normalised by the weights actually used; core features must all be present.
+    sq = (diff ** 2)
+    wused = Z[usable].notna().mul(wsr, axis=1).sum(axis=1)
+    dist = np.sqrt(sq.sum(axis=1) / wused)
+    dist[Z[core].isna().any(axis=1)] = np.nan
     cand = dist.copy()
     pos = np.arange(len(d))
     cand[(pos > t_idx - exclude_recent) | (pos + horizon >= len(d))] = np.nan
@@ -343,7 +387,7 @@ def find_analogs(d: pd.DataFrame, k=8, min_gap=21, horizon=63, exclude_recent=63
     c = d["close"].values
     for i, dv in picks:
         r = d.iloc[i]
-        zd = ((Z.iloc[i][usable] - zt[usable]) * w).abs().sort_values(ascending=False)
+        zd = ((Z.iloc[i][usable] - zt[usable]) * w).abs().dropna().sort_values(ascending=False)
         diffs = []
         for f in zd.index[:3]:
             diffs.append(f"{FEATURE_LABELS[f]}: then {fmt_feature(f, r[f])} vs now {fmt_feature(f, today[f])}")
@@ -437,7 +481,14 @@ def analyze_ticker(ticker: str, k=8, nifty: pd.Series | None = None, asof=None, 
     if raw.empty or len(raw) < 300:
         return dict(error=f"Not enough price history for {ticker} ({len(raw)} bars).")
     nifty = fetch_nifty() if nifty is None else nifty
-    d = add_features(raw, nifty)
+    deliv = None
+    if to_yf(ticker).endswith(".NS"):
+        try:
+            from utils import bhavcopy as BC
+            deliv = BC.load_symbol(to_yf(ticker))
+        except Exception:
+            deliv = None
+    d = add_features(raw, nifty, deliv)
     mc = market_cap_cr(ticker)
     bucket = cap_bucket(mc)
     an, paths, today = find_analogs(d, k=k, since=since)

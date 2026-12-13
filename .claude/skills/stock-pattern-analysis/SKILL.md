@@ -16,6 +16,9 @@ The engine lives in `utils/pattern_engine.py`; the CLI is `pattern_cli.py`; the 
    `python build_pattern_library.py` (uses `research/winner_capture_study/data_cache/prices_long.parquet` if present,
    otherwise downloads ~8 years via yfinance; add `--fetch` to force a download).
 
+   Update NSE delivery data first (incremental, a few seconds per missing day; full backfill since 2020 takes a while):
+   `python -m utils.bhavcopy`
+
 2. **Run the report** (ticker without `.NS` is fine):
    `python pattern_cli.py <TICKER> --out reports/patterns/<TICKER>.md`
    - If the company re-rated or changed business (e.g. TD Power after 2021), run a second pass with
@@ -23,7 +26,9 @@ The engine lives in `utils/pattern_engine.py`; the CLI is `pattern_cli.py`; the 
    - To test how the engine would have read a past moment, use `--asof <YYYY-MM-DD>` (strict point-in-time replay).
 
 3. **Read the report** and write the analysis with these sections:
-   - **Where it stands**: price vs 50-DMA / 200-DMA / 52-week high in ₹ and %, 3-month RS vs Nifty, volume ratio.
+   - **Where it stands**: price vs 50-DMA / 200-DMA / 52-week high in ₹ and %, 3-month RS vs Nifty, volume ratio,
+     and delivery (20d delivery %, delivery vs its norm, delivered-qty ratio). Rising price on rising delivery reads as
+     genuine buying; a dip on falling delivery reads as a traded, not delivered, pullback.
    - **Situation flags**: for each active flag give the universe odds for the stock's cap bucket *and* the stock's own
      record, with `n`. Call out the 50-DMA family explicitly: reclaim-within-20-sessions odds and the odds of losing
      the 200-DMA. Use "Years beating base" as the robustness check; anything under half the years is a weak edge.
@@ -41,6 +46,6 @@ The engine lives in `utils/pattern_engine.py`; the CLI is `pattern_cli.py`; the 
 - These are base rates, not predictions. Quote sample sizes and never state a probability more precisely than the data.
 - A stock's own record during a past 5–10× run looks great in hindsight. When the report flags this, weight the
   universe odds at least as much.
-- Cap buckets use today's market cap; per-stock FII/DII flows and delivery % are not in the data (volume ratio is the
-  flow proxy).
+- Cap buckets use today's market cap. Delivery % / delivered quantity come from NSE bhavcopy (2020 onward); per-stock
+  FII/DII holdings are not in the data.
 - Do not present the output as investment advice.

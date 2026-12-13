@@ -62,12 +62,19 @@ def main():
     sector = dict(zip(uni["Ticker"], uni.get("Sub_Industry", pd.Series(dtype=str))))
     latest_date = px["date"].max()
 
+    # NSE bhavcopy delivery panel (optional; build with: python -m utils.bhavcopy)
+    from utils import bhavcopy as BC
+    bh = BC.load_all()
+    bh_by_sym = {s: g.set_index("date") for s, g in bh.groupby("symbol")} if not bh.empty else {}
+    print(f"[library] bhavcopy symbols={len(bh_by_sym):,}" + ("" if bh_by_sym else " (none — delivery situations skipped)"))
+
     ev_rows, base_rows, flag_rows = [], [], []
     for tk, g in px.groupby("ticker", sort=False):
         g = g.set_index("date").sort_index()
         if len(g) < 300:
             continue
-        d = PE.add_features(g[["open", "high", "low", "close", "volume"]], nifty)
+        d = PE.add_features(g[["open", "high", "low", "close", "volume"]], nifty,
+                            bh_by_sym.get(tk.replace(".NS", "")))
         b = PE.cap_bucket(caps.get(tk, np.nan))
         liquid = d["turnover_cr"] >= PE.MIN_TURNOVER_CR
         base = d.loc[liquid & d["fwd63"].notna(), ["fwd63"]].copy()

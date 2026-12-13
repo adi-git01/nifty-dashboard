@@ -46,6 +46,11 @@ def render(res: dict) -> str:
     for f in PE.ANALOG_FEATURES:
         if f in today:
             L.append(f"| {PE.FEATURE_LABELS[f]} | {PE.fmt_feature(f, today[f])} |")
+    if np.isfinite(today.get("deliv20", np.nan)):
+        L.append(f"| delivery % (20d avg, NSE bhavcopy) | {PE.fmt_feature('deliv20', today['deliv20'])} |")
+        L.append(f"| average ticket size vs its 1y norm | {PE.fmt_feature('ticket_rel', today['ticket_rel'])} |")
+    else:
+        L.append("| delivery data | not loaded (run `python -m utils.bhavcopy`) |")
     L.append("")
 
     L.append("## Active situation flags")
@@ -109,8 +114,9 @@ def render(res: dict) -> str:
     if not snap and (q is None or not len(q)):
         L.append("No fundamentals available from the local cache or yfinance for this ticker.")
     L.append("\n_Point-in-time fundamentals are only available for roughly the last 6 quarters, so older analogs are "
-             "compared on price, volume and market regime only. Per-stock FII/DII flows and delivery % are not in the "
-             "data; volume ratio is the flow proxy._")
+             "compared on price, volume and market regime only. Delivery % and delivered quantity come from NSE "
+             "bhavcopy (2020 onward; analogs before 2020 are matched without them). Per-stock FII/DII holdings are "
+             "not in the data._")
     return "\n".join(L)
 
 

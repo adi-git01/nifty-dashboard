@@ -210,6 +210,14 @@ def _tab_analogs():
     m[3].metric("Off 52w high", _pct(today["dd"]))
     m[4].metric("Volume 20d/63d", f"{today['vratio']:.2f}×" if np.isfinite(today["vratio"]) else "—")
     m[5].metric("RS vs Nifty (3m)", _pct(today["rs63"]))
+    if np.isfinite(today.get("deliv20", np.nan)):
+        m2 = st.columns(6)
+        m2[0].metric("Delivery % (20d)", PE.fmt_feature("deliv20", today["deliv20"]))
+        m2[1].metric("Delivery vs norm", PE.fmt_feature("deliv_rel", today["deliv_rel"]))
+        m2[2].metric("Delivered qty 20d/63d", PE.fmt_feature("dqty_ratio", today["dqty_ratio"]))
+        m2[3].metric("Ticket size vs norm", PE.fmt_feature("ticket_rel", today["ticket_rel"]))
+    else:
+        st.caption("Delivery data not loaded — run `python -m utils.bhavcopy` to add NSE delivery % and delivered quantity.")
 
     st.markdown("#### 🚩 Active situation flags")
     if not res["flags"]:
@@ -261,8 +269,8 @@ def _tab_analogs():
         if not snap and (q is None or not len(q)):
             st.info("No fundamentals available from the local cache or yfinance.")
         st.caption("Point-in-time fundamentals exist only for ~6 recent quarters, so older analogs are compared on "
-                   "price, volume and market regime. Per-stock FII/DII flows and delivery % aren't in the data; "
-                   "the volume ratio is the flow proxy.")
+                   "price, volume, delivery and market regime. Delivery data is NSE bhavcopy from 2020; "
+                   "per-stock FII/DII holdings aren't in the data.")
 
     try:
         from pattern_cli import render as _render_md
