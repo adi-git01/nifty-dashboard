@@ -380,7 +380,7 @@ elif active_workspace == "📋 Portfolio Manager":
     page = st.sidebar.radio("Tools", ["📊 Return Tracker", "📝 Notes"], key="page_portfolio")
     
 elif active_workspace == "⚖️ Analysis Lab":
-    page = st.sidebar.radio("Tools", ["⚖️ Compare Stocks", "📉 Deep Dive", "⏳ Time Trends"], key="page_analysis")
+    page = st.sidebar.radio("Tools", ["⚖️ Compare Stocks", "📉 Deep Dive", "🧬 Pattern Lab", "⏳ Time Trends"], key="page_analysis")
 
 # Handle auto-navigation override (e.g. from Deep Dive buttons)
 if 'nav_page' in st.session_state:
@@ -5343,7 +5343,11 @@ elif page == "📉 Deep Dive":
                 h_col2.metric("1Y Return", f"{chg_52w:+.1f}%")
                 h_col3.metric("Market Cap", f"₹{mcap:,.0f} Cr")
                 h_col4.metric("P/E Ratio", f"{pe_ratio:.1f}x")
-                
+
+                # --- PATTERN FLAGS (statistical situations + own-history analogs) ---
+                from utils.pattern_lab_ui import render_situation_flags
+                render_situation_flags(target_ticker)
+
                 st.markdown("---")
 
                 if view_mode == "Research Report":
@@ -5504,6 +5508,10 @@ elif page == "📉 Deep Dive":
             st.code(f"Error details: {e}")
 
 # --- VIEW: ALERTS CONFIGURATION ---
+if page == "🧬 Pattern Lab":
+    from utils.pattern_lab_ui import render_pattern_lab
+    render_pattern_lab()
+
 if page == "⚠️ Alerts Configuration":
     st.title("⚠️ Alerts Configuration")
     st.info("🚧 Granular Alert Management is under development.")
