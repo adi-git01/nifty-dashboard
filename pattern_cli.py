@@ -68,6 +68,37 @@ def render(res: dict) -> str:
         f"PAT YoY {pct_raw(pit.get('pit_pat_yoy'), 0)} · OPM {opm_now} · ROCE {roce_now}\n"
     )
 
+    sr = res.get("sr_info") or {}
+    if sr:
+        L.append("## Horizontal Support & Resistance Shelves (Zero Lookahead)")
+        sup = sr.get("nearest_support")
+        res_s = sr.get("nearest_resistance")
+        if sup:
+            L.append(
+                f"- **Nearest Support Floor:** **₹{sup['level']:,.2f}** (zone ₹{sup['zone_low']:,.1f}–₹{sup['zone_high']:,.1f}, "
+                f"{sup['dist_pct']:+.1f}% from close, {sup['touches']} touches, {sup['label']})  \n"
+                f"  Touches: {', '.join(sup['touch_dates'][-4:])}"
+            )
+        else:
+            L.append("- **Nearest Support Floor:** None confirmed within 2.5Y lookback.")
+        if res_s:
+            L.append(
+                f"- **Nearest Overhead Ceiling:** **₹{res_s['level']:,.2f}** (zone ₹{res_s['zone_low']:,.1f}–₹{res_s['zone_high']:,.1f}, "
+                f"{res_s['dist_pct']:+.1f}% overhead, {res_s['touches']} touches, {res_s['label']})  \n"
+                f"  Touches: {', '.join(res_s['touch_dates'][-4:])}"
+            )
+        else:
+            L.append("- **Nearest Overhead Ceiling:** None overhead (blue-sky zone).")
+        sc = sr.get("respect_scorecard") or {}
+        sa, sb, ra = sc.get("support_above_200d") or {}, sc.get("support_below_200d") or {}, sc.get("resistance_all") or {}
+        if sa.get("n"):
+            L.append(f"- **Stock's S/R Respect (Floor ABOVE 200-DMA, n={sa['n']}):** Held ≥21d **{sa['held_21d_pct']:.0f}%**, 3m median **{pct_raw(sa['med_3m_pct'])}**, up {sa['up_3m_pct']:.0f}%")
+        if sb.get("n"):
+            L.append(f"- **Stock's S/R Respect (Floor BELOW 200-DMA, n={sb['n']}):** Held ≥21d **{sb['held_21d_pct']:.0f}%**, 3m median **{pct_raw(sb['med_3m_pct'])}**, up {sb['up_3m_pct']:.0f}%")
+        if ra.get("n"):
+            L.append(f"- **Stock's S/R Respect (Ceiling tests, n={ra['n']}):** Broke out **{ra['broke_out_21d_pct']:.0f}%** vs. rejected **{ra['rejected_21d_pct']:.0f}%**, 3m median {pct_raw(ra['med_3m_pct'])}")
+        L.append("")
+
     L.append("## Active situation flags")
     if not res["flags"]:
         L.append("No library situation is active on the latest bar.\n")

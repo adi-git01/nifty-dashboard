@@ -2001,6 +2001,8 @@ def get_pattern_analogs(
             "universe_hit_3m_pct": round(float(u["hit63"]) * 100, 0) if pd.notna(u.get("hit63")) else None,
             "universe_reclaim50_20d_pct": round(float(u["x_reclaim50_20"]) * 100, 0) if pd.notna(u.get("x_reclaim50_20")) else None,
             "universe_lose200_63d_pct": round(float(u["x_lose200_63"]) * 100, 0) if pd.notna(u.get("x_lose200_63")) else None,
+            "universe_hold_sup_21d_pct": round(float(u["x_hold_sup_21"]) * 100, 0) if pd.notna(u.get("x_hold_sup_21")) else None,
+            "universe_break_res_21d_pct": round(float(u["x_break_res_21"]) * 100, 0) if pd.notna(u.get("x_break_res_21")) else None,
             "own_n": o.get("n", 0),
             "own_med_3m_pct": round(float(o["med_fwd63"]) * 100, 1) if pd.notna(o.get("med_fwd63")) else None,
         })
@@ -2030,6 +2032,7 @@ def get_pattern_analogs(
             "rs63_pct": round(float(today["rs63"]) * 100, 1) if pd.notna(today.get("rs63")) else None,
         },
         "today_pit_fundamentals_and_flows": res.get("today_pit"),
+        "support_resistance": res.get("sr_info"),
         "active_situation_flags": flags_out,
         "own_stock_past_summary": {
             "n": s.get("n", 0),
@@ -2040,7 +2043,7 @@ def get_pattern_analogs(
                 if s.get("n", 0) < 4 else
                 f"SOLID ({s.get('n')} genuine matches >=60 similarity)"
             ),
-            "matching_rules": "13 chart/trend/RS/volume/regime features; hard gates: similarity >= 60, same 200-DMA side, same Nifty bull/bear regime, >=42 sessions apart.",
+            "matching_rules": "15 chart/trend/S&R/RS/volume/regime features (50/100/200-DMA + horizontal support/resistance shelves + Nifty); hard gates: similarity >= 60, same 200-DMA side, same Nifty bull/bear regime, >=42 sessions apart.",
             "med_1m_pct": round(float(s["med_fwd21"]) * 100, 1) if pd.notna(s.get("med_fwd21")) else None,
             "med_3m_pct": round(float(s["med_fwd63"]) * 100, 1) if pd.notna(s.get("med_fwd63")) else None,
             "med_6m_pct": round(float(s["med_fwd126"]) * 100, 1) if pd.notna(s.get("med_fwd126")) else None,

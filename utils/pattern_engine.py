@@ -73,6 +73,11 @@ _NIFTY_CACHE_TTL_SEC = 1800  # 30-min TTL so long-running MCP daemon refreshes p
 MIN_MATCH_SIMILARITY = 60.0   # 100/(1+dist) >= 60  <=>  dist <= 0.667; never pad with weak matches!
 MAX_MATCH_DIST = (100.0 / MIN_MATCH_SIMILARITY) - 1.0
 
+SR_PIVOT_W = 7        # +/-7 sessions (~3 calendar weeks) to define swing highs/lows; confirmed causally at p + 7
+SR_LOOKBACK = 630     # ~2.5 years of price memory for horizontal shelves
+SR_ZONE_BAND = 0.06   # cluster swing pivots within a 6% band (+/-3% around zone center)
+SR_MIN_VISIT_GAP = 20 # >=20 sessions (~1 month) between distinct touches of the same shelf
+
 
 def cap_bucket(mcap_cr: Any) -> str:
     if mcap_cr is None or not np.isfinite(mcap_cr) or mcap_cr <= 0:
@@ -135,6 +140,313 @@ def _consec_true(mask: pd.Series) -> pd.Series:
         run = run + 1 if val else 0
         out[i] = run
     return pd.Series(out, index=mask.index)
+
+
+def _detect_pivots(h: np.ndarray, l: np.ndarray, w: int = SR_PIVOT_W) -> List[Tuple[int, float, str]]:
+    """Find local swing highs & lows using a +/-w window.
+    STRICTLY CAUSAL USE: a pivot at bar `p` is ONLY visible at bars `t >= p + w`."""
+    n = len(h)
+    if n < 2 * w + 5:
+        return []
+    win = 2 * w + 1
+    hs = pd.Series(h)
+    ls = pd.Series(l)
+    roll_hi = hs.rolling(win, center=True).max().values
+    roll_lo = ls.rolling(win, center=True).min().values
+    pivs: List[Tuple[int, float, str]] = []
+    last_hi = -10 ** 6
+    last_lo = -10 ** 6
+    for p in range(w, n - w):
+        if np.isfinite(h[p]) and h[p] == roll_hi[p] and (p - last_hi) >= w:
+            pivs.append((p, float(h[p]), "H"))
+            last_hi = p
+        if np.isfinite(l[p]) and l[p] == roll_lo[p] and (p - last_lo) >= w:
+            pivs.append((p, float(l[p]), "L"))
+            last_lo = p
+    pivs.sort(key=lambda x: x[0])
+    return pivs
+
+
+def _cluster_shelves(pivs: List[Tuple[int, float, str]], band: float = SR_ZONE_BAND, min_gap: int = SR_MIN_VISIT_GAP) -> List[Dict[str, Any]]:
+    """Cluster confirmed swing pivots into horizontal price-memory shelves (>=2 distinct visits)."""
+    if len(pivs) < 2:
+        return []
+    by_px = sorted(pivs, key=lambda x: x[1])
+    clusters: List[List[Tuple[int, float, str]]] = []
+    cur = [by_px[0]]
+    anchor = by_px[0][1]
+    for item in by_px[1:]:
+        if anchor > 0 and item[1] <= anchor * (1.0 + band):
+            cur.append(item)
+        else:
+            clusters.append(cur)
+            cur = [item]
+            anchor = item[1]
+    clusters.append(cur)
+
+    shelves: List[Dict[str, Any]] = []
+    for cl in clusters:
+        cl_t = sorted(cl, key=lambda x: x[0])
+        visits: List[Tuple[int, float, str]] = []
+        for idx, px, kind in cl_t:
+            if not visits or (idx - visits[-1][0]) >= min_gap:
+                visits.append((idx, px, kind))
+            elif visits[-1][2] != kind and (idx - visits[-1][0]) >= 10:
+                # Opposite-polarity flip (high -> low or low -> high) at least 2 weeks apart
+                visits.append((idx, px, kind))
+        if len(visits) < 2:
+            continue
+        prices = sorted(v[1] for v in visits)
+        m = len(prices)
+        med = prices[m // 2] if (m & 1) else 0.5 * (prices[m // 2 - 1] + prices[m // 2])
+        n_h = sum(1 for v in visits if v[2] == "H")
+        n_l = m - n_h
+        shelves.append({
+            "level": float(med),
+            "zone_low": float(prices[0]),
+            "zone_high": float(prices[-1]),
+            "touches": m,
+            "n_highs": n_h,
+            "n_lows": n_l,
+            "polarity": bool(n_h >= 1 and n_l >= 1),
+            "last_idx": int(visits[-1][0]),
+            "visits": visits,
+        })
+    shelves.sort(key=lambda s: s["level"])
+    return shelves
+
+
+def _pick_sr_for_bar(shelves: List[Dict[str, Any]], close_t: float):
+    """Pick nearest horizontal Support Floor & Overhead Resistance Ceiling for bar `t` (strictly causal).
+    Expects each shelf to maintain a running boolean `cleared` (True once high >= level*1.03 after last_idx)."""
+    sup = None
+    res = None
+    if not shelves or not np.isfinite(close_t) or close_t <= 0:
+        return sup, res
+
+    sup_cands = []
+    for s in shelves:
+        lvl = s["level"]
+        if lvl <= close_t * 1.02 and (s["n_lows"] >= 1 or s.get("cleared", False)):
+            sup_cands.append(s)
+    if sup_cands:
+        sup = max(sup_cands, key=lambda s: s["level"])
+
+    res_cands = []
+    for s in shelves:
+        if sup is not None and s is sup:
+            continue
+        lvl = s["level"]
+        if lvl >= close_t * 0.98:
+            if lvl > close_t or (s["n_highs"] >= 1 and not s.get("cleared", False)):
+                res_cands.append(s)
+    if res_cands:
+        res = min(res_cands, key=lambda s: s["level"])
+    return sup, res
+
+
+def _init_shelf_cleared(shelves: List[Dict[str, Any]], h: np.ndarray, t: int) -> None:
+    """Initialize running `cleared` flag on freshly clustered shelves up to bar `t` (strictly causal)."""
+    for s in shelves:
+        lo_i = min(t, s["last_idx"] + 1)
+        thr = s["level"] * 1.03
+        s["cleared"] = bool(lo_i <= t and float(np.nanmax(h[lo_i:t + 1])) >= thr)
+        s["clear_thr"] = thr
+
+
+def _add_sr_features(d: pd.DataFrame) -> pd.DataFrame:
+    """Compute strictly causal horizontal Support/Resistance shelf features for every bar.
+    Fast O(N + P log P): re-clusters only when a pivot confirms/expires and updates `cleared` in O(1)."""
+    n = len(d)
+    c = d["close"].values.astype(float)
+    h = d["high"].values.astype(float)
+    l = d["low"].values.astype(float)
+
+    sup_lvl = np.full(n, np.nan)
+    res_lvl = np.full(n, np.nan)
+    sup_tch = np.zeros(n, dtype=float)
+    res_tch = np.zeros(n, dtype=float)
+    sup_pol = np.zeros(n, dtype=bool)
+
+    pivs = _detect_pivots(h, l, w=SR_PIVOT_W)
+    if pivs:
+        n_p = len(pivs)
+        add_i = 0
+        rem_i = 0
+        active_shelves: List[Dict[str, Any]] = []
+        dirty = False
+        last_rebuild = -100
+        for t in range(n):
+            while add_i < n_p and (pivs[add_i][0] + SR_PIVOT_W) <= t:
+                add_i += 1
+                dirty = True
+            while rem_i < add_i and (pivs[rem_i][0] + SR_LOOKBACK) < t:
+                rem_i += 1
+                dirty = True
+            if dirty and ((t - last_rebuild) >= 10 or t == n - 1 or not active_shelves):
+                active_shelves = _cluster_shelves(pivs[rem_i:add_i])
+                _init_shelf_cleared(active_shelves, h, t)
+                dirty = False
+                last_rebuild = t
+            elif active_shelves:
+                ht = h[t]
+                if np.isfinite(ht):
+                    for s in active_shelves:
+                        if not s["cleared"] and ht >= s["clear_thr"]:
+                            s["cleared"] = True
+            if not active_shelves:
+                continue
+            sup, res = _pick_sr_for_bar(active_shelves, c[t])
+            if sup is not None:
+                sup_lvl[t] = sup["level"]
+                sup_tch[t] = sup["touches"]
+                sup_pol[t] = sup["polarity"] or (sup["n_highs"] >= 1)
+            if res is not None:
+                res_lvl[t] = res["level"]
+                res_tch[t] = res["touches"]
+
+    d["sr_sup_level"] = sup_lvl
+    d["sr_res_level"] = res_lvl
+    d["sr_sup_touches"] = sup_tch
+    d["sr_res_touches"] = res_tch
+    d["sr_sup_polarity"] = sup_pol
+    d["dist_sup"] = c / np.where(sup_lvl > 0, sup_lvl, np.nan) - 1.0
+    d["dist_res"] = np.where(c > 0, res_lvl / c - 1.0, np.nan)
+    # Bounded features for pattern matching (0.35 = "open air" when no nearby shelf exists)
+    d["dist_sup_clip"] = d["dist_sup"].clip(-0.05, 0.35).fillna(0.35)
+    d["dist_res_clip"] = d["dist_res"].clip(-0.05, 0.35).fillna(0.35)
+    d["at_sup_shelf"] = (d["sr_sup_touches"] >= 2) & (d["dist_sup"] >= -0.025) & (d["dist_sup"] <= 0.035)
+    d["at_res_shelf"] = (d["sr_res_touches"] >= 2) & (d["dist_res"] >= -0.020) & (d["dist_res"] <= 0.035)
+    return d
+
+
+def sr_analysis(d: pd.DataFrame) -> Dict[str, Any]:
+    """Current horizontal Support/Resistance Price-Memory Shelves + Stock's Own S/R Respect Scorecard.
+    100% causal: today's shelves use only confirmed pivots up to bar `n - 1 - SR_PIVOT_W`;
+    historical respect stats use only causal `at_sup_shelf` / `at_res_shelf` triggers."""
+    n = len(d)
+    if n < 60:
+        return {"nearest_support": None, "nearest_resistance": None, "all_shelves": [], "respect_scorecard": {}}
+
+    c = d["close"].values.astype(float)
+    h = d["high"].values.astype(float)
+    l = d["low"].values.astype(float)
+    dates = d.index
+    t = n - 1
+    close_now = float(c[t])
+
+    pivs = _detect_pivots(h, l, w=SR_PIVOT_W)
+    active_pivs = [pv for pv in pivs if (t - SR_LOOKBACK) <= pv[0] <= (t - SR_PIVOT_W)]
+    shelves = _cluster_shelves(active_pivs)
+    _init_shelf_cleared(shelves, h, t)
+    sup, res = _pick_sr_for_bar(shelves, close_now)
+
+    def _fmt_shelf(s: Optional[Dict[str, Any]], kind: str) -> Optional[Dict[str, Any]]:
+        if s is None:
+            return None
+        dist_pct = ((close_now / s["level"] - 1.0) * 100.0) if kind == "support" else ((s["level"] / close_now - 1.0) * 100.0)
+        tdates = [
+            f"{dates[idx].strftime('%Y-%m-%d')} ({'Ceiling' if k == 'H' else 'Floor'} ₹{px:,.1f})"
+            for idx, px, k in s["visits"]
+        ]
+        is_rev = bool(s["polarity"] or (kind == "support" and s["n_highs"] >= 1) or (kind == "resistance" and s["n_lows"] >= 1))
+        return {
+            "level": round(s["level"], 2),
+            "zone_low": round(s["zone_low"], 2),
+            "zone_high": round(s["zone_high"], 2),
+            "dist_pct": round(float(dist_pct), 1),
+            "touches": s["touches"],
+            "n_highs": s["n_highs"],
+            "n_lows": s["n_lows"],
+            "role_reversal": is_rev,
+            "label": "Old Ceiling -> New Floor" if (kind == "support" and is_rev) else (
+                "Old Floor -> New Ceiling" if (kind == "resistance" and is_rev) else (
+                    "Multi-Touch Floor" if kind == "support" else "Multi-Touch Ceiling"
+                )
+            ),
+            "touch_dates": tdates,
+        }
+
+    near_shelves = []
+    for s in sorted(shelves, key=lambda x: abs(x["level"] / close_now - 1.0))[:6]:
+        if abs(s["level"] / close_now - 1.0) <= 0.40:
+            k_lbl = "support" if s["level"] <= close_now * 1.02 else "resistance"
+            near_shelves.append(_fmt_shelf(s, k_lbl))
+    near_shelves.sort(key=lambda x: x["level"])
+
+    # ---- Stock's Own S/R Respect Scorecard (strictly causal past tests, 20-session cooldown) ----
+    def _cooldown_mask(mask_s: pd.Series, cd: int = 20) -> np.ndarray:
+        arr = mask_s.fillna(False).values.astype(bool)
+        out = np.zeros(len(arr), dtype=bool)
+        last = -10 ** 6
+        for i in np.flatnonzero(arr):
+            if i - last >= cd and i + 21 < len(arr):
+                out[i] = True
+                last = i
+        return out
+
+    def _sup_stats(sub: pd.DataFrame) -> Dict[str, Any]:
+        if sub.empty:
+            return {"n": 0}
+        f63 = sub["fwd63"].dropna()
+        f21 = sub["fwd21"].dropna()
+        held = sub["x_hold_sup_21"].dropna()
+        return {
+            "n": int(len(sub)),
+            "held_21d_pct": round(float(held.mean()) * 100.0, 0) if len(held) else None,
+            "broke_21d_pct": round(float((1.0 - held.mean())) * 100.0, 0) if len(held) else None,
+            "up_1m_pct": round(float((f21 > 0).mean()) * 100.0, 0) if len(f21) else None,
+            "up_3m_pct": round(float((f63 > 0).mean()) * 100.0, 0) if len(f63) else None,
+            "med_1m_pct": round(float(f21.median()) * 100.0, 1) if len(f21) else None,
+            "med_3m_pct": round(float(f63.median()) * 100.0, 1) if len(f63) else None,
+            "med_mae63_pct": round(float(sub["mae63"].dropna().median()) * 100.0, 1) if sub["mae63"].notna().any() else None,
+        }
+
+    def _res_stats(sub: pd.DataFrame) -> Dict[str, Any]:
+        if sub.empty:
+            return {"n": 0}
+        f63 = sub["fwd63"].dropna()
+        f21 = sub["fwd21"].dropna()
+        brk = sub["x_break_res_21"].dropna()
+        return {
+            "n": int(len(sub)),
+            "broke_out_21d_pct": round(float(brk.mean()) * 100.0, 0) if len(brk) else None,
+            "rejected_21d_pct": round(float((1.0 - brk.mean())) * 100.0, 0) if len(brk) else None,
+            "up_3m_pct": round(float((f63 > 0).mean()) * 100.0, 0) if len(f63) else None,
+            "med_1m_pct": round(float(f21.median()) * 100.0, 1) if len(f21) else None,
+            "med_3m_pct": round(float(f63.median()) * 100.0, 1) if len(f63) else None,
+        }
+
+    sup_ev = d.loc[_cooldown_mask(d["at_sup_shelf"])]
+    res_ev = d.loc[_cooldown_mask(d["at_res_shelf"])]
+
+    recent_sup = []
+    for dt_i, r in sup_ev.tail(6).iterrows():
+        recent_sup.append({
+            "date": dt_i.strftime("%Y-%m-%d"),
+            "close": round(float(r["close"]), 2),
+            "shelf": round(float(r["sr_sup_level"]), 2) if pd.notna(r["sr_sup_level"]) else None,
+            "touches": int(r["sr_sup_touches"]),
+            "vs_200dma": "Above 200D" if (pd.notna(r["d200"]) and r["d200"] >= 0) else "Below 200D",
+            "held_21d": bool(r["x_hold_sup_21"] == 1.0) if pd.notna(r.get("x_hold_sup_21")) else None,
+            "fwd_1m_pct": round(float(r["fwd21"]) * 100.0, 1) if pd.notna(r["fwd21"]) else None,
+            "fwd_3m_pct": round(float(r["fwd63"]) * 100.0, 1) if pd.notna(r["fwd63"]) else None,
+        })
+
+    return {
+        "nearest_support": _fmt_shelf(sup, "support"),
+        "nearest_resistance": _fmt_shelf(res, "resistance"),
+        "at_support_now": bool(d["at_sup_shelf"].iloc[-1]),
+        "at_resistance_now": bool(d["at_res_shelf"].iloc[-1]),
+        "all_shelves": near_shelves,
+        "respect_scorecard": {
+            "support_all": _sup_stats(sup_ev),
+            "support_above_200d": _sup_stats(sup_ev[sup_ev["d200"] >= 0]),
+            "support_below_200d": _sup_stats(sup_ev[sup_ev["d200"] < 0]),
+            "resistance_all": _res_stats(res_ev),
+            "recent_support_tests": recent_sup,
+        },
+    }
 
 
 def add_features(df: pd.DataFrame, nifty: Optional[pd.Series] = None) -> pd.DataFrame:
@@ -209,6 +521,9 @@ def add_features(df: pd.DataFrame, nifty: Optional[pd.Series] = None) -> pd.Data
         d["rs63"] = np.nan
         d["rs126_nh"] = False
 
+    # Causal Horizontal Support & Resistance Price-Memory Shelves
+    d = _add_sr_features(d)
+
     # ---- forward outcomes (statistics only; strictly never used as features) ----
     for k in (21, 63, 126):
         d[f"fwd{k}"] = c.shift(-k) / c - 1
@@ -216,6 +531,10 @@ def add_features(df: pd.DataFrame, nifty: Optional[pd.Series] = None) -> pd.Data
     rev_high = h[::-1].rolling(63, min_periods=40).max()[::-1].shift(-1)
     d["mae63"], d["mfe63"] = rev_low / c - 1, rev_high / c - 1
     d["mae21"] = l[::-1].rolling(21, min_periods=15).min()[::-1].shift(-1) / c - 1
+    fwd_min_c21 = c[::-1].rolling(21, min_periods=15).min()[::-1].shift(-1)
+    fwd_max_c21 = c[::-1].rolling(21, min_periods=15).max()[::-1].shift(-1)
+    d["x_hold_sup_21"] = np.where(d["sr_sup_level"].notna() & fwd_min_c21.notna(), (fwd_min_c21 >= d["sr_sup_level"] * 0.95).astype(float), np.nan)
+    d["x_break_res_21"] = np.where(d["sr_res_level"].notna() & fwd_max_c21.notna(), (fwd_max_c21 >= d["sr_res_level"] * 1.03).astype(float), np.nan)
     above50 = (c > d["ma50"]).astype(float)
     d["x_reclaim50_20"] = above50[::-1].rolling(20, min_periods=15).max()[::-1].shift(-1)
     below200 = (c < d["ma200"]).astype(float)
@@ -225,7 +544,7 @@ def add_features(df: pd.DataFrame, nifty: Optional[pd.Series] = None) -> pd.Data
     prev_close = c.shift(1)
     d["x_gapfill_20"] = ((l[::-1].rolling(20, min_periods=15).min()[::-1].shift(-1)) <= prev_close).astype(float)
     d["x_dd10_21"] = (d["mae21"] <= -0.10).astype(float)
-    for col in ("x_reclaim50_20", "x_lose200_63", "x_break200_63", "x_gapfill_20", "x_dd10_21"):
+    for col in ("x_reclaim50_20", "x_lose200_63", "x_break200_63", "x_gapfill_20", "x_dd10_21", "x_hold_sup_21", "x_break_res_21"):
         d.loc[d["fwd21"].isna(), col] = np.nan
     return d
 
@@ -382,6 +701,27 @@ SITUATIONS = [
         extras=["x_dd10_21"],
     ),
     dict(
+        id="sr_support_above200", group="Support & Resistance (New)", name="Testing Multi-Touch Support Floor (Above 200-DMA)",
+        desc="Stock is in an uptrend (above 200-DMA) and sitting within -2.5% to +3.5% of a confirmed ≥2-touch horizontal price-memory floor.",
+        note="Pullback onto a proven horizontal floor while the long-term trend is intact — check this stock's own S/R respect rate.",
+        fn=lambda d: d["at_sup_shelf"].fillna(False) & (d["close"] > d["ma200"]),
+        extras=["x_hold_sup_21", "x_lose200_63"],
+    ),
+    dict(
+        id="sr_support_below200", group="Support & Resistance (New)", name="Testing Multi-Touch Support Floor (Below 200-DMA)",
+        desc="Stock is below its 200-DMA and sitting within -2.5% to +3.5% of a confirmed ≥2-touch horizontal price-memory floor.",
+        note="Downtrend bounce test at an old horizontal shelf — higher breakdown risk than uptrend support; wait for reversal proof and keep tight stops.",
+        fn=lambda d: d["at_sup_shelf"].fillna(False) & (d["close"] <= d["ma200"]),
+        extras=["x_hold_sup_21", "x_dd10_21"],
+    ),
+    dict(
+        id="sr_resistance_test", group="Support & Resistance (New)", name="Testing Multi-Touch Overhead Ceiling",
+        desc="Stock is within -2% to +3.5% below a confirmed ≥2-touch horizontal overhead resistance ceiling.",
+        note="Major supply shelf overhead — either wait for a high-volume breakout close above the zone or watch for rejection.",
+        fn=lambda d: d["at_res_shelf"].fillna(False),
+        extras=["x_break_res_21", "x_dd10_21"],
+    ),
+    dict(
         id="capitulation", group="Mean reversion", name="Capitulation day in deep drawdown",
         desc="≥40% below the 52-week high, falls ≥5% on ≥3× 50-day volume.",
         note="Panic selling in a broken chart — watch for base-building, never catch a falling knife blindly.",
@@ -397,6 +737,8 @@ EXTRA_LABELS = {
     "x_break200_63": "Broke >5% below 200-DMA within 63 sessions",
     "x_gapfill_20": "Gap filled within 20 sessions",
     "x_dd10_21": "Fell ≥10% within 21 sessions",
+    "x_hold_sup_21": "Held support shelf ≥21d (no >5% break)",
+    "x_break_res_21": "Broke >3% above ceiling within 21d",
 }
 
 
@@ -782,6 +1124,7 @@ ANALOG_FEATURES = {          # feature: weight
     "d50": 1.5, "d100": 1.0, "d200": 1.0, "ma50_slope": 1.0,
     "ret21": 1.0, "ret63": 1.5, "ret126": 1.0,
     "dd": 1.5, "vratio": 0.75, "volrel": 0.5, "rs63": 1.0, "rsi14": 0.75, "nifty_d200": 0.75,
+    "dist_sup_clip": 1.0, "dist_res_clip": 0.75,
 }
 FEATURE_LABELS = {
     "d50": "distance from 50-DMA", "d100": "distance from 100-DMA", "d200": "distance from 200-DMA",
@@ -789,8 +1132,9 @@ FEATURE_LABELS = {
     "ret126": "6-month return", "dd": "drawdown from 52w high", "vratio": "volume (20d vs 63d)",
     "volrel": "volatility vs its norm", "rs63": "3-month RS vs Nifty", "rsi14": "RSI(14)",
     "nifty_d200": "Nifty vs its 200-DMA",
+    "dist_sup_clip": "distance above support floor", "dist_res_clip": "headroom below resistance ceiling",
 }
-PCT_FEATURES = {"d50", "d100", "d200", "ma50_slope", "ret21", "ret63", "ret126", "dd", "rs63", "nifty_d200"}
+PCT_FEATURES = {"d50", "d100", "d200", "ma50_slope", "ret21", "ret63", "ret126", "dd", "rs63", "nifty_d200", "dist_sup_clip", "dist_res_clip"}
 
 
 def fmt_feature(f: str, v: Any) -> str:
@@ -1234,6 +1578,7 @@ def analyze_ticker(
     sec = sector_cycle_info(ticker, root=root)
     asof_dt = d.index[-1]
     today_pit = pit_fundamentals_at(ticker, asof_dt, root=root)
+    sr = sr_analysis(d)
     an, paths, today = find_analogs(d, k=k, since=since, ticker=ticker, root=root)
     peers = find_peer_twins(ticker, d.iloc[-1], sec["sub_industry"], nifty=nifty, k=25, root=root) if include_peers else {}
 
@@ -1246,6 +1591,7 @@ def analyze_ticker(
         bucket=bucket,
         sector_info=sec,
         today_pit=today_pit,
+        sr_info=sr,
         flags=current_flags(d, bucket),
         analogs=an,
         paths=paths,

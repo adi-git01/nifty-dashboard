@@ -139,9 +139,24 @@ def _analog_chart(res):
         x=[d.index[-1]], y=[d["close"].iloc[-1]], mode="markers", name="Today",
         marker=dict(size=13, symbol="star"),
     ))
+    sr = res.get("sr_info") or {}
+    if sr.get("nearest_support"):
+        sup = sr["nearest_support"]
+        fig.add_hline(
+            y=sup["level"], line_dash="dash", line_color="#10b981", line_width=1.2,
+            annotation_text=f"Floor ₹{sup['level']:,.1f} ({sup['touches']}x)",
+            annotation_position="bottom right",
+        )
+    if sr.get("nearest_resistance"):
+        rs = sr["nearest_resistance"]
+        fig.add_hline(
+            y=rs["level"], line_dash="dash", line_color="#ef4444", line_width=1.2,
+            annotation_text=f"Ceiling ₹{rs['level']:,.1f} ({rs['touches']}x)",
+            annotation_position="top right",
+        )
     fig.update_layout(
         height=400, yaxis_type="log", margin=dict(l=10, r=10, t=40, b=10),
-        legend=dict(orientation="h", y=-0.15), title="Price history with closest past dates",
+        legend=dict(orientation="h", y=-0.15), title="Price history with closest past dates & S/R shelves",
     )
     return fig
 
@@ -206,6 +221,7 @@ def _tab_library():
         "Up after 3m": t["hit63"].map(_prob),
         "≥15% DD in 3m": t["p_dd15_63"].map(_prob),
         "Reclaim 50-DMA ≤20d": t.get("x_reclaim50_20", pd.Series(np.nan, index=t.index)).map(_prob),
+        "Held Floor ≥21d": t.get("x_hold_sup_21", pd.Series(np.nan, index=t.index)).map(_prob),
         "Lose 200-DMA ≤63d": t.get("x_lose200_63", pd.Series(np.nan, index=t.index)).map(_prob),
         "Fell ≥10% ≤21d": t.get("x_dd10_21", pd.Series(np.nan, index=t.index)).map(_prob),
         "Years beating base": t["years_beat_base"],
@@ -294,6 +310,59 @@ def _tab_analogs():
             f"**🛡️ Discretionary Exit Watch ({eg['archetype']}):** Rule = **{eg['rule']}** · Status: **{exit_status}**  \n"
             f"*Note:* {eg['note']} (Frozen model portfolios are untouched; this guide is for your own discretionary positions.)"
         )
+
+    # Horizontal Support & Resistance ("Price-Memory Shelves") & Respect Rate
+    sr = res.get("sr_info") or {}
+    if sr:
+        st.markdown("#### 🧱 Horizontal Support & Resistance Shelves & Respect Rate")
+        cs1, cs2 = st.columns(2)
+        with cs1:
+            with st.container(border=True):
+                sup = sr.get("nearest_support")
+                res_s = sr.get("nearest_resistance")
+                st.markdown("**Key Price-Memory Shelves (Last ~2.5 Years, Zero Lookahead)**")
+                if sup:
+                    tag = " · 🟢 **TESTING FLOOR NOW**" if sr.get("at_support_now") else ""
+                    st.markdown(
+                        f"- **Nearest Floor:** **₹{sup['level']:,.2f}** _(zone ₹{sup['zone_low']:,.1f}–₹{sup['zone_high']:,.1f}; "
+                        f"{sup['dist_pct']:+.1f}% from close · {sup['touches']} touches · {sup['label']})_ {tag}\n"
+                        f"  - *Prior touches:* {', '.join(sup['touch_dates'][-4:])}"
+                    )
+                else:
+                    st.markdown("- **Nearest Floor:** None confirmed within lookback (open air below).")
+                if res_s:
+                    tag = " · 🔴 **TESTING CEILING NOW**" if sr.get("at_resistance_now") else ""
+                    st.markdown(
+                        f"- **Nearest Ceiling:** **₹{res_s['level']:,.2f}** _(zone ₹{res_s['zone_low']:,.1f}–₹{res_s['zone_high']:,.1f}; "
+                        f"{res_s['dist_pct']:+.1f}% overhead · {res_s['touches']} touches · {res_s['label']})_ {tag}\n"
+                        f"  - *Prior touches:* {', '.join(res_s['touch_dates'][-4:])}"
+                    )
+                else:
+                    st.markdown("- **Nearest Ceiling:** None overhead (blue-sky zone).")
+        with cs2:
+            with st.container(border=True):
+                sc = sr.get("respect_scorecard") or {}
+                sa = sc.get("support_above_200d") or {}
+                sb = sc.get("support_below_200d") or {}
+                ra = sc.get("resistance_all") or {}
+                st.markdown("**How Often This Stock Actually Respected Its Shelves**")
+                if sa.get("n"):
+                    st.markdown(
+                        f"- **Floor tested ABOVE 200-DMA** _(n={sa['n']})_: held ≥21d **{sa['held_21d_pct']:.0f}%** · "
+                        f"3m median **{_pct_raw(sa['med_3m_pct'])}** · up {sa['up_3m_pct']:.0f}%"
+                    )
+                if sb.get("n"):
+                    st.markdown(
+                        f"- **Floor tested BELOW 200-DMA** _(n={sb['n']})_: held ≥21d **{sb['held_21d_pct']:.0f}%** · "
+                        f"3m median **{_pct_raw(sb['med_3m_pct'])}** · up {sb['up_3m_pct']:.0f}%"
+                    )
+                if ra.get("n"):
+                    st.markdown(
+                        f"- **Overhead ceiling tested** _(n={ra['n']})_: broke out **{ra['broke_out_21d_pct']:.0f}%** vs. "
+                        f"rejected **{ra['rejected_21d_pct']:.0f}%** · 3m median {_pct_raw(ra['med_3m_pct'])}"
+                    )
+                if not sa.get("n") and not sb.get("n") and not ra.get("n"):
+                    st.caption("Not enough past shelf tests yet.")
 
     st.markdown("#### 🚩 Active situation flags")
     if not res["flags"]:
@@ -484,6 +553,16 @@ def render_situation_flags(ticker: str):
             eg = sec.get("exit_guide") or {}
             if eg:
                 lines.append(f"**Discretionary Exit Watch ({eg['archetype']}):** {eg['rule']}")
+            sr = res.get("sr_info") or {}
+            sup = sr.get("nearest_support")
+            res_s = sr.get("nearest_resistance")
+            if sup or res_s:
+                sr_parts = []
+                if sup:
+                    sr_parts.append(f"Floor ₹{sup['level']:,.1f} ({sup['touches']}x, {sup['dist_pct']:+.1f}%)")
+                if res_s:
+                    sr_parts.append(f"Ceiling ₹{res_s['level']:,.1f} ({res_s['touches']}x, {res_s['dist_pct']:+.1f}%)")
+                lines.append(f"**Key S/R Shelves:** {' · '.join(sr_parts)}")
             if lines:
                 st.markdown(" · ".join(lines))
             st.caption("Open **Analysis Lab → 🧬 Pattern Lab** for the full fan chart, PIT earnings, and FII/DII/Delivery comparison.")
