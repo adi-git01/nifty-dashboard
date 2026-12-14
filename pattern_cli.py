@@ -71,6 +71,8 @@ def render(res: dict) -> str:
     sr = res.get("sr_info") or {}
     if sr:
         L.append("## Horizontal Support & Resistance Shelves (Zero Lookahead)")
+        if sr.get("respect_badge"):
+            L.append(f"- **S/R Respect Grade:** **{sr['respect_badge']}** — _{sr.get('respect_note', '')}_")
         sup = sr.get("nearest_support")
         res_s = sr.get("nearest_resistance")
         if sup:
@@ -152,7 +154,8 @@ def render(res: dict) -> str:
             )
         L.append("")
 
-    L.append(f"## 2. Peer stocks in the same setup ({peers.get('pool', 'NSE')})")
+    p_win = f" · {peers['peer_window']}" if peers.get("peer_window") else ""
+    L.append(f"## 2. Peer stocks in the same setup ({peers.get('pool', 'NSE')}{p_win})")
     if not peers.get("n_twins"):
         L.append("No peer stock twins available.\n")
     else:

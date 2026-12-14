@@ -2054,6 +2054,7 @@ def get_pattern_analogs(
         "own_stock_past_matches": an_rows,
         "peer_stocks_same_setup": {
             "pool": peers.get("pool"),
+            "peer_window": peers.get("peer_window"),
             "n_twins": peers.get("n_twins", 0),
             "med_3m_pct": round(float(peers["med_fwd63"]) * 100, 1) if pd.notna(peers.get("med_fwd63")) else None,
             "med_6m_pct": round(float(peers["med_fwd126"]) * 100, 1) if pd.notna(peers.get("med_fwd126")) else None,

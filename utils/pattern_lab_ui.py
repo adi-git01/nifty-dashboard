@@ -345,7 +345,9 @@ def _tab_analogs():
                 sa = sc.get("support_above_200d") or {}
                 sb = sc.get("support_below_200d") or {}
                 ra = sc.get("resistance_all") or {}
-                st.markdown("**How Often This Stock Actually Respected Its Shelves**")
+                st.markdown(f"**{sr.get('respect_badge', 'How Often This Stock Actually Respected Its Shelves')}**")
+                if sr.get("respect_note"):
+                    st.caption(sr["respect_note"])
                 _p0 = lambda v: "—" if v is None or not np.isfinite(v) else f"{float(v):.0f}%"
                 if sa.get("n"):
                     st.markdown(
@@ -391,7 +393,8 @@ def _tab_analogs():
     with c_peer:
         with st.container(border=True):
             n_p = peers.get("n_twins", 0)
-            st.markdown(f"**2. Peer Stocks in Same Setup — {peers.get('pool', 'NSE')}** _(n={n_p})_")
+            p_win = f" · {peers['peer_window']}" if peers.get("peer_window") else ""
+            st.markdown(f"**2. Peer Stocks in Same Setup — {peers.get('pool', 'NSE')}** _(n={n_p}{p_win})_")
             if n_p:
                 st.markdown(
                     f"- **3-month median:** {_pct(peers.get('med_fwd63'))} · **6-month median:** {_pct(peers.get('med_fwd126'))}\n"
@@ -561,6 +564,8 @@ def render_situation_flags(ticker: str):
             res_s = sr.get("nearest_resistance")
             if sup or res_s:
                 sr_parts = []
+                if sr.get("respect_badge"):
+                    sr_parts.append(sr["respect_badge"])
                 if sup:
                     sr_parts.append(f"Floor ₹{sup['level']:,.1f} ({sup['touches']}x, {sup['dist_pct']:+.1f}%)")
                 if res_s:
