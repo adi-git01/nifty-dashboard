@@ -4104,7 +4104,7 @@ signal_date,ticker,name,sector,signal_price,current_price,jump_pct,vol_mult,pead
 2026-11-30,PHOENIXLTD.NS,The Phoenix Mills Limited,Real Estate,2331.6,2295.8,4.6,3.3,🟢 Buy (Drifter),-1.54,-5.64,,11,ACTIVE
 2026-11-30,SUPREMEIND.NS,Supreme Industries Limited,Capital Goods,3348.3,3053.0,4.6,2.3,🟢 Buy (Drifter),-8.82,-5.62,,11,ACTIVE
 2026-11-30,TONBO.NS,Tonbo Imaging India Limited,Aerospace & Defense,1416.3,1490.6,4.6,2.3,🟢 Buy (Drifter),5.25,5.73,,11,ACTIVE
-2026-11-30,KAPSTON.NS,Kapston Services Limited,Capital Goods,555.6,152.15,4.6,2.7,🟢 Buy (Drifter),36.92,25.37,,11,ACTIVE
+2026-11-30,KAPSTON.NS,Kapston Services Limited,Capital Goods,555.6,146.2,4.6,2.7,🟢 Buy (Drifter),31.57,25.37,,11,ACTIVE
 2026-11-30,ASTRAMICRO.NS,Astra Microwave Products Limited,Telecom,1742.3,1784.4,4.5,3.0,🟡 Neutral (Priced-In),2.42,-3.54,,11,ACTIVE
 2026-11-30,CYIENT.NS,Cyient Limited,Diversified,1208.8,1438.4,4.5,2.3,🟡 Neutral (Priced-In),18.99,14.56,,11,ACTIVE
 2026-11-30,LTTS.NS,L&T Technology Services Limited,IT & Technology,4418.8,4449.4,4.5,2.3,🟡 Neutral (Priced-In),0.69,1.93,,11,ACTIVE
@@ -4335,7 +4335,7 @@ signal_date,ticker,name,sector,signal_price,current_price,jump_pct,vol_mult,pead
 2026-12-04,ADROITINFO.NS,Adroit Infotech Limited,IT & Technology,17.7,18.33,5.0,3.0,🟡 Neutral (Priced-In),3.56,3.56,,7,ACTIVE
 2026-12-04,GROWW.NS,Billionbrains Garage Ventures Limited,Financial Services,241.1,236.11,5.0,2.3,🟡 Neutral (Priced-In),-2.07,-2.07,,7,ACTIVE
 2026-12-04,UTLSOLAR.NS,Fujiyama Power Systems Limited,Capital Goods,326.4,303.25,5.0,2.3,🟢 Buy (Drifter),-7.09,-7.09,,7,ACTIVE
-2026-12-04,KAPSTON.NS,Kapston Services Limited,Capital Goods,632.9,152.15,5.0,3.0,🟢 Buy (Drifter),20.21,,,7,ACTIVE
+2026-12-04,KAPSTON.NS,Kapston Services Limited,Capital Goods,632.9,146.2,5.0,3.0,🟢 Buy (Drifter),15.51,,,7,ACTIVE
 2026-12-04,A2ZINFRA.NS,A2Z Infra Engineering Limited,Infrastructure,15.3,13.19,4.9,2.3,🟡 Neutral (Priced-In),-13.79,-13.79,,7,ACTIVE
 2026-12-04,AEROPLANE.NS,Amir Chand Jagdish Kumar (Exports) Limited,Consumer Goods,258.1,276.08,4.9,3.0,🟡 Neutral (Priced-In),6.97,6.97,,7,ACTIVE
 2026-12-04,RBLBANK.NS,RBL Bank Limited,Banking,408.9,416.0,4.8,3.0,🟡 Neutral (Priced-In),1.74,1.74,,7,ACTIVE
@@ -4356,7 +4356,7 @@ signal_date,ticker,name,sector,signal_price,current_price,jump_pct,vol_mult,pead
 2026-12-07,NACLIND.NS,NACL Industries Limited,Chemicals,126.9,122.26,11.1,3.0,🟡 Neutral (Priced-In),-3.66,,,4,ACTIVE
 2026-12-07,RACLGEAR.NS,RACL Geartech Limited,Auto,1967.5,1877.2,11.0,3.0,🟡 Neutral (Priced-In),-4.59,,,4,ACTIVE
 2026-12-07,DELTACORP.NS,Delta Corp Limited,Hospitality,85.7,79.61,10.9,3.0,🟡 Neutral (Priced-In),-7.11,,,4,ACTIVE
-2026-12-07,KAPSTON.NS,Kapston Services Limited,Capital Goods,696.5,152.15,10.1,3.0,🟢 Buy (Drifter),9.22,,,4,ACTIVE
+2026-12-07,KAPSTON.NS,Kapston Services Limited,Capital Goods,696.5,146.2,10.1,3.0,🟢 Buy (Drifter),4.95,,,4,ACTIVE
 2026-12-07,CHEMPLASTS.NS,Chemplast Sanmar Limited,Chemicals,299.6,329.7,9.8,3.3,🟡 Neutral (Priced-In),10.05,,,4,ACTIVE
 2026-12-07,ZAGGLE.NS,Zaggle Prepaid Ocean Services Limited,Financial Services,173.7,166.1,9.7,2.7,🟡 Neutral (Priced-In),-4.38,,,4,ACTIVE
 2026-12-07,SASKEN.NS,Sasken Technologies Limited,IT & Technology,2096.0,2152.0,9.6,3.0,🟡 Neutral (Priced-In),2.67,,,4,ACTIVE
