@@ -32,13 +32,25 @@ ROOT = PE.ROOT
 
 
 @lru_cache(maxsize=2)
-def _cached_close_matrix(root: str = ROOT) -> pd.DataFrame:
-    """Cached wide date x symbol close matrix from local NSE prices for fast causal breadth/sector replay."""
+def _cached_price_and_turn_matrices(root: str = ROOT) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """Cached wide date x symbol close & daily turnover (Cr) matrices for fast causal liquid breadth/sector replay."""
     nse = PE._load_local_nse_prices(root=root, max_months=36)
     if nse.empty:
-        return pd.DataFrame()
-    piv = nse.pivot_table(index="date", columns="symbol", values="close", aggfunc="last").sort_index()
-    return piv
+        return pd.DataFrame(), pd.DataFrame()
+    piv_c = nse.pivot_table(index="date", columns="symbol", values="close", aggfunc="last").sort_index()
+    if "volume" in nse.columns:
+        nse_t = nse[["date", "symbol"]].copy()
+        nse_t["turn_cr"] = pd.to_numeric(nse["close"], errors="coerce") * pd.to_numeric(nse["volume"], errors="coerce") / 1e7
+        piv_t = nse_t.pivot_table(index="date", columns="symbol", values="turn_cr", aggfunc="last").reindex(
+            index=piv_c.index, columns=piv_c.columns
+        )
+    else:
+        piv_t = pd.DataFrame(index=piv_c.index, columns=piv_c.columns, dtype=float)
+    return piv_c, piv_t
+
+
+def _cached_close_matrix(root: str = ROOT) -> pd.DataFrame:
+    return _cached_price_and_turn_matrices(root)[0]
 
 
 def _causal_regime_at(dt: pd.Timestamp, sub_industry: str, nifty: pd.Series, root: str = ROOT) -> Dict[str, Any]:
@@ -53,29 +65,45 @@ def _causal_regime_at(dt: pd.Timestamp, sub_industry: str, nifty: pd.Series, roo
     else:
         n_c = n_d50 = n_d200 = np.nan
 
-    all_px = _cached_close_matrix(root)
+    all_px, all_turn = _cached_price_and_turn_matrices(root)
     mkt_b200 = sec_b50 = sec_b200 = sec_ret3m = np.nan
     sec_state = "Unknown"
     if not all_px.empty:
         ap = all_px.loc[:dt]
+        at = all_turn.loc[:dt] if not all_turn.empty else pd.DataFrame()
+        med_t20 = at.tail(20).median(axis=0) if len(at) >= 5 else pd.Series(np.nan, index=ap.columns)
+        has_turn = bool(med_t20.notna().any())
         if len(ap) >= 200:
             ma200_a = ap.rolling(200, min_periods=160).mean().iloc[-1]
             c_a = ap.iloc[-1]
-            denom = int(ma200_a.notna().sum())
+            valid_a = c_a.notna() & (c_a > 0) & ma200_a.notna() & (ma200_a > 0)
+            # Match Dual-MaxAlpha institutional breadth filter (>= Rs 5 Cr/d, Close >= Rs 20)
+            if has_turn:
+                liq_a = valid_a & (med_t20 >= 5.0) & (c_a >= 20.0)
+                if int(liq_a.sum()) >= 50:
+                    valid_a = liq_a
+            denom = int(valid_a.sum())
             if denom >= 50:
-                mkt_b200 = round(float((c_a > ma200_a).sum() / denom * 100.0), 1)
+                mkt_b200 = round(float((c_a[valid_a] > ma200_a[valid_a]).mean() * 100.0), 1)
         smap = PE._load_sub_industry_map(root)
         sec_syms = [s for s, ind in smap.items() if ind.lower() == str(sub_industry).lower() and s in ap.columns]
         if len(sec_syms) >= 3 and len(ap) >= 200:
+            # Match V3-Cycle liquid constituent filter (>= Rs 2 Cr/d) with graceful fallback for thin sectors
+            if has_turn:
+                sec_liq = [s for s in sec_syms if pd.notna(med_t20.get(s)) and float(med_t20.get(s)) >= 2.0]
+                if len(sec_liq) >= 3:
+                    sec_syms = sec_liq
             sp = ap[sec_syms]
             ma50_s = sp.rolling(50, min_periods=40).mean().iloc[-1]
             ma200_s = sp.rolling(200, min_periods=160).mean().iloc[-1]
             c_s = sp.iloc[-1]
-            d50_cnt = int(ma50_s.notna().sum())
-            d200_cnt = int(ma200_s.notna().sum())
+            v50 = c_s.notna() & (c_s > 0) & ma50_s.notna() & (ma50_s > 0)
+            v200 = c_s.notna() & (c_s > 0) & ma200_s.notna() & (ma200_s > 0)
+            d50_cnt = int(v50.sum())
+            d200_cnt = int(v200.sum())
             if d50_cnt >= 3 and d200_cnt >= 3:
-                sec_b50 = round(float((c_s > ma50_s).sum() / d50_cnt * 100.0), 1)
-                sec_b200 = round(float((c_s > ma200_s).sum() / d200_cnt * 100.0), 1)
+                sec_b50 = round(float((c_s[v50] > ma50_s[v50]).mean() * 100.0), 1)
+                sec_b200 = round(float((c_s[v200] > ma200_s[v200]).mean() * 100.0), 1)
                 ew_s = sp.pct_change(fill_method=None).mean(axis=1).fillna(0.0).add(1.0).cumprod()
                 s_above200 = bool(ew_s.iloc[-1] > ew_s.rolling(200, min_periods=160).mean().iloc[-1])
                 if len(ew_s) > 64 and ew_s.iloc[-64] > 0:
