@@ -315,9 +315,9 @@ def _tab_analogs():
                     f"- **Median worst dip in 3m:** {_pct(s['med_mae63'])} *(worst: {_pct(s['worst_mae63'])})*"
                 )
                 if s["n"] < 6:
-                    st.caption("⚠️ Small sample (<6 past matches — young listing). Lean heavily on Peer Stocks on the right!")
+                    st.caption("⚠️ Small sample (<6 close matches ≥60 similarity in same trend & market regime). Lean heavily on Peer Stocks on the right!")
             else:
-                st.caption("Not enough own history for past matches.")
+                st.caption("No close matches in this stock's own history (≥60 similarity in the same 200-DMA trend & Nifty bull/bear regime). Uncharted territory — rely on Peer Stocks on the right!")
     with c_peer:
         with st.container(border=True):
             n_p = peers.get("n_twins", 0)

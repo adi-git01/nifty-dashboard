@@ -1975,6 +1975,8 @@ def get_pattern_analogs(
                 "date": r.date.strftime("%Y-%m-%d"),
                 "match_score": float(r.similarity),
                 "dist_50dma_pct": round(float(r.d50) * 100, 1) if pd.notna(r.d50) else None,
+                "dist_200dma_pct": round(float(r.d200) * 100, 1) if pd.notna(getattr(r, "d200", np.nan)) else None,
+                "nifty_200dma_pct": round(float(r.nifty_d200) * 100, 1) if pd.notna(getattr(r, "nifty_d200", np.nan)) else None,
                 "deliv_pct": round(float(r.deliv_pct), 1) if pd.notna(getattr(r, "deliv_pct", np.nan)) else None,
                 "pit_pat_yoy_pct": round(float(r.pit_pat_yoy), 1) if pd.notna(getattr(r, "pit_pat_yoy", np.nan)) else None,
                 "fii_dii_pct": round(float(r.fii_dii_pct), 1) if pd.notna(getattr(r, "fii_dii_pct", np.nan)) else None,
@@ -2031,6 +2033,14 @@ def get_pattern_analogs(
         "active_situation_flags": flags_out,
         "own_stock_past_summary": {
             "n": s.get("n", 0),
+            "match_quality": (
+                "NONE (no close historical match >=60 similarity in same trend & market regime)"
+                if s.get("n", 0) == 0 else
+                f"SPARSE ({s.get('n')} genuine match(es) >=60 similarity)"
+                if s.get("n", 0) < 4 else
+                f"SOLID ({s.get('n')} genuine matches >=60 similarity)"
+            ),
+            "matching_rules": "13 chart/trend/RS/volume/regime features; hard gates: similarity >= 60, same 200-DMA side, same Nifty bull/bear regime, >=42 sessions apart.",
             "med_1m_pct": round(float(s["med_fwd21"]) * 100, 1) if pd.notna(s.get("med_fwd21")) else None,
             "med_3m_pct": round(float(s["med_fwd63"]) * 100, 1) if pd.notna(s.get("med_fwd63")) else None,
             "med_6m_pct": round(float(s["med_fwd126"]) * 100, 1) if pd.notna(s.get("med_fwd126")) else None,

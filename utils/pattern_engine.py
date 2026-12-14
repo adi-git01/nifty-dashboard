@@ -55,14 +55,18 @@ CAP_BUCKETS = [
     (0, "Micro (<₹5k cr)"),
 ]
 
-# Cyclical vs Secular sub-industry buckets for discretionary Exit Watch guidance
+# Cyclical / credit-cycle sub-industry buckets for discretionary Exit Watch guidance
 CYCLICAL_KEYWORDS = (
     "metal", "steel", "aluminium", "copper", "zinc", "mining", "coal",
     "oil", "gas", "petro", "refin", "chemical", "fertiliz", "sugar",
     "cement", "paper", "textile", "shipping", "construction", "infra",
     "realty", "real estate", "power", "defence", "aerospace", "capital goods",
-    "heavy electrical", "electrical equipment", "industrial", "psu bank",
+    "heavy electrical", "electrical equipment", "industrial",
+    "psu bank", "finance", "nbfc", "microfinance", "small finance", "housing finance",
 )
+
+MIN_MATCH_SIMILARITY = 60.0   # 100/(1+dist) >= 60  <=>  dist <= 0.667; never pad with weak matches!
+MAX_MATCH_DIST = (100.0 / MIN_MATCH_SIMILARITY) - 1.0
 
 
 def cap_bucket(mcap_cr: Any) -> str:
@@ -803,9 +807,15 @@ def find_analogs(
     asof: Optional[str] = None,
     since: Optional[str] = None,
     ticker: Optional[str] = None,
+    max_dist: float = MAX_MATCH_DIST,
+    strict_regime: bool = True,
     root: str = ROOT,
 ):
-    """Nearest-neighbour days in THIS stock's own history, enriched with PIT fundamentals & flows."""
+    """Nearest-neighbour days in THIS stock's own history, with hard quality & regime guards:
+      1. Quality cutoff: only keeps matches with similarity >= 60 (dist <= 0.67) — never forces 8 weak matches!
+      2. Same 200-DMA trend side: uptrends (>+2% above 200D) only match uptrends; downtrends (<-2% below 200D) only match downtrends.
+      3. Same market regime: bull-market weakness (Nifty >+2% above 200D) never matches bear-market bottoms (Nifty <-1% below 200D).
+    """
     feats = [f for f in ANALOG_FEATURES if f in d and d[f].notna().sum() > 100]
     if asof is None:
         t_idx = len(d) - 1
@@ -826,6 +836,25 @@ def find_analogs(
     cand[d["fwd63"].isna().values] = np.nan
     if since is not None:
         cand[d.index < pd.Timestamp(since)] = np.nan
+
+    # Hard trend-side & market-regime parity filters (prevents bull-vs-bear and uptrend-vs-downtrend false matches)
+    if strict_regime:
+        t_d200 = float(today["d200"]) if pd.notna(today.get("d200")) else np.nan
+        if np.isfinite(t_d200):
+            if t_d200 >= 0.02:
+                cand[d["d200"] < -0.01] = np.nan
+            elif t_d200 <= -0.02:
+                cand[d["d200"] > 0.01] = np.nan
+        t_n200 = float(today["nifty_d200"]) if pd.notna(today.get("nifty_d200")) else np.nan
+        if np.isfinite(t_n200) and "nifty_d200" in d.columns and d["nifty_d200"].notna().sum() > 100:
+            if t_n200 >= 0.02:
+                cand[d["nifty_d200"] < -0.01] = np.nan
+            elif t_n200 <= -0.02:
+                cand[d["nifty_d200"] > 0.01] = np.nan
+
+    # Quality cutoff: drop weak/forced matches below MIN_MATCH_SIMILARITY (60)
+    if max_dist is not None and np.isfinite(max_dist):
+        cand[cand > max_dist] = np.nan
 
     picks = []
     order = cand.dropna().sort_values()
@@ -877,11 +906,13 @@ def find_peer_twins(
     sub_industry: str,
     nifty: Optional[pd.Series] = None,
     k: int = 25,
+    max_dist: float = MAX_MATCH_DIST,
     root: str = ROOT,
 ) -> Dict[str, Any]:
     """Cross-sectional Peer Twins: find top-k past moments in OTHER liquid NSE stocks
-    (same sub-industry first, falling back to liquid NSE peers) matching today's chart state.
-    100% deterministic Python — zero LLM needed."""
+    matching today's chart state + relative strength + Nifty regime + 200-DMA side.
+    Only keeps quality matches (similarity >= 60); if same sub-industry yields <15 quality
+    matches, automatically expands to Same Cap Bucket liquid NSE peers."""
     nse = _load_local_nse_prices(root)
     if nse.empty:
         return {"pool": "Unavailable", "n_twins": 0, "examples": []}
@@ -889,11 +920,107 @@ def find_peer_twins(
     sym_self = bare_sym(ticker)
     smap = _load_sub_industry_map(root)
 
-    # Prefer same sub-industry peers ONLY when >=15 peers exist; otherwise use same cap-bucket liquid NSE peers
+    # Precompute Nifty regime + 63d Nifty return series for peer regime parity
+    nifty_s = nifty if (nifty is not None and not nifty.empty) else fetch_nifty(period="5y", root=root)
+    n_d200_s = (nifty_s / nifty_s.rolling(200).mean() - 1.0) if not nifty_s.empty else pd.Series(dtype=float)
+    n_ret63_s = (nifty_s / nifty_s.shift(63) - 1.0) if not nifty_s.empty else pd.Series(dtype=float)
+
+    peer_feats = ("d50", "d100", "d200", "dd", "ret63", "rs63", "nifty_d200", "vratio", "volcomp")
+    t_vec = np.array([float(today_row.get(f, np.nan)) for f in peer_feats], dtype=float)
+    scales = np.array([0.08, 0.12, 0.18, 0.12, 0.20, 0.20, 0.06, 0.50, 0.30], dtype=float)
+    valid_m = np.isfinite(t_vec)
+    if valid_m.sum() < 4:
+        return {"pool": "Unavailable", "n_twins": 0, "examples": []}
+
+    t_d200 = float(today_row.get("d200", np.nan))
+    t_n200 = float(today_row.get("nifty_d200", np.nan))
+
+    def _scan_pool(cand_syms: List[str]) -> List[dict]:
+        sub_nse = nse[nse["symbol"].isin(set(cand_syms))]
+        hits: List[dict] = []
+        for psym, g in sub_nse.groupby("symbol", sort=False):
+            g = g.set_index("date").sort_index()
+            if len(g) < 230:
+                continue
+            c = pd.to_numeric(g["close"], errors="coerce")
+            if (c.pct_change() <= -0.45).any():
+                continue
+            h = pd.to_numeric(g["high"], errors="coerce")
+            l = pd.to_numeric(g["low"], errors="coerce")
+            v = pd.to_numeric(g["volume"], errors="coerce")
+            turn = (c * v).rolling(20).median() / 1e7
+            ma50 = c.rolling(50).mean()
+            ma100 = c.rolling(100).mean()
+            ma200 = c.rolling(200).mean()
+            hi252 = h.rolling(252, min_periods=120).max()
+            rng = (h - l) / c.replace(0, np.nan)
+            ret63 = c / c.shift(63) - 1
+            nd200 = n_d200_s.reindex(g.index).ffill() if not n_d200_s.empty else np.nan
+            nret63 = n_ret63_s.reindex(g.index).ffill() if not n_ret63_s.empty else np.nan
+            mat = pd.DataFrame({
+                "d50": c / ma50 - 1,
+                "d100": c / ma100 - 1,
+                "d200": c / ma200 - 1,
+                "dd": c / hi252 - 1,
+                "ret63": ret63,
+                "rs63": ret63 - nret63,
+                "nifty_d200": nd200,
+                "vratio": v.rolling(20).mean() / v.rolling(63).mean(),
+                "volcomp": rng.rolling(20).mean() / rng.rolling(63).mean(),
+                "fwd21": c.shift(-21) / c - 1,
+                "fwd63": c.shift(-63) / c - 1,
+                "fwd126": c.shift(-126) / c - 1,
+                "mae63": l[::-1].rolling(63, min_periods=40).min()[::-1].shift(-1) / c - 1,
+                "deliv_pct": pd.to_numeric(g["deliv_pct"], errors="coerce") if "deliv_pct" in g else np.nan,
+                "turn": turn,
+            })
+            mat = mat.dropna(subset=["d50", "d200", "dd", "ret63", "fwd63"])
+            mat = mat[mat["turn"] >= 2.0]
+            # Hard 200-DMA trend-side parity
+            if np.isfinite(t_d200):
+                if t_d200 >= 0.02:
+                    mat = mat[mat["d200"] >= -0.01]
+                elif t_d200 <= -0.02:
+                    mat = mat[mat["d200"] <= 0.01]
+            # Hard Nifty market-regime parity (prevents bull-market crashes matching bear-market bottoms!)
+            if np.isfinite(t_n200) and mat["nifty_d200"].notna().any():
+                if t_n200 >= 0.02:
+                    mat = mat[mat["nifty_d200"] >= -0.01]
+                elif t_n200 <= -0.02:
+                    mat = mat[mat["nifty_d200"] <= 0.01]
+            if mat.empty:
+                continue
+            mat = mat.iloc[::5]
+            X = mat[list(peer_feats)].values[:, valid_m]
+            dist = np.sqrt(np.nanmean(((X - t_vec[valid_m]) / scales[valid_m]) ** 2, axis=1))
+            if len(dist) == 0:
+                continue
+            best_pos = int(np.argmin(dist))
+            best_d = float(dist[best_pos])
+            if max_dist is not None and best_d > max_dist:
+                continue
+            r = mat.iloc[best_pos]
+            hits.append(dict(
+                symbol=psym,
+                date=mat.index[best_pos].strftime("%Y-%m-%d"),
+                dist=round(best_d, 3),
+                similarity=round(100.0 / (1.0 + best_d), 1),
+                d50=float(r["d50"]),
+                d200=float(r["d200"]),
+                nifty_d200=float(r["nifty_d200"]) if pd.notna(r["nifty_d200"]) else np.nan,
+                fwd21=float(r["fwd21"]) if pd.notna(r["fwd21"]) else np.nan,
+                fwd63=float(r["fwd63"]),
+                fwd126=float(r["fwd126"]) if pd.notna(r["fwd126"]) else np.nan,
+                mae63=float(r["mae63"]) if pd.notna(r["mae63"]) else np.nan,
+                deliv_pct=float(r["deliv_pct"]) if pd.notna(r["deliv_pct"]) else np.nan,
+            ))
+        return hits
+
     same_sec_syms = [s for s, ind in smap.items() if ind.lower() == str(sub_industry).lower() and s != sym_self]
     pool_label = f"Same Industry ({sub_industry})"
-    cand_syms = same_sec_syms
-    if len(cand_syms) < 15:
+    matches = _scan_pool(same_sec_syms) if len(same_sec_syms) >= 15 else []
+
+    if len(matches) < 15:
         my_mc = market_cap_cr(ticker, root=root)
         my_bkt = cap_bucket(my_mc)
         recent = nse[nse["date"] >= nse["date"].max() - pd.Timedelta(days=45)]
@@ -904,82 +1031,15 @@ def find_peer_twins(
             try:
                 fdf = pd.read_csv(fc, usecols=["ticker", "marketCap"])
                 cap_map = {bare_sym(t): float(mc) / 1e7 for t, mc in zip(fdf["ticker"], fdf["marketCap"]) if pd.notna(mc)}
-                bkt_syms = [s for s in liq.index if s != sym_self and cap_bucket(cap_map.get(s)) == my_bkt][:180]
+                bkt_syms = [s for s in liq.index if s != sym_self and cap_bucket(cap_map.get(s)) == my_bkt][:220]
             except Exception:
                 bkt_syms = []
         if len(bkt_syms) >= 25:
-            cand_syms = bkt_syms
+            matches = _scan_pool(bkt_syms)
             pool_label = f"Same Cap Bucket ({my_bkt})"
         else:
-            cand_syms = [s for s in liq.index[:200] if s != sym_self]
+            matches = _scan_pool([s for s in liq.index[:250] if s != sym_self])
             pool_label = "Broad Liquid NSE Peers"
-
-    peer_feats = ("d50", "d100", "d200", "dd", "ret63", "vratio", "volcomp")
-    t_vec = np.array([float(today_row.get(f, np.nan)) for f in peer_feats], dtype=float)
-    scales = np.array([0.08, 0.12, 0.20, 0.12, 0.20, 0.45, 0.25], dtype=float)
-    valid_m = np.isfinite(t_vec)
-    if valid_m.sum() < 4:
-        return {"pool": pool_label, "n_twins": 0, "examples": []}
-
-    sub_nse = nse[nse["symbol"].isin(cand_syms)]
-    matches = []
-    for psym, g in sub_nse.groupby("symbol", sort=False):
-        g = g.set_index("date").sort_index()
-        if len(g) < 230:
-            continue
-        c = pd.to_numeric(g["close"], errors="coerce")
-        # Guard against any unadjusted corporate-action split/bonus (>45% 1-day drop)
-        d1 = c.pct_change()
-        if (d1 <= -0.45).any():
-            continue
-        h = pd.to_numeric(g["high"], errors="coerce")
-        l = pd.to_numeric(g["low"], errors="coerce")
-        v = pd.to_numeric(g["volume"], errors="coerce")
-        turn = (c * v).rolling(20).median() / 1e7
-        ma50 = c.rolling(50).mean()
-        ma100 = c.rolling(100).mean()
-        ma200 = c.rolling(200).mean()
-        hi252 = c.rolling(252, min_periods=120).max()
-        rng = (h - l) / c.replace(0, np.nan)
-        mat = pd.DataFrame({
-            "d50": c / ma50 - 1,
-            "d100": c / ma100 - 1,
-            "d200": c / ma200 - 1,
-            "dd": c / hi252 - 1,
-            "ret63": c / c.shift(63) - 1,
-            "vratio": v.rolling(20).mean() / v.rolling(63).mean(),
-            "volcomp": rng.rolling(20).mean() / rng.rolling(63).mean(),
-            "fwd21": c.shift(-21) / c - 1,
-            "fwd63": c.shift(-63) / c - 1,
-            "fwd126": c.shift(-126) / c - 1,
-            "mae63": l[::-1].rolling(63, min_periods=40).min()[::-1].shift(-1) / c - 1,
-            "deliv_pct": pd.to_numeric(g["deliv_pct"], errors="coerce") if "deliv_pct" in g else np.nan,
-            "turn": turn,
-        })
-        mat = mat.dropna(subset=["d50", "d200", "dd", "ret63", "fwd63"])
-        mat = mat[mat["turn"] >= 2.0]
-        if mat.empty:
-            continue
-        # Sample every 5th bar to avoid duplicate days in the same week
-        mat = mat.iloc[::5]
-        X = mat[list(peer_feats)].values[:, valid_m]
-        dist = np.sqrt(np.nanmean(((X - t_vec[valid_m]) / scales[valid_m]) ** 2, axis=1))
-        if len(dist) == 0:
-            continue
-        best_pos = int(np.argmin(dist))
-        r = mat.iloc[best_pos]
-        matches.append(dict(
-            symbol=psym,
-            date=mat.index[best_pos].strftime("%Y-%m-%d"),
-            dist=round(float(dist[best_pos]), 3),
-            similarity=round(100.0 / (1.0 + float(dist[best_pos])), 1),
-            d50=float(r["d50"]),
-            fwd21=float(r["fwd21"]) if pd.notna(r["fwd21"]) else np.nan,
-            fwd63=float(r["fwd63"]),
-            fwd126=float(r["fwd126"]) if pd.notna(r["fwd126"]) else np.nan,
-            mae63=float(r["mae63"]) if pd.notna(r["mae63"]) else np.nan,
-            deliv_pct=float(r["deliv_pct"]) if pd.notna(r["deliv_pct"]) else np.nan,
-        ))
 
     if not matches:
         return {"pool": pool_label, "n_twins": 0, "examples": []}

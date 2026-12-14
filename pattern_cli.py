@@ -101,7 +101,7 @@ def render(res: dict) -> str:
     L.append("## 1. This stock's own past (Own-Stock Twins)")
     an, s = res["analogs"], res["summary"]
     if an.empty:
-        L.append("Not enough own history for past matches.\n")
+        L.append("No close matches in this stock's own history (≥60 similarity in the same 200-DMA trend & Nifty bull/bear regime) — rely on Peer Stocks below.\n")
     else:
         L.append(
             f"Across **{s['n']} past matches**: median 1m {pct(s['med_fwd21'])}, 3m **{pct(s['med_fwd63'])}**, "
