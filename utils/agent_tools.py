@@ -2122,6 +2122,26 @@ def get_winner_radar(
     })
 
 
+# ===================================================================== TOOL 11
+def get_stock_story(
+    symbol: str,
+    lookback_days: int = 110,
+    asof: Optional[str] = None,
+    *,
+    root: str = ".",
+) -> dict:
+    """Build the full 3-6 Month Story-of-the-Tape & Action Playbook for any NSE stock (live or strictly
+    blind `asof` replay): phase-by-phase market/sector/S&R/9Y-peer evolution, big institutional volume
+    anchor bars (Bull Anchor / Fresh-Base Episodic Pivot / Climax Squat / Bear Shakeout), last 12-session
+    Delivery & Coil tape, strict PIT quarterly earnings/flows, and exact ₹ action plan with invalidation rules."""
+    from utils import stock_timeline as ST
+    sym = _norm_sym(symbol)
+    if not sym:
+        return {"error": "Provide a valid NSE symbol (e.g. 'NRBBEARING')."}
+    days = max(45, min(240, int(lookback_days or 110)))
+    return _sanitize(ST.build_stock_timeline(sym, lookback_days=days, asof=asof, root=root))
+
+
 # ===================================================================== OPENAI TOOL SCHEMA & DISPATCHER
 OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
     {
@@ -2292,6 +2312,27 @@ OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_stock_story",
+            "description": (
+                "Run the full 3-6 Month Story-of-the-Tape & Action Playbook on ANY NSE stock (live or strictly blind "
+                "`asof` replay): phase-by-phase Market/V3-Cycle/S&R/9Y-Peer evolution, Big Institutional Volume Anchor "
+                "Bars (Bull Anchor, Fresh-Base Episodic Pivot Surge, Climax Squat, Bear Flush), last 12-session Delivery % "
+                "& Coil tape, strict PIT quarterly earnings & FII+DII flows, and a deterministic ₹ Action Plan + 3 'I'm Wrong If...' rules."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "symbol": {"type": "string", "description": "NSE symbol (e.g. NRBBEARING, UJJIVANSFB, MANORAMA)."},
+                    "lookback_days": {"type": "integer", "description": "Calendar lookback window (default 110 days ≈ 3.5-4 months; 45-240)."},
+                    "asof": {"type": "string", "description": "Optional YYYY-MM-DD strict zero-lookahead blind replay cutoff date."},
+                },
+                "required": ["symbol"],
+            },
+        },
+    },
 ]
 
 _DISPATCH_MAP = {
@@ -2305,6 +2346,7 @@ _DISPATCH_MAP = {
     "get_journal_insights": get_journal_insights,
     "get_pattern_analogs": get_pattern_analogs,
     "get_winner_radar": get_winner_radar,
+    "get_stock_story": get_stock_story,
 }
 
 

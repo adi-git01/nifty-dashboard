@@ -180,6 +180,17 @@ def build_mcp_server(root: str = REPO_ROOT):
             min_score=min_score, archetype=archetype, signal=signal, hide_climax=hide_climax, limit=limit, root=root
         )
 
+    @mcp.tool()
+    def get_stock_story(
+        symbol: str,
+        lookback_days: int = 110,
+        asof: Optional[str] = None,
+    ) -> dict:
+        """Run the full 3-6 Month Story-of-the-Tape & Action Playbook on ANY NSE stock (live or strictly blind `asof`
+        replay): phase-by-phase Market/V3-Cycle/S&R/9Y-Peer evolution, Big Institutional Volume Anchor Bars, last
+        12-session Delivery % & Coil tape, strict PIT quarterly earnings/flows, and exact ₹ Action Plan + invalidation rules."""
+        return at.get_stock_story(symbol=symbol, lookback_days=lookback_days, asof=asof, root=root)
+
     return mcp
 
 

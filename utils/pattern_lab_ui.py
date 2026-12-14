@@ -518,11 +518,157 @@ def _tab_today():
         st.success(f"{tk} loaded — switch to the 🔎 Stock Analog Finder tab.")
 
 
+@st.cache_data(ttl=1800, show_spinner=False)
+def _timeline(ticker: str, lookback_days: int, asof: Optional[str]):
+    from utils import stock_timeline as ST
+    return ST.build_stock_timeline(ticker, lookback_days=lookback_days, asof=asof)
+
+
+def _tab_story():
+    from utils import stock_timeline as ST
+    st.markdown(
+        "Enter **any NSE stock** to get the complete **3–6 Month Story-of-the-Tape & Action Playbook** "
+        "(Market & Sector Weather + PIT Earnings & Flows + Big Institutional Anchor Bars + Last 12-Day Delivery Tape + "
+        "S/R Shelves & 9Y Peers + Exact ₹ Action Plan — zero LLM needed)."
+    )
+    st.session_state.setdefault("pl_story_ticker", st.session_state.get("pl_ticker_input", "NRBBEARING"))
+    c1, c2, c3 = st.columns([1.6, 1.1, 1.3])
+    ticker = c1.text_input("NSE ticker", key="pl_story_ticker").strip().upper()
+    days = c2.selectbox("Lookback window", [90, 110, 150, 180], index=1, format_func=lambda d: f"Last ~{d} days ({round(d/30)}M)", key="pl_story_days")
+    use_blind = c3.checkbox("Blind Replay as of…", key="pl_story_use_asof", help="Zero-lookahead replay: hides everything after this date.")
+    asof = c3.date_input("Replay cutoff", value=pd.Timestamp("2026-05-10"), key="pl_story_asof", label_visibility="collapsed") if use_blind else None
+    if not ticker:
+        return
+
+    with st.spinner(f"Building multi-tool story & playbook for {ticker}…"):
+        tl = _timeline(ticker, int(days), str(asof) if asof else None)
+    if "error" in tl:
+        st.error(tl["error"])
+        return
+
+    ws = tl["window_summary"]
+    ap = tl["action_plan"]
+    lv = ap["levels"]
+    sr = tl["latest_sr"]
+    eg = tl["exit_guide"]
+    reg = tl["latest_regime"]
+    lp = tl["latest_peers"]
+
+    badge_mode = "🕵️ STRICT BLIND REPLAY" if tl["blind_replay"] else "🟢 LIVE"
+    st.markdown(
+        f"### {tl['symbol']} · {tl['window_start']} → {tl['as_of']} ({badge_mode}) · "
+        f"**{tl['sub_industry']}** (`{reg['sec_state']}`) · {tl['cap_bucket']}"
+    )
+
+    # Top Action Posture Banner
+    posture = ap["posture"]
+    if posture.startswith(("🔴", "🚨")):
+        st.error(f"**{posture}**  \n- **If NOT holding:** {ap['if_not_holding']}  \n- **If HOLDING:** {ap['if_holding']}")
+    elif posture.startswith(("🟢", "🚀")):
+        st.success(f"**{posture}**  \n- **If NOT holding:** {ap['if_not_holding']}  \n- **If HOLDING:** {ap['if_holding']}")
+    else:
+        st.warning(f"**{posture}**  \n- **If NOT holding:** {ap['if_not_holding']}  \n- **If HOLDING:** {ap['if_holding']}")
+
+    # Exact ₹ Levels Strip
+    k = st.columns(6)
+    k[0].metric("Close", f"₹{lv['close']:,.2f}", delta=f"{ws['period_return_pct']:+.1f}% in window")
+    k[1].metric("Breakout Trigger", f"₹{lv['breakout_trigger']:,.1f}")
+    k[2].metric("Nearest Floor", f"₹{lv['nearest_floor']:,.1f}" if lv["nearest_floor"] else "None")
+    k[3].metric("Swing Stop", f"₹{lv['swing_stop']:,.1f}")
+    k[4].metric("Disaster GTT", f"₹{lv['disaster_gtt']:,.1f}")
+    k[5].metric(
+        "9Y Peers (3M)",
+        f"{lp['med_3m_pct']:+.1f}%" if lp.get("med_3m_pct") is not None else "—",
+        delta=f"{lp['hit_3m_pct']:.0f}% up (n={lp.get('n_twins', 0)})" if lp.get("hit_3m_pct") is not None else None,
+    )
+
+    st.info(
+        f"**🧱 {sr.get('respect_badge', '—')}** — *{sr.get('respect_note', '')}*  \n"
+        f"**🛡️ Discretionary Exit Watch ({eg['archetype']}):** {eg['rule']} · **Retest Zone:** {lv['retest_zone']}"
+    )
+
+    # 1. Phase-by-Phase Evolution Table
+    st.markdown("#### 1. Phase-by-Phase Evolution (Market + Sector + S/R + 9Y Peers)")
+    ph_rows = []
+    for p in tl["phases"]:
+        ph_rows.append({
+            "Date": p["date"],
+            "Close ₹": p["close"],
+            "vs 50D / 200D": f"{p['d50_pct']:+.1f}% / {p['d200_pct']:+.1f}%",
+            "Sector (b50)": f"{p['sec_state']} ({p['sec_b50_pct']:.0f}%)" if p["sec_b50_pct"] is not None else p["sec_state"],
+            "Floor": p["floor"],
+            "Ceiling": p["ceiling"],
+            "9Y Peers 3M": f"{p['peer_3m_pct']:+.1f}% ({p['peer_hit_pct']:.0f}% up)" if p["peer_3m_pct"] is not None else "—",
+            "Phase Action": p["action_read"],
+        })
+    st.dataframe(pd.DataFrame(ph_rows), hide_index=True, use_container_width=True)
+
+    # 2. Big Volume / Anchor Bars + 3. Last 12-Session Microstructure Tape
+    c_left, c_right = st.columns(2)
+    with c_left:
+        st.markdown("#### 2. Big Institutional Volume Bars (≥1.8×)")
+        if tl["big_volume_bars"]:
+            bdf = pd.DataFrame(tl["big_volume_bars"])
+            st.dataframe(
+                pd.DataFrame({
+                    "Date": bdf["date"],
+                    "Close ₹": bdf["close"],
+                    "% Chg": bdf["chg_pct"].map(lambda v: f"{v:+.1f}%"),
+                    "Vol ×": bdf["vol_x"].map(lambda v: f"{v:.1f}×"),
+                    "CLV": bdf["clv"].map(lambda v: f"{v:.2f}"),
+                    "Deliv %": bdf["deliv_pct"].map(lambda v: f"{v:.0f}%" if pd.notna(v) else "—"),
+                    "Signal": bdf["tag"],
+                }),
+                hide_index=True,
+                use_container_width=True,
+            )
+        else:
+            st.caption("No ≥1.8× volume anchor bars in this window.")
+    with c_right:
+        st.markdown("#### 3. Last 12-Session Delivery & Coil Tape")
+        tdf = pd.DataFrame(tl["last_12_sessions"])
+        if not tdf.empty:
+            st.dataframe(
+                pd.DataFrame({
+                    "Date": tdf["date"],
+                    "Close ₹": tdf["close"],
+                    "% Chg": tdf["chg_pct"].map(lambda v: f"{v:+.1f}%" if pd.notna(v) else "—"),
+                    "vs 50D": tdf["d50_pct"].map(lambda v: f"{v:+.1f}%" if pd.notna(v) else "—"),
+                    "Vol ×": tdf["vol_x"].map(lambda v: f"{v:.2f}×" if pd.notna(v) else "—"),
+                    "CLV": tdf["clv"].map(lambda v: f"{v:.2f}" if pd.notna(v) else "—"),
+                    "Deliv %": tdf["deliv_pct"].map(lambda v: f"{v:.0f}%" if pd.notna(v) else "—"),
+                    "Coil": tdf["coil"].map(lambda v: f"{v:.2f}" if pd.notna(v) else "—"),
+                }),
+                hide_index=True,
+                use_container_width=True,
+            )
+
+    # 4. PIT Quarterly Trajectory + "I'm Wrong If..."
+    if tl["pit_quarters"]:
+        st.markdown("#### 4. Strict PIT Quarterly Earnings & Institutional Flows")
+        st.dataframe(pd.DataFrame(tl["pit_quarters"]), hide_index=True, use_container_width=True)
+
+    st.markdown("#### 🛑 I'm Wrong If… (Falsifiable Exit / Invalidation Rules)")
+    for i, w in enumerate(ap["wrong_if"], 1):
+        st.markdown(f"{i}. {w}")
+
+    md_story = ST.render_markdown(tl)
+    st.download_button(
+        "⬇️ Download Story & Playbook (Markdown)",
+        data=md_story,
+        file_name=f"{tl['symbol']}_story_{tl['as_of']}.md",
+        mime="text/markdown",
+        key="pl_story_dl",
+    )
+
+
 def render_pattern_lab():
     st.markdown("## 🧬 Pattern Lab")
-    st.caption("100% Python (no LLM needed): Statistical chart situations + Own-Stock & Peer-Stock Historical Twins + PIT Earnings & FII/DII/Delivery Flows.")
+    st.caption("100% Python (no LLM needed): 4-Month Story-of-the-Tape & Action Playbook + Statistical Chart Situations + Own-Stock & 9Y Peer-Stock Twins + PIT Earnings & FII/DII/Delivery Flows.")
     _plain_english_guide()
-    t1, t2, t3 = st.tabs(["🔎 Stock Analog Finder", "📚 Situation Library", "🚩 Today's Flags"])
+    t0, t1, t2, t3 = st.tabs(["🎞️ 4-Month Story & Playbook", "🔎 Stock Analog Finder", "📚 Situation Library", "🚩 Today's Flags"])
+    with t0:
+        _tab_story()
     with t1:
         _tab_analogs()
     with t2:
