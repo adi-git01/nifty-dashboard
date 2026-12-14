@@ -346,20 +346,21 @@ def _tab_analogs():
                 sb = sc.get("support_below_200d") or {}
                 ra = sc.get("resistance_all") or {}
                 st.markdown("**How Often This Stock Actually Respected Its Shelves**")
+                _p0 = lambda v: "—" if v is None or not np.isfinite(v) else f"{float(v):.0f}%"
                 if sa.get("n"):
                     st.markdown(
-                        f"- **Floor tested ABOVE 200-DMA** _(n={sa['n']})_: held ≥21d **{sa['held_21d_pct']:.0f}%** · "
-                        f"3m median **{_pct_raw(sa['med_3m_pct'])}** · up {sa['up_3m_pct']:.0f}%"
+                        f"- **Floor tested ABOVE 200-DMA** _(n={sa['n']})_: held ≥21d **{_p0(sa.get('held_21d_pct'))}** · "
+                        f"3m median **{_pct_raw(sa.get('med_3m_pct'))}** · up {_p0(sa.get('up_3m_pct'))}"
                     )
                 if sb.get("n"):
                     st.markdown(
-                        f"- **Floor tested BELOW 200-DMA** _(n={sb['n']})_: held ≥21d **{sb['held_21d_pct']:.0f}%** · "
-                        f"3m median **{_pct_raw(sb['med_3m_pct'])}** · up {sb['up_3m_pct']:.0f}%"
+                        f"- **Floor tested BELOW 200-DMA** _(n={sb['n']})_: held ≥21d **{_p0(sb.get('held_21d_pct'))}** · "
+                        f"3m median **{_pct_raw(sb.get('med_3m_pct'))}** · up {_p0(sb.get('up_3m_pct'))}"
                     )
                 if ra.get("n"):
                     st.markdown(
-                        f"- **Overhead ceiling tested** _(n={ra['n']})_: broke out **{ra['broke_out_21d_pct']:.0f}%** vs. "
-                        f"rejected **{ra['rejected_21d_pct']:.0f}%** · 3m median {_pct_raw(ra['med_3m_pct'])}"
+                        f"- **Overhead ceiling tested** _(n={ra['n']})_: broke out **{_p0(ra.get('broke_out_21d_pct'))}** vs. "
+                        f"rejected **{_p0(ra.get('rejected_21d_pct'))}** · 3m median {_pct_raw(ra.get('med_3m_pct'))}"
                     )
                 if not sa.get("n") and not sb.get("n") and not ra.get("n"):
                     st.caption("Not enough past shelf tests yet.")
@@ -484,12 +485,13 @@ def _tab_today():
     )
     c1, c2 = st.columns(2)
     sits = sorted(fl["situation"].unique())
-    pick = c1.multiselect("Situations", sits, default=[x for x in sits if "50-DMA" in x or "Coil" in x] or sits, key="pl_today_sits")
+    pick = c1.multiselect("Situations", sits, default=[x for x in sits if "50-DMA" in x or "Coil" in x or "Support Floor" in x] or sits, key="pl_today_sits")
     buckets = sorted(fl["bucket"].dropna().unique())
     bpick = c2.multiselect("Cap buckets", buckets, default=buckets, key="pl_today_buckets")
     v = fl[fl["situation"].isin(pick) & fl["bucket"].isin(bpick)].copy()
     if lib is not None and not v.empty:
-        v = v.merge(lib[["sit_id", "bucket", "med_fwd63", "x_reclaim50_20", "years_beat_base"]], on=["sit_id", "bucket"], how="left")
+        merge_cols = [c for c in ("sit_id", "bucket", "med_fwd63", "x_reclaim50_20", "x_hold_sup_21", "years_beat_base") if c in lib.columns]
+        v = v.merge(lib[merge_cols], on=["sit_id", "bucket"], how="left")
     show = pd.DataFrame({
         "Ticker": v["ticker"].str.replace(".NS", "", regex=False),
         "Sub-industry": v["sub_industry"],
@@ -500,6 +502,7 @@ def _tab_today():
         "3m ret %": v["ret63"],
         "Hist. 3m median": v.get("med_fwd63", pd.Series(np.nan, index=v.index)).map(_pct),
         "Hist. reclaim 50D ≤20d": v.get("x_reclaim50_20", pd.Series(np.nan, index=v.index)).map(_prob),
+        "Hist. held floor ≥21d": v.get("x_hold_sup_21", pd.Series(np.nan, index=v.index)).map(_prob),
     })
     st.dataframe(show, hide_index=True, use_container_width=True, height=520)
 

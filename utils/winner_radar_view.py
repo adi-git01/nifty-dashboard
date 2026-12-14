@@ -44,10 +44,16 @@ def render(df: pd.DataFrame | None = None) -> None:
         st.info("No Winner Radar snapshot yet — click **Refresh Radar Now** above (takes ~5 seconds from local NSE data).")
         return
 
-    radar = _load_latest(latest_path, os.path.getmtime(latest_path))
+    radar = _load_latest(latest_path, os.path.getmtime(latest_path)).copy()
     if radar.empty:
         st.info("Winner Radar scan is empty.")
         return
+    for _bc in ("vol_comp", "dormant_leader", "ignition_thrust", "rs_126h", "qtr_ei_48d", "opm_trough", "cwip_inflect", "bank_native", "fii_dii_accum", "climax_warn"):
+        if _bc in radar.columns:
+            radar[_bc] = radar[_bc].astype(str).str.lower().isin(["true", "1", "1.0"])
+        else:
+            radar[_bc] = False
+    radar["winner_score"] = pd.to_numeric(radar.get("winner_score"), errors="coerce").fillna(0).astype(int)
 
     as_of = str(radar["signal_date"].iloc[0]) if "signal_date" in radar.columns else "—"
     c_info.caption(f"As of **{as_of}** · {len(radar):,} liquid NSE equities scanned (≥₹2 Cr/day turnover, zero ASM-IV/GSM/T2T).")

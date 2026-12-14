@@ -427,9 +427,9 @@ def render(df: pd.DataFrame):
     Hd = Hall.drop(columns=["Sector", "Daily traded"])
     Hd["Sold"], Hd["Sold at"] = False, np.nan
     need = Hd[
-        ~Hd.Status.str.startswith("✅")
-        | Hd["Exit guide"].str.startswith("🔴")
-        | Hd["Playbook"].str.startswith("🔴")
+        ~Hd.Status.str.startswith("✅", na=False)
+        | Hd["Exit guide"].str.startswith("🔴", na=False)
+        | Hd["Playbook"].str.startswith("🔴", na=False)
     ] if len(Hd) else Hd
     if len(need):
         st.warning("Needs a look: " + ", ".join(

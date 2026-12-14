@@ -216,32 +216,42 @@ def _cluster_shelves(pivs: List[Tuple[int, float, str]], band: float = SR_ZONE_B
     return shelves
 
 
-def _pick_sr_for_bar(shelves: List[Dict[str, Any]], close_t: float):
+def _pick_sr_for_bar(shelves: List[Dict[str, Any]], close_t: float, approach_px: float = np.nan):
     """Pick nearest horizontal Support Floor & Overhead Resistance Ceiling for bar `t` (strictly causal).
-    Expects each shelf to maintain a running boolean `cleared` (True once high >= level*1.03 after last_idx)."""
+    Uses `approach_px` (median close of prior 15 sessions) to resolve mixed/polarity shelves cleanly:
+    approaching a shelf from BELOW = Overhead Ceiling (resistance); from ABOVE = Support Floor."""
     sup = None
     res = None
     if not shelves or not np.isfinite(close_t) or close_t <= 0:
         return sup, res
 
+    has_app = np.isfinite(approach_px) and approach_px > 0
     sup_cands = []
-    for s in shelves:
-        lvl = s["level"]
-        if lvl <= close_t * 1.02 and (s["n_lows"] >= 1 or s.get("cleared", False)):
-            sup_cands.append(s)
-    if sup_cands:
-        sup = max(sup_cands, key=lambda s: s["level"])
-
     res_cands = []
     for s in shelves:
-        if sup is not None and s is sup:
-            continue
         lvl = s["level"]
-        if lvl >= close_t * 0.98:
+        in_test_band = (close_t * 0.98 <= lvl <= close_t * 1.02)
+        if in_test_band and has_app:
+            # Resolve polarity directly from approach direction (prevents rallying UP into an old-floor wall being called "support")
+            if approach_px < lvl * 0.995:
+                res_cands.append(s)
+                continue
+            elif approach_px > lvl * 1.005:
+                if s["n_lows"] >= 1 or s.get("cleared", False):
+                    sup_cands.append(s)
+                    continue
+        if lvl <= close_t * 1.02 and (s["n_lows"] >= 1 or s.get("cleared", False)):
+            sup_cands.append(s)
+        elif lvl >= close_t * 0.98:
             if lvl > close_t or (s["n_highs"] >= 1 and not s.get("cleared", False)):
                 res_cands.append(s)
+
+    if sup_cands:
+        sup = max(sup_cands, key=lambda s: s["level"])
     if res_cands:
-        res = min(res_cands, key=lambda s: s["level"])
+        res_filt = [s for s in res_cands if s is not sup]
+        if res_filt:
+            res = min(res_filt, key=lambda s: s["level"])
     return sup, res
 
 
@@ -269,6 +279,7 @@ def _add_sr_features(d: pd.DataFrame) -> pd.DataFrame:
     sup_pol = np.zeros(n, dtype=bool)
 
     pivs = _detect_pivots(h, l, w=SR_PIVOT_W)
+    app_arr = pd.Series(c).shift(1).rolling(15, min_periods=5).median().values
     if pivs:
         n_p = len(pivs)
         add_i = 0
@@ -296,7 +307,7 @@ def _add_sr_features(d: pd.DataFrame) -> pd.DataFrame:
                             s["cleared"] = True
             if not active_shelves:
                 continue
-            sup, res = _pick_sr_for_bar(active_shelves, c[t])
+            sup, res = _pick_sr_for_bar(active_shelves, c[t], app_arr[t])
             if sup is not None:
                 sup_lvl[t] = sup["level"]
                 sup_tch[t] = sup["touches"]
@@ -339,7 +350,8 @@ def sr_analysis(d: pd.DataFrame) -> Dict[str, Any]:
     active_pivs = [pv for pv in pivs if (t - SR_LOOKBACK) <= pv[0] <= (t - SR_PIVOT_W)]
     shelves = _cluster_shelves(active_pivs)
     _init_shelf_cleared(shelves, h, t)
-    sup, res = _pick_sr_for_bar(shelves, close_now)
+    app_now = float(np.nanmedian(c[max(0, t - 15):t])) if t >= 5 else np.nan
+    sup, res = _pick_sr_for_bar(shelves, close_now, app_now)
 
     def _fmt_shelf(s: Optional[Dict[str, Any]], kind: str) -> Optional[Dict[str, Any]]:
         if s is None:
@@ -1256,21 +1268,30 @@ def find_peer_twins(
     nifty: Optional[pd.Series] = None,
     k: int = 25,
     max_dist: float = MAX_MATCH_DIST,
+    asof: Optional[str] = None,
     root: str = ROOT,
 ) -> Dict[str, Any]:
     """Cross-sectional Peer Twins: find top-k past moments in OTHER liquid NSE stocks
     matching today's chart state + relative strength + Nifty regime + 200-DMA side.
     Only keeps quality matches (similarity >= 60); if same sub-industry yields <15 quality
-    matches, automatically expands to Same Cap Bucket liquid NSE peers."""
+    matches, automatically expands to Same Cap Bucket liquid NSE peers.
+    When `asof` is set, strictly slices peer & Nifty history to `<= asof` (zero lookahead)."""
     nse = _load_local_nse_prices(root)
     if nse.empty:
         return {"pool": "Unavailable", "n_twins": 0, "examples": []}
+    if asof is not None:
+        asof_ts = pd.Timestamp(asof).normalize()
+        nse = nse[nse["date"] <= asof_ts]
+        if nse.empty:
+            return {"pool": "Unavailable", "n_twins": 0, "examples": []}
 
     sym_self = bare_sym(ticker)
     smap = _load_sub_industry_map(root)
 
     # Precompute Nifty regime + 63d Nifty return series for peer regime parity
     nifty_s = nifty if (nifty is not None and not nifty.empty) else fetch_nifty(period="5y", root=root)
+    if asof is not None and not nifty_s.empty:
+        nifty_s = nifty_s.loc[:pd.Timestamp(asof).normalize()]
     n_d200_s = (nifty_s / nifty_s.rolling(200).mean() - 1.0) if not nifty_s.empty else pd.Series(dtype=float)
     n_ret63_s = (nifty_s / nifty_s.shift(63) - 1.0) if not nifty_s.empty else pd.Series(dtype=float)
 
@@ -1580,7 +1601,7 @@ def analyze_ticker(
     today_pit = pit_fundamentals_at(ticker, asof_dt, root=root)
     sr = sr_analysis(d)
     an, paths, today = find_analogs(d, k=k, since=since, ticker=ticker, root=root)
-    peers = find_peer_twins(ticker, d.iloc[-1], sec["sub_industry"], nifty=nifty, k=25, root=root) if include_peers else {}
+    peers = find_peer_twins(ticker, d.iloc[-1], sec["sub_industry"], nifty=nifty, k=25, asof=asof, root=root) if include_peers else {}
 
     return dict(
         ticker=to_yf(ticker),
@@ -1678,12 +1699,12 @@ def playbook_status_batch(tickers: List[str], root: str = ROOT) -> Dict[str, Dic
 
 
 def refresh_today_flags(root: str = ROOT) -> pd.DataFrame:
-    """Fast (~4s) nightly refresh of data/pattern_flags_latest.csv using local split-adjusted NSE prices (zero Yahoo calls)."""
-    nse = _load_local_nse_prices(root=root, max_months=18)
+    """Fast nightly refresh of data/pattern_flags_latest.csv using local split-adjusted NSE prices (zero Yahoo calls)."""
+    nse = _load_local_nse_prices(root=root, max_months=36)
     if nse.empty:
         return pd.DataFrame()
     latest_date = pd.to_datetime(nse["date"]).max()
-    nifty = fetch_nifty(period="2y", root=root)
+    nifty = fetch_nifty(period="5y", root=root)
     uni_path = os.path.join(root, "data", "nifty1000_list.csv")
     if os.path.exists(uni_path):
         uni = pd.read_csv(uni_path)

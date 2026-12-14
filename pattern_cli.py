@@ -91,12 +91,13 @@ def render(res: dict) -> str:
             L.append("- **Nearest Overhead Ceiling:** None overhead (blue-sky zone).")
         sc = sr.get("respect_scorecard") or {}
         sa, sb, ra = sc.get("support_above_200d") or {}, sc.get("support_below_200d") or {}, sc.get("resistance_all") or {}
+        _p0 = lambda v: "—" if v is None or not np.isfinite(v) else f"{float(v):.0f}%"
         if sa.get("n"):
-            L.append(f"- **Stock's S/R Respect (Floor ABOVE 200-DMA, n={sa['n']}):** Held ≥21d **{sa['held_21d_pct']:.0f}%**, 3m median **{pct_raw(sa['med_3m_pct'])}**, up {sa['up_3m_pct']:.0f}%")
+            L.append(f"- **Stock's S/R Respect (Floor ABOVE 200-DMA, n={sa['n']}):** Held ≥21d **{_p0(sa.get('held_21d_pct'))}**, 3m median **{pct_raw(sa.get('med_3m_pct'))}**, up {_p0(sa.get('up_3m_pct'))}")
         if sb.get("n"):
-            L.append(f"- **Stock's S/R Respect (Floor BELOW 200-DMA, n={sb['n']}):** Held ≥21d **{sb['held_21d_pct']:.0f}%**, 3m median **{pct_raw(sb['med_3m_pct'])}**, up {sb['up_3m_pct']:.0f}%")
+            L.append(f"- **Stock's S/R Respect (Floor BELOW 200-DMA, n={sb['n']}):** Held ≥21d **{_p0(sb.get('held_21d_pct'))}**, 3m median **{pct_raw(sb.get('med_3m_pct'))}**, up {_p0(sb.get('up_3m_pct'))}")
         if ra.get("n"):
-            L.append(f"- **Stock's S/R Respect (Ceiling tests, n={ra['n']}):** Broke out **{ra['broke_out_21d_pct']:.0f}%** vs. rejected **{ra['rejected_21d_pct']:.0f}%**, 3m median {pct_raw(ra['med_3m_pct'])}")
+            L.append(f"- **Stock's S/R Respect (Ceiling tests, n={ra['n']}):** Broke out **{_p0(ra.get('broke_out_21d_pct'))}** vs. rejected **{_p0(ra.get('rejected_21d_pct'))}**, 3m median {pct_raw(ra.get('med_3m_pct'))}")
         L.append("")
 
     L.append("## Active situation flags")

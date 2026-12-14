@@ -264,6 +264,7 @@ def _new_card(df: pd.DataFrame, cfg: dict, cards: list, nav: float) -> None:
 
     side = st.radio("Order", ["BUY", "SELL"], horizontal=True, key=f"oc_side_{t}",
                     format_func=lambda s: "Buy" if s == "BUY" else "Sell (on Dhan holding)")
+    use_disaster_gtt = False
     if side == "BUY":
         op = st.radio("Trigger mode", ["GREATER_THAN_EQUAL", "LESS_THAN_EQUAL"], horizontal=True, key=f"oc_op_{t}_BUY",
                       format_func=lambda o: "Breakout (price ≥)" if o == "GREATER_THAN_EQUAL" else "Pullback Dip (price ≤)")
@@ -277,18 +278,20 @@ def _new_card(df: pd.DataFrame, cfg: dict, cards: list, nav: float) -> None:
         if op == "LESS_THAN_EQUAL" and row is not None:
             _dg = oc.disaster_gtt_prefill(row)
             if _dg.get("stop", 0) > 0:
-                if st.checkbox(
+                use_disaster_gtt = st.checkbox(
                     f"🛡️ Use Disaster-Only GTT (₹{_dg['stop']:,.2f}, {_dg['dist_pct']:+.1f}% vs CMP — wider than 50-DMA noise)",
                     value=False,
                     key=f"oc_disaster_gtt_{t}",
                     help=_dg["note"],
-                ):
+                )
+                if use_disaster_gtt:
                     default_trig = float(_dg["stop"])
                     st.caption(f"💡 {_dg['note']}")
 
     c1, c2, c3 = st.columns(3)
+    _trig_suffix = "_dg" if use_disaster_gtt else ""
     trig = c1.number_input(trig_lbl, value=default_trig, min_value=0.0, step=0.5, format="%.2f",
-                           key=f"oc_trig_{t}_{side}_{op}")
+                           key=f"oc_trig_{t}_{side}_{op}{_trig_suffix}")
     stop = c2.number_input("Stop ₹", value=float(pre["stop"]), min_value=0.0, step=0.5, format="%.2f", key=f"oc_stop_{t}")
     tgt = c3.number_input("Target ₹ (alert only)", value=float(pre["target"]), min_value=0.0, step=1.0,
                           format="%.2f", key=f"oc_tgt_{t}")

@@ -197,7 +197,7 @@ def update_shadow_book(root: str = ".") -> Dict[str, Any]:
         eq_val += h["value"]
 
     nav = cash + eq_val
-    action_queue: List[Dict[str, Any]] = []
+    action_queue: List[Dict[str, Any]] = list(state.get("action_queue") or []) if already_ran else []
     trades_new: List[Dict[str, Any]] = []
 
     # Check exits: HARD_EXIT sector OR dropped out of top-30 on rebalance day

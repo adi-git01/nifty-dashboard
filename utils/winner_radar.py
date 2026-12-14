@@ -542,7 +542,7 @@ def update_log(
             if len(idx) and tk in P.columns and pd.notna(r["signal_date"]):
                 sd = pd.Timestamp(r["signal_date"]).normalize()
                 pos = int(idx.searchsorted(sd))
-                if pos < len(idx):
+                if pos < len(idx) and (idx[pos] - sd).days <= 5:
                     p0 = P[tk].iloc[pos]
                     if pd.notna(p0) and p0 > 0:
                         for h in (5, 21, 63, 126):
@@ -586,9 +586,11 @@ def telegram_summary(new_df: pd.DataFrame, max_names: int = 5) -> str:
     lines = ["<b>🎯 Winner Archetype Radar (Score ≥ 3/5)</b>"]
     for r in top.itertuples(index=False):
         sym = PE.bare_sym(r.ticker)
+        arch_lbl = str(r.predicted_archetype).replace("_", " ") if pd.notna(r.predicted_archetype) else "—"
+        badge_lbl = str(r.badges) if pd.notna(r.badges) else ""
         lines.append(
-            f"• <b>{sym}</b> ({int(r.winner_score)}/5 · {r.predicted_archetype.replace('_', ' ')}) "
-            f"₹{float(r.signal_price):,.1f} | {r.badges}"
+            f"• <b>{sym}</b> ({int(r.winner_score)}/5 · {arch_lbl}) "
+            f"₹{float(r.signal_price):,.1f} | {badge_lbl}"
         )
     return "\n".join(lines)
 
