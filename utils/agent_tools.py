@@ -146,13 +146,21 @@ def _load_master_cached(root: str = ".") -> Tuple[pd.DataFrame, str]:
         df["_dist_52wh"] = np.where((hi52 > 0) & px.notna(), (px / hi52 - 1.0) * 100.0, np.nan)
 
         # Infer Weinstein Stage 1-4 from simba_stage or DMA stack fallback
+        # Guard: never call Stage 2 when close <= 200-DMA or 50-DMA <= 200-DMA, and never tag young IPOs (NaN 200-DMA) as Stage 3 Top
         st_raw = pd.to_numeric(df.get("simba_stage"), errors="coerce") if "simba_stage" in df.columns else pd.Series(np.nan, index=df.index)
+        has_200 = d200.notna() & (d200 > 0) & px.notna()
         inferred = np.where(
-            (px > d200) & (d50 > d200), 2,
-            np.where((px < d200) & (d50 < d200), 4,
-                     np.where((px >= d200) & (d50 <= d200), 1, 3))
+            ~has_200, 0,
+            np.where(
+                (px > d200) & (d50 > d200), 2,
+                np.where((px < d200) & (d50 < d200), 4,
+                         np.where((px >= d200) & (d50 <= d200), 1, 3))
+            )
         )
-        df["_stage"] = np.where(st_raw.isin([1, 2, 3, 4]), st_raw, inferred).astype(int)
+        raw_stage = np.where(st_raw.isin([1, 2, 3, 4]), st_raw, inferred).astype(int)
+        # Enforce Stage-2 trend integrity: if simba_stage==2 (150D slope) disagrees with 200-DMA stack, use DMA stack
+        bad_s2 = (raw_stage == 2) & has_200 & ((px <= d200) | (d50 <= d200))
+        df["_stage"] = np.where(bad_s2, inferred, raw_stage).astype(int)
 
         bar_dt = str(df["bar_date"].dropna().iloc[0])[:10] if ("bar_date" in df.columns and df["bar_date"].notna().any()) else os.path.basename(p)[14:24].replace("_", "-")
         val = (df, bar_dt)
@@ -392,9 +400,57 @@ def _ohlcv_derived_metrics(symbols: List[str], *, root: str = ".", as_of: str = 
 
     out: Dict[str, Dict[str, Any]] = {}
 
-    # Primary: adjusted daily OHLCV from data/nse/prices/
-    if files:
-        d = _load_nse_rows_for(syms, root=root)
+    # Primary: fully corporate-action + demerger + rights + rename adjusted OHLCV via utils/nse_prices.py
+    used_nse_prices = False
+    if files and os.path.abspath(root) == os.path.abspath("."):
+        try:
+            from utils import nse_prices as _npx
+            end_ts = (pd.Timestamp(as_of) + pd.Timedelta(days=1)) if as_of else (pd.Timestamp.today().normalize() + pd.Timedelta(days=1))
+            start_ts = end_ts - pd.DateOffset(months=12)
+            tks_ns = [f"{s}.NS" for s in syms]
+            hmap = _npx.history(tks_ns, start=start_ts, end=end_ts)
+            for s, tk_ns in zip(syms, tks_ns):
+                hdf = hmap.get(tk_ns)
+                if hdf is None or hdf.empty:
+                    continue
+                if as_of:
+                    hdf = hdf.loc[hdf.index <= pd.Timestamp(as_of)]
+                if hdf.empty:
+                    continue
+                c_s = pd.to_numeric(hdf["Close"], errors="coerce").reset_index(drop=True)
+                v_s = pd.to_numeric(hdf["Volume"], errors="coerce").reset_index(drop=True)
+                valid_c = c_s.dropna()
+                if valid_c.empty:
+                    continue
+                last_c = float(c_s.iloc[-1])
+                ma100_s = c_s.rolling(100, min_periods=80).mean()
+                dma100 = float(ma100_s.iloc[-1]) if pd.notna(ma100_s.iloc[-1]) else None
+                dist100 = ((last_c / dma100 - 1.0) * 100.0) if (dma100 and dma100 > 0 and np.isfinite(last_c)) else None
+                vmed = v_s.rolling(50, min_periods=30).median().shift(1)
+                vm_last = float(vmed.iloc[-1]) if pd.notna(vmed.iloc[-1]) else np.nan
+                v_last = float(v_s.iloc[-1]) if pd.notna(v_s.iloc[-1]) else np.nan
+                vol_x_50m = (v_last / vm_last) if (np.isfinite(v_last) and np.isfinite(vm_last) and vm_last > 0) else None
+                ma50_s = c_s.rolling(50, min_periods=50).mean()
+                consec = 0
+                for ci, mi in zip(reversed(c_s.values), reversed(ma50_s.values)):
+                    if np.isfinite(ci) and np.isfinite(mi) and ci < mi:
+                        consec += 1
+                    else:
+                        break
+                out[s] = {
+                    "dma100": dma100,
+                    "dist_100dma_pct": dist100,
+                    "vol_x_50m": vol_x_50m,
+                    "closes_below_ma50": int(consec),
+                }
+            used_nse_prices = bool(out)
+        except Exception:
+            used_nse_prices = False
+
+    # Fallback: direct parquet scan (e.g. isolated temp-root unit tests or missing nse_prices symbols)
+    rem_syms = [s for s in syms if s not in out]
+    if files and rem_syms:
+        d = _load_nse_rows_for(rem_syms, root=root)
         if not d.empty:
             if as_of:
                 try:
@@ -653,12 +709,14 @@ def _enriched_universe(root: str = ".") -> Tuple[pd.DataFrame, str]:
     df["_tf_elig_now"] = tf_pre & ret12_ok
     df["_g4c_elig_now"] = df["_tf_elig_now"] & df["_v3_state"].isin(["CLEAN_STAGE2", "START_v3"])
 
-    # 4. Merge valuation rating
+    # 4. Merge valuation rating (valuation_snapshot.csv stores bare symbols -> match via _sym!)
     val_df = _load_csv_cached(val_p)
     if not val_df.empty and "ticker" in val_df.columns:
-        vmap = val_df.drop_duplicates("ticker").set_index("ticker")
-        df["_val_rating"] = df["ticker"].map(vmap["rating"]).fillna("") if "rating" in vmap.columns else ""
-        df["_val_p50"] = df["ticker"].map(vmap["p50"]) if "p50" in vmap.columns else np.nan
+        vtmp = val_df.copy()
+        vtmp["_vsym"] = vtmp["ticker"].map(_norm_sym)
+        vmap = vtmp.drop_duplicates("_vsym").set_index("_vsym")
+        df["_val_rating"] = df["_sym"].map(vmap["rating"]).fillna("") if "rating" in vmap.columns else ""
+        df["_val_p50"] = pd.to_numeric(df["_sym"].map(vmap["p50"]), errors="coerce") if "p50" in vmap.columns else np.nan
     else:
         df["_val_rating"] = ""
         df["_val_p50"] = np.nan
@@ -667,10 +725,16 @@ def _enriched_universe(root: str = ".") -> Tuple[pd.DataFrame, str]:
     hi52_bo = pd.to_numeric(df.get("hi52_bo_days"), errors="coerce")
     ath_bo = pd.to_numeric(df.get("ath_bo_days"), errors="coerce")
     sq_bo = pd.to_numeric(df.get("sq_days"), errors="coerce")
+    hi52_ok = df["hi52_bo_held"].ne(False) if "hi52_bo_held" in df.columns else pd.Series(True, index=df.index)
+    ath_ok = df["ath_bo_held"].ne(False) if "ath_bo_held" in df.columns else pd.Series(True, index=df.index)
+    sq_ok = df["sq_held"].ne(False) if "sq_held" in df.columns else pd.Series(True, index=df.index)
     vcp = df["simba_vcp"].eq(True) if "simba_vcp" in df.columns else pd.Series(False, index=df.index)
     dryup = df["simba_dryup"].eq(True) if "simba_dryup" in df.columns else pd.Series(False, index=df.index)
     base_rng = pd.to_numeric(df.get("simba_base_range"), errors="coerce") if "simba_base_range" in df.columns else pd.Series(np.nan, index=df.index)
-    m_piv = pd.to_numeric(df.get("simba_m_pivot"), errors="coerce").gt(0) if "simba_m_pivot" in df.columns else pd.Series(False, index=df.index)
+    m_piv_any = pd.to_numeric(df.get("simba_m_pivot"), errors="coerce").gt(0) if "simba_m_pivot" in df.columns else pd.Series(False, index=df.index)
+    m_since = pd.to_numeric(df.get("simba_m_since"), errors="coerce") if "simba_m_since" in df.columns else pd.Series(np.nan, index=df.index)
+    # simba_m_pivot stays populated for 60 sessions; only treat <=5 sessions old as FRESH_BREAKOUT!
+    m_piv_fresh = m_piv_any & (m_since.notna() & (m_since <= 5))
     chg_p = pd.to_numeric(df.get("change_p"), errors="coerce").fillna(0.0)
     ret_1w = pd.to_numeric(df.get("return_1w"), errors="coerce").fillna(0.0)
 
@@ -683,15 +747,15 @@ def _enriched_universe(root: str = ".") -> Tuple[pd.DataFrame, str]:
         (df["_stage"] == 2)
         & (
             ((df["_dist_52wh"] >= -8.0) & (df["_dist_52wh"] <= 0.5))
-            | vcp | dryup | m_piv
+            | vcp | dryup | m_piv_fresh
             | (base_rng.notna() & (base_rng <= 15.0) & (df["_dist_52wh"] >= -12.0))
         )
     )
     df["_is_fresh_breakout"] = (
-        (hi52_bo.notna() & (hi52_bo <= 5))
-        | (ath_bo.notna() & (ath_bo <= 5))
-        | (sq_bo.notna() & (sq_bo <= 5))
-        | m_piv
+        (hi52_bo.notna() & (hi52_bo <= 5) & hi52_ok)
+        | (ath_bo.notna() & (ath_bo <= 5) & ath_ok)
+        | (sq_bo.notna() & (sq_bo <= 5) & sq_ok)
+        | m_piv_fresh
     )
     df["_is_vcp_dryup"] = vcp | dryup
 
@@ -1030,7 +1094,8 @@ def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
     bo_df = _load_csv_cached(os.path.join(root, "data", "breakout_log.csv"))
     bo_hits = []
     if not bo_df.empty and "ticker" in bo_df.columns:
-        bh = bo_df[bo_df["ticker"] == tk].tail(3)
+        # breakout_log.csv is sorted descending by breakout_date -> head(3) is the 3 MOST RECENT breakouts
+        bh = bo_df[bo_df["ticker"] == tk].sort_values("breakout_date", ascending=False).head(3)
         for _, b0 in bh.iterrows():
             bo_hits.append({
                 "date": b0.get("breakout_date"),
@@ -2105,7 +2170,13 @@ def get_winner_radar(
         if col in v.columns:
             v = v[v[col].astype(str).str.lower().isin(["true", "1"])]
 
-    v = v.head(max(1, min(40, int(limit or 20))))
+    total_matching = int(len(v))
+    v = v.head(max(1, min(40, int(limit or 20)))).copy()
+    if not v.empty and "sub_industry" in v.columns:
+        from utils import pattern_engine as PE
+        v["exit_watch_rule"] = v["sub_industry"].map(
+            lambda ind: f"{PE.exit_archetype_for_industry(str(ind or ''))['archetype']}: {PE.exit_archetype_for_industry(str(ind or ''))['rule']}"
+        )
     keep_cols = [c for c in (
         "symbol", "name", "winner_score", "predicted_archetype", "badges", "signal_price",
         "sub_industry", "v3_state", "vol_comp_ratio", "deliv_pct", "vol_x", "rs63_pct",
@@ -2115,7 +2186,7 @@ def get_winner_radar(
     return _sanitize({
         "as_of": str(df["signal_date"].iloc[0]) if "signal_date" in df.columns else "",
         "total_scanned": int(len(df)),
-        "matching_count": int(len(v)),
+        "matching_count": total_matching,
         "candidates": v[keep_cols].to_dict(orient="records"),
         "self_learning_summary": ls.to_dict(orient="records") if not ls.empty else [],
         "signal_notes": WR.SIGNAL_NOTES,

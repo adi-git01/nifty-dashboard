@@ -378,13 +378,13 @@ def analyse(df: pd.DataFrame) -> dict:
         stop = ma_stop_i
     r.update(supply_at(c, c * v, atr[i], i))
     r.setdefault("supply", "NOT COMPUTED")
-    r["stop"] = stop
     # where the trade starts: under a near overhang the entry is the close through the shelf top (BUY ON TRIGGER), so
     # risk, half size and the share count are measured from there -- from the close they came out up to ~6x too big
     top = r.get("shelf_top")
     entry = float(top) if r.get("supply") == "NEAR OVERHANG" and top is not None and np.isfinite(top) and top > c[i] else c[i]
     r["entry"] = entry
     valid_stop = bool(np.isfinite(stop) and 0 < stop < entry)
+    r["stop"] = stop if valid_stop else np.nan
     r["stop_pct"] = (entry - stop) / entry * 100 if valid_stop else np.nan
     r["half_size"] = bool(r["stop_pct"] > 10) if np.isfinite(r["stop_pct"]) else False
     risk = entry - stop if valid_stop else np.nan
@@ -539,7 +539,8 @@ def plan(df: pd.DataFrame, held_price: float | None = None, held_date=None,
         m50 = c.rolling(50).mean()
         cc, mm = c_since, m50.reindex(c_since.index)
         below = (cc < mm)
-        hit = (below & below.shift(1, fill_value=False)) | (cc < 0.85 * cc.cummax())
+        running_peak = np.maximum(cc.cummax(), float(held_price))
+        hit = (below & below.shift(1, fill_value=False)) | (cc < 0.85 * running_peak)
         if hit.any():
             fired = hit[hit].index[0]
     action = ("EXIT" if fired is not None else "HOLD") if held else r["action"]
@@ -616,7 +617,10 @@ def report(df: pd.DataFrame, ticker: str, held_price: float | None = None, held_
     min_tv = "$0.6M" if us else "Rs 5 cr"
     state, supply, stop, sp = r["state"], r["supply"], r["stop"], r["stop_pct"]
     held, peak, trail, fired, since = P["held"], P["peak"], P["trail"], P["fired"], P["since"]
-    lag = (pd.Timestamp.now().normalize() - pd.Timestamp(r["date"]).normalize()).days
+    r_dt = pd.Timestamp(r["date"])
+    if r_dt.tzinfo is not None:
+        r_dt = r_dt.tz_localize(None)
+    lag = (pd.Timestamp.now().normalize() - r_dt.normalize()).days
     L = []
     L.append(f"{ticker} | close {cur_txt}{close:,.2f} on {_d(r['date'])} | {r['sessions']} sessions | source {src_txt} | lag {lag}d"
              + (" | today's candle PROVISIONAL, excluded" if P["provisional"] else ""))

@@ -132,7 +132,11 @@ def vol_stats(df: pd.DataFrame, i: int) -> tuple[bool, float]:
     med = np.nanmedian(v[max(0, i - 50):i])
     volx = v[i] / med if med > 0 else np.nan
     h, l, c = float(df["High"].iloc[i]), float(df["Low"].iloc[i]), float(df["Close"].iloc[i])
-    clv = (c - l) / (h - l) if h > l else np.nan
+    if h > l:
+        clv = (c - l) / (h - l)
+    else:
+        prev_c = float(df["Close"].iloc[i - 1]) if i > 0 else c
+        clv = 1.0 if c >= prev_c else 0.0
     return bool(med > 0 and v[i] >= 3 * med and c * v[i] >= 5e7 and clv >= 0.5), round(float(volx), 1)
 
 
@@ -299,10 +303,11 @@ def add_momentum_tags(df: pd.DataFrame, eps: dict | None = None) -> pd.DataFrame
     bo_type = col("bo_type").fillna("") if "bo_type" in out else pd.Series("", index=out.index)
     bo_ok = (bo_type != "") & (col("bo_held").map(lambda x: not (isinstance(x, (bool, np.bool_)) and not x)))
     sq = pd.to_numeric(col("sq_days"), errors="coerce")
+    sq_ok = sq.notna() & (col("sq_held").map(lambda x: not (isinstance(x, (bool, np.bool_)) and not x)) if "sq_held" in out else True)
     momo = (out["mom_rank"] >= 90) & gate1
     out["momo_entry"] = [
-        "" if not m else (f"🚀 {t} breakout {int(d)}d" if b else (f"🎯 squeeze {int(s)}d" if pd.notna(s) else ""))
-        for m, b, t, d, s in zip(momo, bo_ok, bo_type, col("bo_days"), sq)]
+        "" if not m else (f"🚀 {t} breakout {int(d)}d" if b else (f"🎯 squeeze {int(s)}d" if ok_s else ""))
+        for m, b, t, d, s, ok_s in zip(momo, bo_ok, bo_type, col("bo_days"), sq, sq_ok)]
 
     if eps is None:
         eps = latest_eps()

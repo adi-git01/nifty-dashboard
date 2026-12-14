@@ -517,6 +517,17 @@ def _tab_analogs():
         fu = PE.fundamentals_snapshot(res["ticker"])
         q_loc = fu.get("quarters_local")
         a_loc = fu.get("annual_local")
+        # Strictly respect `asof` replay cutoff so future quarters/annuals never leak into blind replays
+        if asof is not None:
+            cutoff_ts = pd.Timestamp(asof).normalize()
+            if q_loc is not None and not q_loc.empty and "avail_date" in q_loc.columns:
+                q_loc = q_loc[pd.to_datetime(q_loc["avail_date"], errors="coerce") <= cutoff_ts]
+            elif q_loc is not None and not q_loc.empty:
+                q_loc = q_loc[pd.to_datetime(q_loc.index, errors="coerce") <= cutoff_ts - pd.Timedelta(days=48)]
+            if a_loc is not None and not a_loc.empty and "avail_date" in a_loc.columns:
+                a_loc = a_loc[pd.to_datetime(a_loc["avail_date"], errors="coerce") <= cutoff_ts]
+            elif a_loc is not None and not a_loc.empty:
+                a_loc = a_loc[pd.to_datetime(a_loc.index, errors="coerce") <= cutoff_ts - pd.Timedelta(days=92)]
         if q_loc is not None and not q_loc.empty:
             st.markdown("**Quarterly Results & Institutional Flows (Local Screener PIT)**")
             st.dataframe(q_loc.round(1), use_container_width=True)
@@ -662,10 +673,12 @@ def _tab_story():
     st.markdown("#### 1. Phase-by-Phase Evolution (Market + Sector + S/R + 9Y Peers)")
     ph_rows = []
     for p in tl["phases"]:
+        d50_s = f"{p['d50_pct']:+.1f}%" if p.get("d50_pct") is not None else "—"
+        d200_s = f"{p['d200_pct']:+.1f}%" if p.get("d200_pct") is not None else "—"
         ph_rows.append({
             "Date": p["date"],
             "Close ₹": p["close"],
-            "vs 50D / 200D": f"{p['d50_pct']:+.1f}% / {p['d200_pct']:+.1f}%",
+            "vs 50D / 200D": f"{d50_s} / {d200_s}",
             "Sector (b50)": f"{p['sec_state']} ({p['sec_b50_pct']:.0f}%)" if p["sec_b50_pct"] is not None else p["sec_state"],
             "Floor": p["floor"],
             "Ceiling": p["ceiling"],

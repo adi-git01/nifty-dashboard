@@ -32,8 +32,9 @@ ROOT = PE.ROOT
 
 
 @lru_cache(maxsize=2)
-def _cached_price_and_turn_matrices(root: str = ROOT) -> Tuple[pd.DataFrame, pd.DataFrame]:
-    """Cached wide date x symbol close & daily turnover (Cr) matrices (float32, >=160-bar syms) for fast low-RAM replay."""
+def _cached_price_and_turn_matrices_by_sig(sig: Tuple[str, int, float]) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """Cached wide date x symbol close & daily turnover (Cr) matrices (float32, >=160-bar syms, mtime-aware)."""
+    root = sig[0]
     nse = PE._load_local_nse_prices(root=root, max_months=36)
     if nse.empty:
         return pd.DataFrame(), pd.DataFrame()
@@ -51,6 +52,10 @@ def _cached_price_and_turn_matrices(root: str = ROOT) -> Tuple[pd.DataFrame, pd.
     else:
         piv_t = pd.DataFrame(index=piv_c.index, columns=piv_c.columns, dtype=np.float32)
     return piv_c, piv_t
+
+
+def _cached_price_and_turn_matrices(root: str = ROOT) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    return _cached_price_and_turn_matrices_by_sig(PE._nse_data_sig(root))
 
 
 def _cached_close_matrix(root: str = ROOT) -> pd.DataFrame:
@@ -108,7 +113,8 @@ def _causal_regime_at(dt: pd.Timestamp, sub_industry: str, nifty: pd.Series, roo
             if d50_cnt >= 3 and d200_cnt >= 3:
                 sec_b50 = round(float((c_s[v50] > ma50_s[v50]).mean() * 100.0), 1)
                 sec_b200 = round(float((c_s[v200] > ma200_s[v200]).mean() * 100.0), 1)
-                ew_s = sp.pct_change(fill_method=None).mean(axis=1).fillna(0.0).add(1.0).cumprod()
+                sp_clean = sp.where(sp > 0)
+                ew_s = sp_clean.pct_change(fill_method=None).replace([np.inf, -np.inf], np.nan).clip(-0.5, 0.5).mean(axis=1).fillna(0.0).add(1.0).cumprod()
                 s_above200 = bool(ew_s.iloc[-1] > ew_s.rolling(200, min_periods=160).mean().iloc[-1])
                 if len(ew_s) > 64 and ew_s.iloc[-64] > 0:
                     sec_ret3m = round(float((ew_s.iloc[-1] / ew_s.iloc[-64] - 1.0) * 100.0), 1)
@@ -135,14 +141,15 @@ def _causal_regime_at(dt: pd.Timestamp, sub_industry: str, nifty: pd.Series, roo
 def _classify_volume_bar(chg_pct: float, vol_x: float, clv: float, d200_pct: float, deliv_pct: float) -> Tuple[str, str]:
     """Classify big institutional volume bars (>= 1.8x 50d avg) encoding our NRB May 8 base-vs-parabolic rule."""
     if not np.isfinite(clv):
-        clv = 0.5
+        clv = 1.0 if chg_pct > 0 else (0.0 if chg_pct < 0 else 0.5)
+    # Align parabolic climax squat threshold with pattern_engine.add_features (vol_x >= 2.0, d200 >= 50%, clv <= 0.45)
+    if d200_pct >= 50.0 and vol_x >= 2.0 and clv <= 0.45:
+        return "🚨 PARABOLIC CLIMAX SQUAT", "Late-stage stretched blow-off (>=+50% over 200D) — high distribution/pullback risk; trim or tighten stop!"
     if chg_pct > 0 and clv >= 0.60:
         if np.isfinite(deliv_pct) and deliv_pct >= 50.0:
             return "🟢 BULL ANCHOR (High Delivery)", "Strong institutional accumulation closing near day's high."
         return "🟢 BULL ANCHOR", "Decisive upward demand bar closing in top 40% of range."
     if vol_x >= 3.0 and chg_pct > 0 and clv <= 0.45:
-        if d200_pct >= 50.0:
-            return "🚨 PARABOLIC CLIMAX SQUAT", "Late-stage stretched blow-off (>=+50% over 200D) — high distribution/pullback risk; trim or tighten stop!"
         if d200_pct <= 25.0:
             return "🚀 EPISODIC PIVOT / BASE SURGE", "Huge volume fresh out of a base (<+25% over 200D) with intraday pullback — watch next 2 sessions: if it holds today's close and delivery rebounds, it's an institutional hand-off, NOT a top!"
         return "🟡 HIGH-VOL SQUAT / CHURN", "Heavy intraday profit-taking/supply overhead — wait 2–3 sessions to confirm absorption."
@@ -225,16 +232,22 @@ def _synthesize_action_plan(
         and d50_pct > 0 and d50_pct < 18.0
     )
 
-    # Key ₹ levels
+    # Key ₹ levels (enforce strict ordering invariants: disaster_gtt <= swing_stop < px < breakout_lvl)
     swing_stop = round(max(recent_10d_low * 0.99, (sup["zone_low"] * 0.985) if sup else 0.0), 2)
     if swing_stop >= px * 0.98 or swing_stop <= 0:
         swing_stop = round(px * 0.93, 2)
     disaster_gtt = round(min(px * 0.88, ma200 * 0.99) if (np.isfinite(ma200) and ma200 < px) else px * 0.88, 2)
-    breakout_lvl = round(ce["zone_high"] * 1.005, 2) if ce else round(float(d["high"].tail(20).max()) * 1.005, 2)
+    if disaster_gtt > swing_stop:
+        disaster_gtt = round(swing_stop * 0.95, 2)
+    raw_bo = round(ce["zone_high"] * 1.005, 2) if ce else round(float(d["high"].tail(20).max()) * 1.005, 2)
+    breakout_lvl = round(max(raw_bo, px * 1.005), 2)
     retest_zone = (
         f"₹{sup['zone_low']:,.1f}–₹{sup['level']:,.1f}"
         if sup else f"₹{ma50:,.1f} (50-DMA)" if np.isfinite(ma50) else "—"
     )
+    ma50_s = f"₹{ma50:,.1f}" if np.isfinite(ma50) else "50-DMA"
+    ma100_s = f"₹{ma100:,.1f}" if np.isfinite(ma100) else "100-DMA"
+    ma200_s = f"₹{ma200:,.1f}" if np.isfinite(ma200) else "200-DMA"
 
     # Determine Posture Verdict + Plain-English Rationale
     if climax:
@@ -290,9 +303,9 @@ def _synthesize_action_plan(
     # 3 Falsifiable "I'm Wrong If..." rules
     wrong_if = []
     if is_cyc:
-        wrong_if.append(f"Closes below **₹{ma100:,.1f} (100-DMA) for 5 consecutive sessions** (Cyclical Exit Watch triggered).")
+        wrong_if.append(f"Closes below **{ma100_s} (100-DMA) for 5 consecutive sessions** (Cyclical Exit Watch triggered).")
     else:
-        wrong_if.append(f"Closes below **₹{ma200:,.1f} (200-DMA) for 3 consecutive sessions** (Compounder Exit Watch triggered).")
+        wrong_if.append(f"Closes below **{ma200_s} (200-DMA) for 3 consecutive sessions** (Compounder Exit Watch triggered).")
     if sup:
         wrong_if.append(
             f"Breaks decisively below its **{sup['touches']}-touch ₹{sup['level']:,.1f} floor** "
@@ -333,6 +346,23 @@ def _synthesize_action_plan(
     }
 
 
+def _mask_future_outcomes(d_ck: pd.DataFrame) -> pd.DataFrame:
+    """Zero-lookahead mask for historical checkpoint slice `d_ck`: clears forward outcome columns
+    whose future window extends past the last bar of `d_ck`."""
+    out = d_ck.copy()
+    n = len(out)
+    for col, horizon in (
+        ("fwd21", 21), ("x_reclaim50_20", 20), ("x_gapfill_20", 20),
+        ("x_dd10_21", 21), ("x_hold_sup_21", 21), ("x_break_res_21", 21),
+        ("fwd63", 63), ("mae63", 63), ("mfe63", 63), ("x_lose200_63", 63), ("x_break200_63", 63),
+        ("fwd126", 126),
+    ):
+        if col in out.columns and n > 0:
+            cut = min(horizon, n)
+            out.iloc[-cut:, out.columns.get_loc(col)] = np.nan
+    return out
+
+
 def build_stock_timeline(
     ticker: str,
     lookback_days: int = 110,
@@ -340,8 +370,10 @@ def build_stock_timeline(
     root: str = ROOT,
 ) -> Dict[str, Any]:
     """Build the complete 4-Month Story-of-the-Tape & Action Playbook for ANY NSE stock (live or blind `asof`)."""
-    sym = PE.bare_sym(ticker)
-    raw = PE.fetch_history(sym, root=root)
+    raw_tk = str(ticker).strip().upper()
+    sym = PE.bare_sym(raw_tk)
+    # Preserve .BO suffix for BSE-only tickers when fetching price history
+    raw = PE.fetch_history(raw_tk if raw_tk.endswith(".BO") else sym, root=root)
     if asof is not None:
         cutoff = pd.Timestamp(asof).normalize()
         raw = raw.loc[:cutoff]
@@ -363,8 +395,10 @@ def build_stock_timeline(
     win = d.loc[start_dt:asof_dt].copy()
     if len(win) < 15:
         win = d.tail(60).copy()
-    win["clv"] = (win["close"] - win["low"]) / (win["high"] - win["low"]).replace(0, np.nan)
     win["chg_pct"] = d["close"].pct_change().reindex(win.index) * 100.0
+    raw_clv = (win["close"] - win["low"]) / (win["high"] - win["low"]).replace(0, np.nan)
+    flat_w = (win["high"] == win["low"]) & win["chg_pct"].notna()
+    win["clv"] = raw_clv.where(~(flat_w & (win["chg_pct"] > 0)), 1.0).where(~(flat_w & (win["chg_pct"] < 0)), 0.0)
     win["turn_cr"] = win["close"] * win["volume"] / 1e7
 
     # 1. Pick 5 clean checkpoints across the lookback window (start, 25%, 50%, 75%, latest)
@@ -377,8 +411,8 @@ def build_stock_timeline(
     latest_reg = None
     for i_ck, ck_dt in enumerate(ck_dates):
         ck_str = ck_dt.strftime("%Y-%m-%d")
-        # Strictly causal slice for each phase checkpoint
-        d_ck = d.loc[:ck_dt]
+        # Strictly causal slice for each phase checkpoint (mask future fwd/mae/x outcomes past ck_dt!)
+        d_ck = _mask_future_outcomes(d.loc[:ck_dt]) if i_ck < len(ck_dates) - 1 else d.loc[:ck_dt]
         t_ck = d_ck.iloc[-1]
         reg = _causal_regime_at(ck_dt, sub_ind, nifty, root=root)
         # On live latest date (no asof), override sector state with canonical pulse if available
@@ -396,7 +430,7 @@ def build_stock_timeline(
         sum_ck = PE.analog_summary(an_ck, d_ck)
         peers_ck = PE.find_peer_twins(sym, t_ck, sub_ind, nifty=nifty, k=25, asof=ck_str, root=root)
         pit_ck = PE.pit_fundamentals_at(sym, ck_dt, root=root)
-        fls_ck = [f["name"] for f in PE.current_flags(d_ck, bkt)]
+        fls_ck = [f["name"] for f in PE.current_flags(d_ck, bkt, root=root)]
 
         sup_ck = sr_ck.get("nearest_support")
         ce_ck = sr_ck.get("nearest_resistance")
@@ -581,8 +615,10 @@ def render_markdown(tl: Dict[str, Any]) -> str:
         own_s = f"{p['own_3m_pct']:+.1f}% (n={p['own_n']})" if p["own_3m_pct"] is not None else f"— (n={p['own_n']})"
         pr_s = f"{p['peer_3m_pct']:+.1f}% ({p['peer_hit_pct']:.0f}% up)" if p["peer_3m_pct"] is not None else "—"
         b50_s = f"{p['sec_b50_pct']:.0f}%" if p["sec_b50_pct"] is not None else "—"
+        d50_s = f"{p['d50_pct']:+.1f}%" if p.get("d50_pct") is not None else "—"
+        d200_s = f"{p['d200_pct']:+.1f}%" if p.get("d200_pct") is not None else "—"
         L.append(
-            f"| {p['date']} | ₹{p['close']:,.2f} | {p['d50_pct']:+.1f}% / {p['d200_pct']:+.1f}% | "
+            f"| {p['date']} | ₹{p['close']:,.2f} | {d50_s} / {d200_s} | "
             f"`{p['sec_state']}` ({b50_s}) | F: {p['floor']} · C: {p['ceiling']} | Own {own_s} · Peers {pr_s} | {p['action_read']} |"
         )
 

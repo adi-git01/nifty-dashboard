@@ -173,11 +173,13 @@ def _load_cycle_pulse_map(root: str) -> Dict[str, Dict[str, Any]]:
 
 
 def _latest_pit_fundamentals_map(as_of: pd.Timestamp, root: str) -> Dict[str, Dict[str, Any]]:
-    """Build fast O(N) lookup of latest PIT annual (+92d) + quarterly (+48d) signals per bare symbol."""
+    """Build fast O(N) lookup of latest PIT annual (+92d) + quarterly (+48d) signals per bare symbol.
+    Uses the actual latest row per symbol (`drop_duplicates(..., keep='last')`) — NEVER `groupby().last()`,
+    which backfilled stale 1-3Y old PAT YoY onto currently loss-making stocks!"""
     res: Dict[str, Dict[str, Any]] = {}
     ann = PE._load_annual_pit_table(root)
     if not ann.empty:
-        a = ann[ann["avail_date"] <= as_of].sort_values(["sym", "period"]).groupby("sym", as_index=False).last()
+        a = ann[ann["avail_date"] <= as_of].sort_values(["sym", "period"]).drop_duplicates("sym", keep="last")
         for r in a.itertuples(index=False):
             cwip_ratio = (
                 float(r.cwip) / float(r.fixed_assets)
@@ -204,8 +206,12 @@ def _latest_pit_fundamentals_map(as_of: pd.Timestamp, root: str) -> Dict[str, Di
 
     qtr = PE._load_qtr_pit_table(root)
     if not qtr.empty:
-        q = qtr[qtr["avail_date"] <= as_of].sort_values(["sym", "period"]).groupby("sym", as_index=False).last()
-        for r in q.itertuples(index=False):
+        q_avail = qtr[qtr["avail_date"] <= as_of].sort_values(["sym", "period"])
+        # Read latest financial quarter & latest shareholding filing separately (never backfill stale quarters!)
+        q_fin = (q_avail[q_avail["has_fin"]] if "has_fin" in q_avail.columns else q_avail).drop_duplicates("sym", keep="last")
+        q_shp = (q_avail[q_avail["has_shp"]] if "has_shp" in q_avail.columns else q_avail).drop_duplicates("sym", keep="last")
+
+        for r in q_fin.itertuples(index=False):
             d = res.setdefault(r.sym, {
                 "ann_sales_yoy": np.nan, "ann_pat_yoy": np.nan, "ann_d_opm": np.nan, "roce": np.nan,
                 "opm_trough": False, "cwip_inflect": False, "qtr_ei_48d": False, "bank_native": False,
@@ -215,21 +221,41 @@ def _latest_pit_fundamentals_map(as_of: pd.Timestamp, root: str) -> Dict[str, Di
             qs = float(r.q_sales_yoy) if pd.notna(r.q_sales_yoy) else np.nan
             qp = float(r.q_pat_yoy) if pd.notna(r.q_pat_yoy) else np.nan
             qopm = float(r.q_d_opm) if pd.notna(r.q_d_opm) else np.nan
+            q_np = float(r.np) if pd.notna(getattr(r, "np", np.nan)) else np.nan
             if pd.notna(qs):
                 d["sales_yoy"] = qs
             if pd.notna(qp):
                 d["pat_yoy"] = qp
-            d["qtr_ei_48d"] = bool(pd.notna(qs) and qs >= 15.0 and pd.notna(qp) and qp >= 20.0 and (pd.isna(qopm) or qopm >= -0.5))
-            d["fii_dii_chg_q"] = float(r.fii_dii_chg_q) if pd.notna(r.fii_dii_chg_q) else np.nan
-            d["fii_dii_accum"] = bool(pd.notna(r.fii_dii_chg_q) and r.fii_dii_chg_q >= 0.25)
-            d["retail_crowd_warn"] = bool(pd.notna(r.holders_chg_q_pct) and r.holders_chg_q_pct >= 15.0)
+            elif pd.notna(q_np) and q_np <= 0:
+                # Loss-making latest quarter must NOT inherit stale positive annual PAT YoY
+                d["pat_yoy"] = np.nan
+            d["qtr_ei_48d"] = bool(
+                pd.notna(qs) and qs >= 15.0
+                and pd.notna(qp) and qp >= 20.0
+                and (pd.isna(q_np) or q_np > 0)
+                and (pd.isna(qopm) or qopm >= -0.5)
+            )
             gnpa = float(r.gnpa) if pd.notna(r.gnpa) else np.nan
             roce = d.get("roce", np.nan)
+            # Require actual disclosed GNPA <= 3.5% (or verified ROCE >= 12% when GNPA undisclosed for non-lending financials)
+            gnpa_ok = bool(np.isfinite(gnpa) and gnpa <= 3.5)
+            roce_ok = bool(np.isfinite(roce) and roce >= 12.0)
             d["bank_native"] = bool(
-                (pd.isna(gnpa) or gnpa <= 3.5)
+                (gnpa_ok or (pd.isna(gnpa) and roce_ok))
                 and pd.notna(d["pat_yoy"]) and d["pat_yoy"] >= 15.0
                 and (pd.isna(roce) or roce >= 12.0)
             )
+
+        for r in q_shp.itertuples(index=False):
+            d = res.setdefault(r.sym, {
+                "ann_sales_yoy": np.nan, "ann_pat_yoy": np.nan, "ann_d_opm": np.nan, "roce": np.nan,
+                "opm_trough": False, "cwip_inflect": False, "qtr_ei_48d": False, "bank_native": False,
+                "fii_dii_accum": False, "retail_crowd_warn": False, "fii_dii_chg_q": np.nan,
+                "pat_yoy": np.nan, "sales_yoy": np.nan,
+            })
+            d["fii_dii_chg_q"] = float(r.fii_dii_chg_q) if pd.notna(r.fii_dii_chg_q) else np.nan
+            d["fii_dii_accum"] = bool(pd.notna(r.fii_dii_chg_q) and r.fii_dii_chg_q >= 0.25)
+            d["retail_crowd_warn"] = bool(pd.notna(r.holders_chg_q_pct) and r.holders_chg_q_pct >= 15.0)
     return res
 
 
@@ -326,8 +352,12 @@ def scan_universe(root: str = ROOT, as_of: Optional[str] = None) -> Tuple[pd.Dat
             if pd.notna(rs_l.iloc[-1]) and rs_l.tail(126).notna().sum() >= 90:
                 rs_126h = bool(rs_l.iloc[-1] >= rs_l.tail(126).max() * 0.992)
 
-        # 4. Climax / Squat Warning
-        cpos = (px - float(l.iloc[-1])) / max(float(h.iloc[-1]) - float(l.iloc[-1]), 1e-6)
+        # 4. Climax / Squat Warning (handle h == l upper/lower circuit locks cleanly)
+        rng_last = float(h.iloc[-1]) - float(l.iloc[-1])
+        if rng_last > 1e-6:
+            cpos = (px - float(l.iloc[-1])) / rng_last
+        else:
+            cpos = 1.0 if ret1 >= 0.0 else 0.0
         squat = bool(np.isfinite(vol_x) and vol_x >= 2.0 and cpos <= 0.45)
         climax_warn = bool(np.isfinite(d200) and d200 >= 50.0 and (d50 >= 25.0 or squat))
 
@@ -415,8 +445,8 @@ def scan_universe(root: str = ROOT, as_of: Optional[str] = None) -> Tuple[pd.Dat
         exit_rules.append(f"{eg['archetype']}: {eg['rule']}")
         if r.dormant_leader:
             arch = "Sleeping_Sector_Leader"
-        elif eg["archetype"].startswith("Cyclical") and (r.ignition_thrust or r.vol_comp or r.opm_trough):
-            arch = "Fast_Cyclical_Wave"
+        elif eg["archetype"].startswith("Cyclical"):
+            arch = "Fast_Cyclical_Wave" if (r.ignition_thrust or r.vol_comp or r.opm_trough or r.qtr_ei_48d or r.cwip_inflect or r.bank_native) else "Watchlist_Momentum"
         elif (r.qtr_ei_48d or r.cwip_inflect or r.bank_native or r.vol_comp):
             arch = "Structural_Compounder"
         else:
@@ -569,6 +599,9 @@ def lookup_symbol(symbol: str, root: str = ROOT) -> Dict[str, Any]:
         if hit.empty:
             return {"found": False, "symbol": sym}
         r = hit.iloc[0].to_dict()
+        # Always compute live exit_watch_rule from canonical pattern_engine mapping (never stale CSV!)
+        eg = PE.exit_archetype_for_industry(str(r.get("sub_industry") or ""))
+        r["exit_watch_rule"] = f"{eg['archetype']}: {eg['rule']}"
         r["found"] = True
         return r
     except Exception:
