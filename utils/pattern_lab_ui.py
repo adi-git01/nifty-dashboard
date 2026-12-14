@@ -37,6 +37,68 @@ def _latest_flags():
     return pd.read_csv(PE.LIB_FLAGS) if os.path.exists(PE.LIB_FLAGS) else pd.DataFrame()
 
 
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def _nse_ticker_catalog() -> tuple[list[str], dict[str, str]]:
+    """Return (sorted_bare_symbols, {bare_symbol: company_name}) for live autocomplete search."""
+    sym_map: dict[str, str] = {}
+    try:
+        from utils import stock_picker as SP
+        for raw_t, nm in SP.names().items():
+            t = str(raw_t or "").strip().upper()
+            if t.endswith(".BO"):
+                continue
+            sym = t[:-3] if t.endswith(".NS") else t
+            if sym:
+                sym_map[sym] = str(nm or "").strip()
+    except Exception:
+        pass
+    # Fallback / supplement from data/nifty1000_list.csv
+    n1k = os.path.join(PE.ROOT, "data", "nifty1000_list.csv")
+    if os.path.exists(n1k):
+        try:
+            df_n = pd.read_csv(n1k)
+            for t, nm in zip(df_n.get("Ticker", []), df_n.get("Company_Name", [])):
+                sym = str(t or "").strip().upper().replace(".NS", "")
+                if sym and sym not in sym_map:
+                    sym_map[sym] = str(nm or "").strip()
+        except Exception:
+            pass
+    return sorted(sym_map.keys()), sym_map
+
+
+def _ticker_search_box(container, label: str, key: str) -> str:
+    """Searchable NSE ticker autocomplete starting blank (None); shows matching tickers & names as you type."""
+    opts, sym_map = _nse_ticker_catalog()
+    cur = st.session_state.get(key)
+    if cur is not None:
+        norm_cur = str(cur).strip().upper().replace(".NS", "")
+        if not norm_cur:
+            st.session_state[key] = None
+        else:
+            st.session_state[key] = norm_cur
+            if norm_cur not in opts:
+                opts = [norm_cur] + opts
+
+    def _fmt(sym: str) -> str:
+        nm = sym_map.get(sym, "")
+        return f"{sym} — {nm}" if nm and nm.upper() != sym else sym
+
+    kwargs = dict(
+        label=label,
+        options=opts,
+        index=None,
+        key=key,
+        placeholder="Type ticker or company name (e.g. THELEELA, Hero, Sansera)…",
+        format_func=_fmt,
+        help="Start typing a symbol or company name to filter NSE stocks, then choose from the list.",
+    )
+    try:
+        picked = container.selectbox(**kwargs, accept_new_options=True)
+    except TypeError:
+        picked = container.selectbox(**kwargs)
+    return str(picked).strip().upper().replace(".NS", "") if picked else ""
+
+
 def _pct(x, d=1):
     return "—" if x is None or not np.isfinite(x) else f"{x * 100:+.{d}f}%"
 
@@ -247,9 +309,8 @@ def _tab_analogs():
         "Pick any NSE stock (even outside Nifty-1000). The engine finds similar past moments in **both this stock's own history "
         "and peer stocks in the same setup**, enriched with **real PIT earnings, FII+DII shareholding, Delivery %, and V3-Cycle sector state** — zero LLM needed."
     )
-    st.session_state.setdefault("pl_ticker_input", "SAREGAMA")
-    c1, c2, c3, c4 = st.columns([1.4, 1, 1.2, 1.2])
-    ticker = c1.text_input("NSE ticker", key="pl_ticker_input").strip().upper()
+    c1, c2, c3, c4 = st.columns([1.8, 1, 1.1, 1.1])
+    ticker = _ticker_search_box(c1, "NSE stock", key="pl_ticker_input")
     k = c2.slider("Own-stock matches", 4, 15, 8, key="pl_k")
     use_since = c3.checkbox(
         "Only since…", key="pl_use_since",
@@ -259,6 +320,7 @@ def _tab_analogs():
     use_asof = c4.checkbox("Replay as of…", key="pl_use_asof", help="Strict point-in-time replay: drops everything after this date.")
     asof = c4.date_input("As of", value=pd.Timestamp.today() - pd.Timedelta(days=365), key="pl_asof", label_visibility="collapsed") if use_asof else None
     if not ticker:
+        st.info("👆 Start typing a ticker or company name above and pick a stock to run the Stock Analog Finder.")
         return
 
     with st.spinner(f"Analysing {ticker} (own past + peer stocks + PIT fundamentals + flows)…"):
@@ -510,12 +572,21 @@ def _tab_today():
     st.dataframe(show, hide_index=True, use_container_width=True, height=520)
 
     def _send():
-        if st.session_state.get("pl_today_pick"):
-            st.session_state["pl_ticker_input"] = st.session_state["pl_today_pick"]
+        picked = st.session_state.get("pl_today_pick")
+        if picked:
+            st.session_state["pl_ticker_input"] = picked
+            st.session_state["pl_story_ticker"] = picked
 
-    tk = st.selectbox("Open a stock in the Analog Finder", [""] + sorted(show["Ticker"].unique()), key="pl_today_pick", on_change=_send)
+    tk = st.selectbox(
+        "Open a stock in 4-Month Story & Analog Finder",
+        sorted(show["Ticker"].unique()),
+        index=None,
+        placeholder="Pick a flagged stock to inspect…",
+        key="pl_today_pick",
+        on_change=_send,
+    )
     if tk:
-        st.success(f"{tk} loaded — switch to the 🔎 Stock Analog Finder tab.")
+        st.success(f"{tk} loaded — switch to the 🎞️ 4-Month Story or 🔎 Stock Analog Finder tab.")
 
 
 @st.cache_data(ttl=1800, show_spinner=False)
@@ -531,13 +602,13 @@ def _tab_story():
         "(Market & Sector Weather + PIT Earnings & Flows + Big Institutional Anchor Bars + Last 12-Day Delivery Tape + "
         "S/R Shelves & 9Y Peers + Exact ₹ Action Plan — zero LLM needed)."
     )
-    st.session_state.setdefault("pl_story_ticker", st.session_state.get("pl_ticker_input", "NRBBEARING"))
-    c1, c2, c3 = st.columns([1.6, 1.1, 1.3])
-    ticker = c1.text_input("NSE ticker", key="pl_story_ticker").strip().upper()
+    c1, c2, c3 = st.columns([2.0, 1.0, 1.2])
+    ticker = _ticker_search_box(c1, "NSE stock", key="pl_story_ticker")
     days = c2.selectbox("Lookback window", [90, 110, 150, 180], index=1, format_func=lambda d: f"Last ~{d} days ({round(d/30)}M)", key="pl_story_days")
     use_blind = c3.checkbox("Blind Replay as of…", key="pl_story_use_asof", help="Zero-lookahead replay: hides everything after this date.")
     asof = c3.date_input("Replay cutoff", value=pd.Timestamp("2026-05-10"), key="pl_story_asof", label_visibility="collapsed") if use_blind else None
     if not ticker:
+        st.info("👆 Start typing a ticker or company name above and pick a stock to generate its 4-Month Story & Action Playbook.")
         return
 
     with st.spinner(f"Building multi-tool story & playbook for {ticker}…"):
