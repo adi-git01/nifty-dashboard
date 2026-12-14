@@ -33,19 +33,23 @@ ROOT = PE.ROOT
 
 @lru_cache(maxsize=2)
 def _cached_price_and_turn_matrices(root: str = ROOT) -> Tuple[pd.DataFrame, pd.DataFrame]:
-    """Cached wide date x symbol close & daily turnover (Cr) matrices for fast causal liquid breadth/sector replay."""
+    """Cached wide date x symbol close & daily turnover (Cr) matrices (float32, >=160-bar syms) for fast low-RAM replay."""
     nse = PE._load_local_nse_prices(root=root, max_months=36)
     if nse.empty:
         return pd.DataFrame(), pd.DataFrame()
-    piv_c = nse.pivot_table(index="date", columns="symbol", values="close", aggfunc="last").sort_index()
-    if "volume" in nse.columns:
-        nse_t = nse[["date", "symbol"]].copy()
-        nse_t["turn_cr"] = pd.to_numeric(nse["close"], errors="coerce") * pd.to_numeric(nse["volume"], errors="coerce") / 1e7
+    # Drop short-lived symbols (<160 bars) before pivoting — cuts width & RAM in half without changing 200D breadth
+    cnts = nse["symbol"].value_counts()
+    keep_syms = cnts[cnts >= 160].index
+    sub = nse[nse["symbol"].isin(keep_syms)]
+    piv_c = sub.pivot_table(index="date", columns="symbol", values="close", aggfunc="last").sort_index().astype(np.float32)
+    if "volume" in sub.columns:
+        nse_t = sub[["date", "symbol"]].copy()
+        nse_t["turn_cr"] = (pd.to_numeric(sub["close"], errors="coerce") * pd.to_numeric(sub["volume"], errors="coerce") / 1e7).astype(np.float32)
         piv_t = nse_t.pivot_table(index="date", columns="symbol", values="turn_cr", aggfunc="last").reindex(
             index=piv_c.index, columns=piv_c.columns
-        )
+        ).astype(np.float32)
     else:
-        piv_t = pd.DataFrame(index=piv_c.index, columns=piv_c.columns, dtype=float)
+        piv_t = pd.DataFrame(index=piv_c.index, columns=piv_c.columns, dtype=np.float32)
     return piv_c, piv_t
 
 

@@ -69,6 +69,9 @@ CYCLICAL_KEYWORDS = (
 
 _NIFTY_CACHE: Dict[Tuple[str, str], Tuple[float, pd.Series]] = {}
 _NIFTY_CACHE_TTL_SEC = 1800  # 30-min TTL so long-running MCP daemon refreshes post-EOD
+_HISTORY_CACHE: Dict[Tuple[str, str, str], Tuple[float, pd.DataFrame]] = {}
+_HISTORY_CACHE_TTL_SEC = 900  # 15-min TTL (capped at 48 symbols) to avoid redundant Yahoo downloads
+_PEER_SYM_FEAT_CACHE: Dict[Tuple[str, str], Optional[Dict[str, Any]]] = {}
 
 MIN_MATCH_SIMILARITY = 60.0   # 100/(1+dist) >= 60  <=>  dist <= 0.667; never pad with weak matches!
 MAX_MATCH_DIST = (100.0 / MIN_MATCH_SIMILARITY) - 1.0
@@ -1342,6 +1345,174 @@ def _load_peer_prices(root: str = ROOT) -> Tuple[pd.DataFrame, str]:
         return live, win
 
 
+@lru_cache(maxsize=2)
+def _load_peer_sym_index(root: str = ROOT) -> Tuple[Dict[str, Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]], Dict[str, Any]]:
+    """Memory-lean, per-symbol float32 index over stitched 2018-present peer OHLCV.
+    Avoids keeping a 350 MB giant DataFrame in RAM and eliminates 3M-row filters on every query."""
+    nse, peer_window = _load_peer_prices(root)
+    if nse.empty:
+        return {}, {"peer_window": peer_window, "min_year": 0, "max_year": 0, "liq_order": [], "cap_map": {}}
+
+    min_yr = int(nse["date"].min().year)
+    max_dt = nse["date"].max()
+    max_yr = int(max_dt.year)
+
+    # Precompute recent-45d liquidity rank once
+    recent = nse[nse["date"] >= max_dt - pd.Timedelta(days=45)]
+    liq_order = (
+        (pd.to_numeric(recent["close"], errors="coerce") * pd.to_numeric(recent["volume"], errors="coerce"))
+        .groupby(recent["symbol"]).median().sort_values(ascending=False).index.tolist()
+    )
+
+    # Precompute market-cap map once
+    cap_map: Dict[str, float] = {}
+    fc = os.path.join(root, "data", "fundamentals_cache.csv")
+    if os.path.exists(fc):
+        try:
+            fdf = pd.read_csv(fc, usecols=["ticker", "marketCap"])
+            cap_map = {bare_sym(t): float(mc) / 1e7 for t, mc in zip(fdf["ticker"], fdf["marketCap"]) if pd.notna(mc)}
+        except Exception:
+            cap_map = {}
+
+    # Slice sorted arrays per symbol in O(N) into compact float32/int64 tuples
+    sym_arr = nse["symbol"].values
+    dt_i64 = nse["date"].values.astype("datetime64[ns]").view("int64")
+    h_arr = pd.to_numeric(nse["high"], errors="coerce").values.astype(np.float32)
+    l_arr = pd.to_numeric(nse["low"], errors="coerce").values.astype(np.float32)
+    c_arr = pd.to_numeric(nse["close"], errors="coerce").values.astype(np.float32)
+    v_arr = pd.to_numeric(nse["volume"], errors="coerce").values.astype(np.float32)
+    if "deliv_pct" in nse.columns:
+        d_arr = pd.to_numeric(nse["deliv_pct"], errors="coerce").values.astype(np.float32)
+    else:
+        d_arr = np.full(len(nse), np.nan, dtype=np.float32)
+
+    change_idx = np.flatnonzero(sym_arr[1:] != sym_arr[:-1]) + 1
+    starts = np.concatenate(([0], change_idx))
+    ends = np.concatenate((change_idx, [len(nse)]))
+
+    sym_dict: Dict[str, Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = {}
+    for s0, e0 in zip(starts, ends):
+        if (e0 - s0) >= 230:
+            sym_dict[str(sym_arr[s0])] = (
+                dt_i64[s0:e0].copy(),
+                h_arr[s0:e0].copy(),
+                l_arr[s0:e0].copy(),
+                c_arr[s0:e0].copy(),
+                v_arr[s0:e0].copy(),
+                d_arr[s0:e0].copy(),
+            )
+    # Free the giant DataFrame from _load_peer_prices cache so RAM stays lean on 1 GB VMs
+    _load_peer_prices.cache_clear()
+    meta = {
+        "peer_window": peer_window,
+        "min_year": min_yr,
+        "max_year": max_yr,
+        "liq_order": liq_order,
+        "cap_map": cap_map,
+    }
+    return sym_dict, meta
+
+
+_PEER_FEATS = ("d50", "d100", "d200", "dd", "ret63", "rs63", "nifty_d200", "vratio", "volcomp")
+
+
+def _get_peer_sym_features(
+    psym: str,
+    sym_dict: Dict[str, Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]],
+    n_d200_s: pd.Series,
+    n_ret63_s: pd.Series,
+    abs_root: str,
+) -> Optional[Dict[str, Any]]:
+    """Compute & cache compact float32 strided peer features ONCE per symbol (strictly causal end-dates)."""
+    ckey = (abs_root, psym)
+    if ckey in _PEER_SYM_FEAT_CACHE:
+        return _PEER_SYM_FEAT_CACHE[ckey]
+
+    tup = sym_dict.get(psym)
+    if tup is None:
+        _PEER_SYM_FEAT_CACHE[ckey] = None
+        return None
+    dt_i64, h_f, l_f, c_f, v_f, dlv_f = tup
+    n = len(c_f)
+    if n < 230:
+        _PEER_SYM_FEAT_CACHE[ckey] = None
+        return None
+    # Reject unadjusted split artifacts
+    with np.errstate(divide="ignore", invalid="ignore"):
+        pct1 = c_f[1:] / c_f[:-1] - 1.0
+    if np.any(pct1 <= -0.45):
+        _PEER_SYM_FEAT_CACHE[ckey] = None
+        return None
+
+    idx = pd.to_datetime(dt_i64)
+    c = pd.Series(c_f.astype(np.float64), index=idx)
+    h = pd.Series(h_f.astype(np.float64), index=idx)
+    l = pd.Series(l_f.astype(np.float64), index=idx)
+    v = pd.Series(v_f.astype(np.float64), index=idx)
+
+    turn = (c * v).rolling(20).median() / 1e7
+    ma50 = c.rolling(50).mean()
+    ma100 = c.rolling(100).mean()
+    ma200 = c.rolling(200).mean()
+    hi252 = h.rolling(252, min_periods=120).max()
+    rng = (h - l) / c.replace(0, np.nan)
+    ret63 = c / c.shift(63) - 1.0
+    nd200 = n_d200_s.reindex(idx).ffill().values if not n_d200_s.empty else np.full(n, np.nan)
+    nret63 = n_ret63_s.reindex(idx).ffill().values if not n_ret63_s.empty else np.full(n, np.nan)
+
+    d50 = (c / ma50 - 1.0).values
+    d100 = (c / ma100 - 1.0).values
+    d200 = (c / ma200 - 1.0).values
+    dd = (c / hi252 - 1.0).values
+    r63 = ret63.values
+    rs63 = r63 - nret63
+    vratio = (v.rolling(20).mean() / v.rolling(63).mean()).values
+    volcomp = (rng.rolling(20).mean() / rng.rolling(63).mean()).values
+    fwd21 = (c.shift(-21) / c - 1.0).values
+    fwd63 = (c.shift(-63) / c - 1.0).values
+    fwd126 = (c.shift(-126) / c - 1.0).values
+    mae63 = (l[::-1].rolling(63, min_periods=40).min()[::-1].shift(-1) / c - 1.0).values
+    t_vals = turn.values
+
+    # Exact bar-level causal end dates for zero-lookahead asof slicing
+    i64_max = np.iinfo(np.int64).max
+    end63 = np.full(n, i64_max, dtype=np.int64)
+    if n > 63:
+        end63[:-63] = dt_i64[63:]
+    end126 = np.full(n, i64_max, dtype=np.int64)
+    if n > 126:
+        end126[:-126] = dt_i64[126:]
+
+    keep = (
+        np.isfinite(d50) & np.isfinite(d200) & np.isfinite(dd)
+        & np.isfinite(r63) & np.isfinite(fwd63) & (t_vals >= 2.0)
+    )
+    pos = np.flatnonzero(keep)[::5]
+    if len(pos) == 0:
+        _PEER_SYM_FEAT_CACHE[ckey] = None
+        return None
+
+    X = np.column_stack([
+        d50[pos], d100[pos], d200[pos], dd[pos], r63[pos], rs63[pos], nd200[pos], vratio[pos], volcomp[pos]
+    ]).astype(np.float32)
+    bundle = {
+        "dates": dt_i64[pos],
+        "end63": end63[pos],
+        "end126": end126[pos],
+        "X": X,
+        "d50": d50[pos].astype(np.float32),
+        "d200": d200[pos].astype(np.float32),
+        "nifty_d200": nd200[pos].astype(np.float32),
+        "fwd21": fwd21[pos].astype(np.float32),
+        "fwd63": fwd63[pos].astype(np.float32),
+        "fwd126": fwd126[pos].astype(np.float32),
+        "mae63": mae63[pos].astype(np.float32),
+        "deliv_pct": dlv_f[pos],
+    }
+    _PEER_SYM_FEAT_CACHE[ckey] = bundle
+    return bundle
+
+
 def find_peer_twins(
     ticker: str,
     today_row: pd.Series,
@@ -1357,114 +1528,85 @@ def find_peer_twins(
     Only keeps quality matches (similarity >= 60); if same sub-industry yields <15 quality
     matches, automatically expands to Same Cap Bucket liquid NSE peers.
     When `asof` is set, strictly slices peer & Nifty history to `<= asof` (zero lookahead)."""
-    nse, peer_window = _load_peer_prices(root)
-    if nse.empty:
+    sym_dict, pmeta = _load_peer_sym_index(root)
+    peer_window = pmeta["peer_window"]
+    if not sym_dict:
         return {"pool": "Unavailable", "peer_window": peer_window, "n_twins": 0, "examples": []}
+
+    asof_i64 = np.iinfo(np.int64).max
     if asof is not None:
         asof_ts = pd.Timestamp(asof).normalize()
-        nse = nse[nse["date"] <= asof_ts]
-        if nse.empty:
-            return {"pool": "Unavailable", "peer_window": peer_window, "n_twins": 0, "examples": []}
-        peer_window = f"{nse['date'].min().year}–{nse['date'].max().year}"
+        asof_i64 = int(asof_ts.value)
+        peer_window = f"{pmeta['min_year']}–{min(pmeta['max_year'], int(asof_ts.year))}"
 
     sym_self = bare_sym(ticker)
     smap = _load_sub_industry_map(root)
+    abs_root = os.path.abspath(root)
 
-    # Precompute Nifty regime + 63d Nifty return series for peer regime parity
+    # Full Nifty regime + 63d Nifty return series (causal at every bar; cached via fetch_nifty)
     nifty_s = nifty if (nifty is not None and not nifty.empty) else fetch_nifty(period="max", root=root)
-    if asof is not None and not nifty_s.empty:
-        nifty_s = nifty_s.loc[:pd.Timestamp(asof).normalize()]
     n_d200_s = (nifty_s / nifty_s.rolling(200).mean() - 1.0) if not nifty_s.empty else pd.Series(dtype=float)
     n_ret63_s = (nifty_s / nifty_s.shift(63) - 1.0) if not nifty_s.empty else pd.Series(dtype=float)
 
-    peer_feats = ("d50", "d100", "d200", "dd", "ret63", "rs63", "nifty_d200", "vratio", "volcomp")
-    t_vec = np.array([float(today_row.get(f, np.nan)) for f in peer_feats], dtype=float)
-    scales = np.array([0.08, 0.12, 0.18, 0.12, 0.20, 0.20, 0.06, 0.50, 0.30], dtype=float)
+    t_vec = np.array([float(today_row.get(f, np.nan)) for f in _PEER_FEATS], dtype=np.float32)
+    scales = np.array([0.08, 0.12, 0.18, 0.12, 0.20, 0.20, 0.06, 0.50, 0.30], dtype=np.float32)
     valid_m = np.isfinite(t_vec)
     if valid_m.sum() < 4:
         return {"pool": "Unavailable", "n_twins": 0, "examples": []}
 
+    t_v_sub = t_vec[valid_m]
+    sc_sub = scales[valid_m]
     t_d200 = float(today_row.get("d200", np.nan))
     t_n200 = float(today_row.get("nifty_d200", np.nan))
 
     def _scan_pool(cand_syms: List[str]) -> List[dict]:
-        sub_nse = nse[nse["symbol"].isin(set(cand_syms))]
         hits: List[dict] = []
-        for psym, g in sub_nse.groupby("symbol", sort=False):
-            g = g.set_index("date").sort_index()
-            if len(g) < 230:
+        for psym in cand_syms:
+            if psym not in sym_dict:
                 continue
-            c = pd.to_numeric(g["close"], errors="coerce")
-            if (c.pct_change() <= -0.45).any():
+            b = _get_peer_sym_features(psym, sym_dict, n_d200_s, n_ret63_s, abs_root)
+            if b is None:
                 continue
-            h = pd.to_numeric(g["high"], errors="coerce")
-            l = pd.to_numeric(g["low"], errors="coerce")
-            v = pd.to_numeric(g["volume"], errors="coerce")
-            turn = (c * v).rolling(20).median() / 1e7
-            ma50 = c.rolling(50).mean()
-            ma100 = c.rolling(100).mean()
-            ma200 = c.rolling(200).mean()
-            hi252 = h.rolling(252, min_periods=120).max()
-            rng = (h - l) / c.replace(0, np.nan)
-            ret63 = c / c.shift(63) - 1
-            nd200 = n_d200_s.reindex(g.index).ffill() if not n_d200_s.empty else np.nan
-            nret63 = n_ret63_s.reindex(g.index).ffill() if not n_ret63_s.empty else np.nan
-            mat = pd.DataFrame({
-                "d50": c / ma50 - 1,
-                "d100": c / ma100 - 1,
-                "d200": c / ma200 - 1,
-                "dd": c / hi252 - 1,
-                "ret63": ret63,
-                "rs63": ret63 - nret63,
-                "nifty_d200": nd200,
-                "vratio": v.rolling(20).mean() / v.rolling(63).mean(),
-                "volcomp": rng.rolling(20).mean() / rng.rolling(63).mean(),
-                "fwd21": c.shift(-21) / c - 1,
-                "fwd63": c.shift(-63) / c - 1,
-                "fwd126": c.shift(-126) / c - 1,
-                "mae63": l[::-1].rolling(63, min_periods=40).min()[::-1].shift(-1) / c - 1,
-                "deliv_pct": pd.to_numeric(g["deliv_pct"], errors="coerce") if "deliv_pct" in g else np.nan,
-                "turn": turn,
-            })
-            mat = mat.dropna(subset=["d50", "d200", "dd", "ret63", "fwd63"])
-            mat = mat[mat["turn"] >= 2.0]
-            # Hard 200-DMA trend-side parity
+            mask = b["end63"] <= asof_i64
             if np.isfinite(t_d200):
                 if t_d200 >= 0.02:
-                    mat = mat[mat["d200"] >= -0.01]
+                    mask &= b["d200"] >= -0.01
                 elif t_d200 <= -0.02:
-                    mat = mat[mat["d200"] <= 0.01]
-            # Hard Nifty market-regime parity (prevents bull-market crashes matching bear-market bottoms!)
-            if np.isfinite(t_n200) and mat["nifty_d200"].notna().any():
-                if t_n200 >= 0.02:
-                    mat = mat[mat["nifty_d200"] >= -0.01]
-                elif t_n200 <= -0.02:
-                    mat = mat[mat["nifty_d200"] <= 0.01]
-            if mat.empty:
+                    mask &= b["d200"] <= 0.01
+            if np.isfinite(t_n200):
+                nd = b["nifty_d200"]
+                if np.isfinite(nd).any():
+                    if t_n200 >= 0.02:
+                        mask &= nd >= -0.01
+                    elif t_n200 <= -0.02:
+                        mask &= nd <= 0.01
+            idx_m = np.flatnonzero(mask)
+            if len(idx_m) == 0:
                 continue
-            mat = mat.iloc[::5]
-            X = mat[list(peer_feats)].values[:, valid_m]
-            dist = np.sqrt(np.nanmean(((X - t_vec[valid_m]) / scales[valid_m]) ** 2, axis=1))
-            if len(dist) == 0:
+            X = b["X"][idx_m][:, valid_m]
+            with np.errstate(invalid="ignore"):
+                dist = np.sqrt(np.nanmean(((X - t_v_sub) / sc_sub) ** 2, axis=1))
+            if len(dist) == 0 or not np.isfinite(dist).any():
                 continue
-            best_pos = int(np.argmin(dist))
-            best_d = float(dist[best_pos])
+            loc = int(np.nanargmin(dist))
+            best_d = float(dist[loc])
             if max_dist is not None and best_d > max_dist:
                 continue
-            r = mat.iloc[best_pos]
+            bp = int(idx_m[loc])
+            f126 = float(b["fwd126"][bp]) if (b["end126"][bp] <= asof_i64 and np.isfinite(b["fwd126"][bp])) else np.nan
             hits.append(dict(
                 symbol=psym,
-                date=mat.index[best_pos].strftime("%Y-%m-%d"),
+                date=pd.Timestamp(int(b["dates"][bp])).strftime("%Y-%m-%d"),
                 dist=round(best_d, 3),
                 similarity=round(100.0 / (1.0 + best_d), 1),
-                d50=float(r["d50"]),
-                d200=float(r["d200"]),
-                nifty_d200=float(r["nifty_d200"]) if pd.notna(r["nifty_d200"]) else np.nan,
-                fwd21=float(r["fwd21"]) if pd.notna(r["fwd21"]) else np.nan,
-                fwd63=float(r["fwd63"]),
-                fwd126=float(r["fwd126"]) if pd.notna(r["fwd126"]) else np.nan,
-                mae63=float(r["mae63"]) if pd.notna(r["mae63"]) else np.nan,
-                deliv_pct=float(r["deliv_pct"]) if pd.notna(r["deliv_pct"]) else np.nan,
+                d50=float(b["d50"][bp]),
+                d200=float(b["d200"][bp]),
+                nifty_d200=float(b["nifty_d200"][bp]) if np.isfinite(b["nifty_d200"][bp]) else np.nan,
+                fwd21=float(b["fwd21"][bp]) if np.isfinite(b["fwd21"][bp]) else np.nan,
+                fwd63=float(b["fwd63"][bp]),
+                fwd126=f126,
+                mae63=float(b["mae63"][bp]) if np.isfinite(b["mae63"][bp]) else np.nan,
+                deliv_pct=float(b["deliv_pct"][bp]) if np.isfinite(b["deliv_pct"][bp]) else np.nan,
             ))
         return hits
 
@@ -1475,22 +1617,16 @@ def find_peer_twins(
     if len(matches) < 15:
         my_mc = market_cap_cr(ticker, root=root)
         my_bkt = cap_bucket(my_mc)
-        recent = nse[nse["date"] >= nse["date"].max() - pd.Timedelta(days=45)]
-        liq = (recent["close"] * recent["volume"]).groupby(recent["symbol"]).median().sort_values(ascending=False)
+        liq_order = pmeta["liq_order"]
+        cap_map = pmeta["cap_map"]
         bkt_syms: List[str] = []
-        fc = os.path.join(root, "data", "fundamentals_cache.csv")
-        if my_bkt != "Unknown" and os.path.exists(fc):
-            try:
-                fdf = pd.read_csv(fc, usecols=["ticker", "marketCap"])
-                cap_map = {bare_sym(t): float(mc) / 1e7 for t, mc in zip(fdf["ticker"], fdf["marketCap"]) if pd.notna(mc)}
-                bkt_syms = [s for s in liq.index if s != sym_self and cap_bucket(cap_map.get(s)) == my_bkt][:220]
-            except Exception:
-                bkt_syms = []
+        if my_bkt != "Unknown" and cap_map:
+            bkt_syms = [s for s in liq_order if s != sym_self and cap_bucket(cap_map.get(s)) == my_bkt][:220]
         if len(bkt_syms) >= 25:
             matches = _scan_pool(bkt_syms)
             pool_label = f"Same Cap Bucket ({my_bkt})"
         else:
-            matches = _scan_pool([s for s in liq.index[:250] if s != sym_self])
+            matches = _scan_pool([s for s in liq_order[:250] if s != sym_self])
             pool_label = "Broad Liquid NSE Peers"
 
     if not matches:
@@ -1543,6 +1679,12 @@ def analog_summary(an: pd.DataFrame, d: pd.DataFrame, since: Optional[str] = Non
 def fetch_history(ticker: str, period: str = "max", root: str = ROOT) -> pd.DataFrame:
     """Fetch full price history (yfinance for long history, overlaid with local NSE real deliv_pct)."""
     sym = bare_sym(ticker)
+    ckey = (sym if not str(ticker).startswith("^") else str(ticker), str(period), os.path.abspath(root))
+    now = time.monotonic()
+    hit = _HISTORY_CACHE.get(ckey)
+    if hit is not None and (now - hit[0]) < _HISTORY_CACHE_TTL_SEC and not hit[1].empty:
+        return hit[1].copy()
+
     df = pd.DataFrame()
     try:
         import yfinance as yf
@@ -1573,6 +1715,11 @@ def fetch_history(ticker: str, period: str = "max", root: str = ROOT) -> pd.Data
                         add_cols = [c for c in ("open", "high", "low", "close", "volume", "deliv_pct") if c in extra.columns]
                         df = pd.concat([df, extra[add_cols]]).sort_index()
                         df = df[~df.index.duplicated(keep="last")]
+    if not df.empty:
+        if len(_HISTORY_CACHE) >= 48:
+            oldest = min(_HISTORY_CACHE, key=lambda k: _HISTORY_CACHE[k][0])
+            _HISTORY_CACHE.pop(oldest, None)
+        _HISTORY_CACHE[ckey] = (now, df.copy())
     return df
 
 

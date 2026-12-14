@@ -291,7 +291,20 @@ def main() -> None:
         mcp = build_mcp_server(root=args.root)
         mcp.run(transport="stdio")
     else:
+        import threading
         import uvicorn
+
+        def _warm_mcp_caches() -> None:
+            """Pre-warm lean float32 peer & breadth caches in background so first MCP story call never times out."""
+            try:
+                from utils import pattern_engine as PE, stock_timeline as ST
+                PE.fetch_nifty("max", root=args.root)
+                PE._load_peer_sym_index(root=args.root)
+                ST._cached_price_and_turn_matrices(root=args.root)
+            except Exception:
+                pass
+
+        threading.Thread(target=_warm_mcp_caches, daemon=True, name="mcp-cache-warmer").start()
         token = os.environ.get("MCP_AUTH_TOKEN", "").strip()
         allow_q = os.environ.get("MCP_ALLOW_QUERY_TOKEN", "0").strip() == "1"
         asgi = build_http_app(root=args.root, auth_token=token, allow_query_token=allow_q)
