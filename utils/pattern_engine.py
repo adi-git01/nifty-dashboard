@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import glob
 import os
+import time
 from functools import lru_cache
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -63,7 +64,11 @@ CYCLICAL_KEYWORDS = (
     "realty", "real estate", "power", "defence", "aerospace", "capital goods",
     "heavy electrical", "electrical equipment", "industrial",
     "psu bank", "finance", "nbfc", "microfinance", "small finance", "housing finance",
+    "hotel", "hospitality", "leisure", "lodging", "resort",
 )
+
+_NIFTY_CACHE: Dict[Tuple[str, str], Tuple[float, pd.Series]] = {}
+_NIFTY_CACHE_TTL_SEC = 1800  # 30-min TTL so long-running MCP daemon refreshes post-EOD
 
 MIN_MATCH_SIMILARITY = 60.0   # 100/(1+dist) >= 60  <=>  dist <= 0.667; never pad with weak matches!
 MAX_MATCH_DIST = (100.0 / MIN_MATCH_SIMILARITY) - 1.0
@@ -1124,24 +1129,39 @@ def fetch_history(ticker: str, period: str = "max", root: str = ROOT) -> pd.Data
 
 
 def fetch_nifty(period: str = "max", root: str = ROOT) -> pd.Series:
+    abs_root = os.path.abspath(root)
+    now = time.monotonic()
+    for candidate_key in ((str(period), abs_root), ("max", abs_root)):
+        hit = _NIFTY_CACHE.get(candidate_key)
+        if hit is not None:
+            ts, cached_s = hit
+            if (now - ts) < _NIFTY_CACHE_TTL_SEC and not cached_s.empty:
+                return cached_s.copy()
+
+    out = pd.Series(dtype=float)
     df = fetch_history("^NSEI", period, root=root)
     if not df.empty:
-        return df["close"]
-    # Offline fallback from local NSE indices parquet
-    idx_files = sorted(glob.glob(os.path.join(root, "data", "nse", "indices", "*.parquet")))
-    parts = []
-    for fp in idx_files[-24:]:
-        try:
-            x = pd.read_parquet(fp, columns=["date", "index", "close"])
-            x = x[x["index"].astype(str).str.upper().isin(["NIFTY 50", "NIFTY50"])]
-            parts.append(x)
-        except Exception:
-            continue
-    if parts:
-        ix = pd.concat(parts, ignore_index=True)
-        ix["date"] = pd.to_datetime(ix["date"]).dt.normalize()
-        return ix.drop_duplicates("date", keep="last").set_index("date")["close"].sort_index().astype(float)
-    return pd.Series(dtype=float)
+        out = df["close"]
+    else:
+        # Offline fallback from local NSE indices parquet
+        idx_files = sorted(glob.glob(os.path.join(root, "data", "nse", "indices", "*.parquet")))
+        parts = []
+        for fp in idx_files[-24:]:
+            try:
+                x = pd.read_parquet(fp, columns=["date", "index", "close"])
+                x = x[x["index"].astype(str).str.upper().isin(["NIFTY 50", "NIFTY50"])]
+                parts.append(x)
+            except Exception:
+                continue
+        if parts:
+            ix = pd.concat(parts, ignore_index=True)
+            ix["date"] = pd.to_datetime(ix["date"]).dt.normalize()
+            out = ix.drop_duplicates("date", keep="last").set_index("date")["close"].sort_index().astype(float)
+
+    if not out.empty:
+        _NIFTY_CACHE[(str(period), abs_root)] = (now, out)
+        return out.copy()
+    return out
 
 
 def market_cap_cr(ticker: str, root: str = ROOT) -> float:
