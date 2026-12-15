@@ -1,0 +1,7 @@
+ticker,sub_industry,archetype,trough_date,peak_date,gain_pct,best_existing_capture
+EDELWEISS.NS,Finance,Fast Cyclical Burst,2020-03-25,2020-08-25,169.1,0.3431846603362977
+BFINVEST.NS,Capital Markets,Multi-Year Compounder,2020-03-24,2021-07-19,159.4,0.47278327898112144
+CREDITACC.NS,Finance,Fast Cyclical Burst,2020-04-07,2020-12-18,159.4,0.3154283213621657
+AVANTIFEED.NS,Food Products,Multi-Year Compounder,2020-03-23,2021-07-05,150.8,0.4607389307808405
+ZENTEC.NS,Unknown,Fast Cyclical Burst,2025-02-18,2025-06-04,129.4,0.42485702918978757
+HSCL.NS,Chemicals & Petrochemicals,Fast Cyclical Burst,2020-03-24,2020-08-21,114.3,0.3065556671659825

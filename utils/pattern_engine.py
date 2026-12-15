@@ -352,13 +352,48 @@ def _add_sr_features(d: pd.DataFrame) -> pd.DataFrame:
     return d
 
 
+PRIOR_PEAK_LOOKBACK = 252      # sessions
+PRIOR_PEAK_MIN_AGE = 10        # peak must be at least this many sessions old to count as "prior"
+PRIOR_PEAK_MIN_GAP_PCT = 1.5   # and at least this far above today's close
+PRIOR_PEAK_AT_RES_PCT = 3.5    # within this distance below it counts as "at the ceiling" (same as shelves)
+
+
+def _prior_peak(h: np.ndarray, close_now: float, t: int, dates) -> Optional[Dict[str, Any]]:
+    """Highest high of the last 252 sessions, as a resistance dict shaped like a formatted shelf.
+
+    Returns None when the high is recent (< 10 sessions old: the stock is making new highs) or
+    within 1.5% of the close (true Blue Sky)."""
+    lo = max(0, t - PRIOR_PEAK_LOOKBACK + 1)
+    win = h[lo:t + 1]
+    if len(win) < 60 or not np.isfinite(close_now) or close_now <= 0 or not np.isfinite(win).any():
+        return None
+    k = int(np.nanargmax(win))
+    peak = float(win[k])
+    idx = lo + k
+    if (t - idx) < PRIOR_PEAK_MIN_AGE or peak < close_now * (1.0 + PRIOR_PEAK_MIN_GAP_PCT / 100.0):
+        return None
+    return {
+        "level": round(peak, 2),
+        "zone_low": round(peak * 0.985, 2),
+        "zone_high": round(peak, 2),
+        "dist_pct": round((peak / close_now - 1.0) * 100.0, 1),
+        "touches": 1,
+        "n_highs": 1,
+        "n_lows": 0,
+        "role_reversal": False,
+        "label": "Prior Peak (52W High)",
+        "touch_dates": [f"{dates[idx].strftime('%Y-%m-%d')} (Peak ₹{peak:,.1f})"],
+        "prior_peak": True,
+    }
+
+
 def sr_analysis(d: pd.DataFrame) -> Dict[str, Any]:
     """Current horizontal Support/Resistance Price-Memory Shelves + Stock's Own S/R Respect Scorecard.
     100% causal: today's shelves use only confirmed pivots up to bar `n - 1 - SR_PIVOT_W`;
     historical respect stats use only causal `at_sup_shelf` / `at_res_shelf` triggers."""
     n = len(d)
     if n < 60:
-        return {"nearest_support": None, "nearest_resistance": None, "all_shelves": [], "respect_scorecard": {}}
+        return {"nearest_support": None, "nearest_resistance": None, "prior_peak": None, "all_shelves": [], "respect_scorecard": {}}
 
     c = d["close"].values.astype(float)
     h = d["high"].values.astype(float)
@@ -399,6 +434,17 @@ def sr_analysis(d: pd.DataFrame) -> Dict[str, Any]:
             ),
             "touch_dates": tdates,
         }
+
+    # A single prior 52-week peak is real overhead supply. In a 2019-26 Stage-2 study (16,951 setups)
+    # stocks 2-5% under a lone prior peak were rejected >=8% before breaking it 34% of the time vs
+    # 31% under a multi-touch shelf, so it must not read as "Blue Sky".
+    prior_peak = _prior_peak(h, close_now, t, dates)
+    res_fmt = _fmt_shelf(res, "resistance")
+    if prior_peak and (res_fmt is None or prior_peak["level"] < res_fmt["zone_low"]):
+        res_fmt = prior_peak
+    at_res_now = bool(d["at_res_shelf"].iloc[-1]) or bool(
+        res_fmt and res_fmt.get("prior_peak") and res_fmt["dist_pct"] <= PRIOR_PEAK_AT_RES_PCT
+    )
 
     near_shelves = []
     for s in sorted(shelves, key=lambda x: abs(x["level"] / close_now - 1.0))[:6]:
@@ -506,9 +552,10 @@ def sr_analysis(d: pd.DataFrame) -> Dict[str, Any]:
 
     return {
         "nearest_support": _fmt_shelf(sup, "support"),
-        "nearest_resistance": _fmt_shelf(res, "resistance"),
+        "nearest_resistance": res_fmt,
+        "prior_peak": prior_peak,
         "at_support_now": bool(d["at_sup_shelf"].iloc[-1]),
-        "at_resistance_now": bool(d["at_res_shelf"].iloc[-1]),
+        "at_resistance_now": at_res_now,
         "respect_tier": r_tier,
         "respect_pct": r_pct,
         "respect_n": r_n,

@@ -1,0 +1,8 @@
+exit_signal,fire_rate,med_giveback,med_lag_days
+ext_z50>2,0.459,0.0,0.0
+ext_z200>2,0.443,0.0,0.0
+rs_accel<0,0.98,0.058,2.0
+char_break,0.285,0.151,10.0
+climax_churn,0.668,0.265,80.0
+trend<50,0.866,0.347,56.0
+stage3or4,0.674,0.431,127.0

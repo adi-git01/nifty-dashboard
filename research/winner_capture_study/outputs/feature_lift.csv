@@ -1,0 +1,28 @@
+signal,filter,fire_rate,med_capture,fp_rate,snr
+sig_patA,(none),0.739,0.907,0.384,1.92
+sig_patA,+ rs_leads_price,0.095,0.84,0.01,9.18
+sig_patA,+ base_compressed,0.139,0.886,0.024,5.86
+sig_patA,+ pocket_pivot,0.652,0.888,0.242,2.69
+sig_patA,+ sector_thrust>10,0.454,0.879,0.182,2.5
+sig_patA,+ ud_vol_asym>1.2,0.644,0.872,0.204,3.16
+sig_patA,+ sector_leader,0.161,0.829,0.025,6.37
+sig_patA,+ rs_accel>0,0.692,0.896,0.33,2.1
+sig_patA,+ comp_rs>0,0.644,0.854,0.138,4.66
+sig_patB,(none),0.7,0.872,0.242,2.89
+sig_patB,+ rs_leads_price,0.059,0.846,0.007,8.0
+sig_patB,+ base_compressed,0.181,0.875,0.029,6.21
+sig_patB,+ pocket_pivot,0.6,0.868,0.169,3.55
+sig_patB,+ sector_thrust>10,0.456,0.877,0.142,3.2
+sig_patB,+ ud_vol_asym>1.2,0.63,0.866,0.17,3.72
+sig_patB,+ sector_leader,0.106,0.829,0.022,4.73
+sig_patB,+ rs_accel>0,0.63,0.872,0.221,2.85
+sig_patB,+ comp_rs>0,0.585,0.851,0.135,4.35
+sig_ts_up,(none),1.0,0.828,0.458,2.18
+sig_ts_up,+ rs_leads_price,0.878,0.739,0.049,17.91
+sig_ts_up,+ base_compressed,0.959,0.803,0.239,4.01
+sig_ts_up,+ pocket_pivot,1.0,0.831,0.365,2.74
+sig_ts_up,+ sector_thrust>10,0.89,0.828,0.34,2.62
+sig_ts_up,+ ud_vol_asym>1.2,0.998,0.831,0.394,2.54
+sig_ts_up,+ sector_leader,0.783,0.703,0.087,9.04
+sig_ts_up,+ rs_accel>0,1.0,0.828,0.439,2.28
+sig_ts_up,+ comp_rs>0,1.0,0.824,0.389,2.57

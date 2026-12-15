@@ -12,15 +12,23 @@ Zero lookahead bias:
       P3: Business Quality & Compounding (`P_biz`, price-independent)
       P4: Tactical Setup & Supply-Demand Microstructure (`P_set`, short-horizon H/L/C/V)
       P5: Pure Valuation & Expectations Margin of Safety (`P_val`, cycle-neutral)
-  - Evaluates 6 interpretable Weight Profiles x 3 Hard-Cap Veto Modes (18 specs) on:
+  - Survivorship-safe (Dec-2026): full historical liquid universe (dead stocks included,
+    ETFs/rights excluded) and rows with no close at t+h are kept at the last traded price,
+    with a -100% stress variant for names that never trade again (see RET_VARIANTS).
+  - Every pillar and spec is scored at 1M/3M/6M/12M, by split and by calendar year, plus a
+    walk-forward weight choice; the live weights come from `utils.stock_rating.PILLAR_WEIGHTS`.
+  - Evaluates interpretable Weight Profiles x 3 Hard-Cap Veto Modes on:
       * Design Window:     2018-07 to 2022-12
       * Validation (OOS):  2023-01 to 2025-12
   - Also runs 2023-07 to 2025-12 Sub-Window Ablation for PIT Quarterly + FII/DII Pulse (+-5 pts).
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import re
+import subprocess
 import sys
 import time
 import warnings
@@ -86,6 +94,69 @@ def _nw_tstat(series: list[float], lags: int = 3) -> float:
     if var <= 1e-12:
         return np.nan
     return float(mu / np.sqrt(var / n))
+
+
+# Forward horizons (sessions) evaluated for every pillar and spec.
+HORIZONS = {"1M": 21, "3M": 63, "6M": 126, "12M": 252}
+# Survivorship variants for forward returns:
+#   drop -> legacy: rows with no close at t+h are excluded (survivor-biased)
+#   last -> exit at the last traded close inside the window (primary)
+#   d100 -> stress bound: a stock that never trades again after t+h counts as -100%
+RET_VARIANTS = ("drop", "last", "d100")
+
+_RIGHTS_RE = re.compile(r"-RE\d*$", re.I)
+
+
+def is_fund_like(sym: str) -> bool:
+    """ETFs / index funds / rights entitlements are not rateable equities.
+
+    Reuses the production ETF classifier from `utils.v3_lean`. Only applied to symbols
+    missing from SUB_INDUSTRY_MAP (mapped symbols are known equities), which limits the
+    regex's false positives (e.g. GOLDIAM) to unmapped names."""
+    from utils.v3_lean import _ETF_FALLBACK_RE
+
+    s = str(sym).upper()
+    return bool(_RIGHTS_RE.search(s) or _ETF_FALLBACK_RE.search(s))
+
+
+def build_weight_specs() -> dict[str, tuple[float, float, float, float, float]]:
+    """Weight profiles in pillar order (cycle, trend, business, setup, valuation).
+
+    `W7_LIVE` is read from `utils.stock_rating.PILLAR_WEIGHTS` so the backtest always
+    evaluates what production ships (no duplicated weights)."""
+    from utils.stock_rating import PILLAR_WEIGHTS as PW
+
+    tot = float(sum(PW.values()))
+    live = tuple(round(PW[k] / tot, 4) for k in ("cycle", "trend", "business", "setup", "valuation"))
+    return {
+        "W1_Equal":        (0.20, 0.20, 0.20, 0.20, 0.20),
+        "W2_TF_Balanced":  (0.15, 0.25, 0.25, 0.15, 0.20),
+        "W3_Mom_Cycle":    (0.20, 0.35, 0.15, 0.20, 0.10),
+        "W4_GARP_Cycle":   (0.20, 0.15, 0.30, 0.10, 0.25),
+        "W5_LowNoise_TQV": (0.15, 0.30, 0.25, 0.10, 0.20),
+        "W6_Tactical_Sw":  (0.15, 0.30, 0.15, 0.25, 0.15),
+        "W7_LIVE":         live,
+        # Post-hoc candidate from the Dec-2026 review; judge it on walk-forward only.
+        "W8_ValBiz_Tilt":  (0.10, 0.25, 0.25, 0.00, 0.40),
+    }
+
+
+def forward_returns(C_np: np.ndarray, C_ff: np.ndarray, last_valid: np.ndarray, idx: int, h: int) -> dict[str, np.ndarray]:
+    """Vectorised h-session forward returns from row `idx` for every column.
+
+    `C_ff` is the forward-filled close panel and `last_valid[j]` the last row with a real
+    close. Returns the three survivorship variants plus `delisted` (never trades again
+    after t+h) and `gap` (no close at t+h for any reason)."""
+    n = C_np.shape[0]
+    end = min(idx + h, n - 1)
+    px = C_np[idx]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        r_drop = C_np[end] / px - 1.0
+        r_last = C_ff[end] / px - 1.0
+    gap = ~np.isfinite(C_np[end]) & np.isfinite(px)
+    delisted = gap & (last_valid < end)
+    r_d100 = np.where(delisted, -1.0, r_last)
+    return {"drop": r_drop, "last": r_last, "d100": r_d100, "delisted": delisted, "gap": gap}
 
 
 def _load_panels() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
@@ -324,7 +395,10 @@ def _compute_setup_score(h: np.ndarray, l: np.ndarray, c: np.ndarray, v: np.ndar
     return _wavg([(s_coil, 0.30), (s_anchor, 0.30), (s_sup, 0.20), (s_tim, 0.20)]), rsi14
 
 
-def run_backtest() -> dict:
+def run_backtest(universe: str = "full", rows_out: str | None = None) -> dict:
+    """`universe="full"`: every liquid NSE equity in the historical panel (dead stocks
+    included; ETFs/rights excluded). `"mapped"`: legacy universe limited to today's
+    SUB_INDUSTRY_MAP (survivor-biased)."""
     t0 = time.time()
     print("[rating-bt] loading stitched 2018-2026 NSE panels & PIT fundamentals...", flush=True)
     H, L, C, V = _load_panels()
@@ -391,6 +465,13 @@ def run_backtest() -> dict:
 
     sym_to_j = {s: j for j, s in enumerate(syms)}
     H_np, L_np, C_np, V_np = H.to_numpy(dtype=float), L.to_numpy(dtype=float), C.to_numpy(dtype=float), V.to_numpy(dtype=float)
+    C_ff = C.ffill().to_numpy(dtype=float)
+    _fin = np.isfinite(C_np)
+    last_valid = np.where(_fin.any(axis=0), C_np.shape[0] - 1 - np.argmax(_fin[::-1], axis=0), -1)
+    eligible = {s for s in syms if s in gran_map or (universe == "full" and not is_fund_like(s))}
+    n_fund_like = sum(1 for s in syms if s not in gran_map and is_fund_like(s))
+    print(f"[rating-bt] universe={universe}: {len(eligible):,} eligible symbols "
+          f"({sum(1 for s in eligible if s in gran_map):,} mapped; {n_fund_like} ETF/rights excluded)", flush=True)
     M50_np, M100_np, M200_np = MA50.to_numpy(dtype=float), MA100.to_numpy(dtype=float), MA200.to_numpy(dtype=float)
     TURN_np, HI252_np = TURN_CR.to_numpy(dtype=float), HI252.to_numpy(dtype=float)
     R12_np, R6_np, R3_np = RET12_1.to_numpy(dtype=float), RET6_1.to_numpy(dtype=float), RET3M.to_numpy(dtype=float)
@@ -420,7 +501,7 @@ def run_backtest() -> dict:
         # Liquid universe strictly <= as_of
         liq_syms = [
             s for s in syms
-            if s in gran_map
+            if s in eligible
             and np.isfinite(c_t[sym_to_j[s]]) and c_t[sym_to_j[s]] >= 10.0
             and np.isfinite(turn_t[sym_to_j[s]]) and turn_t[sym_to_j[s]] >= 2.0
             and np.isfinite(m200_t[sym_to_j[s]]) and m200_t[sym_to_j[s]] > 0
@@ -428,12 +509,15 @@ def run_backtest() -> dict:
         if len(liq_syms) < 80:
             continue
 
-        c_fwd126 = C_np[min(idx + 126, len(dates) - 1)]
-        c_fwd252 = C_np[min(idx + 252, len(dates) - 1)]
-        c_min252 = np.nanmin(C_np[idx + 1 : min(idx + 253, len(dates))], axis=0)
+        fwd = {hn: forward_returns(C_np, C_ff, last_valid, idx, h) for hn, h in HORIZONS.items()}
+        # Max drawdown on the forward-filled path (a halted/delisted stock keeps its last price)
+        c_min252 = np.nanmin(C_ff[idx + 1 : min(idx + 253, len(dates))], axis=0)
 
         liq_js = np.array([sym_to_j[s] for s in liq_syms])
-        univ_b200 = float(np.mean(c_t[liq_js] > m200_t[liq_js]) * 100.0)
+        # Market breadth from mapped names only, so mapped-subset scores match the legacy universe
+        map_js = np.array([sym_to_j[s] for s in liq_syms if s in gran_map])
+        univ_b200 = float(np.mean(c_t[map_js] > m200_t[map_js]) * 100.0)
+        univ_b50 = float(np.mean(c_t[map_js] > m50_t[map_js]) * 100.0)
 
         # Group members & precompute O(1) Leave-One-Out sector counts!
         by_ind: dict[str, list[str]] = {}
@@ -446,7 +530,9 @@ def run_backtest() -> dict:
 
         for s in liq_syms:
             j = sym_to_j[s]
-            g = gran_map[s]
+            g = gran_map.get(s)
+            if g is None:
+                continue  # unmapped names never enter industry groups or peer medians
             by_ind.setdefault(g, []).append(s)
             if np.isfinite(m50_t[j]):
                 ind_n50[g] = ind_n50.get(g, 0) + 1
@@ -489,17 +575,17 @@ def run_backtest() -> dict:
         for s in liq_syms:
             j = sym_to_j[s]
             px = c_t[j]
-            f126 = (c_fwd126[j] / px - 1.0) if np.isfinite(c_fwd126[j]) else np.nan
-            f252 = (c_fwd252[j] / px - 1.0) if np.isfinite(c_fwd252[j]) else np.nan
             dd252 = (c_min252[j] / px - 1.0) if np.isfinite(c_min252[j]) else np.nan
-            if not np.isfinite(f252):
-                continue
+            # Survivorship fix: rows with no close at t+h are KEPT (see RET_VARIANTS)
 
-            g = gran_map[s]
-            n_g = len(by_ind[g])
+            g = gran_map.get(s)
+            n_g = len(by_ind[g]) if g is not None else 0
             m50v, m200v, m200p = m50_t[j], m200_t[j], m200_prev[j]
-            # O(1) Leave-One-Out Industry & Cycle
-            if n_g >= 3:
+            # O(1) Leave-One-Out Industry & Cycle (unmapped -> market-level breadth, neutral RS)
+            if g is None:
+                b50_loo = univ_b50
+                b200_loo = univ_b200
+            elif n_g >= 3:
                 n50_loo = ind_n50.get(g, 0) - (1 if np.isfinite(m50v) else 0)
                 a50_loo = ind_a50.get(g, 0) - (1 if (np.isfinite(m50v) and px > m50v) else 0)
                 b50_loo = (a50_loo / n50_loo * 100.0) if n50_loo > 0 else univ_b200
@@ -561,11 +647,23 @@ def run_backtest() -> dict:
                         q_pulse -= 2.0
                     q_pulse = float(np.clip(q_pulse, -5.0, 5.0))
 
+            rec_fwd = {}
+            for hn, fr in fwd.items():
+                hs = str(HORIZONS[hn])
+                for var in RET_VARIANTS:
+                    v = float(fr[var][j])
+                    rec_fwd[f"f{hs}_{var}"] = v if np.isfinite(v) else np.nan
+                rec_fwd[f"dl{hs}"] = bool(fr["delisted"][j])
+                rec_fwd[f"gap{hs}"] = bool(fr["gap"][j])
+            delisted252 = rec_fwd["dl252"]
+
             records.append({
                 "date": as_of,
                 "split": "DESIGN" if as_of < pd.Timestamp("2023-01-01") else "OOS",
                 "sym": s,
-                "ind": g,
+                "ind": g if g is not None else "UNMAPPED",
+                "mapped": g is not None,
+                "has_fund": s in ann_by_sym,
                 "p_cyc": p_cyc,
                 "p_trd": p_trd,
                 "p_biz": bv["p_biz"],
@@ -577,12 +675,16 @@ def run_backtest() -> dict:
                 "inv_trap": bv["inv_trap"],
                 "blowoff": parabolic_blowoff,
                 "q_pulse": q_pulse,
-                "f126": f126,
-                "f252": f252,
-                "crash30": float(dd252 <= -0.30) if np.isfinite(dd252) else np.nan,
+                **rec_fwd,
+                # Primary columns used by the legacy spec table: last-traded-price convention
+                "f126": rec_fwd["f126_last"],
+                "f252": rec_fwd["f252_last"],
+                "crash30": float(delisted252 or dd252 <= -0.30) if np.isfinite(dd252) else np.nan,
             })
 
     df_res = pd.DataFrame(records)
+    if rows_out:
+        df_res.to_parquet(rows_out, index=False)
     print(f"[rating-bt] Built {len(df_res):,} strict PIT stock-quarters in {time.time()-t0:.1f}s "
           f"(Design: {(df_res['split']=='DESIGN').sum():,}, OOS: {(df_res['split']=='OOS').sum():,})", flush=True)
 
@@ -602,15 +704,8 @@ def run_backtest() -> dict:
         print(f"  {p:<6} | Design 12M IC: {np.nanmean(ics_d):+.4f} (t={_nw_tstat(ics_d):+.2f}) | "
               f"OOS 12M IC: {np.nanmean(ics_o):+.4f} (t={_nw_tstat(ics_o):+.2f}) | OOS 6M IC: {np.nanmean(ics_6o):+.4f}")
 
-    # 3. Evaluate 6 Weight Profiles x 3 Hard-Cap Modes
-    WEIGHTS = {
-        "W1_Equal":        (0.20, 0.20, 0.20, 0.20, 0.20),
-        "W2_TF_Balanced":  (0.15, 0.25, 0.25, 0.15, 0.20),
-        "W3_Mom_Cycle":    (0.20, 0.35, 0.15, 0.20, 0.10),
-        "W4_GARP_Cycle":   (0.20, 0.15, 0.30, 0.10, 0.25),
-        "W5_LowNoise_TQV": (0.15, 0.30, 0.25, 0.10, 0.20),
-        "W6_Tactical_Sw":  (0.15, 0.30, 0.15, 0.25, 0.15),
-    }
+    # 3. Evaluate Weight Profiles (incl. live production weights) x 3 Hard-Cap Modes
+    WEIGHTS = build_weight_specs()
 
     def eval_spec(sub: pd.DataFrame, score_col: str) -> dict:
         ic12, ic6, q51_12, q51_6 = [], [], [], []
@@ -701,12 +796,184 @@ def run_backtest() -> dict:
     print(f"  With +-5 Pulse: IC12={ev_wq['ic12']:+.4f} Q5-Q1={ev_wq['q51_12m_pp']:+.2f}pp | IC6={ev_wq['ic6']:+.4f} Q5-Q1_6M={ev_wq['q51_6m_pp']:+.2f}pp")
     full_out["q_pulse_ablation"] = {"base_spec": best_col, "without": ev_noq, "with_pulse": ev_wq}
 
-    out_path = os.path.join(ROOT, "research", "stock_rating_backtest_summary.json")
+    # 5. Survivorship accounting
+    surv = {
+        "universe": universe,
+        "rows": int(len(df_res)),
+        "rows_mapped": int(df_res["mapped"].sum()),
+        "rows_unmapped": int((~df_res["mapped"]).sum()),
+        "rows_with_fundamentals_pct": round(float(df_res["has_fund"].mean()) * 100.0, 1),
+        "rows_gap_12m": int(df_res["gap252"].sum()),
+        "rows_delisted_12m": int(df_res["dl252"].sum()),
+        "delisted_12m_with_fundamentals_pct": round(float(df_res.loc[df_res["dl252"], "has_fund"].mean()) * 100.0, 1) if df_res["dl252"].any() else None,
+        "delisted_symbols_12m": sorted(df_res.loc[df_res["dl252"], "sym"].unique().tolist()),
+    }
+    full_out["survivorship"] = surv
+    print(f"\n=== 5. SURVIVORSHIP === rows={surv['rows']:,} (unmapped {surv['rows_unmapped']:,}) | "
+          f"no 12M close {surv['rows_gap_12m']} | never traded again {surv['rows_delisted_12m']} "
+          f"({len(surv['delisted_symbols_12m'])} names)", flush=True)
+
+    # 6. Every pillar and every CAP_NONE spec across 1M/3M/6M/12M x drop/last/d100
+    pillar_and_specs = pcols + [f"{w}__CAP_NONE" for w in WEIGHTS] + ["W7_LIVE__CAP_STRICT"]
+    grid = {
+        "all": evaluate_grid(df_res, pillar_and_specs),
+        "mapped_only": evaluate_grid(df_res[df_res["mapped"]], pillar_and_specs, variants=("last",), by_year=False),
+    }
+    full_out["horizon_grid"] = grid
+    print("\n=== 6. RANK IC BY HORIZON (full universe, last-traded-price returns; ALL / OOS) ===")
+    hdr = " ".join(f"{h:>13}" for h in HORIZONS)
+    print(f"  {'score':<26} {hdr}")
+    for col in pillar_and_specs:
+        cells = []
+        for hn in HORIZONS:
+            e = grid["all"][col][hn]["last"]
+            cells.append(f"{e['ALL']['ic']:+.3f}/{e['OOS']['ic']:+.3f}")
+        print(f"  {col:<26} " + " ".join(f"{c:>13}" for c in cells))
+    print("\n  12M IC sensitivity to survivorship convention (ALL): drop / last / d100")
+    for col in pillar_and_specs:
+        e = grid["all"][col]["12M"]
+        print(f"  {col:<26} {e['drop']['ALL']['ic']:+.3f} / {e['last']['ALL']['ic']:+.3f} / {e['d100']['ALL']['ic']:+.3f}")
+
+    # 7. Walk-forward weight choice (no peeking: train only on dates whose 12M window closed)
+    wf = walk_forward(df_res, [f"{w}__CAP_NONE" for w in WEIGHTS], live_col="W7_LIVE__CAP_NONE")
+    full_out["walk_forward"] = wf
+    print("\n=== 7. WALK-FORWARD (choose spec by trailing 12M IC; test next calendar year) ===")
+    for y, r in wf["years"].items():
+        print(f"  {y}: picked {r['picked']:<24} IC12 {r['picked_ic']:+.3f} vs LIVE {r['live_ic']:+.3f}")
+    print(f"  mean: picked {wf['mean_picked_ic']:+.3f} vs LIVE {wf['mean_live_ic']:+.3f}")
+
+    full_out["provenance"] = _provenance(universe, WEIGHTS)
+    suffix = "" if universe == "full" else f"_{universe}"
+    out_path = os.path.join(ROOT, "research", f"stock_rating_backtest_summary{suffix}.json")
     with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(full_out, f, indent=2, default=str)
-    print(f"\nSaved full summary -> {out_path}", flush=True)
+        json.dump(_json_clean(full_out), f, indent=1, default=str)
+    print(f"\nSaved full summary -> {out_path} ({time.time()-t0:.0f}s)", flush=True)
     return full_out
 
 
+def _ic_stats(sub: pd.DataFrame, score_col: str, ret_col: str) -> dict:
+    """Per-date rank IC, Q5-Q1 median spread and top-quintile excess/crash for one slice."""
+    ics, q51, top_ex = [], [], []
+    for _, g in sub.groupby("date"):
+        s = g[score_col].to_numpy(dtype=float)
+        r = g[ret_col].to_numpy(dtype=float)
+        ics.append(_spearman(s, r))
+        m = np.isfinite(s) & np.isfinite(r)
+        if m.sum() < 20:
+            continue
+        s, r = s[m], r[m]
+        q80, q20 = np.percentile(s, 80), np.percentile(s, 20)
+        med = float(np.median(r))
+        q51.append(float(np.median(r[s >= q80]) - np.median(r[s <= q20])) * 100.0)
+        top_ex.append(float(np.median(r[s >= q80]) - med) * 100.0)
+    arr = np.array([v for v in ics if np.isfinite(v)])
+    return {
+        "ic": round(float(arr.mean()), 4) if len(arr) else np.nan,
+        "t_nw": round(_nw_tstat(ics), 2),
+        "hit": round(float((arr > 0).mean()), 2) if len(arr) else np.nan,
+        "n_dates": int(len(arr)),
+        "q51_pp": round(float(np.mean(q51)), 2) if q51 else np.nan,
+        "top20_ex_pp": round(float(np.mean(top_ex)), 2) if top_ex else np.nan,
+    }
+
+
+def evaluate_grid(df: pd.DataFrame, score_cols: list[str], variants: tuple[str, ...] = RET_VARIANTS, by_year: bool = True) -> dict:
+    """{score: {horizon: {variant: {ALL|DESIGN|OOS|<year>: stats}}}} (years for `last` only)."""
+    out: dict = {}
+    years = sorted(df["date"].dt.year.unique())
+    for col in score_cols:
+        out[col] = {}
+        for hn, h in HORIZONS.items():
+            out[col][hn] = {}
+            for var in variants:
+                rc = f"f{h}_{var}"
+                cell = {"ALL": _ic_stats(df, col, rc)}
+                for sp in ("DESIGN", "OOS"):
+                    cell[sp] = _ic_stats(df[df["split"] == sp], col, rc)
+                if var == "last" and by_year:
+                    for y in years:
+                        cell[str(y)] = _ic_stats(df[df["date"].dt.year == y], col, rc)
+                out[col][hn][var] = cell
+    return out
+
+
+def walk_forward(df: pd.DataFrame, spec_cols: list[str], live_col: str, ret_col: str = "f252_last") -> dict:
+    """For each test year Y, pick the spec with the best mean 12M IC on rebalance dates
+    whose 12M forward window ended before Y-01-01, then score it on year Y."""
+    per_date = {c: df.groupby("date").apply(lambda g, c=c: _spearman(g[c].to_numpy(float), g[ret_col].to_numpy(float))) for c in spec_cols}
+    ic = pd.DataFrame(per_date)
+    years_out = {}
+    for y in sorted(ic.index.year.unique()):
+        start = pd.Timestamp(f"{y}-01-01")
+        train = ic[ic.index + pd.Timedelta(days=366) <= start]
+        test = ic[ic.index.year == y]
+        if len(train) < 8 or test.empty:
+            continue
+        pick = train.mean().idxmax()
+        years_out[str(y)] = {
+            "picked": pick,
+            "picked_ic": round(float(test[pick].mean()), 4),
+            "live_ic": round(float(test[live_col].mean()), 4),
+            "n_train_dates": int(len(train)),
+        }
+    pk = [v["picked_ic"] for v in years_out.values()]
+    lv = [v["live_ic"] for v in years_out.values()]
+    return {
+        "years": years_out,
+        "mean_picked_ic": round(float(np.mean(pk)), 4) if pk else np.nan,
+        "mean_live_ic": round(float(np.mean(lv)), 4) if lv else np.nan,
+    }
+
+
+def _sha256(path: str) -> str | None:
+    if not os.path.exists(path):
+        return None
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()[:16]
+
+
+def _provenance(universe: str, weights: dict) -> dict:
+    try:
+        sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError) as e:
+        sha = f"unavailable ({type(e).__name__})"
+    price_dir = os.path.join(ROOT, "data", "nse", "prices")
+    price_files = sorted(f for f in os.listdir(price_dir) if f.endswith(".parquet")) if os.path.isdir(price_dir) else []
+    return {
+        "script": "research/backtest_stock_rating.py",
+        "git_head": sha,
+        "universe": universe,
+        "horizons": HORIZONS,
+        "return_variants": list(RET_VARIANTS),
+        "weights": {k: list(v) for k, v in weights.items()},
+        "inputs_sha256_16": {
+            "data/fundamentals_annual.csv": _sha256(os.path.join(ROOT, "data", "fundamentals_annual.csv")),
+            "data/nse/peer_archive_2018_2024.parquet": _sha256(os.path.join(ROOT, "data", "nse", "peer_archive_2018_2024.parquet")),
+            "data/nse/symbol_changes.csv": _sha256(os.path.join(ROOT, "data", "nse", "symbol_changes.csv")),
+            "utils/nifty1000_list.py": _sha256(os.path.join(ROOT, "utils", "nifty1000_list.py")),
+        },
+        "live_price_files": {"count": len(price_files), "first": price_files[0] if price_files else None,
+                             "last": price_files[-1] if price_files else None},
+    }
+
+
+def _json_clean(o):
+    """NaN/inf -> None and numpy scalars -> Python so the JSON is strict and diff-stable."""
+    if isinstance(o, dict):
+        return {str(k): _json_clean(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_json_clean(v) for v in o]
+    if isinstance(o, (np.bool_,)):
+        return bool(o)
+    if isinstance(o, (np.integer,)):
+        return int(o)
+    if isinstance(o, (float, np.floating)):
+        return None if not np.isfinite(o) else float(o)
+    return o
+
+
 if __name__ == "__main__":
-    run_backtest()
+    run_backtest(universe=(sys.argv[1] if len(sys.argv) > 1 else "full"))

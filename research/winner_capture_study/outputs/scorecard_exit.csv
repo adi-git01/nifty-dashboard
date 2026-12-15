@@ -1,0 +1,9 @@
+signal,kind,fire_rate,near_peak_frac
+char_break,exit,0.003,0.061
+ext_z50>2,exit,0.061,0.132
+ext_z200>2,exit,0.113,0.121
+climax_churn,exit,0.01,0.085
+trend<50,exit,0.261,0.001
+below_ma50,exit,0.321,0.015
+stage3or4,exit,0.288,0.007
+rs_accel<0,exit,0.488,0.066

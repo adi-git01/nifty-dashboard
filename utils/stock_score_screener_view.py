@@ -6,6 +6,8 @@ with 1-Click Quick-Filter Presets, native pillar sliders, Hard-Veto filter, and 
 """
 from __future__ import annotations
 
+import os
+
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -15,8 +17,19 @@ from utils import positions as POS
 
 
 @st.cache_data(ttl=1800, show_spinner=False)
-def _cached_universe_scores(_snap_key: str, _df: pd.DataFrame, _mine_tuple: tuple[str, ...]) -> pd.DataFrame:
-    return SR.score_universe(_df, my_tickers=set(_mine_tuple))
+def _cached_universe_scores(_snap_key: str, _df: pd.DataFrame, _mine_tuple: tuple[str, ...]) -> tuple[pd.DataFrame, list[str]]:
+    out = SR.score_universe(_df, my_tickers=set(_mine_tuple))
+    return out, list(getattr(out, "attrs", {}).get("feed_warnings") or [])
+
+
+def _feed_mtime_stamp() -> str:
+    bits = []
+    for p in ("data/valuation_snapshot.csv", "data/business_scores.csv"):
+        try:
+            bits.append(f"{int(os.path.getmtime(p))}" if os.path.exists(p) else "0")
+        except OSError:
+            bits.append("0")
+    return ":".join(bits)
 
 
 _SORT_OPTIONS = [
@@ -69,13 +82,16 @@ def render(df: pd.DataFrame) -> None:
         my_syms = []
 
     bar_dt = str(df["bar_date"].iloc[0]) if ("bar_date" in df.columns and len(df)) else "live"
-    snap_key = f"{bar_dt}|{len(df)}"
+    snap_key = f"{bar_dt}|{len(df)}|{_feed_mtime_stamp()}"
     with st.spinner("Scoring NSE universe across all 5 pillars…"):
-        scored = _cached_universe_scores(snap_key, df, tuple(my_syms))
+        scored, feed_warnings = _cached_universe_scores(snap_key, df, tuple(my_syms))
 
+    _fw = SR.feed_warning_text(feed_warnings)
     if scored.empty:
-        st.warning("Unable to compute universe scores from current snapshot.")
+        st.warning("Unable to compute universe scores from current snapshot." + (f" {_fw}" if _fw else ""))
         return
+    if _fw:
+        st.warning(f"⚠️ {_fw}")
 
     # Initialize filter defaults on first visit (default: All-Round Leaders? No — Full Universe sorted by Score so user sees Top 1..N immediately, with 1-click presets right on top!)
     defaults = {
