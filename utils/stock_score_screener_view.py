@@ -110,6 +110,11 @@ def render(df: pd.DataFrame) -> None:
     for k, v in defaults.items():
         if k not in st.session_state:
             st.session_state[k] = v
+    # Clamp stale session slider values if PILLAR_WEIGHTS shrink (prevents StreamlitValueAboveMaxError)
+    for _pk, _mx in _PW.items():
+        _sk = f"sss_min_{_pk}"
+        if _sk in st.session_state and int(st.session_state[_sk]) > int(_mx):
+            st.session_state[_sk] = int(_mx)
 
     # ---- 1-Click Quick-Filter Presets ----
     st.markdown("##### ⚡ 1-Click Quick-Filter Presets")
