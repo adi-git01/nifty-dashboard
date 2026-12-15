@@ -49,18 +49,18 @@
       }
     ],
     "last_eval": {
-      "ts": "2026-12-15T07:51:31+05:30",
+      "ts": "2026-12-16T01:06:40+05:30",
       "all_pass": false,
       "results": [
         {
           "label": "Composite RS >= 0",
           "passed": false,
-          "value": -22.1
+          "value": -21.08
         },
         {
           "label": "Price \u20b9 <= 50",
           "passed": false,
-          "value": 52.04
+          "value": 52.25
         },
         {
           "label": "Chart event state is GO",
@@ -68,7 +68,7 @@
           "value": "BEAR anchor"
         }
       ],
-      "price": 52.04
+      "price": 52.25
     }
   },
   {
@@ -93,6 +93,12 @@
         "ts": "2026-12-15T11:54:41+05:30",
         "event": "created (ready)"
       }
-    ]
+    ],
+    "last_eval": {
+      "ts": "2026-12-16T01:06:40+05:30",
+      "all_pass": true,
+      "results": [],
+      "price": 196.19
+    }
   }
 ]
