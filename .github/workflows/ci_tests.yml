@@ -16,6 +16,7 @@ jobs:
           python-version: '3.10'
           cache: 'pip'
       - name: Install dependencies
-        run: pip install -r requirements.txt pytest
+        # mcp_server/requirements.txt brings `mcp`, which test_agent_tools_and_mcp.py imports
+        run: pip install -r requirements.txt -r mcp_server/requirements.txt pytest
       - name: Run test suite
         run: pytest -q --ignore=test_fpdf.py --ignore=test_volume_alert.py --ignore="adaptive 30cagr study" --ignore="live march analysis" --ignore=sub_industry_cycle_study

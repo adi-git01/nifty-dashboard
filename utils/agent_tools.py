@@ -1031,14 +1031,12 @@ def screen_stocks(
         r_sum = _row_summary(sub.iloc[i])
         sm_i = score_map.get(str(sub.iloc[i]["_sym"]))
         if sm_i:
+            from utils.stock_rating import PILLAR_WEIGHTS as _PW_MCP
             r_sum["stock_score"] = int(sm_i["stock_score"])
             r_sum["stock_grade"] = str(sm_i["grade"])
             r_sum["pillar_pts"] = {
-                "cycle_20": float(sm_i["pts_cycle"]),
-                "trend_35": float(sm_i["pts_trend"]),
-                "business_15": float(sm_i["pts_business"]),
-                "setup_15": float(sm_i["pts_setup"]),
-                "valuation_15": float(sm_i["pts_valuation"]),
+                f"{pk}_{_PW_MCP[pk]}": float(sm_i[f"pts_{pk}"])
+                for pk in ("cycle", "trend", "business", "setup", "valuation")
             }
             r_sum["veto_cap"] = sm_i["veto_cap"]
             r_sum["veto_reason"] = sm_i["veto_reason"] or None

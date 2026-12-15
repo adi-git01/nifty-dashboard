@@ -3,22 +3,22 @@ Empirically Backtested `/100` Stock Report Composite Rating (`utils/stock_rating
 ======================================================================================
 Single source of truth shared by `📋 Stock Report` and `⚖️ Compare Stocks` (100% parity).
 
-Calibrated via 9-Year Strict Point-in-Time Walk-Forward Backtest (2019-2025, 19,394 stock-quarters;
-`research/backtest_stock_rating.py`, `research/stock_rating_backtest_summary.json`):
-  - Zero double-counting across 5 strictly orthogonal pillars (all pairwise |Spearman rho| <= 0.32):
-      P1 · Industry & Capital-Cycle   (20 pts)  [OOS 12M IC +0.0688, t=+2.68]
-      P2 · Primary Trend & Momentum   (35 pts)  [OOS 12M IC +0.1117, t=+2.59]
-      P3 · Business Quality & Flows   (15 pts)  [Defensive compounding + PIT freshness]
-      P4 · Tactical Setup & Supply    (15 pts)  [OOS 12M IC +0.0200, short-horizon H/L/C/V]
-      P5 · Valuation v5 & Expectations(15 pts)  [OOS 12M IC +0.0340, t=+3.50]
+Calibrated via a survivorship-safe Strict Point-in-Time backtest (2019-2025, 20,673 stock-quarters incl. dead
+stocks; `research/backtest_stock_rating.py`, `research/stock_rating_backtest_summary.json`,
+`analysis/STOCK_RATING_BACKTEST_V2.md`). Max points come from `PILLAR_WEIGHTS` (12M rank IC all / OOS 2023-25):
+      P1 · Industry & Capital-Cycle   (15 pts)  [12M IC +0.04 / +0.07]
+      P2 · Primary Trend & Momentum   (35 pts)  [12M IC +0.08 / +0.12; best 1M-3M pillar in momentum years]
+      P3 · Business Quality & Flows   (20 pts)  [12M IC +0.16 / +0.30]
+      P4 · Tactical Setup & Supply    ( 5 pts)  [~0 IC at every horizon 1M-12M]
+      P5 · Valuation v5 & Expectations(25 pts)  [12M IC +0.21 / +0.28]
   - Hard-Veto Ceilings (with Systemic Washout Exemption when market b200 < 20%):
       * Cap 49: Exit Watch Triggered (5d<100D Cyclical / 3d<200D Compounder), Forensics VETO,
                 Stage 4 downtrend, or severe solvency/loss failure.
       * Cap 64: Non-washout Sector HARD_EXIT, Valuation v5 Value-Trap Guardrail on cheap stock,
                 Price below 200-DMA (Stage-1 turnaround waiting for confirmation), or
                 Parabolic Blowoff (d200 >= 55% & RSI >= 80).
-      Proved in OOS (2023-2025): cuts top-tier 30%-crash rate from 33.6% (<50) to ~15% (80+)
-      with strict monotonicity across all 4 tiers (+16.5% -> +5.3% -> +1.1% -> -3.9% excess 12M).
+      OOS (2023-2025) with caps: 12M IC +0.227 (t=6.2); 30%-crash rate 34.6% (<50) -> 6.7% (80+), monotonic
+      across all 4 tiers (+39.7% -> +15.9% -> -1.4% -> -2.9% median excess 12M).
 """
 from __future__ import annotations
 
@@ -31,12 +31,24 @@ import pandas as pd
 
 
 PILLAR_WEIGHTS = {
-    "cycle": 20,      # P1: Industry & Capital-Cycle
+    "cycle": 15,      # P1: Industry & Capital-Cycle
     "trend": 35,      # P2: Primary Trend & Momentum
-    "business": 15,   # P3: Business Quality, PIT Earnings & Smart Money
-    "setup": 15,      # P4: Tactical Setup & Supply-Demand Microstructure
-    "valuation": 15,  # P5: Pure Valuation v5.0 & Expectations Gap
+    "business": 20,   # P3: Business Quality, PIT Earnings & Smart Money
+    "setup": 5,       # P4: Tactical Setup & Supply-Demand Microstructure (~0 IC at 1M-12M)
+    "valuation": 25,  # P5: Pure Valuation v5.0 & Expectations Gap
 }
+# Dec-2026 re-weight from 20/35/15/15/15: survivorship-safe backtest, 12M rank IC 0.175 -> 0.210
+# (2019-22: 0.115 -> 0.147). Evidence: analysis/STOCK_RATING_BACKTEST_V2.md.
+
+
+def pillar_pts(key: str, frac: float) -> int:
+    """Points floor equal to `frac` of a pillar's max (keeps presets valid if weights change)."""
+    return int(round(PILLAR_WEIGHTS[key] * frac))
+
+
+def weights_label(sep: str = "/") -> str:
+    """e.g. '15/35/20/5/25' in cycle/trend/business/setup/valuation order."""
+    return sep.join(str(PILLAR_WEIGHTS[k]) for k in ("cycle", "trend", "business", "setup", "valuation"))
 
 _LOG = logging.getLogger(__name__)
 
@@ -599,22 +611,28 @@ SCORE_PRESETS: List[Dict[str, Any]] = [
     {
         "id": "value_trend",
         "label": "💎 Value + Trend Sweet Spot",
-        "desc": "Strong Stage-2 Trend (≥ 22/35) married with attractive Valuation v5 (≥ 10/15) & zero Veto caps.",
-        "min_score": 65, "min_cycle": 0, "min_trend": 22, "min_business": 0, "min_setup": 0, "min_valuation": 10,
+        "desc": (f"Strong Stage-2 Trend (≥ {pillar_pts('trend', 0.63)}/{PILLAR_WEIGHTS['trend']}) married with attractive "
+                 f"Valuation v5 (≥ {pillar_pts('valuation', 0.67)}/{PILLAR_WEIGHTS['valuation']}) & zero Veto caps."),
+        "min_score": 65, "min_cycle": 0, "min_trend": pillar_pts("trend", 0.63), "min_business": 0, "min_setup": 0,
+        "min_valuation": pillar_pts("valuation", 0.67),
         "hide_veto": True, "only_mine": False,
     },
     {
         "id": "cycle_earnings",
         "label": "🚀 Sector & Earnings Wave",
-        "desc": "Leading V3-Cycle sector (≥ 14/20) + strong PIT Earnings/Flows (≥ 11/15) + clean Setup (≥ 10/15).",
-        "min_score": 65, "min_cycle": 14, "min_trend": 0, "min_business": 11, "min_setup": 10, "min_valuation": 0,
+        "desc": (f"Leading V3-Cycle sector (≥ {pillar_pts('cycle', 0.70)}/{PILLAR_WEIGHTS['cycle']}) + strong PIT Earnings/Flows "
+                 f"(≥ {pillar_pts('business', 0.73)}/{PILLAR_WEIGHTS['business']}) + clean Setup "
+                 f"(≥ {pillar_pts('setup', 0.67)}/{PILLAR_WEIGHTS['setup']})."),
+        "min_score": 65, "min_cycle": pillar_pts("cycle", 0.70), "min_trend": 0, "min_business": pillar_pts("business", 0.73),
+        "min_setup": pillar_pts("setup", 0.67), "min_valuation": 0,
         "hide_veto": True, "only_mine": False,
     },
     {
         "id": "coiled_setups",
         "label": "⚡ Coiled Clean Setups",
-        "desc": "High overall rank (≥ 70/100) + ready-to-trigger Setup & Microstructure (≥ 11/15) & zero Veto caps.",
-        "min_score": 70, "min_cycle": 0, "min_trend": 0, "min_business": 0, "min_setup": 11, "min_valuation": 0,
+        "desc": (f"High overall rank (≥ 70/100) + ready-to-trigger Setup & Microstructure "
+                 f"(≥ {pillar_pts('setup', 0.73)}/{PILLAR_WEIGHTS['setup']}) & zero Veto caps."),
+        "min_score": 70, "min_cycle": 0, "min_trend": 0, "min_business": 0, "min_setup": pillar_pts("setup", 0.73), "min_valuation": 0,
         "hide_veto": True, "only_mine": False,
     },
     {
