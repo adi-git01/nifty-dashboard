@@ -228,3 +228,31 @@ def test_stock_rating_and_compare_v2_invariants():
     assert not cdf.empty
     corr, _ = SC2.pairwise_correlation(cdf)
     assert corr.shape[0] >= 2
+
+
+def test_cockpit_business_chart_mismatch_and_6_levers():
+    import glob
+    from utils import business_levers as BL
+
+    snaps = sorted(glob.glob("data/cache/market_master_*.parquet"))
+    df = pd.read_parquet(snaps[-1])
+
+    # Non-financial (KPRMILL): 3-column 6-lever scorecard + Valuation v5 prompt injection
+    ck_kpr = TC.build_cockpit("KPRMILL")
+    qp_kpr = BL.build_cockpit_mismatch_fast(ck_kpr, df=df)
+    assert qp_kpr["bfsi_mode"] == "NON_FINANCIAL"
+    assert len(qp_kpr["levers_3col"]) == 6
+    assert len(qp_kpr["levers_3col"][0]) == 3
+    assert "OPM" in qp_kpr["levers_3col"][0]["Current Metric (Latest Q / FY)"]
+    assert "D/E" in qp_kpr["levers_3col"][4]["Current Metric (Latest Q / FY)"]
+    _, usr_p = BL.build_levers_prompt(qp_kpr["mini_brief"], qp_kpr)
+    assert "valuation_v5" in usr_p
+
+    # Bank (HDFCBANK): native financial template (NO OPM / D-E / Debtors noise)
+    ck_hdfc = TC.build_cockpit("HDFCBANK")
+    qp_hdfc = BL.build_cockpit_mismatch_fast(ck_hdfc, df=df)
+    assert qp_hdfc["bfsi_mode"] == "BANK"
+    assert len(qp_hdfc["levers_3col"]) == 6
+    assert "OPM" not in qp_hdfc["mismatch_p1"]
+    assert "RoA" in qp_hdfc["levers_3col"][0]["Current Metric (Latest Q / FY)"]
+    assert "Debtors" not in qp_hdfc["levers_3col"][4]["Current Metric (Latest Q / FY)"]

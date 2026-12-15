@@ -137,6 +137,7 @@ def render_cockpit_inline(
     compact: bool = False,
     key_prefix: str = "ck",
     precomputed_ck: dict | None = None,
+    show_mismatch: bool = True,
 ):
     """
     Reusable Single-Stock Technical Cockpit renderer (shared by Technical Cockpit Tab 1
@@ -351,6 +352,77 @@ def render_cockpit_inline(
             st.session_state["nav_page"] = "🔬 Technical & Valuation Cockpit"
             st.rerun()
         return ck
+
+    # ---- Zone 2B: Business-Chart Mismatch & 6 Industry-Native Levers (Instant Layer 1 + 1-Click Concall AI) ----
+    if show_mismatch and not asof:
+        try:
+            from utils import business_levers as _bl_ck, expert_council as _ec_ck
+            qp = _bl_ck.build_cockpit_mismatch_fast(ck, df=df)
+            shared_ai_key = f"bl_ai_shared::{sym_clean}"
+            st.markdown(f"#### ⚙️ Business-Chart Mismatch & 6 Levers — **{sym_clean}**")
+            mm_fn = {"error": st.error, "warning": st.warning, "success": st.success}.get(qp.get("mismatch_tone"), st.info)
+            mm_fn(f"**\"{qp['mismatch_tag']}\"**  \n\n{qp['mismatch_p1']}  \n\n{qp['mismatch_p2']}")
+
+            # 1-Click Live Concall + Google Search 6-Lever Scorecard (produces exact 450-700w gold-standard brief!)
+            prov_keys = ["gemini", "opencode_go", "opencode", "deepseek", "custom"]
+            auto_prov, _ = _ec_ck.llm_backend_status()
+            def_prov = auto_prov if auto_prov in prov_keys else "gemini"
+            ck_p_key = f"{key_prefix}_bl_prov"
+            if ck_p_key not in st.session_state or st.session_state[ck_p_key] not in prov_keys:
+                st.session_state[ck_p_key] = def_prov
+
+            bc1, bc2, bc3 = st.columns([2.2, 1.2, 1.2])
+            sel_prov = st.session_state[ck_p_key]
+            pspec = _ec_ck.LLM_PROVIDERS[sel_prov]
+            sel_model = st.session_state.get(f"{key_prefix}_bl_model_{sel_prov}") or pspec["default_model"]
+            run_ck_bl = bc1.button(
+                f"🔎 Generate Live 6-Lever Concall Mismatch ({pspec['label']} · {sel_model})",
+                key=f"{key_prefix}_run_bl_{sym_clean}",
+                type="primary",
+                use_container_width=True,
+                help="Downloads latest BSE Concall PDF + India News + Google Search and produces the exact 450–700 word Business-Chart Mismatch & 3-column 6-Lever Scorecard.",
+            )
+            use_web_ck = bc2.checkbox("📄 BSE Concall + 🌐 Web", value=True, key=f"{key_prefix}_bl_web_{sym_clean}")
+            with bc3.popover("⚙️ LLM Settings", use_container_width=True):
+                sel_prov = st.selectbox("Provider", prov_keys, key=ck_p_key,
+                                        format_func=lambda k: _ec_ck.LLM_PROVIDERS[k]["label"])
+                pspec = _ec_ck.LLM_PROVIDERS[sel_prov]
+                sel_model = st.selectbox("Model", list(pspec["models"]), key=f"{key_prefix}_bl_model_{sel_prov}")
+                ck_api_key = st.text_input("API Key (optional if in secrets)", type="password",
+                                           key=f"{key_prefix}_bl_key_{sel_prov}").strip() or None
+            ck_api_key = st.session_state.get(f"{key_prefix}_bl_key_{sel_prov}", "").strip() or None
+
+            if run_ck_bl:
+                with st.spinner(f"Mining BSE concall & generating 6-Lever Business-Chart Mismatch for {sym_clean}…"):
+                    try:
+                        st.session_state[shared_ai_key] = _bl_ck.run_cockpit_mismatch_ai(
+                            ck, df=df, provider=sel_prov, api_key=ck_api_key, model=sel_model,
+                            enable_web_search=bool(use_web_ck),
+                        )
+                    except Exception as exc:
+                        st.error(f"Live 6-Lever Concall AI failed ({exc}). Click ⚙️ LLM Settings to check provider/key.")
+
+            if shared_ai_key in st.session_state:
+                ai_r = st.session_state[shared_ai_key]
+                el_s = f" · {ai_r['elapsed_sec']}s" if ai_r.get("elapsed_sec") else ""
+                with st.container(border=True):
+                    st.caption(f"✨ **Live Grounded Business-Chart Mismatch & 6-Lever Brief** ({ai_r.get('provider')} · {ai_r.get('model')}{el_s})")
+                    st.markdown(ai_r["markdown"])
+                    srcs = ai_r.get("sources") or []
+                    if srcs:
+                        st.caption("**Primary Filings & Sources:** " + " · ".join(f"[{s['title']}]({s['url']})" for s in srcs[:6]))
+                    st.download_button(
+                        f"⬇️ Download {sym_clean} 6-Lever Mismatch (.md)",
+                        ai_r["markdown"],
+                        file_name=f"{sym_clean}_business_chart_mismatch.md",
+                        mime="text/markdown",
+                        key=f"{key_prefix}_bl_dl_{sym_clean}",
+                    )
+            else:
+                with st.expander(f"📊 Instant 6-Lever Telemetry Scorecard (Layer 1 — Click button above for full BSE Concall & Volume Forensics)", expanded=True):
+                    st.dataframe(pd.DataFrame(qp["levers_3col"]), hide_index=True, use_container_width=True)
+        except Exception as _e_bl:
+            st.caption(f"Business-Chart Mismatch card skipped ({type(_e_bl).__name__}).")
 
     # ---- Zone 3: 4-Month Story, 12-Session Tape, Own vs 9Y Peers, PIT Earnings & Valuation v5 ----
     st.markdown("#### 🎞️ 4-Month Story-of-the-Tape & Institutional Footprints")

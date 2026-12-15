@@ -409,23 +409,57 @@ def build_quantitative_levers(
             "Business Read": w_read,
         })
 
-    # Shared Lever 5: Valuation Gap vs Peers & Zero-Rerating Floor
+    # Shared Lever 5: Valuation v5.0 Expectations Gap (falls back to v4.1 Counterfactual if unavailable)
+    vc5: Dict[str, Any] = {}
+    try:
+        from utils import stock_report_xray as _xray_v5
+        vc5 = _xray_v5.load_valuation_v5_card(ticker.replace(".NS", "").replace(".BO", ""), px)
+    except Exception:
+        vc5 = {}
     pe_disc_pct = round((spot_mult / peer_mult - 1.0) * 100.0, 0) if (spot_mult and peer_mult and peer_mult > 0) else None
-    if cf_up is not None and cf_up >= 15 and (pe_disc_pct is None or pe_disc_pct <= 5):
-        st5 = "STRONG PASS"
-        v_read = f"Attractive discount ({mult_kind} { _fmt(spot_mult)}× vs peer {_fmt(peer_mult)}×) with {cf_up:+.1f}% zero-rerating Counterfactual upside."
-    elif pe_disc_pct is not None and pe_disc_pct >= 30 and (cf_up is None or cf_up < 5):
-        st5 = "FAIL"
-        v_read = f"Rich multiple ({pe_disc_pct:+.0f}% vs peers) with minimal zero-rerating margin of safety ({_fmt(cf_up, '+.1f')}% CF)."
-    elif cf_up is not None and cf_up >= 5:
-        st5 = "PASS"
-        v_read = f"Reasonable valuation ({mult_kind} {_fmt(spot_mult)}× vs peer {_fmt(peer_mult)}×); earnings growth supports {cf_up:+.1f}% CF upside."
+    v5_buck = str(vc5.get("bucket") or "")
+    v5_gap = _num(vc5.get("expectations_gap_pp"))
+    v5_traps = str(vc5.get("trap_flags") or "")
+    if vc5.get("ok"):
+        if v5_buck in ("BUY", "ACCUMULATE") and not v5_traps:
+            st5 = "STRONG PASS" if v5_buck == "BUY" else "PASS"
+            v_read = (
+                f"Val v5 {vc5.get('verdict')} (Fair ₹{_fmt(vc5.get('p50'), ',.0f')}, {_fmt(vc5.get('upside_p50'), '+.0f')}%); "
+                f"market prices in {_fmt(vc5.get('implied_metric'), '.1f')}% vs {_fmt(vc5.get('delivered_metric'), '.1f')}% delivered."
+            )
+        elif v5_buck in ("REDUCE", "SELL"):
+            st5 = "FAIL"
+            v_read = (
+                f"Val v5 {vc5.get('verdict')} (Fair ₹{_fmt(vc5.get('p50'), ',.0f')}, {_fmt(vc5.get('upside_p50'), '+.0f')}%); "
+                f"priced-in {_fmt(vc5.get('implied_metric'), '.1f')}% vs {_fmt(vc5.get('delivered_metric'), '.1f')}% delivered (Gap {_fmt(v5_gap, '+.0f')}pp)."
+            )
+        else:
+            st5 = "WATCH"
+            v_read = (
+                f"Val v5 {vc5.get('verdict')} (Fair ₹{_fmt(vc5.get('p50'), ',.0f')}, {_fmt(vc5.get('upside_p50'), '+.0f')}%)"
+                + (f" · Trap Guardrail: {v5_traps}" if v5_traps else ".")
+            )
+        v_tel = (
+            f"Val v5 {vc5.get('verdict')} · Fair ₹{_fmt(vc5.get('p50'), ',.0f')} ({_fmt(vc5.get('upside_p50'), '+.0f')}%) · "
+            f"Priced-In {_fmt(vc5.get('implied_metric'), '.1f')}% vs {_fmt(vc5.get('delivered_metric'), '.1f')}%"
+        )
     else:
-        st5 = "WATCH"
-        v_read = f"Fairly/fully priced ({mult_kind} {_fmt(spot_mult)}× vs peer {_fmt(peer_mult)}×; CF {_fmt(cf_up, '+.1f')}%)."
+        if cf_up is not None and cf_up >= 15 and (pe_disc_pct is None or pe_disc_pct <= 5):
+            st5 = "STRONG PASS"
+            v_read = f"Attractive discount ({mult_kind} {_fmt(spot_mult)}× vs peer {_fmt(peer_mult)}×) with {cf_up:+.1f}% zero-rerating Counterfactual upside."
+        elif pe_disc_pct is not None and pe_disc_pct >= 30 and (cf_up is None or cf_up < 5):
+            st5 = "FAIL"
+            v_read = f"Rich multiple ({pe_disc_pct:+.0f}% vs peers) with minimal zero-rerating margin of safety ({_fmt(cf_up, '+.1f')}% CF)."
+        elif cf_up is not None and cf_up >= 5:
+            st5 = "PASS"
+            v_read = f"Reasonable valuation ({mult_kind} {_fmt(spot_mult)}× vs peer {_fmt(peer_mult)}×); earnings growth supports {cf_up:+.1f}% CF upside."
+        else:
+            st5 = "WATCH"
+            v_read = f"Fairly/fully priced ({mult_kind} {_fmt(spot_mult)}× vs peer {_fmt(peer_mult)}×; CF {_fmt(cf_up, '+.1f')}%)."
+        v_tel = f"{mult_kind} {_fmt(spot_mult)}× vs Peer {_fmt(peer_mult)}× ({_fmt(pe_disc_pct, '+.0f')}%) · CF {_fmt(cf_up, '+.1f')}%"
     levers.append({
-        "Business Lever": "Valuation Multiple vs. Peers",
-        "Current Telemetry": f"{mult_kind} {_fmt(spot_mult)}× vs Peer {_fmt(peer_mult)}× ({_fmt(pe_disc_pct, '+.0f')}%) · CF {_fmt(cf_up, '+.1f')}%",
+        "Business Lever": "Expectations Gap & Valuation v5",
+        "Current Telemetry": v_tel,
         "Status": _status_badge(st5),
         "Business Read": v_read,
     })
@@ -492,12 +526,18 @@ def build_quantitative_levers(
             + (f", {mult_kind} {_fmt(spot_mult)}× vs peer {_fmt(peer_mult)}×" if (spot_mult and peer_mult) else "")
             + "). Run Live Concall Levers AI below to uncover the exact market overhang (mix-shift delay, management exit, or cycle peak)."
         )
-    elif gate1 and stage == 2 and ((pe_disc_pct is not None and pe_disc_pct >= 20) or (cf_up is not None and cf_up < 2)):
+    elif gate1 and stage == 2 and (v5_buck in ("REDUCE", "SELL") or (pe_disc_pct is not None and pe_disc_pct >= 20) or (cf_up is not None and cf_up < 2)):
         mm_tag = "MOMENTUM AHEAD OF VALUATION"
         mm_tone = "warning"
+        _v_detail = (
+            f"Val v5 {vc5.get('verdict')} — Fair ₹{_fmt(vc5.get('p50'), ',.0f')} ({_fmt(vc5.get('upside_p50'), '+.0f')}%), "
+            f"priced-in {_fmt(vc5.get('implied_metric'), '.1f')}% vs {_fmt(vc5.get('delivered_metric'), '.1f')}% delivered"
+            if vc5.get("ok") else
+            f"{mult_kind} {_fmt(spot_mult)}× vs peer {_fmt(peer_mult)}×, Counterfactual {_fmt(cf_up, '+.1f')}%"
+        )
         mm_summary = (
             f"Clean Stage-2 leadership (CompRS {_fmt(comp_rs, '+.1f')}, 0–{bear_cnt} bear bars), but valuation leaves tight static cushion "
-            f"({mult_kind} {_fmt(spot_mult)}× vs peer {_fmt(peer_mult)}×, Counterfactual {_fmt(cf_up, '+.1f')}%). Trail winners rather than chasing extended breakouts."
+            f"({_v_detail}). Trail winners rather than chasing extended breakouts."
         )
     else:
         mm_tag = "ALIGNED COMPOUNDER (FUNDAMENTALS & CHART IN SYNC)"
@@ -1036,6 +1076,12 @@ def build_levers_prompt(
 ) -> Tuple[str, str]:
     s1 = brief.get("sec1_business") or {}
     dossier = brief.get("dossier") or {}
+    sym_v5 = str(brief.get("symbol") or str(brief.get("ticker") or "").replace(".NS", "")).upper().strip()
+    try:
+        from utils import stock_report_xray as _xray_v5
+        val_v5 = _xray_v5.load_valuation_v5_card(sym_v5, _num(brief.get("price")))
+    except Exception:
+        val_v5 = {}
     payload = {
         "ticker": brief.get("ticker"),
         "symbol": brief.get("symbol"),
@@ -1059,7 +1105,7 @@ def build_levers_prompt(
         "quarterly_recent": (s1.get("quarterly_rows") or [])[-4:],
         "working_capital": quant_levers.get("working_capital"),
         "smart_money": s1.get("smart_money"),
-        "valuation_v41": dossier.get("valuation_v41"),
+        "valuation_v5": val_v5 if val_v5.get("ok") else dossier.get("valuation_v41"),
         "peers": (quant_levers.get("peers") or {}).get("rows"),
         "quant_levers": quant_levers.get("levers"),
         "caveats": brief.get("caveats"),
@@ -1282,3 +1328,344 @@ def run_business_levers_ai(
         "sources": sources,
         "elapsed_sec": round(time.perf_counter() - t0, 1),
     }
+
+
+# ---------------------------------------------------------------------------
+# 7. Fast Cockpit Bridge (Layer 1 + Layer 2 directly inside Single-Stock Cockpit)
+# ---------------------------------------------------------------------------
+def build_cockpit_mismatch_fast(
+    ck: Dict[str, Any],
+    df: Optional[pd.DataFrame] = None,
+) -> Dict[str, Any]:
+    """Instant (<50ms) Business-Chart Mismatch + 3-column 6-Lever Scorecard directly from Technical Cockpit `ck`."""
+    from utils import fund_trends as FT
+    from utils import stock_report_xray as XRAY
+
+    sym = str(ck.get("symbol") or "").replace(".NS", "").upper().strip()
+    t_ns = f"{sym}.NS"
+    px = _num(ck.get("close")) or 0.0
+    ind_name = str(ck.get("sector") or (ck.get("story") or {}).get("sub_industry") or "—")
+
+    # Resolve name, mcap, PE, 1Y return, 52W high from df snapshot if present
+    name = sym
+    mcap_cr = pe_spot = pb_spot = ret_1y = dist_52w = hi52 = None
+    if df is not None and not df.empty and "ticker" in df.columns:
+        m = df[df["ticker"].astype(str).str.upper().isin([t_ns, sym])]
+        if not m.empty:
+            r0 = m.iloc[-1]
+            name = str(r0.get("name") or sym)
+            mc = _num(r0.get("marketCap"))
+            mcap_cr = round(mc / 1e7, 0) if (mc and mc > 1e6) else (round(mc, 0) if mc else None)
+            pe_spot = _num(r0.get("pe"))
+            pb_spot = _num(r0.get("pb"))
+            ret_1y = _num(r0.get("ret_1y")) or _num(r0.get("return_1y"))
+            dist_52w = _num(r0.get("dist_52w")) or _num(r0.get("fx_dist_hi"))
+            hi52 = _num(r0.get("fiftyTwoWeekHigh"))
+
+    df_ohlcv = ck.get("df_ohlcv")
+    if df_ohlcv is not None and not df_ohlcv.empty and "High" in df_ohlcv.columns:
+        h252 = float(df_ohlcv["High"].tail(252).max())
+        if hi52 is None and np.isfinite(h252) and h252 > 0:
+            hi52 = round(h252, 2)
+        if dist_52w is None and hi52 and hi52 > 0 and px > 0:
+            dist_52w = round((px / hi52 - 1.0) * 100.0, 1)
+        if ret_1y is None and len(df_ohlcv) >= 250 and px > 0:
+            c250 = float(df_ohlcv["Close"].iloc[-250])
+            if np.isfinite(c250) and c250 > 0:
+                ret_1y = round((px / c250 - 1.0) * 100.0, 1)
+
+    tr = {}
+    ann = pd.DataFrame()
+    roa_tree = pd.DataFrame()
+    try:
+        tr = FT.read(t_ns) or {}
+        ann = FT.annual(t_ns)
+        roa_tree = FT.roa_tree(t_ns) if tr.get("financial") else pd.DataFrame()
+    except Exception:
+        pass
+    inst_i = {}
+    try:
+        inst_i = FT.inst_map().get(t_ns) or FT.inst_map().get(sym) or {}
+    except Exception:
+        pass
+
+    vc = XRAY.load_valuation_v5_card(sym, px)
+    wc = working_capital_summary(ann)
+    lq = (tr.get("latest") or {})
+    q_hist = ((ck.get("story") or {}).get("pit_quarters") or [])
+    q_last = q_hist[-1] if q_hist else {}
+    q_period = str(lq.get("quarter") or q_last.get("period") or "Latest Q")
+    q_sales_yoy = _num(lq.get("sales_yoy")) if _num(lq.get("sales_yoy")) is not None else _num(q_last.get("sales_yoy_pct"))
+    q_np_yoy = _num(lq.get("np_yoy")) if _num(lq.get("np_yoy")) is not None else _num(q_last.get("pat_yoy_pct"))
+    q_opm = _num(lq.get("opm")) if _num(lq.get("opm")) is not None else _num(q_last.get("opm_pct"))
+
+    fx = ck.get("forensics") or {}
+    adx_v = _num((ck.get("adx") or {}).get("adx"))
+    rsi_s = ck.get("rsi_series")
+    rsi_v = _num(rsi_s.iloc[-1]) if (rsi_s is not None and len(rsi_s)) else _num((ck.get("rsi") or {}).get("rsi"))
+    d50 = _num(ck.get("d50_pct"))
+    d200 = _num(ck.get("d200_pct"))
+    stage2 = bool(ck.get("stage2"))
+    has_roa = roa_tree is not None and not roa_tree.empty
+    bfsi_mode = _classify_bfsi_subsector(ind_name, name, "BFSI_LENDER" if has_roa else "")
+    arch = "BFSI_LENDER" if bfsi_mode != "NON_FINANCIAL" else classify_archetype(ind_name, "", has_roa_tree=has_roa)
+
+    # Extract ROA/ROE/C-I/Leverage cleanly for Banks/NBFCs from roa_tree
+    roa_now = roe_now = ci_now = lev_now = None
+    if has_roa:
+        for col, var in (("roa", "roa"), ("roe", "roe"), ("cost_income", "ci"), ("leverage", "lev")):
+            if col in roa_tree.columns:
+                s_col = pd.to_numeric(roa_tree[col], errors="coerce").dropna()
+                if not s_col.empty:
+                    if var == "roa": roa_now = float(s_col.iloc[-1])
+                    elif var == "roe": roe_now = float(s_col.iloc[-1])
+                    elif var == "ci": ci_now = float(s_col.iloc[-1])
+                    elif var == "lev": lev_now = float(s_col.iloc[-1])
+
+    # Rich Valuation v5 + Chart Mismatch Headline
+    v_buck = str(vc.get("bucket") or "")
+    v_gap = _num(vc.get("expectations_gap_pp"))
+    v_traps = str(vc.get("trap_flags") or "")
+    roce_now = (wc.get("roce") or {}).get("now") or _num(vc.get("roic_op"))
+    roce_prev = (wc.get("roce") or {}).get("prev")
+    opm_now = (wc.get("opm") or {}).get("now")
+    de_now = (wc.get("debt_eq") or {}).get("now")
+    cfo3 = (wc.get("cash_conv_3y") or {}).get("now")
+    if cfo3 is None:
+        cfo3 = (wc.get("cash_conv") or {}).get("now")
+
+    _opm_clause = f", OPM {_fmt(q_opm, '.1f')}%" if (bfsi_mode == "NON_FINANCIAL" and q_opm is not None) else ""
+    if stage2 and (q_np_yoy is not None and q_np_yoy >= 20) and v_buck in ("REDUCE", "SELL"):
+        mm_tag = "Strong Earnings & Stage-2 Trend vs. Rich Valuation Ceiling"
+        mm_tone = "warning"
+        mm_p2 = (
+            f"Why is the chart capped or facing overhead supply? Even with a strong {q_period} print "
+            f"(Sales {_fmt(q_sales_yoy, '+.1f')}% YoY, PAT {_fmt(q_np_yoy, '+.1f')}% YoY{_opm_clause}), "
+            f"Valuation v5 flags **{vc.get('verdict', 'SELL')}** (Fair P50 ₹{_fmt(vc.get('p50'), ',.0f')}; "
+            f"market already prices in **{_fmt(vc.get('implied_metric'), '.1f')}%** vs **{_fmt(vc.get('delivered_metric'), '.1f')}%** delivered, Gap **{_fmt(v_gap, '+.0f')} pp**). "
+            "Run the **1-Click Live Concall AI** below to pull exact volume/capex/order-book frictions from the latest BSE transcript."
+        )
+    elif (not stage2 or (dist_52w is not None and dist_52w <= -15)) and (q_np_yoy is not None and q_np_yoy >= 15):
+        mm_tag = "Earnings Expanding vs. Chart / Multiple Compression"
+        mm_tone = "info"
+        mm_p2 = (
+            f"Why is the chart lagging despite {q_period} PAT {_fmt(q_np_yoy, '+.1f')}% YoY? "
+            f"Price sits {_fmt(dist_52w, '.1f')}% off its 52W high ({_fmt(d200, '+.1f')}% vs 200-DMA, Sector `{ck.get('sec_state', '—')}`). "
+            + (f"Active Valuation v5 Trap Guardrail: `{v_traps}`. " if v_traps else "")
+            + "Click **Live Concall AI** below to verify whether this is temporary capex/working-capital digestion or a real cycle peak."
+        )
+    elif (q_np_yoy is not None and q_np_yoy <= 0) or v_traps:
+        mm_tag = "Fundamental / Cycle Friction Priced Into Tape"
+        mm_tone = "error"
+        mm_p2 = (
+            f"The tape is discounting real friction: {q_period} PAT {_fmt(q_np_yoy, '+.1f')}% YoY, "
+            f"Sector `{ck.get('sec_state', '—')}`"
+            + (f", Valuation v5 Guardrail `{v_traps}`" if v_traps else "")
+            + ". Wait for quarterly earnings inflection & Stage-2 confirmation before sizing up."
+        )
+    else:
+        mm_tag = "No Bearish Mismatch — Chart & Fundamentals Aligned"
+        mm_tone = "success"
+        mm_p2 = (
+            f"Chart structure ({'Stage-2' if stage2 else 'Base'}, {_fmt(d50, '+.1f')}% vs 50D, {_fmt(d200, '+.1f')}% vs 200D) "
+            f"and fundamentals ({q_period} PAT {_fmt(q_np_yoy, '+.1f')}% YoY, Val v5 `{vc.get('verdict', '—')}`) are broadly in sync."
+        )
+
+    mm_p1 = (
+        f"At **₹{px:,.1f}** ({ck.get('asof') or 'latest'}"
+        + (f"; {_fmt(dist_52w, '.1f')}% off ₹{_fmt(hi52, ',.0f')} 52W high" if (dist_52w is not None and hi52) else "")
+        + f"), **{name} (`{sym}`)** sits **{'above' if (d50 or 0) >= 0 else 'below'}** its 50-DMA (₹{_fmt(ck.get('ma50'), ',.0f')}) "
+        f"and **{'above' if (d200 or 0) >= 0 else 'below'}** its 200-DMA (₹{_fmt(ck.get('ma200'), ',.0f')})"
+        + (f" (ADX {_fmt(adx_v, '.1f')}, RSI {_fmt(rsi_v, '.1f')}" + (f", 1Y {_fmt(ret_1y, '+.1f')}%" if ret_1y is not None else "") + ")" if adx_v is not None else "")
+        + f", alongside {q_period} Sales {_fmt(q_sales_yoy, '+.1f')}% YoY & PAT {_fmt(q_np_yoy, '+.1f')}% YoY"
+        + (f" (OPM {_fmt(q_opm, '.1f')}%)" if (bfsi_mode == "NON_FINANCIAL" and q_opm is not None) else (f" (RoA {_fmt(roa_now, '.2f')}%, RoE {_fmt(roe_now, '.1f')}%)" if (bfsi_mode != "NON_FINANCIAL" and roa_now is not None) else "")) + "."
+    )
+
+    # Clean 3-Column 6-Lever Table (matching skill template: NO Bank-Anchor column for non-financials)
+    lbl_col = f"{name[:22]} Business Lever" if bfsi_mode == "NON_FINANCIAL" else f"{name[:22]} Financial Lever"
+    if bfsi_mode == "NON_FINANCIAL":
+        l1 = {
+            lbl_col: "Operating Margin & Cost Floor",
+            "Current Metric (Latest Q / FY)": f"{q_period} OPM {_fmt(q_opm, '.1f')}% · FY OPM {_fmt(opm_now, '.1f')}%",
+            "Status & Macro Read": (
+                "**STRONG PASS.** Quarterly margin expanding above annual baseline — strong pricing/mix power."
+                if (q_opm is not None and opm_now is not None and q_opm >= opm_now + 1.5) else
+                "**PASS.** Structural margins healthy; verify RM/pricing sustainability in latest concall."
+                if (q_opm is not None and q_opm >= 12) else
+                "**WATCH.** Monitor margin trajectory and input-cost pass-through."
+            ),
+        }
+        l3 = {
+            lbl_col: "Capital Efficiency & Capex Cycle",
+            "Current Metric (Latest Q / FY)": f"ROIC/ROCE {_fmt(roce_now, '.1f')}% (prev {_fmt(roce_prev, '.1f')}%) · WACC {_fmt(vc.get('wacc'), '.1f')}% · CapCycle {vc.get('cap_cycle_state', 'NEUTRAL')}",
+            "Status & Macro Read": (
+                "**STRONG PASS.** Operating return well above cost of capital — value-creating reinvestor."
+                if (roce_now is not None and _num(vc.get("wacc")) is not None and roce_now >= float(vc["wacc"]) + 6) else
+                "**PASS.** Healthy spread over WACC; track new capex commissioning & utilization ramp."
+                if (roce_now is not None and roce_now >= 14) else
+                "**WATCH.** Sub-hurdle return on capital or heavy capex digestion limits re-rating."
+            ),
+        }
+        l5 = {
+            lbl_col: "Balance Sheet & Cash Conversion",
+            "Current Metric (Latest Q / FY)": f"D/E {_fmt(de_now, '.2f')}× · 3Y Cash Conv {_fmt(cfo3, '.0f')}% · Debtors {_fmt((wc.get('debtor_days') or {}).get('now'), '.0f')}d",
+            "Status & Macro Read": (
+                "**STRONG PASS.** Clean balance sheet & strong multi-year cash conversion self-fund expansion."
+                if ((de_now is not None or cfo3 is not None) and (de_now is None or de_now <= 0.4) and (cfo3 is None or cfo3 >= 80)) else
+                "**PASS.** Manageable leverage; verify working-capital release & OCF/EBITDA conversion."
+                if (de_now is not None and de_now <= 0.8 and (cfo3 is None or cfo3 >= 60)) else
+                "**WATCH.** Monitor leverage, working-capital days, and OCF conversion in upcoming results."
+            ),
+        }
+    else:
+        l1 = {
+            lbl_col: "NIM / ROA Profitability Engine",
+            "Current Metric (Latest Q / FY)": f"RoA {_fmt(roa_now, '.2f')}% · RoE {_fmt(roe_now, '.1f')}% · C/I {_fmt(ci_now, '.1f')}%",
+            "Status & Macro Read": (
+                "**STRONG PASS.** Elite RoA (≥1.5%) and operating discipline support premium P/B compounding."
+                if (roa_now is not None and roa_now >= 1.5) else
+                "**PASS.** Healthy core profitability; verify NIM & EBLR repricing trajectory in concall."
+                if (roa_now is not None and roa_now >= 1.0) else
+                "**WATCH.** Sub-1.0% RoA or margin/cost friction — inspect concall for NIM trough."
+            ),
+        }
+        l3 = {
+            lbl_col: "Return on Equity vs. Cost of Equity",
+            "Current Metric (Latest Q / FY)": f"RoE {_fmt(roe_now or (wc.get('roe') or {}).get('now'), '.1f')}% · CoE {_fmt(vc.get('wacc'), '.1f')}% · Biz {tr.get('score', '—')}/100",
+            "Status & Macro Read": (
+                "**STRONG PASS.** RoE comfortably clears Cost of Equity — compounding book value per share."
+                if ((roe_now or 0) >= 15) else
+                "**PASS.** Value-accretive franchise; watch deposit cost & fee income traction."
+                if ((roe_now or 0) >= 12) else
+                "**WATCH.** RoE near/below hurdle limits P/B re-rating until credit cost or NIM improves."
+            ),
+        }
+        l5 = {
+            lbl_col: "Capital Buffer, Leverage & Asset Quality",
+            "Current Metric (Latest Q / FY)": f"Assets/Equity {_fmt(lev_now, '.1f')}× · P/B {_fmt(pb_spot, '.2f')}× · Biz {tr.get('verdict', '—')}",
+            "Status & Macro Read": (
+                "**PASS.** Click **Live Concall AI** above for exact CASA %, CD Ratio, GNPA/NNPA, slippages & credit cost."
+                if (lev_now is not None and lev_now <= 12) else
+                "**WATCH.** High balance-sheet leverage — check CET1, LCR & slippage trajectory in latest concall."
+            ),
+        }
+
+    levers_3col: List[Dict[str, str]] = [
+        l1,
+        {
+            lbl_col: "Topline & Earnings Velocity" if bfsi_mode == "NON_FINANCIAL" else "Core Advances / NII & PAT Growth",
+            "Current Metric (Latest Q / FY)": f"{q_period}: Sales/Rev {_fmt(q_sales_yoy, '+.1f')}% YoY · PAT {_fmt(q_np_yoy, '+.1f')}% YoY",
+            "Status & Macro Read": (
+                "**STRONG PASS.** Accelerating topline & earnings; check concall to separate volume vs realization."
+                if (q_np_yoy is not None and q_np_yoy >= 25 and (q_sales_yoy or 0) >= 12) else
+                "**PASS.** Positive earnings momentum supporting compounding."
+                if (q_np_yoy is not None and q_np_yoy > 0) else
+                "**FAIL.** Contracting earnings cap multiple expansion until growth turns positive."
+            ),
+        },
+        l3,
+        {
+            lbl_col: "Expectations Gap & Valuation Ceiling",
+            "Current Metric (Latest Q / FY)": (
+                f"Val v5 {vc.get('verdict', '—')} · Fair ₹{_fmt(vc.get('p50'), ',.0f')} ({_fmt(vc.get('upside_p50'), '+.0f')}%) · "
+                f"Priced-In {_fmt(vc.get('implied_metric'), '.1f')}% vs {_fmt(vc.get('delivered_metric'), '.1f')}% ({_fmt(v_gap, '+.0f')}pp)"
+                if vc.get("ok") else f"P/E {_fmt(pe_spot, '.1f')}× · P/B {_fmt(pb_spot, '.2f')}×"
+            ),
+            "Status & Macro Read": (
+                "**STRONG PASS.** Low market expectations & clean margin of safety with zero traps."
+                if (vc.get("ok") and v_buck in ("BUY", "ACCUMULATE") and not v_traps) else
+                "**FAIL / RICH.** Price already bakes in high growth — requires strict earnings delivery & stop discipline."
+                if (vc.get("ok") and v_buck in ("REDUCE", "SELL")) else
+                f"**WATCH.** {'Trap Guardrail active: ' + v_traps if v_traps else 'Fairly valued; earnings growth must do the heavy lifting.'}"
+            ),
+        },
+        l5,
+        {
+            lbl_col: "Sector Tide & Institutional Flows",
+            "Current Metric (Latest Q / FY)": f"{ind_name} (`{ck.get('sec_state', '—')}`) · Inst {inst_i.get('label', '—')} ({_fmt(inst_i.get('d_inst_y'), '+.1f')}pp YoY) · Prom {_fmt(q_last.get('promoters_pct'), '.1f')}%",
+            "Status & Macro Read": (
+                "**STRONG PASS.** Sector in Clean Stage-2 with supportive institutional sponsorship."
+                if (ck.get("sec_state") == "CLEAN_STAGE2" and inst_i.get("label") == "ACCUMULATING") else
+                "**PASS.** Healthy sector tailwind; monitor institutional flows & overhead supply."
+                if ck.get("sec_state") == "CLEAN_STAGE2" else
+                f"**WATCH.** Sector state `{ck.get('sec_state', '—')}` creates headwind/friction on multiples."
+            ),
+        },
+    ]
+
+    # Minimal brief dict for 1-click Layer-2 AI Concall execution
+    mini_brief = {
+        "ticker": t_ns,
+        "symbol": sym,
+        "name": name,
+        "as_of": ck.get("asof") or "latest",
+        "price": px,
+        "mcap_cr": mcap_cr,
+        "sec1_business": {
+            "industry": ind_name,
+            "quarterly_rows": q_hist[-4:],
+            "smart_money": {
+                "inst_label": inst_i.get("label"),
+                "d_inst_q": inst_i.get("d_inst_q"),
+                "d_inst_y": inst_i.get("d_inst_y"),
+                "deliv_pct": (ck.get("delivery") or {}).get("deliv_pct"),
+            },
+        },
+        "dossier": {
+            "price_and_trend": {
+                "close": px,
+                "ma50": ck.get("ma50"),
+                "ma200": ck.get("ma200"),
+                "dist_ma50_pct": d50,
+                "dist_ma200_pct": d200,
+                "dist_52w_hi_pct": dist_52w,
+                "hi52": hi52,
+                "adx": adx_v,
+                "rsi": rsi_v,
+                "ret_1y_pct": ret_1y,
+                "pe": pe_spot,
+                "pb": pb_spot,
+            },
+            "forensics_v6": fx,
+        },
+        "caveats": (ck.get("verdict") or {}).get("conflicts") or [],
+    }
+    quant_pack = {
+        "archetype": arch,
+        "archetype_label": ARCHETYPE_LABELS.get(arch, arch),
+        "bfsi_mode": bfsi_mode,
+        "mismatch_tag": mm_tag,
+        "mismatch_tone": mm_tone,
+        "mismatch_p1": mm_p1,
+        "mismatch_p2": mm_p2,
+        "mismatch_summary": mm_p1 + " " + mm_p2,
+        "levers_3col": levers_3col,
+        "levers": levers_3col,
+        "working_capital": wc,
+        "peers": peer_matrix(t_ns, ind_name if ind_name != "—" else None, df),
+        "mini_brief": mini_brief,
+    }
+    return quant_pack
+
+
+def run_cockpit_mismatch_ai(
+    ck: Dict[str, Any],
+    df: Optional[pd.DataFrame] = None,
+    *,
+    provider: Optional[str] = None,
+    api_key: Optional[str] = None,
+    model: Optional[str] = None,
+    base_url: Optional[str] = None,
+    enable_web_search: bool = True,
+) -> Dict[str, Any]:
+    """Run full Layer-2 Business-Chart Mismatch & 6-Lever Concall AI directly from Single-Stock Cockpit."""
+    qp = build_cockpit_mismatch_fast(ck, df=df)
+    return run_business_levers_ai(
+        qp["mini_brief"],
+        qp,
+        provider=provider,
+        api_key=api_key,
+        model=model,
+        base_url=base_url,
+        enable_web_search=enable_web_search,
+    )

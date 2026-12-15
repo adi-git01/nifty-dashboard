@@ -573,18 +573,21 @@ def render(df: pd.DataFrame):
                 )
 
             bl_ai_key = f"sr_bl_ai_res::{t}::{snap_k}::{bl_prov}::{bl_model}::{use_web}"
+            shared_ai_key = f"bl_ai_shared::{sym}"
             if run_levers_click:
                 from utils import business_levers as _bl_mod
                 with st.spinner(f"Mining BSE concall & levers for {R['name']}…"):
                     try:
-                        st.session_state[bl_ai_key] = _bl_mod.run_business_levers_ai(
+                        _res_bl = _bl_mod.run_business_levers_ai(
                             brief, bl, provider=bl_prov, api_key=eff_bl_api_key, model=bl_model,
                             base_url=eff_bl_base_url, enable_web_search=bool(use_web),
                         )
+                        st.session_state[bl_ai_key] = _res_bl
+                        st.session_state[shared_ai_key] = _res_bl
                     except Exception as exc:
                         st.error(f"Business Levers AI failed ({exc}).")
-            if bl_ai_key in st.session_state:
-                ai_r = st.session_state[bl_ai_key]
+            ai_r = st.session_state.get(bl_ai_key) or st.session_state.get(shared_ai_key)
+            if ai_r:
                 el_s = f" · {ai_r['elapsed_sec']}s" if ai_r.get("elapsed_sec") else ""
                 with st.expander(f"🔎 Operational Levers & Concall Forensics ({ai_r.get('provider')} · {ai_r.get('model')}{el_s})", expanded=True):
                     st.markdown(ai_r["markdown"])
@@ -629,7 +632,7 @@ def render(df: pd.DataFrame):
         )
         try:
             from utils import technicals_view as tv
-            tv.render_cockpit_inline(sym, df=df, compact=False, key_prefix="sr_ck", precomputed_ck=ck)
+            tv.render_cockpit_inline(sym, df=df, compact=False, key_prefix="sr_ck", precomputed_ck=ck, show_mismatch=False)
         except Exception as e:
             st.warning(f"Technical Cockpit unavailable ({type(e).__name__}: {e}).")
 
