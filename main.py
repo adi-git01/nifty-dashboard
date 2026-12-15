@@ -693,6 +693,14 @@ try:
 except Exception as _e:
     st.session_state["sync_error"] = f"Broker sync failed: {type(_e).__name__}"
 
+# Universal clickable stock-symbol links (?report=SYMBOL -> 📋 Stock Report) across all screeners/tables
+try:
+    from utils import stock_link as _sl
+    _sl.install_global_stock_links()
+    _sl.handle_report_query_param()
+except Exception:
+    pass
+
 if 'nav_page' in st.session_state:
     _want = st.session_state.pop('nav_page')
     if _want in ("🔬 Technicals", "🔬 Technical Cockpit"):

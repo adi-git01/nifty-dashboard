@@ -216,8 +216,13 @@ def render(df: pd.DataFrame):
 
     # Only pre-select a stock when explicitly navigated here (never auto-load alphabetical #1 on tab switch)
     explicit = st.session_state.pop("report_ticker", None)
-    if explicit in tickers:
-        st.session_state["sr_pick"] = explicit
+    if explicit:
+        if explicit in tickers:
+            st.session_state["sr_pick"] = explicit
+            st.session_state["sr_any"] = ""
+        else:
+            st.session_state["sr_pick"] = None
+            st.session_state["sr_any"] = str(explicit).replace(".NS", "").replace(".BO", "").upper()
     elif "sr_pick" in st.session_state and st.session_state["sr_pick"] not in tickers:
         st.session_state["sr_pick"] = None
 

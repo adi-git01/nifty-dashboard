@@ -293,3 +293,42 @@ def test_stock_score_universe_screener_and_mcp():
     assert scores_mcp == sorted(scores_mcp, reverse=True)
     assert all(s >= 70 for s in scores_mcp)
     assert all(r["veto_cap"] is None for r in res["results"])
+
+
+def test_universal_stock_report_links():
+    from utils import stock_link as SL
+
+    # 1. Ticker table gets clean ?report= URLs without mutating original DataFrame
+    orig = pd.DataFrame({
+        "sym": ["BANCOINDIA", "KPRMILL.NS", "BAJAJ-AUTO", "M&M"],
+        "price": [771.5, 1234.5, 9200.0, 3100.0],
+    })
+    linked, cfg = SL.linkify_stock_df(orig)
+    assert orig["sym"].tolist() == ["BANCOINDIA", "KPRMILL.NS", "BAJAJ-AUTO", "M&M"]
+    assert linked["sym"].tolist() == [
+        "?report=BANCOINDIA", "?report=KPRMILL", "?report=BAJAJ-AUTO", "?report=M%26M"
+    ]
+    assert "sym" in cfg and cfg["sym"]["type_config"]["type"] == "link"
+
+    # 2. Non-ticker table is NEVER falsely linkified
+    non_tk = pd.DataFrame({"Stock": ["PASS", "FAIL", "WATCH", "TOTAL"], "val": [1, 2, 3, 4]})
+    same, _ = SL.linkify_stock_df(non_tk)
+    assert same is non_tk
+
+    # 3. End-to-end Streamlit AppTest: global wrapper + ?report= routing
+    from streamlit.testing.v1 import AppTest
+    app_src = """
+import pandas as pd, streamlit as st
+from utils import stock_link as SL
+SL.install_global_stock_links()
+st.query_params["report"] = "M%26M"
+routed = SL.handle_report_query_param()
+st.session_state["routed_out"] = routed
+df_t = pd.DataFrame({"Symbol": ["BANCOINDIA", "KPRMILL"], "Score": [79, 76]})
+st.dataframe(df_t, hide_index=True)
+"""
+    at = AppTest.from_string(app_src, default_timeout=30).run()
+    assert not at.exception, f"Stock-link AppTest failed: {at.exception}"
+    assert at.session_state["routed_out"] == "M&M.NS"
+    assert at.session_state["report_ticker"] == "M&M.NS"
+    assert at.session_state["nav_page"] == "📋 Stock Report"
