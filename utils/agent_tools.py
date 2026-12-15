@@ -848,6 +848,8 @@ def screen_stocks(
     min_sales_yoy: Optional[float] = None,
     min_pat_yoy: Optional[float] = None,
     min_roce: Optional[float] = None,
+    min_stock_score: Optional[int] = None,
+    hide_veto: bool = False,
     sort_by: str = "composite",
     limit: int = 15,
     root: str = ".",
@@ -984,7 +986,28 @@ def screen_stocks(
     )
 
     sb = str(sort_by or "composite").strip().lower()
-    if sb == "dist_50dma":
+    score_map: Dict[str, Dict[str, Any]] = {}
+    if sb == "stock_score" or min_stock_score is not None or hide_veto:
+        try:
+            from utils import stock_rating as _sr_mcp
+            sdf = _sr_mcp.score_universe(sub, root=root)
+            if not sdf.empty:
+                score_map = {str(r["sym"]): r for r in sdf.to_dict("records")}
+                sub["_stock_score"] = sub["_sym"].map(lambda s: score_map.get(s, {}).get("stock_score", np.nan))
+                sub["_veto_capped"] = sub["_sym"].map(lambda s: bool(score_map.get(s, {}).get("veto_capped", False)))
+                if min_stock_score is not None:
+                    sub = sub[pd.to_numeric(sub["_stock_score"], errors="coerce") >= int(min_stock_score)]
+                    filters["min_stock_score"] = int(min_stock_score)
+                if hide_veto:
+                    sub = sub[~sub["_veto_capped"]]
+                    filters["hide_veto"] = True
+                matched = int(len(sub))
+        except Exception:
+            pass
+
+    if sb == "stock_score" and "_stock_score" in sub.columns:
+        sub = sub.sort_values(["_stock_score", "_comp_sort"], ascending=[False, False], na_position="last")
+    elif sb == "dist_50dma":
         sub["_abs_d50"] = sub["_dist_50dma"].abs()
         sub = sub.sort_values(["_abs_d50", "_comp_sort"], ascending=[True, False])
     elif sb == "dist_52wh":
@@ -1003,7 +1026,23 @@ def screen_stocks(
         sub = sub.sort_values("_comp_sort", ascending=False)
 
     lim = max(1, min(int(limit or 15), 40))
-    rows = [_row_summary(sub.iloc[i]) for i in range(min(len(sub), lim))]
+    rows = []
+    for i in range(min(len(sub), lim)):
+        r_sum = _row_summary(sub.iloc[i])
+        sm_i = score_map.get(str(sub.iloc[i]["_sym"]))
+        if sm_i:
+            r_sum["stock_score"] = int(sm_i["stock_score"])
+            r_sum["stock_grade"] = str(sm_i["grade"])
+            r_sum["pillar_pts"] = {
+                "cycle_20": float(sm_i["pts_cycle"]),
+                "trend_35": float(sm_i["pts_trend"]),
+                "business_15": float(sm_i["pts_business"]),
+                "setup_15": float(sm_i["pts_setup"]),
+                "valuation_15": float(sm_i["pts_valuation"]),
+            }
+            r_sum["veto_cap"] = sm_i["veto_cap"]
+            r_sum["veto_reason"] = sm_i["veto_reason"] or None
+        rows.append(r_sum)
     return _sanitize({
         "as_of": as_of,
         "matched_count": matched,
@@ -2289,7 +2328,9 @@ OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
                     "min_sales_yoy": {"type": "number", "description": "Minimum Sales YoY %."},
                     "min_pat_yoy": {"type": "number", "description": "Minimum PAT YoY %."},
                     "min_roce": {"type": "number", "description": "Minimum ROCE %."},
-                    "sort_by": {"type": "string", "enum": ["composite", "dist_50dma", "dist_52wh", "rs_3m", "pat_yoy", "overall", "turn_cr", "v3_lean_rank"]},
+                    "min_stock_score": {"type": "integer", "description": "Minimum 9Y-backtested /100 Stock Score (0-100)."},
+                    "hide_veto": {"type": "boolean", "description": "Hide stocks capped by Hard-Veto safety guardrails (<=49 or <=64)."},
+                    "sort_by": {"type": "string", "enum": ["composite", "stock_score", "dist_50dma", "dist_52wh", "rs_3m", "pat_yoy", "overall", "turn_cr", "v3_lean_rank"]},
                     "limit": {"type": "integer", "description": "Max rows to return (1-40, default 15)."},
                 },
             },

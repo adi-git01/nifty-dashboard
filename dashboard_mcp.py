@@ -72,6 +72,8 @@ def build_mcp_server(root: str = REPO_ROOT):
         min_sales_yoy: Optional[float] = None,
         min_pat_yoy: Optional[float] = None,
         min_roce: Optional[float] = None,
+        min_stock_score: Optional[int] = None,
+        hide_veto: bool = False,
         sort_by: str = "composite",
         limit: int = 15,
     ) -> dict:
@@ -98,6 +100,8 @@ def build_mcp_server(root: str = REPO_ROOT):
             min_sales_yoy=min_sales_yoy,
             min_pat_yoy=min_pat_yoy,
             min_roce=min_roce,
+            min_stock_score=min_stock_score,
+            hide_veto=hide_veto,
             sort_by=sort_by,
             limit=limit,
             root=root,

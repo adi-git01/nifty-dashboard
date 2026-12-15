@@ -22,6 +22,7 @@ Calibrated via 9-Year Strict Point-in-Time Walk-Forward Backtest (2019-2025, 19,
 """
 from __future__ import annotations
 
+import os
 from typing import Any, Dict, List, Optional
 
 import numpy as np
@@ -570,3 +571,368 @@ def score_from_snapshot_row(
         n_xray_hits=int((xr or {}).get("n_hits", 0)),
         n_xray_warnings=int((xr or {}).get("n_warnings", 0)),
     )
+
+
+# ---------------------------------------------------------------------------
+# Universe-Wide Batch Scorer & 1-Click Quick-Filter Presets (Stock Score Screener)
+# ---------------------------------------------------------------------------
+SCORE_PRESETS: List[Dict[str, Any]] = [
+    {
+        "id": "leaders",
+        "label": "🏆 All-Round Leaders",
+        "desc": "Score ≥ 75/100 with zero Hard-Veto caps — highest-conviction clean leaders across all 5 pillars.",
+        "min_score": 75, "min_cycle": 0, "min_trend": 0, "min_business": 0, "min_setup": 0, "min_valuation": 0,
+        "hide_veto": True, "only_mine": False,
+    },
+    {
+        "id": "value_trend",
+        "label": "💎 Value + Trend Sweet Spot",
+        "desc": "Strong Stage-2 Trend (≥ 22/35) married with attractive Valuation v5 (≥ 10/15) & zero Veto caps.",
+        "min_score": 65, "min_cycle": 0, "min_trend": 22, "min_business": 0, "min_setup": 0, "min_valuation": 10,
+        "hide_veto": True, "only_mine": False,
+    },
+    {
+        "id": "cycle_earnings",
+        "label": "🚀 Sector & Earnings Wave",
+        "desc": "Leading V3-Cycle sector (≥ 14/20) + strong PIT Earnings/Flows (≥ 11/15) + clean Setup (≥ 10/15).",
+        "min_score": 65, "min_cycle": 14, "min_trend": 0, "min_business": 11, "min_setup": 10, "min_valuation": 0,
+        "hide_veto": True, "only_mine": False,
+    },
+    {
+        "id": "coiled_setups",
+        "label": "⚡ Coiled Clean Setups",
+        "desc": "High overall rank (≥ 70/100) + ready-to-trigger Setup & Microstructure (≥ 11/15) & zero Veto caps.",
+        "min_score": 70, "min_cycle": 0, "min_trend": 0, "min_business": 0, "min_setup": 11, "min_valuation": 0,
+        "hide_veto": True, "only_mine": False,
+    },
+    {
+        "id": "my_book",
+        "label": "📒 My Book & Watchlist",
+        "desc": "Ranks every stock in your active portfolio & watchlist from strongest to weakest so you spot laggards fast.",
+        "min_score": 0, "min_cycle": 0, "min_trend": 0, "min_business": 0, "min_setup": 0, "min_valuation": 0,
+        "hide_veto": False, "only_mine": True,
+    },
+    {
+        "id": "full",
+        "label": "🌐 Full Universe (Custom)",
+        "desc": "All liquid NSE stocks ranked 1..N by /100 Stock Score — dial any pillar slider freely below.",
+        "min_score": 0, "min_cycle": 0, "min_trend": 0, "min_business": 0, "min_setup": 0, "min_valuation": 0,
+        "hide_veto": False, "only_mine": False,
+    },
+]
+
+
+def _size_tier_from_mcap(mcap_cr: Optional[float]) -> str:
+    if mcap_cr is None or not np.isfinite(mcap_cr) or mcap_cr <= 0:
+        return "Small"
+    if mcap_cr >= 50_000:
+        return "Large"
+    if mcap_cr >= 15_000:
+        return "Mid"
+    if mcap_cr >= 2_500:
+        return "Small"
+    return "Micro"
+
+
+def _val_card_from_v5_row(vr: Dict[str, Any], price: Optional[float]) -> Dict[str, Any]:
+    """Build an exact Valuation v5 card dict from an in-memory `valuation_snapshot.csv` row (zero disk I/O)."""
+    if not vr or str(vr.get("status", "")) != "OK":
+        return {"ok": False}
+    p50 = _sf(vr.get("p50"))
+    px = _sf(price) or _sf(vr.get("price"))
+    up50 = ((p50 / px - 1.0) * 100.0) if (p50 and px and px > 0) else _sf(vr.get("upside_p50"))
+    cf_up = _sf(vr.get("cf_upside_pct"))
+    if cf_up is None:
+        cf_px = _sf(vr.get("counterfactual_px")) or _sf(vr.get("cf_price"))
+        if cf_px and px and px > 0:
+            cf_up = (cf_px / px - 1.0) * 100.0
+    g_raw = vr.get("gates_ok", True)
+    gates_ok = (str(g_raw).strip().lower() not in ("false", "0", "no")) if pd.notna(g_raw) else True
+    et_raw = vr.get("early_turnaround", False)
+    early_turn = (str(et_raw).strip().lower() in ("true", "1", "yes")) if pd.notna(et_raw) else False
+    traps = "" if pd.isna(vr.get("trap_flags")) else str(vr.get("trap_flags") or "").strip()
+    if traps.lower() == "nan":
+        traps = ""
+    cmp_pct = _sf(vr.get("cmp_pct"))
+    rating_raw = str(vr.get("rating") or "—").strip()
+    if not gates_ok:
+        verdict, bucket = "⚪ UNRATED", "NOT VALUED"
+    elif traps and (cmp_pct is not None and cmp_pct < 40) and not early_turn:
+        verdict, bucket = "⚠️ HOLD (Trap)", "HOLD"
+    elif early_turn and (cmp_pct is not None and cmp_pct < 40):
+        verdict, bucket = "🌅 EARLY TURNAROUND", "HOLD"
+    else:
+        verdict = rating_raw
+        if cmp_pct is None:
+            bucket = "NOT VALUED"
+        elif cmp_pct < 20:
+            bucket = "BUY"
+        elif cmp_pct < 40:
+            bucket = "ACCUMULATE"
+        elif cmp_pct <= 70:
+            bucket = "HOLD"
+        elif cmp_pct <= 88:
+            bucket = "REDUCE"
+        else:
+            bucket = "SELL"
+    return {
+        "ok": bool(p50 is not None and p50 > 0),
+        "gates_ok": gates_ok,
+        "bucket": bucket,
+        "verdict": verdict,
+        "p50": p50,
+        "upside_p50": round(up50, 1) if up50 is not None else None,
+        "expectations_gap_pp": _sf(vr.get("expectations_gap_pp")),
+        "cf_upside_pct": round(cf_up, 1) if cf_up is not None else None,
+        "cmp_pct": cmp_pct,
+        "roic_op": _sf(vr.get("roic_op")),
+        "wacc": _sf(vr.get("wacc")),
+        "trap_flags": traps,
+        "early_turnaround": early_turn,
+        "track": str(vr.get("track") or ""),
+        "v3_state": "" if pd.isna(vr.get("v3_state")) else str(vr.get("v3_state") or ""),
+        "cap_cycle_state": "NEUTRAL" if pd.isna(vr.get("cap_cycle_state")) else str(vr.get("cap_cycle_state") or "NEUTRAL"),
+    }
+
+
+def score_universe(
+    df: pd.DataFrame,
+    *,
+    root: str = ".",
+    my_tickers: Optional[set] = None,
+) -> pd.DataFrame:
+    """
+    Score & rank the entire snapshot universe by our 9Y PIT-backtested `/100` Stock Score
+    and all 5 orthogonal pillar sub-scores in a single fast pass (<0.6s for ~1,500 stocks).
+    """
+    if df is None or df.empty or "ticker" not in df.columns:
+        return pd.DataFrame()
+
+    from utils import fund_trends as FT
+    from utils.nifty1000_list import SUB_INDUSTRY_MAP
+
+    d = df.drop_duplicates("ticker").copy()
+
+    # 1. Market-wide b200 for Systemic Washout Exemption
+    univ_b200 = None
+    if "dist_200dma" in d.columns:
+        s200 = pd.to_numeric(d["dist_200dma"], errors="coerce").dropna()
+        if len(s200) >= 50:
+            univ_b200 = float((s200 > 0).mean() * 100.0)
+
+    # 2. Batch-load Industry Board, V3-Cycle states, Institutional map, Business brief cache, Valuation v5
+    board_map: Dict[str, Dict[str, Any]] = {}
+    try:
+        from utils.industry_board_view import get_board
+        B = get_board(d)
+        if B is not None and not B.empty and "industry" in B.columns:
+            of_n = len(B)
+            for _, br in B.iterrows():
+                board_map[str(br["industry"])] = {
+                    "score": _sf(br.get("score")),
+                    "rank": int(br["rank"]) if pd.notna(br.get("rank")) else None,
+                    "of": of_n,
+                    "group": str(br.get("group") or ""),
+                    "above_50": _sf(br.get("above_50")),
+                    "above_200": _sf(br.get("above_200")),
+                }
+    except Exception:
+        pass
+
+    v3_map: Dict[str, Dict[str, Any]] = {}
+    try:
+        from utils.stock_compare_v2 import _load_v3_pulse_map
+        v3_map = _load_v3_pulse_map(root) or {}
+    except Exception:
+        pass
+
+    try:
+        inst_all = FT.inst_map(root=root) or {}
+    except Exception:
+        inst_all = {}
+
+    # Pre-load nightly business_scores.csv ONCE (zero per-stock recomputation)
+    brief_all: Dict[str, Dict[str, Any]] = {}
+    try:
+        bp = os.path.join(root, FT.BRIEF_CACHE)
+        if os.path.exists(bp):
+            bdf = pd.read_csv(bp)
+            for rec in bdf.to_dict("records"):
+                tk_b = str(rec.get("ticker") or "")
+                if tk_b:
+                    brief_all[tk_b] = rec
+    except Exception:
+        pass
+
+    # Pre-load Valuation v5 snapshot (`data/valuation_snapshot.csv`) ONCE
+    v5_map: Dict[str, Dict[str, Any]] = {}
+    try:
+        vp = os.path.join(root, "data", "valuation_snapshot.csv")
+        if os.path.exists(vp):
+            v5_df = pd.read_csv(vp)
+            if isinstance(v5_df, pd.DataFrame) and not v5_df.empty and "ticker" in v5_df.columns:
+                for rec in v5_df.to_dict("records"):
+                    s_v = str(rec.get("ticker") or "").replace(".NS", "").replace(".BO", "").upper().strip()
+                    if s_v:
+                        v5_map[s_v] = rec
+    except Exception:
+        pass
+
+    mine_norm = {str(x).replace(".NS", "").replace(".BO", "").upper().strip() for x in (my_tickers or set())}
+
+    rows_out: List[Dict[str, Any]] = []
+    for _, row in d.iterrows():
+        t_raw = str(row.get("ticker") or "").strip()
+        if not t_raw:
+            continue
+        sym = t_raw.replace(".NS", "").replace(".BO", "").upper()
+        t_ns = f"{sym}.NS"
+        px = _sf(row.get("price")) or _sf(row.get("currentPrice"))
+        if px is None or px <= 0:
+            continue
+
+        mc = _sf(row.get("marketCap"))
+        mcap_cr = round(mc / 1e7, 0) if (mc and mc > 1e6) else (round(mc, 0) if mc else None)
+        sub_ind = str(SUB_INDUSTRY_MAP.get(t_ns) or row.get("sector_granular") or row.get("sector") or "Unclassified")
+        sec = str(row.get("sector") or "Unknown")
+
+        vc = _val_card_from_v5_row(v5_map.get(sym) or {}, px)
+        ind_i = board_map.get(sub_ind) or {}
+        v3_i = v3_map.get(sub_ind) or {}
+        inst_i = inst_all.get(t_ns) or inst_all.get(sym) or {}
+        biz_i = brief_all.get(t_ns) or brief_all.get(sym) or {}
+
+        sc = score_from_snapshot_row(
+            sym, row, vc,
+            ind_info=ind_i, v3_info=v3_i, biz_info=biz_i, inst_info=inst_i, univ_b200=univ_b200,
+        )
+        p_by_k = {p["key"]: p for p in sc["pillars"]}
+        veto = sc.get("veto_cap")
+
+        v3_lbl = str(v3_i.get("v3_state") or vc.get("v3_state") or "—")
+        v3_short = {"CLEAN_STAGE2": "🟢 Clean", "SOFT_TRIM_50%": "🟡 Soft Trim", "HARD_EXIT": "🔴 Hard Exit"}.get(v3_lbl.upper(), v3_lbl)
+
+        comp_rs = _sf(row.get("comp_rs"))
+        if comp_rs is not None and abs(comp_rs) > 200:
+            comp_rs = None
+
+        rows_out.append({
+            "ticker": t_ns,
+            "sym": sym,
+            "name": str(row.get("name") or sym),
+            "sector": sec,
+            "sub_industry": sub_ind,
+            "size_tier": str(row.get("size_tier") or _size_tier_from_mcap(mcap_cr)),
+            "price": round(px, 2),
+            "mcap_cr": mcap_cr,
+            "stock_score": int(sc["total"]),
+            "raw_score": int(sc["raw_total"]),
+            "grade": str(sc["grade"]),
+            "tier_badge": f"{sc['grade']} · {sc['tier']}",
+            "pts_cycle": float(p_by_k["cycle"]["pts"]),
+            "pts_trend": float(p_by_k["trend"]["pts"]),
+            "pts_business": float(p_by_k["business"]["pts"]),
+            "pts_setup": float(p_by_k["setup"]["pts"]),
+            "pts_valuation": float(p_by_k["valuation"]["pts"]),
+            "note_cycle": p_by_k["cycle"]["note"],
+            "note_trend": p_by_k["trend"]["note"],
+            "note_business": p_by_k["business"]["note"],
+            "note_setup": p_by_k["setup"]["note"],
+            "note_valuation": p_by_k["valuation"]["note"],
+            "veto_capped": bool(veto is not None),
+            "veto_cap": int(veto["cap"]) if veto else None,
+            "veto_reason": str(veto["reason"]) if veto else "",
+            "veto_badge": (f"🛑 ≤{veto['cap']} {veto['reason']}" if (veto and veto["cap"] <= 49) else (f"⚠️ ≤{veto['cap']} {veto['reason']}" if veto else "✅ Clean")),
+            "v3_state": v3_short,
+            "ind_group": str(ind_i.get("group") or "Unranked").upper(),
+            "comp_rs": round(comp_rs, 1) if comp_rs is not None else np.nan,
+            "rs_3m": round(_sf(row.get("rs_3m")), 1) if _sf(row.get("rs_3m")) is not None else np.nan,
+            "d50_pct": round(_sf(row.get("dist_50dma")), 1) if _sf(row.get("dist_50dma")) is not None else np.nan,
+            "d200_pct": round(_sf(row.get("dist_200dma")), 1) if _sf(row.get("dist_200dma")) is not None else np.nan,
+            "dist_52w": round(_sf(row.get("dist_52w")), 1) if _sf(row.get("dist_52w")) is not None else np.nan,
+            "sales_yoy": round(_sf(biz_i.get("sales_yoy")), 1) if _sf(biz_i.get("sales_yoy")) is not None else np.nan,
+            "pat_yoy": round(_sf(biz_i.get("np_yoy")), 1) if _sf(biz_i.get("np_yoy")) is not None else np.nan,
+            "roce": round(_sf(biz_i.get("roce")) or _sf(vc.get("roic_op")), 1) if (_sf(biz_i.get("roce")) or _sf(vc.get("roic_op"))) is not None else np.nan,
+            "inst_label": str(inst_i.get("label") or "—"),
+            "fx_action": str(row.get("fx_action") or "—"),
+            "val_verdict": str(vc.get("verdict") or "—").split(" (")[0] if vc.get("ok") else "Unrated",
+            "val_upside_p50": vc.get("upside_p50") if vc.get("ok") else np.nan,
+            "val_exp_gap": vc.get("expectations_gap_pp") if vc.get("ok") else np.nan,
+            "is_mine": sym in mine_norm,
+        })
+
+    if not rows_out:
+        return pd.DataFrame()
+
+    out = pd.DataFrame(rows_out)
+    out = out.sort_values(
+        by=["stock_score", "raw_score", "pts_trend", "comp_rs"],
+        ascending=[False, False, False, False],
+        na_position="last",
+    ).reset_index(drop=True)
+    out.insert(0, "rank", np.arange(1, len(out) + 1))
+    return out
+
+
+def filter_score_universe(
+    scored_df: pd.DataFrame,
+    *,
+    min_score: int = 0,
+    min_cycle: float = 0.0,
+    min_trend: float = 0.0,
+    min_business: float = 0.0,
+    min_setup: float = 0.0,
+    min_valuation: float = 0.0,
+    hide_veto: bool = False,
+    only_mine: bool = False,
+    sectors: Optional[List[str]] = None,
+    sub_industries: Optional[List[str]] = None,
+    v3_states: Optional[List[str]] = None,
+    ind_groups: Optional[List[str]] = None,
+    size_tiers: Optional[List[str]] = None,
+    search: str = "",
+    sort_by: str = "stock_score",
+) -> pd.DataFrame:
+    """Filter and sort the universe leaderboard by overall `/100` score and individual pillar floors."""
+    if scored_df is None or scored_df.empty:
+        return pd.DataFrame()
+    f = scored_df.copy()
+    if min_score > 0:
+        f = f[f["stock_score"] >= min_score]
+    if min_cycle > 0:
+        f = f[f["pts_cycle"] >= min_cycle]
+    if min_trend > 0:
+        f = f[f["pts_trend"] >= min_trend]
+    if min_business > 0:
+        f = f[f["pts_business"] >= min_business]
+    if min_setup > 0:
+        f = f[f["pts_setup"] >= min_setup]
+    if min_valuation > 0:
+        f = f[f["pts_valuation"] >= min_valuation]
+    if hide_veto:
+        f = f[~f["veto_capped"]]
+    if only_mine:
+        f = f[f["is_mine"]]
+    if sectors:
+        f = f[f["sector"].isin(sectors)]
+    if sub_industries:
+        f = f[f["sub_industry"].isin(sub_industries)]
+    if v3_states and "v3_state" in f.columns:
+        f = f[f["v3_state"].isin(v3_states)]
+    if ind_groups and "ind_group" in f.columns:
+        f = f[f["ind_group"].isin([g.upper() for g in ind_groups])]
+    if size_tiers:
+        f = f[f["size_tier"].isin(size_tiers)]
+    if search and search.strip():
+        q = search.strip().lower()
+        f = f[
+            f["sym"].astype(str).str.lower().str.contains(q, regex=False)
+            | f["name"].astype(str).str.lower().str.contains(q, regex=False)
+            | f["sub_industry"].astype(str).str.lower().str.contains(q, regex=False)
+        ]
+
+    sort_col = sort_by if sort_by in f.columns else "stock_score"
+    tie_cols = [c for c in ("stock_score", "raw_score", "pts_trend", "comp_rs") if c != sort_col and c in f.columns]
+    f = f.sort_values(by=[sort_col] + tie_cols, ascending=False, na_position="last").reset_index(drop=True)
+    f["rank"] = np.arange(1, len(f) + 1)
+    return f

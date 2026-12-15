@@ -256,3 +256,40 @@ def test_cockpit_business_chart_mismatch_and_6_levers():
     assert "OPM" not in qp_hdfc["mismatch_p1"]
     assert "RoA" in qp_hdfc["levers_3col"][0]["Current Metric (Latest Q / FY)"]
     assert "Debtors" not in qp_hdfc["levers_3col"][4]["Current Metric (Latest Q / FY)"]
+
+
+def test_stock_score_universe_screener_and_mcp():
+    import glob
+    from utils import agent_tools as AT
+    from utils import stock_rating as SR
+
+    snaps = sorted(glob.glob("data/cache/market_master_*.parquet"))
+    df = pd.read_parquet(snaps[-1])
+
+    scored = SR.score_universe(df, my_tickers={"HEROMOTOCO", "KPRMILL"})
+    assert len(scored) >= 500
+    assert scored["stock_score"].is_monotonic_decreasing
+    assert (scored["pts_cycle"].between(0, 20)).all()
+    assert (scored["pts_trend"].between(0, 35)).all()
+    assert (scored["pts_business"].between(0, 15)).all()
+    assert (scored["pts_setup"].between(0, 15)).all()
+    assert (scored["pts_valuation"].between(0, 15)).all()
+
+    # Preset & Industry filtering invariants
+    clean_leaders = SR.filter_score_universe(scored, min_score=75, hide_veto=True)
+    assert (clean_leaders["stock_score"] >= 75).all()
+    assert (~clean_leaders["veto_capped"]).all()
+
+    sec0 = str(scored["sector"].iloc[0])
+    by_sec = SR.filter_score_universe(scored, sectors=[sec0], v3_states=["🟢 Clean"])
+    if not by_sec.empty:
+        assert (by_sec["sector"] == sec0).all()
+        assert (by_sec["v3_state"] == "🟢 Clean").all()
+
+    # MCP screen_stocks parity
+    res = AT.screen_stocks(sort_by="stock_score", min_stock_score=70, hide_veto=True, limit=10)
+    assert "results" in res and len(res["results"]) >= 1
+    scores_mcp = [r["stock_score"] for r in res["results"]]
+    assert scores_mcp == sorted(scores_mcp, reverse=True)
+    assert all(s >= 70 for s in scores_mcp)
+    assert all(r["veto_cap"] is None for r in res["results"])

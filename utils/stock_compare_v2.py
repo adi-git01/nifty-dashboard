@@ -341,7 +341,7 @@ def build_workbench(
         # Business quality from fund_trends (fast per-stock PIT read)
         biz_i = {}
         try:
-            tr = FT.analyze(t)
+            tr = FT.read(t)
             lq = tr.get("latest") or {}
             biz_i = {
                 "score": _sf(tr.get("score")),
