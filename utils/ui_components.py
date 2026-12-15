@@ -600,3 +600,207 @@ def sidebar_alert_panel(alerts):
 {items_html}
 </div>
 """
+
+
+# ── Stock Report /100 Score Banner & Compare Stocks Hero Cards (Bloomberg/Linear Light) ──
+COMPARE_PALETTE = ["#635BFF", "#00A389", "#DC6803", "#0054D2"]
+BENCHMARK_COLOR = "#8792A2"
+
+
+def _score_colors(score: float, tone: str = "") -> tuple[str, str, str]:
+    """Return (fg, bg, border) for a /100 score or percentage."""
+    if tone == "negative" or score < 50:
+        return "#B42318", "#FEE4E2", "#FECDCA"
+    if tone == "positive" or score >= 75:
+        return "#007A66", "#E3FBEF", "#A7F3D0"
+    if tone == "info" or score >= 65:
+        return "#0054D2", "#EFF6FF", "#BFDBFE"
+    return "#B54708", "#FFF9E6", "#FDE68A"
+
+
+def _bar_color(pct: float) -> str:
+    if pct >= 75:
+        return "#00A389"
+    if pct >= 55:
+        return "#0054D2"
+    if pct >= 38:
+        return "#DC6803"
+    return "#D92D20"
+
+
+def render_score_banner_html(score_card: dict, *, xray_badge: str = "") -> str:
+    """Compact 2-band /100 Stock Report Score Banner + 5-Pillar Progress Strip + Hard-Veto Cap Pill."""
+    import html as _h
+    tot = int(score_card.get("total", 0))
+    raw = int(score_card.get("raw_total", tot))
+    grade = _h.escape(str(score_card.get("grade", "—")))
+    tier = _h.escape(str(score_card.get("tier", "")))
+    tone = str(score_card.get("tone", ""))
+    veto = score_card.get("veto_cap")
+    fg, bg, bdr = _score_colors(tot, tone)
+
+    if veto:
+        v_cap = int(veto.get("cap", tot))
+        v_rsn = _h.escape(str(veto.get("reason", "Hard Veto")))
+        raw_html = f"<span style='text-decoration:line-through;color:#8792A2;margin-left:6px;font-weight:500;'>raw {raw}</span>" if raw > tot else ""
+        veto_html = (
+            f"<span style='display:inline-flex;align-items:center;gap:4px;background:#FEE4E2;border:1px solid #FECDCA;"
+            f"color:#B42318;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;'>"
+            f"🛑 CAPPED ≤{v_cap} · {v_rsn}{raw_html}</span>"
+        )
+    else:
+        veto_html = (
+            "<span style='display:inline-flex;align-items:center;gap:4px;background:#E3FBEF;border:1px solid #A7F3D0;"
+            "color:#007A66;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;'>"
+            "✅ No Veto Caps</span>"
+        )
+
+    xr_html = (
+        f"<span style='font-size:12px;color:#4F566B;background:#F7F9FC;border:1px solid #E3E8EE;"
+        f"padding:3px 9px;border-radius:999px;'>{_h.escape(xray_badge)}</span>"
+        if xray_badge else ""
+    )
+
+    p_cells = []
+    for p in score_card.get("pillars") or []:
+        pct = float(p.get("pct", 0.0))
+        bc = _bar_color(pct)
+        pts_s = f"{float(p.get('pts', 0)):.1f}".rstrip("0").rstrip(".")
+        max_s = int(p.get("max", 20))
+        lbl = _h.escape(f"{p.get('icon', '')} {p.get('label', '')}".strip())
+        note = _h.escape(str(p.get("note", "")))
+        p_cells.append(
+            "<div style='min-width:0;'>"
+            "<div style='display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;'>"
+            f"<span style='font-size:11.5px;font-weight:600;color:#4F566B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>{lbl}</span>"
+            f"<span style='font-size:12px;font-weight:700;color:#1A1F36;font-variant-numeric:tabular-nums;margin-left:6px;'>{pts_s}/{max_s}</span>"
+            "</div>"
+            "<div style='height:6px;background:#E3E8EE;border-radius:999px;overflow:hidden;margin-bottom:4px;'>"
+            f"<div style='width:{max(2, min(100, int(round(pct))))}%;height:100%;background:{bc};border-radius:999px;'></div>"
+            "</div>"
+            f"<div style='font-size:11px;color:#697386;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' title='{note}'>{note}</div>"
+            "</div>"
+        )
+
+    return (
+        "<div style='background:#FFFFFF;border:1px solid #E3E8EE;border-radius:12px;overflow:hidden;"
+        "box-shadow:0 1px 3px rgba(16,24,40,0.04);margin:8px 0 12px 0;font-variant-numeric:tabular-nums;'>"
+        "<div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 16px;'>"
+        "<div style='display:flex;align-items:center;flex-wrap:wrap;gap:10px;'>"
+        f"<div style='background:{bg};border:1px solid {bdr};color:{fg};padding:4px 12px;border-radius:10px;"
+        f"display:inline-flex;align-items:baseline;gap:2px;'>"
+        f"<span style='font-size:1.45rem;font-weight:800;letter-spacing:-0.5px;'>{tot}</span>"
+        "<span style='font-size:0.8rem;font-weight:600;opacity:0.75;'>/100</span></div>"
+        f"<span style='border:1.5px solid {bdr};color:{fg};background:#FFFFFF;padding:3px 9px;border-radius:7px;"
+        f"font-size:12.5px;font-weight:700;'>Grade {grade}</span>"
+        f"<span style='font-size:13.5px;font-weight:600;color:#1A1F36;'>{tier}</span>"
+        f"{xr_html}"
+        "</div>"
+        f"<div>{veto_html}</div>"
+        "</div>"
+        "<div style='display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:10px 16px 12px;"
+        "border-top:1px solid #E3E8EE;background:#FAFBFD;'>"
+        + "".join(p_cells)
+        + "</div></div>"
+    )
+
+
+def render_compare_hero_card_html(
+    card: dict,
+    accent_color: str,
+    badges: list[str],
+    pillar_crowns: set[str],
+) -> str:
+    """Bloomberg/Linear Hero Scoreboard Card for Compare Stocks (2-4 equal columns)."""
+    import html as _h
+    sym = _h.escape(str(card.get("bare", "")))
+    name = _h.escape(str(card.get("name", ""))[:26])
+    sub_ind = _h.escape(str(card.get("industry", "—"))[:28])
+    px = card.get("price")
+    r1m = card.get("ret_1m")
+    px_s = f"₹{px:,.1f}" if (px is not None and px > 0) else "—"
+    r1m_col = "#00A389" if (r1m is not None and r1m >= 0) else "#D92D20"
+    r1m_s = f"<span style='color:{r1m_col};font-weight:600;margin-left:6px;'>{r1m:+.1f}% 1M</span>" if r1m is not None else ""
+
+    sc = card.get("score_card") or {}
+    tot = int(sc.get("total", 0))
+    raw = int(sc.get("raw_total", tot))
+    grade = _h.escape(str(sc.get("grade", "—")))
+    sleeve = _h.escape(str(sc.get("sleeve", "")))
+    veto = sc.get("veto_cap")
+    fg, bg, bdr = _score_colors(tot, sc.get("tone", ""))
+
+    badge_html = ""
+    if badges:
+        chips = []
+        for b in badges[:3]:
+            b_bg = "#E3FBEF" if "Winner" in b or "Value" in b else ("#EFF6FF" if "Momentum" in b or "Risk" in b else "#FFF9E6")
+            b_fg = "#007A66" if "Winner" in b or "Value" in b else ("#0054D2" if "Momentum" in b or "Risk" in b else "#B54708")
+            chips.append(
+                f"<span style='display:inline-block;background:{b_bg};color:{b_fg};padding:2px 7px;"
+                f"border-radius:999px;font-size:11px;font-weight:700;margin:0 4px 4px 0;'>{_h.escape(b)}</span>"
+            )
+        badge_html = "<div style='margin-top:4px;'>" + "".join(chips) + "</div>"
+
+    book_pill = ""
+    if card.get("book_status") == "active":
+        book_pill = "<span style='background:#EFF6FF;color:#0054D2;padding:1px 6px;border-radius:6px;font-size:10.5px;font-weight:700;margin-left:5px;'>💼 HELD</span>"
+    elif card.get("book_status") == "watching":
+        book_pill = "<span style='background:#FFF9E6;color:#B54708;padding:1px 6px;border-radius:6px;font-size:10.5px;font-weight:700;margin-left:5px;'>👀 WATCH</span>"
+
+    veto_line = ""
+    if veto:
+        veto_line = (
+            f"<div style='background:#FEE4E2;color:#B42318;border:1px solid #FECDCA;border-radius:6px;"
+            f"padding:3px 7px;font-size:11px;font-weight:600;margin-top:6px;'>"
+            f"🛑 Capped ≤{int(veto['cap'])} (raw {raw}) · {_h.escape(str(veto['reason']))}</div>"
+        )
+
+    p_rows = []
+    for p in sc.get("pillars") or []:
+        pct = float(p.get("pct", 0.0))
+        bc = _bar_color(pct)
+        pts_s = f"{float(p.get('pts', 0)):.1f}".rstrip("0").rstrip(".")
+        crown = " 👑" if p.get("key") in pillar_crowns else ""
+        p_rows.append(
+            "<div style='margin-top:6px;'>"
+            "<div style='display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:2px;'>"
+            f"<span style='color:#4F566B;font-weight:600;'>{_h.escape(p['icon'])} {_h.escape(p['label'])}{crown}</span>"
+            f"<span style='color:#1A1F36;font-weight:700;font-variant-numeric:tabular-nums;'>{pts_s}/{int(p['max'])}</span>"
+            "</div>"
+            "<div style='height:5px;background:#E3E8EE;border-radius:999px;overflow:hidden;'>"
+            f"<div style='width:{max(2, min(100, int(round(pct))))}%;height:100%;background:{bc};border-radius:999px;'></div>"
+            "</div></div>"
+        )
+
+    foot = _h.escape(
+        f"📡 {int(card.get('n_hits', 0))} Hits · {int(card.get('n_warnings', 0))} Warns   |   "
+        f"{card.get('stop_brief', 'Stop n/a')}"
+    )
+
+    return (
+        f"<div style='background:#FFFFFF;border:1px solid #E3E8EE;border-top:4px solid {accent_color};"
+        "border-radius:12px;padding:13px 14px;box-shadow:0 1px 3px rgba(16,24,40,0.04);"
+        "font-variant-numeric:tabular-nums;margin-bottom:8px;'>"
+        "<div style='display:flex;justify-content:space-between;align-items:flex-start;gap:6px;'>"
+        f"<div><span style='font-size:1.05rem;font-weight:800;color:#1A1F36;'>{sym}</span>{book_pill}"
+        f"<div style='font-size:11.5px;color:#697386;margin-top:1px;'>{name}</div>"
+        f"<div style='font-size:11px;color:#8792A2;'>{sub_ind}</div></div>"
+        f"<div style='text-align:right;'><div style='font-size:1rem;font-weight:700;color:#1A1F36;'>{px_s}</div>"
+        f"<div style='font-size:11.5px;'>{r1m_s}</div></div>"
+        "</div>"
+        f"{badge_html}"
+        "<div style='display:flex;align-items:center;gap:10px;margin-top:9px;padding-top:9px;border-top:1px solid #EEF2F6;'>"
+        f"<div style='background:{bg};border:1px solid {bdr};color:{fg};padding:4px 10px;border-radius:8px;"
+        f"font-weight:800;font-size:1.2rem;'>{tot}<span style='font-size:0.72rem;opacity:0.75;'>/100</span></div>"
+        f"<div style='min-width:0;'><div style='font-size:12px;font-weight:700;color:{fg};'>Grade {grade} · {_h.escape(str(card.get('fx_action', '—')))}</div>"
+        f"<div style='font-size:11px;color:#4F566B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>{sleeve}</div></div>"
+        "</div>"
+        f"{veto_line}"
+        "<div style='margin-top:8px;padding-top:6px;border-top:1px solid #EEF2F6;'>"
+        + "".join(p_rows)
+        + "</div>"
+        f"<div style='margin-top:9px;padding-top:7px;border-top:1px solid #EEF2F6;font-size:11px;color:#4F566B;'>{foot}</div>"
+        "</div>"
+    )
+

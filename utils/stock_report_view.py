@@ -304,6 +304,9 @@ def render(df: pd.DataFrame):
     vc = xray.load_valuation_v5_card(sym, R["price"])
     xr = xray.build_scanner_xray(sym, df, R, brief, ck=ck, val_card=vc)
     study_caveats = xray.build_study_caveats(sym, R, brief, ck=ck, val_card=vc)
+    from utils import stock_rating as _sr_score
+    from utils.ui_components import render_score_banner_html
+    score_card = _sr_score.score_from_stock_report(sym, df, R, brief, ck, vc, xr)
 
     p, tech, tr, ind = R["plan"], R["tech"], R["trends"], R["ind"]
     f = sr._f
@@ -333,6 +336,9 @@ def render(df: pd.DataFrame):
         tr["direction"].lower() if tr.get("direction") else None,
         delta_color="off",
     )
+
+    # Empirically Backtested /100 Composite Score Banner (5 Orthogonal Pillars + Hard-Veto Caps)
+    st.markdown(render_score_banner_html(score_card, xray_badge=xr["summary_badge"]), unsafe_allow_html=True)
 
     # Sticky Scanner X-Ray Pill Strip (Hits vs Warnings at a glance)
     _hit_chips = " · ".join(f"**{x['Engine / Scanner']}** ({x['Signal']})" for x in xr["bullish"][:4]) or "None"
@@ -365,7 +371,7 @@ def render(df: pd.DataFrame):
     p_sel = st.session_state["sr_llm_prov"]
     _, status_txt = ec.llm_backend_status(provider=p_sel)
 
-    b1, b2, b3, b4, b5 = st.columns([1.2, 1.05, 1.35, 1.25, 1.05])
+    b1, b2, b3, b4, b5, b6 = st.columns([1.1, 0.9, 1.3, 1.2, 1.0, 1.15])
     b1.download_button(
         "⬇️ Report (.md)", md_full, file_name=f"{sym}_institutional_report.md",
         mime="text/markdown", key="sr_dl", use_container_width=True,
@@ -385,6 +391,12 @@ def render(df: pd.DataFrame):
     if b5.button("🧬 Pattern Lab", key="sr_to_pattern_lab", use_container_width=True):
         st.session_state["pl_ticker_input"] = sym
         st.session_state["nav_page"] = "🧬 Pattern Lab"
+        st.rerun()
+    if b6.button("⚖️ Compare Peers", key="sr_to_compare_peers", use_container_width=True,
+                 help="Auto-load this stock + its top 3 sub-industry peers in Compare Stocks"):
+        from utils import stock_compare_v2 as _sc2
+        st.session_state["cmp_next_tickers"] = _sc2.preset_sector_peers(t, df, max_items=4)
+        st.session_state["nav_page"] = "⚖️ Compare Stocks"
         st.rerun()
 
     llm_provider = p_sel

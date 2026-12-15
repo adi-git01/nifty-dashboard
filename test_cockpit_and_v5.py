@@ -184,3 +184,47 @@ def test_stock_report_xray_and_order_prefill():
     lv = SRO.build_prefill_levels("HEROMOTOCO.NS", R_min, {}, ck, None)
     assert lv["disaster_gtt"] <= lv["swing_stop"] < lv["price"] < lv["breakout_trigger"]
     assert lv["target"] > lv["price"]
+
+
+def test_stock_rating_and_compare_v2_invariants():
+    import glob
+    from utils import stock_compare_v2 as SC2
+    from utils import stock_rating as SR
+
+    # 1. Hard-Veto Cap invariant: broken Exit Watch or Stage 4 must NEVER score > 49!
+    broken = SR.compute_stock_rating(
+        "BROKEN", v3_state="CLEAN_STAGE2", sec_b50=80, d200_pct=-10, comp_rs=15,
+        biz_score=90, val_ok=True, val_gates_ok=True, val_bucket="BUY", val_upside_p50=45,
+        exit_watch_triggered=True, exit_watch_label="3d < 200D",
+    )
+    assert broken["total"] <= 49 and broken["veto_cap"]["cap"] == 49
+
+    # 2. Double-Green Stage-2 leader must outscore Rich Momentum, which must outscore Stage-1 Turnaround
+    dg = SR.compute_stock_rating(
+        "DG", v3_state="CLEAN_STAGE2", sec_b50=75, ind_score=80, d50_pct=3, d200_pct=15, dist_52w=-3,
+        comp_rs=18, rs_3m=15, biz_score=80, sales_yoy=22, pat_yoy=35, inst_label="ACCUMULATING",
+        fx_action="BUY NOW", fx_state="GO", fx_supply="CLEAN AIR", rsi14=55,
+        val_ok=True, val_gates_ok=True, val_bucket="BUY", val_upside_p50=25, val_exp_gap=12, val_cf_up=18,
+    )
+    turn = SR.compute_stock_rating(
+        "TURN", v3_state="SOFT_TRIM_50%", sec_b50=45, d50_pct=-4, d200_pct=-6, dist_52w=-25,
+        comp_rs=-10, biz_score=65, val_ok=True, val_gates_ok=True, val_bucket="BUY", val_upside_p50=40,
+        val_early_turn=True,
+    )
+    assert dg["total"] >= 75 and dg["veto_cap"] is None
+    assert turn["total"] <= 62 and turn["veto_cap"] is not None
+    assert dg["total"] > turn["total"]
+
+    # 3. Compare v2 workbench end-to-end on real snapshot
+    snaps = sorted(glob.glob("data/cache/market_master_*.parquet"))
+    df = pd.read_parquet(snaps[-1])
+    peers = SC2.preset_sector_peers("HEROMOTOCO.NS", df, max_items=3)
+    assert len(peers) >= 2 and peers[0] == "HEROMOTOCO.NS"
+    wb = SC2.build_workbench(peers, df)
+    assert wb["ok"] is True
+    assert len(wb["cards"]) == len(peers)
+    assert len(wb["grouped_matrices"]) == 5
+    cdf, ns, note = SC2.fetch_comparison_prices(peers, days=185)
+    assert not cdf.empty
+    corr, _ = SC2.pairwise_correlation(cdf)
+    assert corr.shape[0] >= 2
