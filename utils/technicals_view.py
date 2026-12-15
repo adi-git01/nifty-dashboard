@@ -136,6 +136,7 @@ def render_cockpit_inline(
     asof: str | None = None,
     compact: bool = False,
     key_prefix: str = "ck",
+    precomputed_ck: dict | None = None,
 ):
     """
     Reusable Single-Stock Technical Cockpit renderer (shared by Technical Cockpit Tab 1
@@ -157,17 +158,20 @@ def render_cockpit_inline(
     risk_pct = float(st.session_state.get(f"{key_prefix}_rpct", 1.0))
     max_pos = int(st.session_state.get(f"{key_prefix}_mpos", 15))
 
-    with st.spinner(f"Building Technical Cockpit for {sym_clean}…"):
-        ck = TC.build_cockpit(
-            sym_clean,
-            lookback_days=lookback_days,
-            asof=asof,
-            held_price=held_px,
-            held_date=held_dt,
-            capital=cap_val,
-            risk_pct=risk_pct,
-            max_pos=max_pos,
-        )
+    if precomputed_ck is not None:
+        ck = precomputed_ck
+    else:
+        with st.spinner(f"Building Technical Cockpit for {sym_clean}…"):
+            ck = TC.build_cockpit(
+                sym_clean,
+                lookback_days=lookback_days,
+                asof=asof,
+                held_price=held_px,
+                held_date=held_dt,
+                capital=cap_val,
+                risk_pct=risk_pct,
+                max_pos=max_pos,
+            )
     if "error" in ck:
         st.error(ck["error"])
         return None

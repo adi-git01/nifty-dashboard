@@ -155,3 +155,32 @@ def test_valuation_radar_presets_and_invariants():
     mine = VR.filter_valuation_preset(df_val, "all_valued", only_mine=True)
     assert set(mine["sym"]).issubset({"HEROMOTOCO", "HDFCBANK"})
     assert len(mine) >= 1
+
+
+def test_stock_report_xray_and_order_prefill():
+    from utils import stock_report_orders as SRO
+    from utils import stock_report_xray as XRAY
+    vc = XRAY.load_valuation_v5_card("HEROMOTOCO")
+    assert vc["ok"] is True
+    assert vc["p50"] and vc["p50"] > 0
+    assert vc["track"] in XRAY.TRACK_LABELS
+
+    ck = TC.build_cockpit("HEROMOTOCO")
+    R_min = {
+        "price": ck["close"],
+        "industry": ck.get("sector"),
+        "tech": {"scanner": "UPTREND", "rs_3m": 5.0, "ma50": ck["close"] * 1.03, "ma200": ck["close"] * 0.90, "dist_200dma": 10.0},
+        "plan": {"action": "BUY ON TRIGGER", "state": "GO", "supply": "CLEAN AIR"},
+        "simba": {"grade": "A", "score": 78},
+    }
+    xr = XRAY.build_scanner_xray("HEROMOTOCO", None, R_min, {}, ck=ck, val_card=vc)
+    assert xr["n_hits"] >= 2
+    assert isinstance(xr["bullish"], list) and isinstance(xr["warnings"], list)
+
+    cavs = XRAY.build_study_caveats("HEROMOTOCO", R_min, {}, ck=ck, val_card=vc)
+    assert len(cavs) >= 2
+    assert any("50-DMA Dip" in c["title"] for c in cavs)
+
+    lv = SRO.build_prefill_levels("HEROMOTOCO.NS", R_min, {}, ck, None)
+    assert lv["disaster_gtt"] <= lv["swing_stop"] < lv["price"] < lv["breakout_trigger"]
+    assert lv["target"] > lv["price"]
