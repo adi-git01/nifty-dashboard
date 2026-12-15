@@ -1966,6 +1966,59 @@ def analog_summary(an: pd.DataFrame, d: pd.DataFrame, since: Optional[str] = Non
 
 
 # --------------------------------------------------------------------------- data access
+_LIVE_DELIV_CACHE: Dict[str, Tuple[float, Dict[str, float]]] = {}
+
+
+def _fetch_live_nse_delivery_for_date(dt: pd.Timestamp) -> Dict[str, float]:
+    """Fetch official NSE `sec_bhavdata_full_DDMMYYYY.csv` delivery % map (`sym -> deliv_pct`) once per date.
+    Published by NSE archives after ~6 PM IST; cached 6h on hit, 15m on miss (e.g. intraday before EOD publish)."""
+    d_key = dt.strftime("%d%m%Y")
+    now = time.monotonic()
+    hit = _LIVE_DELIV_CACHE.get(d_key)
+    if hit is not None:
+        ts, data = hit
+        ttl = 6 * 3600 if data else 900
+        if (now - ts) < ttl:
+            return data
+
+    out: Dict[str, float] = {}
+    try:
+        import io as _io
+        import requests as _req
+        url = f"https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_{d_key}.csv"
+        resp = _req.get(
+            url,
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                "Accept": "text/csv,*/*;q=0.8",
+            },
+            timeout=6,
+        )
+        if resp.ok and len(resp.content) > 500 and b"DELIV_PER" in resp.content[:400]:
+            bdf = pd.read_csv(_io.BytesIO(resp.content))
+            bdf.columns = [str(c).strip() for c in bdf.columns]
+            if {"SYMBOL", "DELIV_PER"}.issubset(bdf.columns):
+                if "SERIES" in bdf.columns:
+                    ser = bdf["SERIES"].astype(str).str.strip().str.upper()
+                    rank_map = {"EQ": 0, "BE": 1, "BZ": 2, "SM": 3, "ST": 4}
+                    bdf = bdf[ser.isin(rank_map)].copy()
+                    bdf["_sr"] = ser[ser.isin(rank_map)].map(rank_map)
+                    bdf = bdf.sort_values("_sr")
+                syms = bdf["SYMBOL"].astype(str).str.strip().str.upper()
+                dvals = pd.to_numeric(bdf["DELIV_PER"].astype(str).str.strip(), errors="coerce")
+                for s_i, v_i in zip(syms, dvals):
+                    if s_i and s_i not in out and np.isfinite(v_i) and 0.0 <= v_i <= 100.0:
+                        out[s_i] = round(float(v_i), 2)
+    except Exception:
+        out = {}
+
+    if len(_LIVE_DELIV_CACHE) >= 8:
+        oldest = min(_LIVE_DELIV_CACHE, key=lambda k: _LIVE_DELIV_CACHE[k][0])
+        _LIVE_DELIV_CACHE.pop(oldest, None)
+    _LIVE_DELIV_CACHE[d_key] = (now, out)
+    return out
+
+
 def fetch_history(ticker: str, period: str = "max", root: str = ROOT) -> pd.DataFrame:
     """Fetch full price history (yfinance for long history, overlaid with local NSE real deliv_pct)."""
     raw_tk = str(ticker).strip().upper()
@@ -2008,6 +2061,17 @@ def fetch_history(ticker: str, period: str = "max", root: str = ROOT) -> pd.Data
                         add_cols = [c for c in ("open", "high", "low", "close", "volume", "deliv_pct") if c in extra.columns]
                         df = pd.concat([df, extra[add_cols]]).sort_index()
                         df = df[~df.index.duplicated(keep="last")]
+
+        # Backfill missing latest-bar deliv_pct (last 3 sessions) from live NSE archives CSV once published (~6 PM IST)
+        if not df.empty:
+            if "deliv_pct" not in df.columns:
+                df["deliv_pct"] = np.nan
+            tail_idx = df.index[-3:]
+            for dt_bar in tail_idx:
+                if pd.isna(df.at[dt_bar, "deliv_pct"]):
+                    dmap = _fetch_live_nse_delivery_for_date(pd.Timestamp(dt_bar))
+                    if sym in dmap:
+                        df.at[dt_bar, "deliv_pct"] = dmap[sym]
     if not df.empty:
         if len(_HISTORY_CACHE) >= 48:
             oldest = min(_HISTORY_CACHE, key=lambda k: _HISTORY_CACHE[k][0])
