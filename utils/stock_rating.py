@@ -22,6 +22,7 @@ Calibrated via 9-Year Strict Point-in-Time Walk-Forward Backtest (2019-2025, 19,
 """
 from __future__ import annotations
 
+import logging
 import os
 from typing import Any, Dict, List, Optional
 
@@ -35,6 +36,17 @@ PILLAR_WEIGHTS = {
     "business": 15,   # P3: Business Quality, PIT Earnings & Smart Money
     "setup": 15,      # P4: Tactical Setup & Supply-Demand Microstructure
     "valuation": 15,  # P5: Pure Valuation v5.0 & Expectations Gap
+}
+
+_LOG = logging.getLogger(__name__)
+
+# Which pillar each batch-loaded feed drives, for the missing-feed warning.
+FEED_PILLARS = {
+    "industry_board": "Sector & Cycle",
+    "v3_cycle": "Sector & Cycle",
+    "institutional_flows": "Quality & PIT",
+    "business_brief": "Quality & PIT",
+    "valuation_v5": "Valuation",
 }
 
 
@@ -421,8 +433,8 @@ def score_from_stock_report(
         im = _ft.inst_map().get(f"{sym}.NS") or _ft.inst_map().get(sym) or {}
         inst_label = str(im.get("label") or "")
         inst_y = _sf(im.get("d_inst_y"))
-    except Exception:
-        pass
+    except Exception as e:
+        _LOG.warning("score_from_stock_report(%s): institutional_flows unavailable (%s)", sym, type(e).__name__)
 
     ew = (ck or {}).get("exit_watch") or {}
     coil = (ck or {}).get("coil") or {}
@@ -720,7 +732,9 @@ def score_universe(
         if len(s200) >= 50:
             univ_b200 = float((s200 > 0).mean() * 100.0)
 
-    # 2. Batch-load Industry Board, V3-Cycle states, Institutional map, Business brief cache, Valuation v5
+    # 2. Batch-load Industry Board, V3-Cycle states, Institutional map, Business brief cache, Valuation v5.
+    # Every failed or empty feed is recorded (out.attrs["feed_warnings"]) instead of silently scoring neutral.
+    feed_issues: List[str] = []
     board_map: Dict[str, Dict[str, Any]] = {}
     try:
         from utils.industry_board_view import get_board
@@ -736,20 +750,21 @@ def score_universe(
                     "above_50": _sf(br.get("above_50")),
                     "above_200": _sf(br.get("above_200")),
                 }
-    except Exception:
-        pass
+    except Exception as e:
+        feed_issues.append(f"industry_board: {type(e).__name__}")
 
     v3_map: Dict[str, Dict[str, Any]] = {}
     try:
         from utils.stock_compare_v2 import _load_v3_pulse_map
         v3_map = _load_v3_pulse_map(root) or {}
-    except Exception:
-        pass
+    except Exception as e:
+        feed_issues.append(f"v3_cycle: {type(e).__name__}")
 
     try:
         inst_all = FT.inst_map(root=root) or {}
-    except Exception:
+    except Exception as e:
         inst_all = {}
+        feed_issues.append(f"institutional_flows: {type(e).__name__}")
 
     # Pre-load nightly business_scores.csv ONCE (zero per-stock recomputation)
     brief_all: Dict[str, Dict[str, Any]] = {}
@@ -761,8 +776,8 @@ def score_universe(
                 tk_b = str(rec.get("ticker") or "")
                 if tk_b:
                     brief_all[tk_b] = rec
-    except Exception:
-        pass
+    except Exception as e:
+        feed_issues.append(f"business_brief: {type(e).__name__}")
 
     # Pre-load Valuation v5 snapshot (`data/valuation_snapshot.csv`) ONCE
     v5_map: Dict[str, Dict[str, Any]] = {}
@@ -775,8 +790,17 @@ def score_universe(
                     s_v = str(rec.get("ticker") or "").replace(".NS", "").replace(".BO", "").upper().strip()
                     if s_v:
                         v5_map[s_v] = rec
-    except Exception:
-        pass
+    except Exception as e:
+        feed_issues.append(f"valuation_v5: {type(e).__name__}")
+
+    # A feed that loaded but came back empty silently scores its pillar neutral for every stock.
+    failed = {x.split(":")[0] for x in feed_issues}
+    for name, m in (("industry_board", board_map), ("v3_cycle", v3_map), ("institutional_flows", inst_all),
+                    ("business_brief", brief_all), ("valuation_v5", v5_map)):
+        if name not in failed and not m:
+            feed_issues.append(f"{name}: empty")
+    if feed_issues:
+        _LOG.warning("score_universe: scoring without %s", "; ".join(feed_issues))
 
     mine_norm = {str(x).replace(".NS", "").replace(".BO", "").upper().strip() for x in (my_tickers or set())}
 
@@ -862,7 +886,9 @@ def score_universe(
         })
 
     if not rows_out:
-        return pd.DataFrame()
+        empty = pd.DataFrame()
+        empty.attrs["feed_warnings"] = list(feed_issues)
+        return empty
 
     out = pd.DataFrame(rows_out)
     out = out.sort_values(
@@ -871,7 +897,18 @@ def score_universe(
         na_position="last",
     ).reset_index(drop=True)
     out.insert(0, "rank", np.arange(1, len(out) + 1))
+    out.attrs["feed_warnings"] = list(feed_issues)
     return out
+
+
+def feed_warning_text(feed_warnings: List[str]) -> str:
+    """One-line, user-facing description of which feeds are missing and which pillars they hit."""
+    if not feed_warnings:
+        return ""
+    names = [w.split(":")[0].strip() for w in feed_warnings]
+    pillars = sorted({FEED_PILLARS.get(n, n) for n in names})
+    return (f"Scored without {', '.join(names)} — the {', '.join(pillars)} pillar(s) default to neutral "
+            "for every stock, so ranks may be off until the feed is back.")
 
 
 def filter_score_universe(

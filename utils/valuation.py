@@ -542,6 +542,25 @@ def _peer_col(ctx, idx, col):
     return pm[col].reindex(idx).astype(float).fillna(yh)
 
 
+def yoy_change_aligned(s: pd.Series, tol_days: int = 45) -> float:
+    """Latest value minus the value one year earlier, matched by date (365 +/- tol_days).
+
+    Positional lookups (``iloc[-5]``) silently compare against a 15-21 month old quarter when a
+    quarter is missing from the feed (guardrail 5). Returns NaN when no quarter falls in the window.
+    """
+    if s is None or len(s) < 2:
+        return np.nan
+    s = s.dropna().sort_index()
+    if len(s) < 2:
+        return np.nan
+    last_dt = pd.Timestamp(s.index[-1])
+    gaps = np.abs((last_dt - pd.DatetimeIndex(s.index[:-1])).days - 365)
+    k = int(np.argmin(gaps))
+    if gaps[k] > tol_days:
+        return np.nan
+    return float(s.iloc[-1] - s.iloc[k])
+
+
 def _series(df, ticker, fld):
     """
     One (ticker, field) series, from a per-frame index built once (the frames are large).
@@ -1081,12 +1100,12 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     # ---- 1C probability scorecard (numeric rows only) -------------------------------
     sc = {}
     pro = _q_pit("promoters", shareholding=True)
-    if len(pro) >= 5:
-        d = pro.iloc[-1] - pro.iloc[-5]
+    d = yoy_change_aligned(pro)
+    if np.isfinite(d):
         sc["Promoter trend (4Q)"] = (1 if d >= 1 else -1 if d <= -2 else 0, f"{d:+.1f} pp")
     inst = _q_pit("fii", shareholding=True).add(_q_pit("dii", shareholding=True), fill_value=0)
-    if len(inst) >= 5:
-        d = inst.iloc[-1] - inst.iloc[-5]
+    d = yoy_change_aligned(inst)
+    if np.isfinite(d):
         sc["FII+DII trend (4Q)"] = (1 if d >= 2 else -1 if d <= -2 else 0, f"{d:+.1f} pp")
     yoy_pairs = []
     for dt_q, cur_v in zip(q_np.index[-4:], q_np.iloc[-4:].values):
@@ -1122,14 +1141,16 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
         q_cet1 = _q_pit("cet1")
         if len(q_nnpa):
             nn_cur = float(q_nnpa.iloc[-1])
-            d_nn_yoy = float(q_nnpa.iloc[-1] - q_nnpa.iloc[-5]) if len(q_nnpa) >= 5 else 0.0
+            nn_yoy = yoy_change_aligned(q_nnpa)
+            d_nn_yoy = nn_yoy if np.isfinite(nn_yoy) else 0.0
             s_aq = 1 if (nn_cur <= 1.0 and d_nn_yoy <= 0.15) else -1 if (nn_cur >= 2.5 or d_nn_yoy >= 0.5) else 0
-            sc["Asset quality"] = (s_aq, f"Net NPA {nn_cur:.2f}%" + (f" ({d_nn_yoy:+.2f} pp YoY)" if len(q_nnpa) >= 5 else ""))
+            sc["Asset quality"] = (s_aq, f"Net NPA {nn_cur:.2f}%" + (f" ({d_nn_yoy:+.2f} pp YoY)" if np.isfinite(nn_yoy) else ""))
         elif len(q_gnpa):
             gn_cur = float(q_gnpa.iloc[-1])
-            d_gn_yoy = float(q_gnpa.iloc[-1] - q_gnpa.iloc[-5]) if len(q_gnpa) >= 5 else 0.0
+            gn_yoy = yoy_change_aligned(q_gnpa)
+            d_gn_yoy = gn_yoy if np.isfinite(gn_yoy) else 0.0
             s_aq = 1 if (gn_cur <= 2.5 and d_gn_yoy <= 0.25) else -1 if (gn_cur >= 5.0 or d_gn_yoy >= 0.5) else 0
-            sc["Asset quality"] = (s_aq, f"Gross NPA {gn_cur:.2f}%" + (f" ({d_gn_yoy:+.2f} pp YoY)" if len(q_gnpa) >= 5 else ""))
+            sc["Asset quality"] = (s_aq, f"Gross NPA {gn_cur:.2f}%" + (f" ({d_gn_yoy:+.2f} pp YoY)" if np.isfinite(gn_yoy) else ""))
         else:
             sc["Asset quality"] = (0, "NOT SCORED (no numeric feed) -- 0")
         if len(q_cet1):

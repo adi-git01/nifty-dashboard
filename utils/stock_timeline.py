@@ -158,6 +158,13 @@ def _classify_volume_bar(chg_pct: float, vol_x: float, clv: float, d200_pct: flo
     return "🟡 CHURN / TWO-WAY", "Elevated volume with indecisive mid-range close."
 
 
+def _ceiling_name(ce: Optional[Dict[str, Any]]) -> str:
+    """Plain name for the overhead level: a single prior 52W peak or an N-touch shelf."""
+    if ce and ce.get("prior_peak"):
+        return "prior 52-week peak at"
+    return f"{ce['touches'] if ce else 2}x wall at"
+
+
 def _phase_action_label(t: pd.Series, reg: Dict[str, Any], sr: Dict[str, Any], peers: Dict[str, Any], eg: Dict[str, str]) -> str:
     """Short plain-English action tag for each historical phase row."""
     b100 = int(t.get("consec_below_100", 0) or 0)
@@ -280,7 +287,7 @@ def _synthesize_action_plan(
     elif sr.get("at_resistance_now") and d200_pct > 0:
         posture = "⏳ PRIORITY WATCHLIST — AT OVERHEAD CEILING (SET BREAKOUT ALERT)"
         action_new = (
-            f"Do NOT pre-buy right under the {ce['touches'] if ce else 2}x ₹{ce['level'] if ce else breakout_lvl:,.1f} wall. "
+            f"Do NOT pre-buy right under the {_ceiling_name(ce)} ₹{ce['level'] if ce else breakout_lvl:,.1f}. "
             f"Set an Order Card / Alert for a close > ₹{breakout_lvl:,.1f} on ≥1.5× volume & high Delivery %."
         )
         action_hold = f"Hold calmly while above ₹{ma50:,.1f} (50-DMA); add only on confirmed breakout > ₹{breakout_lvl:,.1f}."
@@ -448,7 +455,10 @@ def build_stock_timeline(
             "sec_ret3m_pct": reg["sec_ret3m_pct"],
             "sr_respect": sr_ck.get("respect_badge"),
             "floor": f"₹{sup_ck['level']:,.1f} ({sup_ck['touches']}x, {sup_ck['dist_pct']:+.1f}%)" if sup_ck else "None",
-            "ceiling": f"₹{ce_ck['level']:,.1f} ({ce_ck['touches']}x, {ce_ck['dist_pct']:+.1f}%)" if ce_ck else "Blue Sky",
+            "ceiling": (
+                f"₹{ce_ck['level']:,.1f} (prior peak, {ce_ck['dist_pct']:+.1f}%)" if ce_ck and ce_ck.get("prior_peak")
+                else f"₹{ce_ck['level']:,.1f} ({ce_ck['touches']}x, {ce_ck['dist_pct']:+.1f}%)" if ce_ck else "Blue Sky"
+            ),
             "flags": fls_ck,
             "pit_pat_yoy": round(float(pit_ck["pit_pat_yoy"]), 1) if pd.notna(pit_ck.get("pit_pat_yoy")) else None,
             "pit_sales_yoy": round(float(pit_ck["pit_sales_yoy"]), 1) if pd.notna(pit_ck.get("pit_sales_yoy")) else None,

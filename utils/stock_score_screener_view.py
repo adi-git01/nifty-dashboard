@@ -73,9 +73,12 @@ def render(df: pd.DataFrame) -> None:
     with st.spinner("Scoring NSE universe across all 5 pillars…"):
         scored = _cached_universe_scores(snap_key, df, tuple(my_syms))
 
+    _fw = SR.feed_warning_text(list(getattr(scored, "attrs", {}).get("feed_warnings") or []))
     if scored.empty:
-        st.warning("Unable to compute universe scores from current snapshot.")
+        st.warning("Unable to compute universe scores from current snapshot." + (f" {_fw}" if _fw else ""))
         return
+    if _fw:
+        st.warning(f"⚠️ {_fw}")
 
     # Initialize filter defaults on first visit (default: All-Round Leaders? No — Full Universe sorted by Score so user sees Top 1..N immediately, with 1-click presets right on top!)
     defaults = {
