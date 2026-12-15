@@ -70,5 +70,29 @@
       ],
       "price": 52.04
     }
+  },
+  {
+    "id": "20261215115441377466",
+    "ticker": "TIMETECHNO.NS",
+    "side": "BUY",
+    "trigger": 220.45,
+    "trigger_op": "GREATER_THAN_EQUAL",
+    "stop": 189.6,
+    "target": 275.54,
+    "qty": 331,
+    "buffer": 0.01,
+    "conditions": [],
+    "created": "2026-12-15T11:54:41+05:30",
+    "valid_until": "2027-01-14",
+    "notes": "Cockpit: \ud83d\udfe2 BUY NOW \u2014 Clean Stage-2 Institutional Breakout",
+    "status": "READY",
+    "notified_ready": true,
+    "notified_disarm": false,
+    "history": [
+      {
+        "ts": "2026-12-15T11:54:41+05:30",
+        "event": "created (ready)"
+      }
+    ]
   }
 ]
