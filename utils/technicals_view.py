@@ -288,7 +288,8 @@ def render_cockpit_inline(
     ct4.caption(f"{adx_i.get('label', '')} · {rs_i.get('label', '')}")
 
     fig = FC.cockpit_chart(ck, months=months, show_ma_extra=show_ma, show_supply=show_sup, show_sr=show_sr)
-    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False},
+                    key=f"{key_prefix}_master_{sym_clean}")
 
     if compact:
         if st.button(f"🎛️ Open Full Technical Cockpit for {sym_clean}", key=f"{key_prefix}_openfull_{sym_clean}"):
@@ -1011,7 +1012,7 @@ def _visual_report(h: pd.DataFrame, name: str, held_price, held_date, risk: floa
                 help=f"Risk {cur}{risk:,.0f} ÷ ({'trigger' if P['trigger'] else 'close'} − stop), halved when the stop is wider than 10%")
 
     val = _trade_plan_card(P, name, dc, us=us, extended=extended)
-    st.plotly_chart(price_chart(P, name), use_container_width=True, config=cfg)
+    st.plotly_chart(price_chart(P, name), use_container_width=True, config=cfg, key=f"tx_leg_price_{name}")
 
     if P.get("currency", "INR") == "INR":                        # NSE delivery %, surveillance, next results (utils/nse_data.py)
         try:
@@ -1033,11 +1034,11 @@ def _visual_report(h: pd.DataFrame, name: str, held_price, held_date, risk: floa
             pass
     c1, c2 = st.columns([1, 1])
     with c1:
-        st.plotly_chart(levels_ladder(P), use_container_width=True, config=cfg)
+        st.plotly_chart(levels_ladder(P), use_container_width=True, config=cfg, key=f"tx_leg_lad_{name}")
     with c2:
         fr = retention_chart(P)
         if fr is not None:
-            st.plotly_chart(fr, use_container_width=True, config=cfg)
+            st.plotly_chart(fr, use_container_width=True, config=cfg, key=f"tx_leg_ret_{name}")
         # the report's qualitative lines, as short cards
         sig = r.get("signature")
         notes = []
