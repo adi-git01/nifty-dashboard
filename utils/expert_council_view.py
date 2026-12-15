@@ -102,7 +102,8 @@ def render(df: pd.DataFrame) -> None:
             )
             pspec = ec.LLM_PROVIDERS[llm_provider]
             live_cache_k = f"ec_live_models_{llm_provider}"
-            merged_models = list(dict.fromkeys(list(pspec["models"]) + list(st.session_state.get(live_cache_k) or [])))
+            ec_auto = ec.get_live_models(llm_provider) if llm_provider in ("opencode_go", "opencode") else list(pspec["models"])
+            merged_models = list(dict.fromkeys(list(st.session_state.get(live_cache_k) or []) + ec_auto + list(pspec["models"])))
             model_opts = merged_models + ["Custom model…"]
             picked_m = lc2.selectbox("Model", model_opts, key=f"ec_model_{llm_provider}")
             if picked_m == "Custom model…":

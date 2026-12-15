@@ -387,9 +387,22 @@ def render_cockpit_inline(
                 sel_prov = st.selectbox("Provider", prov_keys, key=ck_p_key,
                                         format_func=lambda k: _ec_ck.LLM_PROVIDERS[k]["label"])
                 pspec = _ec_ck.LLM_PROVIDERS[sel_prov]
-                sel_model = st.selectbox("Model", list(pspec["models"]), key=f"{key_prefix}_bl_model_{sel_prov}")
+                ck_live_k = f"sr_live_models_{sel_prov}"
+                ck_auto = _ec_ck.get_live_models(sel_prov) if sel_prov in ("opencode_go", "opencode") else list(pspec["models"])
+                ck_models = list(dict.fromkeys(list(st.session_state.get(ck_live_k) or []) + ck_auto + list(pspec["models"])))
+                sel_model = st.selectbox("Model", ck_models, key=f"{key_prefix}_bl_model_{sel_prov}")
                 ck_api_key = st.text_input("API Key (optional if in secrets)", type="password",
                                            key=f"{key_prefix}_bl_key_{sel_prov}").strip() or None
+                if sel_prov in ("opencode_go", "opencode", "deepseek", "custom"):
+                    if st.button("🔄 Fetch Live Models", key=f"{key_prefix}_bl_fetch_{sel_prov}", use_container_width=True):
+                        try:
+                            _lids = _ec_ck.get_live_models(sel_prov, api_key=ck_api_key, force_refresh=True)
+                            if _lids:
+                                st.session_state[ck_live_k] = _lids
+                                st.toast(f"Loaded {len(_lids)} live models", icon="✅")
+                                st.rerun()
+                        except Exception as _fe:
+                            st.warning(f"Fetch failed: {_fe}")
             ck_api_key = st.session_state.get(f"{key_prefix}_bl_key_{sel_prov}", "").strip() or None
 
             if run_ck_bl:

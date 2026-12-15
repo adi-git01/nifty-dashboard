@@ -1476,7 +1476,7 @@ def resolve_llm_config(
                 or spec["base_url"]
             )
 
-    mdl = (model or "").strip()
+    mdl = normalize_model_id(model) or ""
     if not mdl:
         if prov == "gemini":
             mdl = os.environ.get("COUNCIL_GEMINI_MODEL", spec["default_model"])
@@ -1492,33 +1492,117 @@ def resolve_llm_config(
     }
 
 
+_LIVE_MODEL_CACHE: Dict[Tuple[str, str], Tuple[float, List[str]]] = {}
+_LIVE_MODEL_NAME_MAP: Dict[str, str] = {}
+
+
+def _rank_model_id(mid: str) -> Tuple[int, str]:
+    lo = mid.lower()
+    if "glm-5.4" in lo or "glm-5.3" in lo:
+        return (0, lo)
+    if "kimi-k3" in lo or "kimi-k2.6" in lo:
+        return (1, lo)
+    if "muse-spark" in lo or "deepseek-v4" in lo:
+        return (2, lo)
+    if "glm-5" in lo or "kimi-k" in lo or "claude" in lo or "gpt-6" in lo or "gemini-4" in lo:
+        return (3, lo)
+    return (4, lo)
+
+
 def list_provider_models(
     provider: str,
     api_key: Optional[str] = None,
     base_url: Optional[str] = None,
 ) -> List[str]:
-    """Query GET /models on an OpenAI-compatible provider (e.g. OpenCode Go) for live model IDs."""
+    """Query GET /models on an OpenAI-compatible provider (e.g. OpenCode Go / Zen) for live chat model IDs."""
     cfg = resolve_llm_config(provider=provider, api_key=api_key, base_url=base_url)
     if cfg["provider"] in ("none", "gemini") or not cfg["base_url"]:
         return list((LLM_PROVIDERS.get(provider) or {}).get("models") or [])
-    from openai import OpenAI
-    headers = _opencode_headers(cfg)
-    client = OpenAI(base_url=cfg["base_url"], api_key=(cfg["api_key"] or "not-needed"), timeout=20, default_headers=headers or None)
-    resp = client.models.list()
-    ids = [str(m.id) for m in getattr(resp, "data", []) if getattr(m, "id", None)]
-    # Prioritize GLM 5.x and Kimi K2.x/K3 models at the top for fast picking
-    def _rank(mid: str) -> Tuple[int, str]:
-        lo = mid.lower()
-        if "glm-5.3" in lo:
-            return (0, lo)
-        if "kimi-k2.6" in lo:
-            return (1, lo)
-        if "glm-5" in lo or "kimi-k" in lo:
-            return (2, lo)
-        if "deepseek" in lo:
-            return (3, lo)
-        return (4, lo)
-    return sorted(dict.fromkeys(ids), key=_rank)
+
+    b_url = str(cfg["base_url"]).rstrip("/")
+    headers = dict(_opencode_headers(cfg) or {})
+    if cfg.get("api_key") and cfg["api_key"] != "not-needed":
+        headers.setdefault("Authorization", f"Bearer {cfg['api_key']}")
+
+    ids: List[str] = []
+    # 1. Fast direct HTTP GET /models (works publicly on OpenCode Go & Zen even before key entry, preserves type/name)
+    try:
+        import requests
+        r = requests.get(f"{b_url}/models", headers=headers, timeout=8)
+        if r.ok:
+            payload = r.json()
+            for item in (payload.get("data") or []):
+                mid = str(item.get("id") or "").strip()
+                mtype = str(item.get("type") or "").lower()
+                if not mid or mtype == "embedding" or "embedding" in mid.lower():
+                    continue
+                ids.append(mid)
+                mname = str(item.get("name") or "").strip().lower()
+                if mname:
+                    _LIVE_MODEL_NAME_MAP[mname] = mid
+                    _LIVE_MODEL_NAME_MAP[re.sub(r"[^a-z0-9]+", "-", mname).strip("-")] = mid
+    except Exception:
+        ids = []
+
+    # 2. Fallback to OpenAI SDK client.models.list() for custom/private endpoints
+    if not ids:
+        from openai import OpenAI
+        client = OpenAI(base_url=b_url, api_key=(cfg["api_key"] or "not-needed"), timeout=15, default_headers=_opencode_headers(cfg) or None)
+        resp = client.models.list()
+        ids = [
+            str(m.id) for m in getattr(resp, "data", [])
+            if getattr(m, "id", None) and "embedding" not in str(m.id).lower()
+        ]
+
+    return sorted(dict.fromkeys(ids), key=_rank_model_id)
+
+
+def get_live_models(
+    provider: str,
+    api_key: Optional[str] = None,
+    base_url: Optional[str] = None,
+    *,
+    force_refresh: bool = False,
+    ttl_sec: int = 1800,
+) -> List[str]:
+    """Return merged static + live `/models` list for OpenCode/DeepSeek/Custom with 30m in-memory TTL cache."""
+    import time as _tm
+    static_models = list((LLM_PROVIDERS.get(provider) or {}).get("models") or [])
+    if provider not in ("opencode_go", "opencode"):
+        if not force_refresh:
+            return static_models
+    cfg_url = str(base_url or (LLM_PROVIDERS.get(provider) or {}).get("base_url") or "").rstrip("/")
+    ckey = (provider, cfg_url)
+    now = _tm.time()
+    if not force_refresh and ckey in _LIVE_MODEL_CACHE:
+        ts, cached = _LIVE_MODEL_CACHE[ckey]
+        if (now - ts) < ttl_sec and cached:
+            return list(dict.fromkeys(cached + static_models))
+    try:
+        live = list_provider_models(provider, api_key=api_key, base_url=base_url)
+        if live:
+            merged = list(dict.fromkeys(live + static_models))
+            _LIVE_MODEL_CACHE[ckey] = (now, merged)
+            return merged
+    except Exception:
+        pass
+    return static_models
+
+
+def normalize_model_id(model_id: Optional[str]) -> Optional[str]:
+    """Map accidental display names (e.g. 'Muse Spark 1.3 Contributor') to canonical slug IDs."""
+    if not model_id:
+        return model_id
+    s = str(model_id).strip()
+    lo = s.lower()
+    if lo in _LIVE_MODEL_NAME_MAP:
+        return _LIVE_MODEL_NAME_MAP[lo]
+    if " " in s:
+        slug = re.sub(r"[^a-z0-9.]+", "-", lo).strip("-")
+        if slug in _LIVE_MODEL_NAME_MAP:
+            return _LIVE_MODEL_NAME_MAP[slug]
+        return slug
+    return s
 
 
 def llm_backend_status(

@@ -415,8 +415,9 @@ def render(df: pd.DataFrame):
         pspec = ec.LLM_PROVIDERS[llm_provider]
         live_cache_k = f"sr_live_models_{llm_provider}"
         ec_live_k = f"ec_live_models_{llm_provider}"
+        auto_live = ec.get_live_models(llm_provider) if llm_provider in ("opencode_go", "opencode") else list(pspec["models"])
         merged_models = list(dict.fromkeys(
-            list(pspec["models"]) + list(st.session_state.get(live_cache_k) or []) + list(st.session_state.get(ec_live_k) or [])
+            list(st.session_state.get(live_cache_k) or []) + list(st.session_state.get(ec_live_k) or []) + auto_live + list(pspec["models"])
         ))
         picked_m = lc2.selectbox("Model", merged_models + ["Custom model…"], key=f"sr_model_{llm_provider}")
         if picked_m == "Custom model…":
@@ -538,13 +539,15 @@ def render(df: pd.DataFrame):
                 bl_pspec = ec.LLM_PROVIDERS[bl_prov]
                 bl_live_k = f"sr_live_models_{bl_prov}"
                 bl_ec_live_k = f"ec_live_models_{bl_prov}"
+                bl_auto_live = ec.get_live_models(bl_prov) if bl_prov in ("opencode_go", "opencode") else list(bl_pspec["models"])
                 bl_merged_models = list(dict.fromkeys(
-                    list(bl_pspec["models"]) + list(st.session_state.get(bl_live_k) or []) + list(st.session_state.get(bl_ec_live_k) or [])
+                    list(st.session_state.get(bl_live_k) or []) + list(st.session_state.get(bl_ec_live_k) or []) + bl_auto_live + list(bl_pspec["models"])
                 ))
                 bl_picked_m = bl_c2.selectbox("Model", bl_merged_models + ["Custom model…"], key=f"sr_bl_model_{bl_prov}")
                 if bl_picked_m == "Custom model…":
-                    bl_model = bl_c2.text_input("Custom model ID", value=bl_pspec["default_model"],
+                    _raw_cm = bl_c2.text_input("Custom model ID", value=bl_pspec["default_model"],
                                                 key=f"sr_bl_custom_m_{bl_prov}").strip() or bl_pspec["default_model"]
+                    bl_model = ec.normalize_model_id(_raw_cm) or bl_pspec["default_model"]
                 else:
                     bl_model = bl_picked_m
                 bl_c3.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
@@ -555,7 +558,7 @@ def render(df: pd.DataFrame):
                     or bool(st.session_state.get(f"sr_bl_key_{bl_prov}"))
                     or (bl_prov == llm_provider and bool(llm_api_key))
                 )
-                with st.expander(f"⚙️ {bl_pspec['label']} Key / Base URL · {'✅ Ready' if _bl_has_key else '⚠️ Add Key'}", expanded=not _bl_has_key):
+                with st.expander(f"⚙️ {bl_pspec['label']} Key / Base URL / Live Models · {'✅ Ready' if _bl_has_key else '⚠️ Add Key'}", expanded=not _bl_has_key):
                     bk1, bk2 = st.columns([1.8, 2.2])
                     bl_key_in = bk1.text_input(
                         f"{bl_pspec['label']} API Key", type="password", key=f"sr_bl_key_{bl_prov}",
@@ -563,10 +566,23 @@ def render(df: pd.DataFrame):
                     ).strip() or None
                     bl_url_in = None
                     if bl_prov in ("opencode_go", "opencode", "deepseek", "custom"):
-                        bl_url_in = bk2.text_input(
+                        bu1, bu2 = bk2.columns([2.2, 1.3])
+                        bl_url_in = bu1.text_input(
                             "Base URL (/v1)", value=ec.resolve_llm_config(provider=bl_prov).get("base_url") or bl_pspec["base_url"],
                             key=f"sr_bl_url_{bl_prov}",
                         ).strip() or None
+                        bu2.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
+                        if bu2.button("🔄 Fetch Live Models", key=f"sr_bl_fetch_m_{bl_prov}", use_container_width=True):
+                            try:
+                                live_ids = ec.get_live_models(bl_prov, api_key=bl_key_in, base_url=bl_url_in, force_refresh=True)
+                                if live_ids:
+                                    st.session_state[bl_live_k] = live_ids
+                                    st.toast(f"Loaded {len(live_ids)} live models from {bl_pspec['label']}", icon="✅")
+                                    st.rerun()
+                                else:
+                                    st.warning("Endpoint returned an empty model list.")
+                            except Exception as exc:
+                                st.warning(f"Could not fetch live models: {exc}")
                     else:
                         bk2.caption("Gemini uses native Google Search Grounding + official BSE Concall PDF.")
 

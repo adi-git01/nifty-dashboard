@@ -332,3 +332,13 @@ st.dataframe(df_t, hide_index=True)
     assert at.session_state["routed_out"] == "M&M.NS"
     assert at.session_state["report_ticker"] == "M&M.NS"
     assert at.session_state["nav_page"] == "📋 Stock Report"
+
+
+def test_opencode_live_model_fetch_and_normalization():
+    from utils import expert_council as EC
+
+    models = EC.get_live_models("opencode_go", force_refresh=True)
+    assert len(models) >= 10
+    assert all("embedding" not in m.lower() for m in models)
+    assert "muse-spark-1.3-contributor" in models
+    assert EC.normalize_model_id("Muse Spark 1.3 Contributor") == "muse-spark-1.3-contributor"
