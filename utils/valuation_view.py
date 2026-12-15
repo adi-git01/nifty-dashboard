@@ -60,11 +60,12 @@ def ctx_us():
 
 def ctx(extended: bool = False):
     files = ("data/fundamentals_annual.csv", "data/fundamentals_quarterly.csv",
-             "data/monthly_prices.csv", "data/fundamentals_cache.csv", "data/valuation_overrides.csv")
+             "data/monthly_prices.csv", "data/fundamentals_cache.csv",
+             "data/valuation_overrides.csv", "data/sub_industry_cycle_pulse.csv")
     if extended:
         files = files + ("data/fundamentals_ext_annual.csv", "data/fundamentals_ext_quarterly.csv",
                          "data/fundamentals_annual_extra.csv")
-    return _ctx(_ctx_stamp(files), extended=extended)
+    return _ctx(_ctx_stamp(files) + ("v5",), extended=extended)
 
 
 def _base_label(r: str) -> str:
@@ -93,6 +94,11 @@ def _compute_table_cols(snap_mtime: float, keys: tuple) -> dict:
             note.append(str(r.reason) if pd.notna(r.reason) and str(r.reason) else str(r.status).lower())
             pct.append(np.nan); cagr.append(np.nan); p50.append(np.nan); sevs.append(np.nan)
             continue
+        if not bool(r.gates_ok):
+            rat.append("⚪ UNRATED"); buck.append("NOT VALUED")
+            note.append(str(r.rating) if pd.notna(r.rating) else "sanity gate failed")
+            pct.append(np.nan); cagr.append(np.nan); p50.append(r.p50 if pd.notna(r.p50) else np.nan); sevs.append(3)
+            continue
         try:
             px_ = float(p) if p is not None and np.isfinite(float(p)) else float(r.price)
             q, _ = rating_from_grid(json.loads(r.grid), px_, bool(r.gates_ok), r.confidence, r.identity)
@@ -116,7 +122,14 @@ def _compute_table_cols(snap_mtime: float, keys: tuple) -> dict:
         icon = QUALITY[sev][0]
         lean = str(r.q_lean) if "q_lean" in r and pd.notna(r.q_lean) and str(r.q_lean) else ""
         why = str(r.q_note) if "q_note" in r and pd.notna(r.q_note) else ""
-        # Enforce Trap Guardrail in table display: never show BUY/ACCUMULATE on a trap-flagged stock!
+        # Compute percentile band width for tooltip without overriding exact single-stock rating label
+        try:
+            lo, _, hi = band_from_grid(json.loads(r.grid), px_, float(r.get("band_k_lo", 1.0) or 1.0),
+                                       float(r.get("band_k_hi", 1.0) or 1.0))
+            band_txt[-1], band_w[-1] = f"P{lo:.0f}–{hi:.0f}", hi - lo
+        except Exception:
+            pass
+        # Exact parity with single-stock render_stock() verdict!
         if traps and vb in ("BUY", "ACCUMULATE") and not early_turn:
             vb_disp = "HOLD"
             rat.append(f"⚠️ HOLD (Trap) {icon}")
@@ -125,19 +138,16 @@ def _compute_table_cols(snap_mtime: float, keys: tuple) -> dict:
             rat.append(f"🌅 TURNAROUND {icon}")
         else:
             vb_disp = vb
-            rng = vb
-            try:
-                lo, _, hi = band_from_grid(json.loads(r.grid), px_, float(r.get("band_k_lo", 1.0) or 1.0),
-                                           float(r.get("band_k_hi", 1.0) or 1.0))
-                band_txt[-1], band_w[-1] = f"P{lo:.0f}–{hi:.0f}", hi - lo
-                b_lo, b_hi = val_bucket(lo), val_bucket(hi)
-                if b_lo and b_hi and b_lo != b_hi:
-                    rng = f"{b_lo}–{b_hi}"
-                    why = " · ".join(x for x in (f"range {band_txt[-1]}: {r.get('band_lo_why', '')} ↔ "
-                                                 f"{r.get('band_hi_why', '')}", why) if x)
-            except Exception:
-                pass
-            rat.append(f"{RATING_ICON[vb]} {rng} {icon}")
+            conf_s = str(r.confidence) if pd.notna(r.confidence) else "LOW"
+            if conf_s in ("MEDIUM", "HIGH") and q < 5:
+                exact_lbl = "STRONG BUY"
+            elif conf_s in ("MEDIUM", "HIGH") and q > 95:
+                exact_lbl = "STRONG SELL/AVOID"
+            elif vb == "SELL":
+                exact_lbl = "SELL/AVOID"
+            else:
+                exact_lbl = vb
+            rat.append(f"{RATING_ICON.get(exact_lbl, RATING_ICON[vb])} {exact_lbl} {icon}")
         buck.append(vb_disp)
         note.append(" · ".join(x for x in (why, lean) if x))
         sevs.append(sev)
@@ -229,7 +239,7 @@ def _fmt(v, fmt: str, default: str = "—") -> str:
 
 def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: float | None = None,
                  tech_buy: bool | None = None, below_both: bool | None = None, market: str = "IN",
-                 precomputed: dict | None = None, extended: bool = False):
+                 precomputed: dict | None = None, extended: bool = False, key_prefix: str = "val"):
     us = market == "US"
     cur = "$" if us else "₹"
     st.markdown("#### 💰 Valuation — v5.0 Damodaran ROIC + Capital-Cycle + Expectations" + (" (SEC EDGAR filings)" if us else ""))
@@ -338,7 +348,8 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
         st.caption(f"Gate D near-trigger: {res['gates']['D']['detail']}")
     if res.get("cycle", {}).get("statement"):
         st.info(f"**Cycle position (outside the simulation):** {res['cycle']['statement']}")
-    st.plotly_chart(_hist(res, cur), use_container_width=True, config={"displayModeBar": False})
+    st.plotly_chart(_hist(res, cur), use_container_width=True, config={"displayModeBar": False},
+                    key=f"{key_prefix}_hist_{res.get('ticker', ticker)}_{market}")
 
     c1, c2 = st.columns(2)
     with c1:
@@ -354,17 +365,17 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
         si = res["scenario_inputs"]
         if "growth" in si:
             st.caption(f"Revenue growth bear/base/bull {si['growth']['bear']:+.0%} / {si['growth']['base']:+.0%} / "
-                       f"{si['growth']['bull']:+.0%} a year; terminal net margin {si['terminal_margin']['bear']:.1%} / "
-                       f"{si['terminal_margin']['base']:.1%} / {si['terminal_margin']['bull']:.1%} (TTM "
-                       f"{_fmt(si['margin_ttm'], '{:.1%}')}, worst demonstrated {_fmt(si['worst_margin'], '{:.1%}')}). {res['path_note']}.")
+                       f"{si['growth']['bull']:+.0%} a year; terminal clean margin {si['terminal_margin']['bear']:.1%} / "
+                       f"{si['terminal_margin']['base']:.1%} / {si['terminal_margin']['bull']:.1%} (clean TTM "
+                       f"{_fmt(si['margin_ttm'], '{:.1%}')}, stress {_fmt(si['worst_margin'], '{:.1%}')}). {res['path_note']}.")
         else:
             st.caption(f"ROE bear/base/bull {_fmt(si['ROE']['bear'], '{:.1%}')} / {_fmt(si['ROE']['base'], '{:.1%}')} / {_fmt(si['ROE']['bull'], '{:.1%}')}, "
                        f"payout {_fmt(si['payout'], '{:.0%}')}, BVPS today {cur}{_fmt(si['BVPS0'], '{:,.1f}')}. {res['path_note']}.")
         mm = pd.DataFrame({"value": [m["own_5y_median"], m["own_5y_p10"], m["peer_median"], m["sector_median"],
                                      m["neutral"], m["modifiers_sum"] * 100, m["ceiling"], m["spot"]]},
                           index=[f"own 5Y median ({m['own_months']} months)", "own 5Y P10 (trough)",
-                                 f"sub-industry peers median ({m['peers']})", "sector median", "NEUTRAL (50/50)",
-                                 "modifiers (%)", "cap (1.3x sector, ROCE/growth ceiling)", "spot"])
+                                 f"peers median ({m['peers']})", "sector median", "Track-Native Anchor",
+                                 "modifiers + cycle regime (%)", "sector / track ceiling", "spot"])
         st.markdown("**Multiple model**")
         st.dataframe(mm.round(2), use_container_width=True)
         flags = []
@@ -467,17 +478,16 @@ def _reference_eval(ref_mtime: float, stamp: tuple) -> pd.DataFrame:
 
 def render_reference(df: pd.DataFrame):
     R = _reference()
-    with st.expander(f"🧪 Mechanical vs your v4.1 runs ({len(R)} logged)", expanded=False):
-        st.caption(f"Log each full v4.1 run you do (with an LLM or by hand) in `{REFERENCE}` with columns "
-                   "`ticker, run_date, verdict, cmp_percentile, p10, p50, p90, cmp, notes`. This panel lines them up "
-                   "with the mechanical rating at the same price, so you can see where the two agree and where the "
-                   "judgment rows (event risk, drivers, governance, modifiers) moved the answer.")
+    with st.expander(f"🧪 Valuation v5.0 vs your logged manual runs ({len(R)} logged)", expanded=False):
+        st.caption(f"Log manual deep-dive runs in `{REFERENCE}` (`ticker, run_date, verdict, cmp_percentile, p10, p50, p90, cmp, notes`) "
+                   "to benchmark Valuation v5.0 (Damodaran ROIC + Capital-Cycle + Expectations) at the same price.")
         if R.empty or not os.path.exists(SNAPSHOT):
-            st.info("No reference runs logged yet." if R.empty else "Mechanical snapshot not built yet.")
+            st.info("No reference runs logged yet." if R.empty else "Valuation v5 snapshot not built yet.")
             return
         files = ("data/fundamentals_annual.csv", "data/fundamentals_quarterly.csv",
-                 "data/monthly_prices.csv", "data/fundamentals_cache.csv", "data/valuation_overrides.csv")
-        T = _reference_eval(os.path.getmtime(REFERENCE), _ctx_stamp(files))
+                 "data/monthly_prices.csv", "data/fundamentals_cache.csv",
+                 "data/valuation_overrides.csv", "data/sub_industry_cycle_pulse.csv")
+        T = _reference_eval(os.path.getmtime(REFERENCE), _ctx_stamp(files) + ("v5",))
         if "pct_gap" in T:
             ok = T.dropna(subset=["pct_gap"])
             if len(ok):

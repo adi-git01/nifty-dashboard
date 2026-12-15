@@ -402,6 +402,7 @@ def render_cockpit_inline(
             tech_buy=bool((ck.get("forensics") or {}).get("action") == "BUY NOW" and not held_px),
             below_both=bool(ck.get("ma50") and ck.get("ma200") and ck["close"] < ck["ma50"] and ck["close"] < ck["ma200"]),
             market="IN",
+            key_prefix=f"{key_prefix}_tab1",
         )
     return ck
 
@@ -499,8 +500,8 @@ def render(df: pd.DataFrame):
         if "fx_state" in df.columns:
             _table(df)
         st.divider()
-        with st.expander("🇺🇸 US Technicals & Classic Forensics Deep Dive", expanded=False):
-            _deep_dive(df)
+        with st.expander("🇺🇸 US Technicals & Valuation (S&P 500)", expanded=False):
+            _deep_dive_us()
         from utils.valuation_view import render_reference
         render_reference(df)
 
@@ -575,17 +576,14 @@ def _table(df: pd.DataFrame):
         sigs = st.multiselect("🎯 Signal (technicals × valuation)", ["BUY", "HOLD", "SELL"], default=[], key="tx_sig",
                               help=SIGNAL_HELP)
     with g2c:
-        vals = st.multiselect("💰 Valuation (v4.1 mechanical)", VAL_BUCKETS + ["NOT VALUED"], default=[],
-                              key="tx_val", help="Where today's price sits in the stock's own fair-value distribution: "
-                              "<P20 BUY · P20-40 ACCUMULATE · P40-70 HOLD · P70-88 REDUCE · >P88 SELL. The icon after "
-                              "it is the quality grade; the reason and which way it bends the verdict are in Val note. "
-                              "Nothing selected = no filter."
-                              + (f" Distribution as of {snapshot_date()}." if snapshot_date() else
-                                 " Not built yet -- run the workflow with script = fundamentals."))
+        vals = st.multiselect("💰 Valuation (v5.0 Damodaran + Cycle)", VAL_BUCKETS + ["NOT VALUED"], default=[],
+                              key="tx_val", help="Valuation v5.0 (4 Native Tracks + Cycle/Trap Guardrails): "
+                              "<P20 BUY · P20-40 ACCUMULATE · P40-70 HOLD · P70-88 REDUCE · >P88 SELL. "
+                              "Trap-flagged stocks are capped at HOLD (Trap). Snapshot as of "
+                              + (f"{snapshot_date()}." if snapshot_date() else "pending."))
     with g3c:
         quals = st.multiselect("🧭 Valuation quality", QUALITY_LEVELS, default=[], key="tx_vq",
-                               help="✅ clean: all v4.1 gates pass · 🟡 caution: read the reason · 🟠 weak: counts one "
-                                    "notch less in the signal · 🔴 unreliable: ignored in the signal")
+                               help="✅ clean: all v5.0 sanity gates pass · 🟡 caution · 🟠 weak / trap guardrail · 🔴 unreliable / UNRATED")
     v = d
     if quals:
         v = v[v.val_quality.isin(quals)]
@@ -662,7 +660,7 @@ def _table(df: pd.DataFrame):
         "link", "name", "sub_industry", "ind_score", "price",
         "dist_stop_pct", "dist_ma50_pct", "dist_52w_pct",
         "signal", "fx_action", "inst_l", "inst_y",
-        "val_rating", "val_band", "val_pct", "val_cagr_base", "val_note",
+        "val_rating", "val_track", "val_exp_gap", "val_cf_up", "val_trap_flag", "val_band", "val_pct", "val_cagr_base", "val_note",
         "state_l", "flags", "fx_anchor_date", "fx_anchor_volx", "fx_days",
         "fx_retention", "supply_l", "trigger", "fx_stop", "fx_stop_pct",
         "shares", "buy_value", "sized_by", "fx_t1", "fx_t2",
@@ -717,9 +715,12 @@ def _table(df: pd.DataFrame):
                                                              "tests (within 15%). The scanner's '% from 52W High' uses "
                                                              "intraday highs, so the two can differ by a point or two."),
             "signal": st.column_config.TextColumn("Signal", help=SIGNAL_HELP),
-            "val_rating": st.column_config.TextColumn("Valuation", help="Mechanical v4.1 verdict at today's price "
-                                                      "(BUY / ACCUMULATE / HOLD / REDUCE / SELL) + quality: ✅ clean · "
-                                                      "🟡 caution · 🟠 weak · 🔴 unreliable"),
+            "val_rating": st.column_config.TextColumn("Valuation v5", help="Valuation v5.0 (Damodaran ROIC + Capital-Cycle + Expectations) "
+                                                      "exact verdict matching Single-Stock Cockpit, with Trap Guardrails & Quality badge."),
+            "val_track": st.column_config.TextColumn("Track", help="Native Valuation Track: BFSI_EXCESS_RETURN, CAPEX_EV_EBITDA, CYCLICAL_MIDCYCLE, or COMPOUNDER_2STAGE"),
+            "val_exp_gap": st.column_config.NumberColumn("Exp Gap", format="%+.0f pp", help="Delivered growth/ROE minus Market-Implied growth/ROE (positive = low expectations)"),
+            "val_cf_up": st.column_config.NumberColumn("Zero-Rerate", format="%+.0f%%", help="Counterfactual upside at today's spot multiple (zero multiple expansion)"),
+            "val_trap_flag": st.column_config.TextColumn("Trap Flags", help="Active Value-Trap Guardrails (HARD_EXIT, Capital Glut, Earnings Decel, Retail Crowd Exit)"),
             "val_note": st.column_config.TextColumn("Val note", help="Main reason behind the quality grade and which "
                                                     "way it bends the verdict (may be too optimistic / too harsh), "
                                                     "or why the stock is not valued"),
@@ -1090,4 +1091,4 @@ def _visual_report(h: pd.DataFrame, name: str, held_price, held_date, risk: floa
     render_stock(name, float(r["close"]), hi52=float(hh["High"].max()), lo52=float(hh["Low"].min()),
                  tech_buy=P["r"]["action"] == "BUY NOW" and not P["held"],
                  below_both=bool(r["close"] < r["ma50"] and r["close"] < r["ma200"]),
-                 market="US" if us else "IN", precomputed=val, extended=extended)
+                 market="US" if us else "IN", precomputed=val, extended=extended, key_prefix="tx_legacy")
