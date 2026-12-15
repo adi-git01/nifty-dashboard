@@ -93,12 +93,12 @@ def _history_mode(ticker: str, source: str | None = None) -> pd.DataFrame:
     return h
 
 
-@st.cache_data(ttl=900, show_spinner=False)
+@st.cache_data(ttl=900, max_entries=12, show_spinner=False)
 def _history(ticker: str) -> pd.DataFrame:
     return _history_mode(ticker, None)
 
 
-@st.cache_data(ttl=900, show_spinner=False)
+@st.cache_data(ttl=900, max_entries=12, show_spinner=False)
 def _history_live(ticker: str) -> pd.DataFrame:
     return _history_mode(ticker, "yahoo")
 

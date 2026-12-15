@@ -24,7 +24,7 @@ _SR_TABS = [
 ]
 
 
-@st.cache_data(ttl=6 * 3600, show_spinner="Scoring SIMBA…")
+@st.cache_data(ttl=6 * 3600, max_entries=2, show_spinner="Scoring SIMBA…")
 def _simba(key: str, fund_stamp: tuple, reg_name: str, _df: pd.DataFrame) -> pd.DataFrame:
     from utils import simba
     from utils.simba_view import _fundamentals
@@ -66,7 +66,7 @@ def _lines(t: pd.DataFrame, cols: dict, title: str) -> go.Figure:
     return fig
 
 
-@st.cache_data(ttl=6 * 3600, show_spinner="Fetching 14 months of prices and computing signals…")
+@st.cache_data(ttl=6 * 3600, max_entries=8, show_spinner="Fetching 14 months of prices and computing signals…")
 def _extended_rows(key: str, ticker: str) -> pd.DataFrame:
     """Snapshot row for a stock outside the daily snapshot (utils/extended.py). Cached for the session's data day."""
     from utils import extended
@@ -110,7 +110,7 @@ def _deals_90d() -> dict:
     return _deal_tally(os.path.getmtime(p) if os.path.exists(p) else 0.0)
 
 
-@st.cache_data(ttl=1800, show_spinner="Building Technical Cockpit & 4-Month Story…")
+@st.cache_data(ttl=1800, max_entries=6, show_spinner="Building Technical Cockpit & 4-Month Story…")
 def _cached_cockpit(snap_key: str, sym: str, held_px: Optional[float], held_dt: Optional[str]) -> Optional[dict]:
     from utils import technical_cockpit as tc
     try:
@@ -120,13 +120,13 @@ def _cached_cockpit(snap_key: str, sym: str, held_px: Optional[float], held_dt: 
         return None
 
 
-@st.cache_data(ttl=1800, show_spinner="Synthesizing institutional brief…")
+@st.cache_data(ttl=1800, max_entries=6, show_spinner="Synthesizing institutional brief…")
 def _institutional_brief(key: str, ticker: str, is_ext: bool, _df: pd.DataFrame, _R: dict) -> dict:
     from utils import stock_report_brief as srb
     return srb.gather_institutional_brief(_R, df=_df, repo=".")
 
 
-@st.cache_data(ttl=1800, show_spinner=False)
+@st.cache_data(ttl=1800, max_entries=4, show_spinner=False)
 def _brief_pdf_bytes(key: str, ticker: str, _brief: dict, _R: dict) -> Optional[bytes]:
     from utils import stock_report_brief as srb
     try:

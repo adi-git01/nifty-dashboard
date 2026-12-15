@@ -55,7 +55,7 @@ def _resolved_paths(root: str) -> tuple[list[str], list[str]]:
             [fund_paths.resolve(f, root=root) for f in QFILES])
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=1)
 def _load(root: str, stamp: float):
     a_files, q_files = _resolved_paths(root)
     A = [pd.read_csv(f) for f in a_files if os.path.exists(f)]

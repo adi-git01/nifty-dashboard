@@ -16,7 +16,7 @@ from utils import stock_rating as SR
 from utils import positions as POS
 
 
-@st.cache_data(ttl=1800, show_spinner=False)
+@st.cache_data(ttl=1800, max_entries=2, show_spinner=False)
 def _cached_universe_scores(_snap_key: str, _df: pd.DataFrame, _mine_tuple: tuple[str, ...]) -> tuple[pd.DataFrame, list[str]]:
     out = SR.score_universe(_df, my_tickers=set(_mine_tuple))
     return out, list(getattr(out, "attrs", {}).get("feed_warnings") or [])

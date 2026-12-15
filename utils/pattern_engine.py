@@ -1262,7 +1262,7 @@ def sector_cycle_info(ticker: str, root: str = ROOT) -> Dict[str, Any]:
     return res
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=1)
 def _load_local_nse_prices_cached(sig: Tuple[str, int, float], max_months: int = 36) -> pd.DataFrame:
     """Load local NSE bhavcopy OHLCV + real deliv_pct (2024–2026) with exchange PREV_CLOSE split/demerger/rights
     adjustment, corp_actions.csv fallback, and symbol_changes.csv rename stitching."""
@@ -1405,8 +1405,13 @@ def _load_local_nse_prices_cached(sig: Tuple[str, int, float], max_months: int =
         vvals = pd.to_numeric(out["volume"], errors="coerce").values.astype(np.float64)
         vvals[changed_v] /= vol_mult[changed_v]
         out["volume"] = vvals
-    if "prev_close" in out.columns:
-        out = out.drop(columns=["prev_close"])
+    for drop_c in ("prev_close", "series"):
+        if drop_c in out.columns:
+            out = out.drop(columns=[drop_c])
+    # Downcast OHLCV/delivery to float32 to halve steady-state RAM on 1 GB Streamlit Cloud containers
+    for fcol in ("open", "high", "low", "close", "volume", "deliv_pct"):
+        if fcol in out.columns:
+            out[fcol] = pd.to_numeric(out[fcol], errors="coerce").astype(np.float32)
     return out
 
 
@@ -1614,7 +1619,7 @@ def _load_peer_prices(root: str = ROOT) -> Tuple[pd.DataFrame, str]:
         return live, win
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=1)
 def _load_peer_sym_index_cached(sig: Tuple[str, int, float]) -> Tuple[Dict[str, Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]], Dict[str, Any]]:
     """Memory-lean, per-symbol float32 index over stitched 2018-present peer OHLCV (mtime-aware)."""
     root = sig[0]
@@ -1670,8 +1675,11 @@ def _load_peer_sym_index_cached(sig: Tuple[str, int, float]) -> Tuple[Dict[str, 
                 v_arr[s0:e0].copy(),
                 d_arr[s0:e0].copy(),
             )
-    # Free the giant DataFrame from _load_peer_prices cache so RAM stays lean on 1 GB VMs
+    # Free the giant DataFrame from _load_peer_prices cache so RAM stays lean on 1 GB VMs/containers
     _load_peer_prices.cache_clear()
+    import gc as _gc
+    del nse, sym_arr, dt_i64, h_arr, l_arr, c_arr, v_arr, d_arr
+    _gc.collect()
     meta = {
         "peer_window": peer_window,
         "min_year": min_yr,

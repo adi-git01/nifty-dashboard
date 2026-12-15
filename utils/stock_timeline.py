@@ -31,7 +31,7 @@ from utils import pattern_engine as PE
 ROOT = PE.ROOT
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=1)
 def _cached_price_and_turn_matrices_by_sig(sig: Tuple[str, int, float]) -> Tuple[pd.DataFrame, pd.DataFrame]:
     """Cached wide date x symbol close & daily turnover (Cr) matrices (float32, >=160-bar syms, mtime-aware)."""
     root = sig[0]
@@ -51,6 +51,9 @@ def _cached_price_and_turn_matrices_by_sig(sig: Tuple[str, int, float]) -> Tuple
         ).astype(np.float32)
     else:
         piv_t = pd.DataFrame(index=piv_c.index, columns=piv_c.columns, dtype=np.float32)
+    import gc as _gc
+    del nse, sub
+    _gc.collect()
     return piv_c, piv_t
 
 
