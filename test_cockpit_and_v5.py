@@ -129,3 +129,29 @@ def test_setup_scanners_mutual_exclusivity_and_cockpit_mcp_json():
     # Must serialize cleanly to JSON without NaN/Timestamp failures
     dumped = json.dumps(res)
     assert len(dumped) > 200
+
+
+def test_valuation_radar_presets_and_invariants():
+    from utils import valuation_radar as VR
+    df_val = VR.load_valuation_universe(my_tickers=["HEROMOTOCO", "HDFCBANK"])
+    assert len(df_val) >= 500
+    assert "Verdict" in df_val.columns and "Track" in df_val.columns
+
+    clean = VR.filter_valuation_preset(df_val, "clean_buys")
+    assert not clean.empty
+    # Clean BUYs must NEVER include trap-flagged stocks or failed sanity gates
+    assert (clean["has_trap"] == False).all()
+    assert (clean["gates_ok_b"] == True).all()
+
+    traps = VR.filter_valuation_preset(df_val, "blocked_traps")
+    assert not traps.empty
+    assert (traps["has_trap"] == True).all()
+
+    eg = VR.filter_valuation_preset(df_val, "expectations_gap")
+    if not eg.empty:
+        assert (eg["Exp Gap (pp)"] >= 8.0).all()
+        assert (eg["has_trap"] == False).all()
+
+    mine = VR.filter_valuation_preset(df_val, "all_valued", only_mine=True)
+    assert set(mine["sym"]).issubset({"HEROMOTOCO", "HDFCBANK"})
+    assert len(mine) >= 1

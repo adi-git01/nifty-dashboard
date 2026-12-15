@@ -551,7 +551,7 @@ def render(df: pd.DataFrame, screen_df: pd.DataFrame | None = None):
             if _warn_df is not None and not _warn_df.empty:
                 _items = [f"**{r['_sym']}** ({r['Setup Signal']})" for _, r in _warn_df.head(6).iterrows()]
                 st.warning(f"🚨 **My Book / Watchlist Exit & Climax Watch ({len(_warn_df)}):** " + " · ".join(_items)
-                           + " — open **🔬 Technical Cockpit → 🎯 Setup Radar** to review.")
+                           + " — open **🔬 Technical & Valuation Cockpit → 🎯 Technical Setup Radar** to review.")
     except Exception:
         pass
     with st.expander("📘 Playbook Quick-Flow Cheat Sheet (Daily · Weekly · Single Stock — Zero Jargon)", expanded=False):
@@ -559,7 +559,7 @@ def render(df: pd.DataFrame, screen_df: pd.DataFrame | None = None):
         with c1:
             st.markdown(
                 "**1. Single Stock (Buy / Add / Hold / Sell)**\n"
-                "1. Open **🔬 Technical Cockpit** (1 screen!): check **Unified Decision Card**, **3-Pane Chart** (S/R Floors, Delivery %, Regime RSI), **4-Month Story**, **Position Sizer**, and **Valuation v5**.\n"
+                "1. Open **🔬 Technical & Valuation Cockpit** (1 screen!): check **Unified Decision Card**, **3-Pane Chart** (S/R Floors, Delivery %, Regime RSI), **4-Month Story**, **Position Sizer**, and the **5-Metric Valuation v5 Snapshot** (1-click → **💰 Valuation Lab** for full Monte Carlo).\n"
                 "2. Check **📋 Stock Report** for concalls & business levers.\n"
                 "3. **Rule:** Add ONLY in profit; never average down."
             )
@@ -567,7 +567,7 @@ def render(df: pd.DataFrame, screen_df: pd.DataFrame | None = None):
             st.markdown(
                 "**2. Weekend Idea Hunt (3 Paths)**\n"
                 "- **Path A (Core Leaders):** `🏆 TF-MaxAlpha` (`G4c`) & `⚡ V3-Lean`.\n"
-                "- **Path B (Zero-Overlap Setups):** `🔬 Technical Cockpit → 🎯 Setup Radar` (*Breakouts*, *Tight Coils*, *Stage-2 Pullbacks*, *Sleeping Leaders*).\n"
+                "- **Path B (Chart × Value & Setups):** `🔬 Technical & Valuation Cockpit` → **🤝 Techno-Funda Sweet Spot**, **🎯 Technical Setup Radar**, & **💎 Valuation Radar**.\n"
                 "- **Path C (Funnel & Early Radar):** `🧭 Investment Funnel` + `🎯 Winner Radar`."
             )
         with c3:

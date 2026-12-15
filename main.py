@@ -669,7 +669,7 @@ except Exception as e:
 st.sidebar.markdown("---")
 
 _NAV = {
-    "🔍 Market Specs": ("page_market_specs", ["☀️ Daily Brief", "🤖 Ask Desk AI", "🔬 Technical Cockpit", "🧭 Investment Funnel", "🌊 Trend Scanner",
+    "🔍 Market Specs": ("page_market_specs", ["☀️ Daily Brief", "🤖 Ask Desk AI", "🔬 Technical & Valuation Cockpit", "🧭 Investment Funnel", "🌊 Trend Scanner",
                                              "📊 Sector Pulse", "🧪 Signal Lab", "🔍 Market Explorer", "🖥️ AI Capex",
                                              "🇺🇸 US AI Play", "🇺🇸 US Scanner"]),
     "📋 Portfolio Manager": ("page_portfolio", ["📊 Return Tracker", "📝 Notes"]),
@@ -695,8 +695,8 @@ except Exception as _e:
 
 if 'nav_page' in st.session_state:
     _want = st.session_state.pop('nav_page')
-    if _want == "🔬 Technicals":
-        _want = "🔬 Technical Cockpit"
+    if _want in ("🔬 Technicals", "🔬 Technical Cockpit"):
+        _want = "🔬 Technical & Valuation Cockpit"
     for _ws, (_key, _pages) in _NAV.items():
         if _want in _pages:
             st.session_state['active_workspace'] = _ws
@@ -743,7 +743,7 @@ elif page == "🌊 Trend Scanner":
     from views.trend_scanner import render as _render_trend_scanner
     _render_trend_scanner(df_screen, yf_download_cached=_yf_download_cached, nifty_recent=_nifty_recent)
 
-elif page in ("🔬 Technical Cockpit", "🔬 Technicals"):
+elif page in ("🔬 Technical & Valuation Cockpit", "🔬 Technical Cockpit", "🔬 Technicals"):
     from utils.technicals_view import render as _render_technicals
     _render_technicals(df_screen)
 
