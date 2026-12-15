@@ -102,55 +102,12 @@ def _deals_90d() -> dict:
 
 
 def _chart_analysis(t: str):
-    """Technicals' structural chart read (forensics.plan, chart-prompt v6) for the selected stock, inline."""
+    """Unified Institutional Technical Cockpit chart + decision summary (100% parity with 🔬 Technical Cockpit)."""
     try:
         from utils import technicals_view as tv
-        from utils.forensics import SUPPLY_LABEL, _p, plan
-        from utils.forensics_chart import levels_ladder, price_chart
-        h = tv._history(t)
-        P = plan(h, None, None, 10_000.0) if h is not None and len(h) else None
+        tv.render_cockpit_inline(t, compact=True, key_prefix="sr_ck")
     except Exception as e:
         st.caption(f"Chart analysis unavailable ({type(e).__name__}).")
-        return
-    if not P:
-        st.caption("Chart analysis needs at least 60 closed sessions.")
-        return
-    r, cfg = P["r"], {"displayModeBar": False}
-    st.markdown("**Chart analysis** (Technicals structural read: event, supply shelves, anchored levels)")
-    k = st.columns(4)
-    k[0].metric("Action", P["action"])
-    k[1].metric("Event", r["state"], f"day {r['days']}" if "days" in r else None, delta_color="off")
-    k[2].metric("Supply", SUPPLY_LABEL.get(r["supply"], r["supply"]))
-    if P["trigger"]:
-        k[3].metric("Trigger (close >)", f"₹{P['trigger']:,.2f}", f"{(P['trigger'] / r['close'] - 1) * 100:+.1f}%", delta_color="off")
-    else:
-        k[3].metric("Trend (Gate 1)", "PASS" if r["gate1"] else "FAIL", f"{r['dist_ma50']:+.1f}% vs MA50", delta_color="off")
-    st.plotly_chart(price_chart(P, t), use_container_width=True, config=cfg)
-    c1, c2 = st.columns([1, 1])
-    with c1:
-        st.plotly_chart(levels_ladder(P), use_container_width=True, config=cfg)
-    with c2:
-        notes = []
-        if P.get("trig_a"):
-            notes.append(f"**Trigger A** · {P['trig_a']}")
-        if P.get("trig_b"):
-            notes.append(f"**Trigger B** · {P['trig_b']}")
-        sig = r.get("signature")
-        if sig:
-            notes.append(f"**Pullback** · {sig.lower()}: down days {_p(r.get('dn_vs_med'), 2)}× median volume"
-                         + (" ⭐ best backtested cell with GO" if sig == "ABSORPTION" else ""))
-        if r.get("shakeout"):
-            _sd = pd.to_datetime(r.get("shakeout_date"), errors="coerce")
-            _sd_txt = f"{_sd:%d %b}" if pd.notna(_sd) else "recent"
-            notes.append(f"**🪤 Shakeout** · {_sd_txt}: broke ₹{_p(r['shakeout_level'])} intraday, "
-                         f"closed back above on {_p(r['shakeout_volx'], 2)}× volume")
-        if np.isfinite(r.get("stop", np.nan)) and 0 < r["stop"] < r["close"]:
-            notes.append(f"**Stop** · ₹{r['stop']:,.2f} ({-r['stop_pct']:.1f}%)" + (" · half size" if r.get("half_size") else ""))
-        notes.append(f"**Lens** · RSI {_p(r.get('rsi'), 0)} · ADX {_p(r.get('adx'), 0)} (+DI {_p(r.get('pdi'), 0)} / −DI {_p(r.get('ndi'), 0)})")
-        st.markdown("\n\n".join(notes))
-        src = h.attrs.get("source", "")
-        st.caption((f"{src} to {pd.Timestamp(h.index[-1]):%d %b %Y}. " if src else "")
-                   + "Held-position exits, valuation and the full report: **Technicals → Stock report**.")
 
 
 @st.cache_data(ttl=1800, show_spinner="Synthesizing 4-pillar institutional brief…")

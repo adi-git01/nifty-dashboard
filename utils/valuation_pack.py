@@ -30,9 +30,8 @@ from typing import Dict, List, Optional
 import numpy as np
 import pandas as pd
 
-# --- identity routing -------------------------------------------------------
-BFSI_SUB_INDUSTRIES = {"Banks", "Finance", "Capital Markets",
-                       "Financial Technology (Fintech)"}
+# --- identity routing (synced with utils/valuation.py) ----------------------
+BFSI_SUB_INDUSTRIES = {"Banks", "Finance"}
 # Out of scope per SCOPE: NAV-driven and insurance.
 NAV_DRIVEN = {"Realty"}
 INSURANCE = {"Insurance"}
@@ -43,40 +42,23 @@ COMMODITY_SUB_INDUSTRIES = {
     "Paper, Forest & Jute Products",
 }
 
-# --- what the framework needs that yfinance does not carry ------------------
-# (field, phase that needs it, why it matters, where to look)
+# --- true qualitative gaps (Screener local tables already carry 5Y multiples, SHP, FCF, ROCE, Qtr PAT) ---
 RESEARCH_FIELDS = [
-    ("pe_pb_5y_history", "2C",
-     "half the anchor: own 5Y median multiple from positive-earnings periods",
-     "Screener.in / Trendlyne multi-year ratio table"),
-    ("promoter_holding_pledge", "-1 / 1C",
-     "promoter-trend row and the chronic-pledge Tier 1 ledger test",
-     "BSE/NSE shareholding pattern, latest quarter"),
-    ("fii_dii_4q_trend", "0 / 1C",
-     "the FII/DII row; mixed reads score 0 per P2",
-     "quarterly shareholding pattern, last 4 quarters"),
-    ("fcf_cfo_pat", "0 / 1C",
-     "FCF-quality row; negative FCF from dated growth capex scores 0, not -1",
-     "annual report cash-flow statement"),
-    ("roce", "0 / 2C",
-     "Phase-0 snapshot and the ROCE-justified multiple ceiling",
-     "Screener.in ratios"),
-    ("quarterly_pat_sequence", "1C",
-     "the literal met/beat-3-of-4 execution test",
-     "last 4-8 quarterly results"),
+    ("promoter_pledge_governance", "-1 / 1C",
+     "chronic promoter pledge & governance/auditor red flags",
+     "BSE/NSE shareholding disclosures & annual report"),
     ("order_book_visibility", "0 / 1A",
-     "visibility metric and the revenue driver bands",
+     "order book / pipeline visibility and revenue driver bands",
      "management commentary / investor presentation"),
     ("guidance_record", "1C",
      "guidance-record row: stated targets vs delivered",
      "earnings calls, last 4 quarters"),
     ("event_risks", "-1 / 1C",
-     "named discrete risks with base rates drive the +/-20pp probability adjustment "
-     "AND must appear in the bear earnings path (Gate F1)",
+     "named discrete regulatory/M&A/tariff risks with base rates",
      "regulatory filings, exchange disclosures, news"),
-    ("cycle_position", "0 / 1B",
-     "TROUGH/EARLY-UP/MID/LATE/DOWN with evidence; sets bull shape for cyclicals",
-     "spreads vs 10Y, utilisation, inventory cover"),
+    ("cycle_position_qual", "0 / 1B",
+     "pricing spreads, plant utilisation, and competitive entry (e.g. new entrants)",
+     "concalls & industry channel checks"),
 ]
 
 

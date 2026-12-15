@@ -541,22 +541,34 @@ def render(df: pd.DataFrame, screen_df: pd.DataFrame | None = None):
         T_scr = T
     R = funnel.run(T_scr)
     _system_pulse(df, B, R)
+    # 1-line My Book Climax / Exit Watch alert banner powered by unified Setup Scanners Bucket 5
+    try:
+        from utils import positions as _pos_db, setup_scanners as _ss_db
+        _mine = [str(p.get("ticker", "")).replace(".NS", "").replace(".BO", "").upper()
+                 for p in _pos_db.get_all_positions() if p.get("status") in ("active", "watching") and p.get("ticker")]
+        if _mine:
+            _warn_df = _ss_db.build_setup_buckets(df, my_tickers=_mine, warnings_only_mine=True).get("warnings_exits")
+            if _warn_df is not None and not _warn_df.empty:
+                _items = [f"**{r['_sym']}** ({r['Setup Signal']})" for _, r in _warn_df.head(6).iterrows()]
+                st.warning(f"🚨 **My Book / Watchlist Exit & Climax Watch ({len(_warn_df)}):** " + " · ".join(_items)
+                           + " — open **🔬 Technical Cockpit → 🎯 Setup Radar** to review.")
+    except Exception:
+        pass
     with st.expander("📘 Playbook Quick-Flow Cheat Sheet (Daily · Weekly · Single Stock — Zero Jargon)", expanded=False):
         c1, c2, c3 = st.columns(3)
         with c1:
             st.markdown(
                 "**1. Single Stock (Buy / Add / Hold / Sell)**\n"
-                "1. Check **Market Weather** & **Sector State** (avoid `HARD_EXIT`).\n"
-                "2. Open **🧬 Pattern Lab**: check **Own Past vs. 25 Peer Stocks**, Climax Warning & Exit Watch (`Cyclical: 5d < 100D`, `Compounder: 3d < 200D`).\n"
-                "3. Open **📋 Stock Report**: verify real profit growth + FII/DII + Delivery %.\n"
-                "4. **Rule:** Add ONLY in profit; never average down."
+                "1. Open **🔬 Technical Cockpit** (1 screen!): check **Unified Decision Card**, **3-Pane Chart** (S/R Floors, Delivery %, Regime RSI), **4-Month Story**, **Position Sizer**, and **Valuation v5**.\n"
+                "2. Check **📋 Stock Report** for concalls & business levers.\n"
+                "3. **Rule:** Add ONLY in profit; never average down."
             )
         with c2:
             st.markdown(
                 "**2. Weekend Idea Hunt (3 Paths)**\n"
-                "- **Path A (Core Leaders):** `🏆 TF-MaxAlpha` (`G4c` / `NextGen Shadow`) & `⚡ V3-Lean`.\n"
-                "- **Path B (Early Multi-Baggers):** `🎯 Winner Radar` (Score ≥ 3/5, Hide Climax) — *Tight Spring Coil*, *Sleeping-Sector #1*, *Big Delivery Jump*.\n"
-                "- **Path C (Swings & Dips):** `🧭 Investment Funnel` + `🧬 Pattern Lab → Today's Flags`."
+                "- **Path A (Core Leaders):** `🏆 TF-MaxAlpha` (`G4c`) & `⚡ V3-Lean`.\n"
+                "- **Path B (Zero-Overlap Setups):** `🔬 Technical Cockpit → 🎯 Setup Radar` (*Breakouts*, *Tight Coils*, *Stage-2 Pullbacks*, *Sleeping Leaders*).\n"
+                "- **Path C (Funnel & Early Radar):** `🧭 Investment Funnel` + `🎯 Winner Radar`."
             )
         with c3:
             st.markdown(

@@ -116,3 +116,25 @@ def test_live_as_of_none_uses_all_latest_data():
     assert res["status"] == "OK"
     assert res["snapshot"]["quarters"] == 13
     assert res["snapshot"]["years"] == 7
+
+
+def test_build_pit_context_blocks_live_peer_and_share_leaks():
+    as_of = "2025-07-01"
+    ctx_clean = _synthetic_ctx()
+    px_map = {"TESTCO.NS": 240.0}
+    pit_clean = V.build_pit_context(ctx_clean, as_of=as_of, prices_at_date=px_map)
+    r_clean = V.value_stock("TESTCO", pit_clean, price=240.0, n=500, knobs=False, as_of=as_of)
+    assert r_clean["status"] == "OK"
+
+    # Poison live fundamentals_cache PE/PB/mcap AND today's Screener mcap_cr/price_scr
+    ctx_poison = copy.deepcopy(ctx_clean)
+    ctx_poison.funda["pe"] = 999.0
+    ctx_poison.funda["pb"] = 99.0
+    ctx_poison.funda["marketCap"] = 999_999e7
+    ctx_poison.annual.loc[ctx_poison.annual["field"] == "mcap_cr", "value"] = 999_999.0
+    pit_poison = V.build_pit_context(ctx_poison, as_of=as_of, prices_at_date=px_map)
+    r_poison = V.value_stock("TESTCO", pit_poison, price=240.0, n=500, knobs=False, as_of=as_of)
+    assert r_poison["status"] == "OK"
+    assert r_poison["snapshot"]["shares_cr"] == r_clean["snapshot"]["shares_cr"]
+    assert r_poison["blends"] == r_clean["blends"]
+    assert r_poison["dist"]["P50"] == r_clean["dist"]["P50"]

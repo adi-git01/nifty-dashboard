@@ -428,8 +428,14 @@ def analyse(df: pd.DataFrame) -> dict:
     r["entry_weak"] = entry_weak
     r["entry_guard"] = "; ".join(guards)
     r["action"] = action_for(r["gate1"], r["state"], r["supply"], entry_weak=entry_weak)
-    # exit-rule context (prompt: 2 closes < MA50 or close < 0.85 x running peak)
-    r["closes_below_ma50"] = int((c[-2:] < ma50[-2:]).sum())
+    # exit-rule context: true consecutive trailing closes below MA50 (0 if today is above MA50!)
+    _cb50 = 0
+    for _j in range(len(c) - 1, max(len(c) - 10, -1), -1):
+        if np.isfinite(ma50[_j]) and c[_j] < ma50[_j]:
+            _cb50 += 1
+        else:
+            break
+    r["closes_below_ma50"] = int(_cb50)
     return r
 
 

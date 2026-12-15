@@ -191,6 +191,23 @@ def build_mcp_server(root: str = REPO_ROOT):
         12-session Delivery % & Coil tape, strict PIT quarterly earnings/flows, and exact ₹ Action Plan + invalidation rules."""
         return at.get_stock_story(symbol=symbol, lookback_days=lookback_days, asof=asof, root=root)
 
+    @mcp.tool()
+    def get_technical_cockpit(
+        symbol: str,
+        lookback_days: int = 120,
+        asof: Optional[str] = None,
+        capital: float = 1_000_000.0,
+        risk_pct: float = 1.0,
+    ) -> dict:
+        """Run the Unified Institutional Technical Cockpit on any NSE stock: Reconciled Verdict Card + Conflict Resolver,
+        4-Level Execution Ladder (Trigger, Pullback Zone, Respect-Calibrated Swing Stop, Disaster GTT & Core Exit Watch),
+        Position Sizer, Regime-Adaptive RSI(14), ADX Lifecycle, Tight Coil, NSE Delivery Conviction, RS Lead,
+        Unified Dual-Layer S/R, and Valuation v5 summary."""
+        return at.get_technical_cockpit(
+            symbol=symbol, lookback_days=lookback_days, asof=asof,
+            capital=capital, risk_pct=risk_pct, root=root,
+        )
+
     return mcp
 
 

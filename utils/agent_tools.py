@@ -2213,6 +2213,44 @@ def get_stock_story(
     return _sanitize(ST.build_stock_timeline(sym, lookback_days=days, asof=asof, root=root))
 
 
+def get_technical_cockpit(
+    symbol: str,
+    lookback_days: int = 120,
+    asof: Optional[str] = None,
+    capital: float = 1_000_000.0,
+    risk_pct: float = 1.0,
+    *,
+    root: str = ".",
+) -> dict:
+    """Unified Single-Stock Technical Cockpit telemetry: Decision Card, Conflict Resolver, 4-Level Execution Ladder,
+    Position Sizer, Regime-Adaptive RSI, ADX Lifecycle, Tight Coil, NSE Delivery Conviction, RS Lead,
+    Unified Dual-Layer S/R, and Valuation v5."""
+    from utils import technical_cockpit as TC
+    ck = TC.build_cockpit(
+        ticker=symbol, lookback_days=int(lookback_days), asof=asof,
+        capital=float(capital), risk_pct=float(risk_pct), root=root,
+    )
+    if "error" in ck:
+        return _sanitize(ck)
+    out = {k: v for k, v in ck.items() if k not in ("df_ohlcv", "rsi_series", "forensics", "story")}
+    fx = ck.get("forensics") or {}
+    r_fx = fx.get("r") or {}
+    out["forensics_summary"] = {
+        "action": fx.get("action"),
+        "state": r_fx.get("state"),
+        "supply": r_fx.get("supply"),
+        "retention": r_fx.get("retention"),
+        "shakeout": r_fx.get("shakeout"),
+        "signature": r_fx.get("signature"),
+    }
+    st_ = ck.get("story") or {}
+    out["latest_regime"] = st_.get("latest_regime")
+    out["exit_watch"] = st_.get("exit_watch")
+    out["wrong_if"] = (st_.get("playbook") or {}).get("wrong_if", [])
+    out["recent_big_bars"] = (st_.get("big_bars") or [])[-5:]
+    return _sanitize(out)
+
+
 # ===================================================================== OPENAI TOOL SCHEMA & DISPATCHER
 OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
     {
@@ -2404,6 +2442,29 @@ OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_technical_cockpit",
+            "description": (
+                "Run the Unified Single-Stock Technical Cockpit on any NSE stock: Reconciled Verdict Card + Conflict Resolver, "
+                "4-Level Execution Ladder (Trigger, Pullback Zone, Respect-Calibrated Swing Stop, Disaster GTT & Core Exit Watch), "
+                "Inline Position Sizer, Regime-Adaptive RSI(14), ADX Trend Lifecycle, Tight Spring Coil, NSE Delivery Conviction, "
+                "RS Leading Price, Unified Dual-Layer S/R, and Valuation v5 summary."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "symbol": {"type": "string", "description": "NSE symbol (e.g. NRBBEARING, THELEELA, HEROMOTOCO)."},
+                    "lookback_days": {"type": "integer", "description": "Lookback days for story & bars (default 120)."},
+                    "asof": {"type": "string", "description": "Optional YYYY-MM-DD blind replay cutoff date."},
+                    "capital": {"type": "number", "description": "Account capital in ₹ for position sizing (default 1000000)."},
+                    "risk_pct": {"type": "number", "description": "Risk per trade % (default 1.0)."},
+                },
+                "required": ["symbol"],
+            },
+        },
+    },
 ]
 
 _DISPATCH_MAP = {
@@ -2418,6 +2479,7 @@ _DISPATCH_MAP = {
     "get_pattern_analogs": get_pattern_analogs,
     "get_winner_radar": get_winner_radar,
     "get_stock_story": get_stock_story,
+    "get_technical_cockpit": get_technical_cockpit,
 }
 
 

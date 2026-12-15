@@ -603,6 +603,38 @@ def render(df: pd.DataFrame) -> None:
     cfg = dao.settings()
     st.markdown("### 🧾 Orders")
     _show_flash()
+    # 1-Click Technical Cockpit Order Handoff
+    _pf = st.session_state.get("prefill_order_card")
+    if isinstance(_pf, dict) and _pf.get("ticker"):
+        _psym = str(_pf["ticker"]).replace(".NS", "")
+        st.info(
+            f"🎛️ **From Technical Cockpit — {_psym}:** Trigger `₹{_pf.get('trigger', 0):,.2f}` · "
+            f"Swing Stop `₹{_pf.get('stop', 0):,.2f}` · Disaster GTT `₹{_pf.get('disaster_gtt', 0):,.2f}` · "
+            f"Sized `{int(_pf.get('shares', 0)):,} shares`"
+        )
+        _hc1, _hc2, _hc3 = st.columns([2, 2, 1])
+        if _hc1.button(f"✅ Create BUY Card ({_psym} > ₹{_pf.get('trigger', 0):,.1f})", key="oc_pf_buy", type="primary", use_container_width=True):
+            oc.add_card(
+                _pf["ticker"], "BUY", float(_pf["trigger"]), float(_pf["stop"]),
+                round(float(_pf["trigger"]) * 1.25, 2), int(_pf.get("shares") or 1), [],
+                valid_days=30, notes=str(_pf.get("notes") or "Cockpit BUY"),
+                trigger_op="GREATER_THAN_EQUAL", ready_now=True, sync=True,
+            )
+            st.session_state.pop("prefill_order_card", None)
+            _flash("success", f"Created READY BUY card for {_psym} from Technical Cockpit.")
+            st.rerun()
+        if _hc2.button(f"🛡️ Create Disaster Stop Card (≤ ₹{_pf.get('disaster_gtt', 0):,.1f})", key="oc_pf_sl", use_container_width=True):
+            oc.add_card(
+                _pf["ticker"], "SELL", float(_pf["disaster_gtt"]), float(_pf["disaster_gtt"]),
+                0.0, 0, [], valid_days=60, notes=f"Cockpit Disaster GTT ({_psym})",
+                trigger_op="LESS_THAN_EQUAL", ready_now=True, sync=True,
+            )
+            st.session_state.pop("prefill_order_card", None)
+            _flash("success", f"Created READY Disaster Stop card for {_psym}.")
+            st.rerun()
+        if _hc3.button("Dismiss", key="oc_pf_dismiss", use_container_width=True):
+            st.session_state.pop("prefill_order_card", None)
+            st.rerun()
 
     token = st.session_state.get("dhan_token")
     tok = bool(token)

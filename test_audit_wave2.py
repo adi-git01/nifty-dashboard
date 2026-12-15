@@ -213,7 +213,7 @@ def test_valuation_fixes(tmp_path):
     fp1 = valuation.features_fingerprint(str(tmp_path))
     fa.write_bytes(b"v2")
     fp2 = valuation.features_fingerprint(str(tmp_path))
-    assert fp1.startswith("f2|") and len(fp1.split("|")[1]) == 16 and fp1 != fp2
+    assert fp1.startswith(f"{valuation.FEATURES_VERSION}|") and len(fp1.split("|")[1]) == 16 and fp1 != fp2
 
     # simulate() defaults to rho_regime = 0.0 (uncorrelated regime switches)
     lever = {"bear": [90.0, 95.0, 100.0], "base": [100.0, 110.0, 120.0], "bull": [120.0, 135.0, 150.0]}

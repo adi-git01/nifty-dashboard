@@ -669,13 +669,13 @@ except Exception as e:
 st.sidebar.markdown("---")
 
 _NAV = {
-    "🔍 Market Specs": ("page_market_specs", ["☀️ Daily Brief", "🤖 Ask Desk AI", "🧭 Investment Funnel", "🌊 Trend Scanner", "🔬 Technicals",
+    "🔍 Market Specs": ("page_market_specs", ["☀️ Daily Brief", "🤖 Ask Desk AI", "🔬 Technical Cockpit", "🧭 Investment Funnel", "🌊 Trend Scanner",
                                              "📊 Sector Pulse", "🧪 Signal Lab", "🔍 Market Explorer", "🖥️ AI Capex",
                                              "🇺🇸 US AI Play", "🇺🇸 US Scanner"]),
     "📋 Portfolio Manager": ("page_portfolio", ["📊 Return Tracker", "📝 Notes"]),
-    "⚖️ Analysis Lab": ("page_analysis", ["📋 Stock Report", "🏛️ Expert Council", "🧬 Pattern Lab", "⚖️ Compare Stocks", "📉 Deep Dive", "⏳ Time Trends"]),
-    # Replaced by Daily Brief + Signal Lab (analysis/PAGE_AUDIT_2026_11.md); kept, unchanged, for reference.
-    "🗄️ Archive": ("page_archive", ["☀️ Morning Pulse", "🚀 Live Trading Desk", "🎯 Turnaround Radar"]),
+    "⚖️ Analysis Lab": ("page_analysis", ["📋 Stock Report", "🏛️ Expert Council", "🧬 Pattern Lab", "⚖️ Compare Stocks", "⏳ Time Trends"]),
+    # Replaced by Daily Brief + Signal Lab + Technical Cockpit; kept, unchanged, for reference.
+    "🗄️ Archive": ("page_archive", ["📉 Deep Dive", "☀️ Morning Pulse", "🚀 Live Trading Desk", "🎯 Turnaround Radar"]),
 }
 
 # Shortcut buttons ("Open Position Manager", Deep Dive "Report", ...) leave a
@@ -695,6 +695,8 @@ except Exception as _e:
 
 if 'nav_page' in st.session_state:
     _want = st.session_state.pop('nav_page')
+    if _want == "🔬 Technicals":
+        _want = "🔬 Technical Cockpit"
     for _ws, (_key, _pages) in _NAV.items():
         if _want in _pages:
             st.session_state['active_workspace'] = _ws
@@ -741,7 +743,7 @@ elif page == "🌊 Trend Scanner":
     from views.trend_scanner import render as _render_trend_scanner
     _render_trend_scanner(df_screen, yf_download_cached=_yf_download_cached, nifty_recent=_nifty_recent)
 
-elif page == "🔬 Technicals":
+elif page in ("🔬 Technical Cockpit", "🔬 Technicals"):
     from utils.technicals_view import render as _render_technicals
     _render_technicals(df_screen)
 

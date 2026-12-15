@@ -221,8 +221,9 @@ def _synthesize_action_plan(
     last_bar = tape_12[-1] if tape_12 else {}
     recent_20d_low = float(d["low"].tail(20).min())
     recent_10d_low = float(d["low"].tail(10).min())
+    _recent_5_dates = {pd.Timestamp(ts).strftime("%Y-%m-%d") for ts in d.index[-5:]}
     recent_ep_surge = any(
-        b["tag"].startswith("🚀 EPISODIC PIVOT") and (d.index[-1] - pd.Timestamp(b["date"])).days <= 5
+        b["tag"].startswith("🚀 EPISODIC PIVOT") and str(b["date"]) in _recent_5_dates
         for b in big_bars
     )
     recent_hi_deliv_bo = (
@@ -466,7 +467,7 @@ def build_stock_timeline(
                 "summary": sum_ck,
                 "peer_twins": peers_ck,
                 "today_pit": pit_ck,
-                "flags": PE.current_flags(d_ck, bkt),
+                "flags": PE.current_flags(d_ck, bkt, root=root),
                 "analogs": an_ck,
             }
             latest_reg = reg
