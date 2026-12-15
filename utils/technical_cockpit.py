@@ -198,9 +198,34 @@ def build_cockpit(
 
     # ---- Single Unified Decision Verdict + Conflict Resolver ----
     fx_act = str(fx_plan.get("action") or "WATCH")
-    st_verdict = str((story.get("playbook") or {}).get("verdict") or "")
-    sec_state = str((story.get("latest_regime") or {}).get("sec_state") or "Unknown")
-    exit_watch = (story.get("exit_watch") or {})
+    st_verdict = str((story.get("action_plan") or {}).get("posture") or "")
+    lat_reg = story.get("latest_regime") or {}
+    sec_state = str(lat_reg.get("sec_state") or "Unknown")
+    sec_b50 = lat_reg.get("sec_b50_pct")
+    eg = story.get("exit_guide") or {}
+    arch = str(eg.get("archetype") or "Compounder")
+    is_cyc = "cycl" in arch.lower()
+    req_days = 5 if is_cyc else 3
+    ref_ma_s = ma100 if is_cyc else ma200
+    below_arr = (df["Close"] < ref_ma_s).fillna(False).values
+    streak = 0
+    for b_v in reversed(below_arr):
+        if b_v:
+            streak += 1
+        else:
+            break
+    ew_triggered = bool(streak >= req_days)
+    ew_rule = eg.get("rule") or ("5 consecutive closes < 100-DMA" if is_cyc else "3 consecutive closes < 200-DMA")
+    ew_label = f"{arch}: {streak}d below {'100' if is_cyc else '200'}-DMA (trigger ≥{req_days}d)"
+    exit_watch = {
+        "archetype": arch,
+        "rule": ew_rule,
+        "streak": int(streak),
+        "req_days": int(req_days),
+        "triggered": ew_triggered,
+        "label": ew_label,
+        "status_line": f"{'🔴 TRIGGERED' if ew_triggered else '🟢 Intact'} — {ew_label}",
+    }
     climax_warn = bool(rsi_info["zone"] == "BLOWOFF_STRETCH" or "CLIMAX" in st_verdict.upper())
     ep_surge = "EPISODIC PIVOT" in st_verdict.upper()
     stage2 = bool(np.isfinite(v_ma200) and px > v_ma200 and np.isfinite(v_ma50) and v_ma50 >= v_ma200 * 0.98)
@@ -260,8 +285,12 @@ def build_cockpit(
 
     return {
         "symbol": sym,
-        "asof": story.get("asof"),
-        "is_blind": story.get("is_blind", False),
+        "asof": story.get("as_of"),
+        "is_blind": bool(story.get("blind_replay", False)),
+        "sector": story.get("sub_industry") or lat_reg.get("sub_industry"),
+        "sec_state": sec_state,
+        "sec_b50": sec_b50,
+        "exit_watch": exit_watch,
         "close": round(px, 2),
         "ma20": round(v_ma20, 2) if np.isfinite(v_ma20) else None,
         "ma50": round(v_ma50, 2) if np.isfinite(v_ma50) else None,
@@ -289,7 +318,7 @@ def build_cockpit(
             "core_exit_rule": exit_watch.get("rule", "3d < 200-DMA"),
             "core_exit_label": exit_watch.get("label", ""),
             "core_exit_triggered": bool(exit_watch.get("triggered", False)),
-            "archetype": story.get("archetype", "Compounder"),
+            "archetype": arch,
         },
         "sizing": sizing,
         "rsi": rsi_info,

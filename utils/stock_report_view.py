@@ -791,7 +791,7 @@ def render(df: pd.DataFrame):
             st.warning(f"🛡️ **Zero-Collision ATR Guard:** {s3['stop_collision_note']}")
 
         # 3 Falsifiable "I'm Wrong If..." rules from Cockpit Story
-        wrong_if = (((ck or {}).get("story") or {}).get("playbook") or {}).get("wrong_if") or []
+        wrong_if = (((ck or {}).get("story") or {}).get("action_plan") or {}).get("wrong_if") or []
         if wrong_if:
             st.markdown("##### 🛑 I'm Wrong If… (3 Clear Exit / Invalidation Rules)")
             for i_w, w_txt in enumerate(wrong_if[:3], 1):

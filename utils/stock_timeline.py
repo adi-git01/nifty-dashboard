@@ -563,6 +563,7 @@ def build_stock_timeline(
         "latest_regime": latest_reg,
         "latest_sr": latest_res["sr_info"],
         "latest_pit": latest_res["today_pit"],
+        "latest_own": latest_res["summary"],
         "latest_peers": {
             "pool": latest_res["peer_twins"].get("pool"),
             "peer_window": latest_res["peer_twins"].get("peer_window"),

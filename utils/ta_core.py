@@ -332,7 +332,13 @@ def delivery_conviction(
     if deliv_pct is not None and len(deliv_pct):
         dp = pd.to_numeric(deliv_pct, errors="coerce")
         if dp.notna().sum() >= 5:
-            dp_now = float(dp.iloc[-1]) if pd.notna(dp.iloc[-1]) else np.nan
+            if pd.notna(dp.iloc[-1]):
+                dp_now = float(dp.iloc[-1])
+            elif dp.iloc[-4:].notna().any():
+                # Live intraday session before NSE EOD Bhavcopy publishes: use latest EOD delivery %
+                dp_now = float(dp.iloc[-4:].dropna().iloc[-1])
+            else:
+                dp_now = np.nan
             dp_med20 = float(dp.iloc[-21:-1].dropna().median()) if len(dp) >= 21 and dp.iloc[-21:-1].notna().any() else float(dp.dropna().median())
             if np.isfinite(dp_now) and np.isfinite(dp_med20) and dp_med20 > 0:
                 deliv_rel = float(dp_now / dp_med20)

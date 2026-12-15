@@ -516,7 +516,7 @@ def build_study_caveats(
 
     # 3. Own-Stock Re-Rating Hindsight Caveat (Pattern Lab / 40-Chart Study)
     story = (ck or {}).get("story") or {}
-    own_sum = ((story.get("latest") or {}).get("summary") or {})
+    own_sum = story.get("latest_own") or {}
     if own_sum.get("hindsight_caveat"):
         caveats.append({
             "severity": "warning",

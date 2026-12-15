@@ -182,7 +182,7 @@ def render_cockpit_inline(
     story = ck["story"]
     reg = story.get("latest_regime") or {}
     sr_piv = (ck.get("sr_map") or {}).get("sr_pivot") or {}
-    peers = (story.get("latest") or {}).get("peer_twins") or {}
+    peers = story.get("latest_peers") or {}
     deliv = ck.get("delivery") or {}
     rsi_i = ck.get("rsi") or {}
     adx_i = ck.get("adx") or {}
@@ -208,7 +208,7 @@ def render_cockpit_inline(
     # ---- 6 Zero-Jargon Context Tiles ----
     tcols = st.columns(6)
     sec_st = str(reg.get("sec_state") or "Unknown")
-    sec_b50 = reg.get("sec_b50")
+    sec_b50 = reg.get("sec_b50_pct")
     sec_lbl = ("🟢 Strong" if sec_st == "CLEAN_STAGE2" else "🟡 Cooling" if sec_st == "SOFT_TRIM_50%" else "🔴 Broken" if sec_st == "HARD_EXIT" else sec_st)
     tcols[0].metric("Sector Weather", sec_lbl, f"{reg.get('sub_industry', '')} · {sec_b50:.0f}% >50D" if sec_b50 is not None else reg.get("sub_industry", ""), delta_color="off")
     d50_s = f"{ck['d50_pct']:+.1f}% vs 50D" if ck.get("d50_pct") is not None else "n/a"
@@ -217,9 +217,9 @@ def render_cockpit_inline(
     sup = sr_piv.get("nearest_support")
     tcols[2].metric("Floor Reliability", sr_piv.get("respect_badge", "n/a").split(" (")[0],
                     f"Floor ₹{sup['level']:,.1f} ({sup['touches']}×)" if sup else "No nearby floor", delta_color="off")
-    if peers.get("n_twins") and peers.get("med_fwd63") is not None:
-        tcols[3].metric("9Y Peer 3M Odds", f"{peers['med_fwd63']*100:+.1f}% med",
-                        f"{peers['hit63']*100:.0f}% Up (n={peers['n_twins']})", delta_color="off")
+    if peers.get("n_twins") and peers.get("med_3m_pct") is not None:
+        tcols[3].metric("9Y Peer 3M Odds", f"{peers['med_3m_pct']:+.1f}% med",
+                        f"{peers.get('hit_3m_pct', 0):.0f}% Up (n={peers['n_twins']})", delta_color="off")
     else:
         tcols[3].metric("9Y Peer 3M Odds", "—", "Small sample", delta_color="off")
     dp_s = f"{deliv['deliv_pct']:.0f}% Deliv" if deliv.get("deliv_pct") is not None and np.isfinite(deliv["deliv_pct"]) else "Deliv n/a"
@@ -238,6 +238,7 @@ def render_cockpit_inline(
             if vc_btn.button("💰 Open Full Valuation Deep Dive →", key=f"{key_prefix}_open_vallab_{sym_clean}", type="primary", use_container_width=True):
                 st.session_state["val_lab_ticker"] = sym_clean
                 st.session_state["tv_next_view"] = "💰 Valuation Lab"
+                st.session_state["nav_page"] = "🔬 Technical & Valuation Cockpit"
                 st.rerun()
             vm = st.columns(5)
             v_rat = str(vr.get("rating") or "—")
@@ -358,11 +359,11 @@ def render_cockpit_inline(
         ph_df = pd.DataFrame([{
             "Date": p["date"],
             "Price ₹": f"₹{p['close']:,.1f}",
-            "vs 50D / 200D": f"{p['d50']:+.1f}% / {p['d200']:+.1f}%" if (p.get("d50") is not None and p.get("d200") is not None) else "—",
-            "Sector Weather": f"{p.get('sec_state', '—')} ({p['sec_b50']:.0f}%)" if p.get("sec_b50") is not None else p.get("sec_state", "—"),
-            "Floor": p.get("sup_txt", "—"),
-            "Ceiling": p.get("res_txt", "—"),
-            "9Y Peers 3M": f"{p['peer_med3m']:+.1f}% ({p['peer_hit_pct']:.0f}% up)" if p.get("peer_med3m") is not None else "—",
+            "vs 50D / 200D": f"{p['d50_pct']:+.1f}% / {p['d200_pct']:+.1f}%" if (p.get("d50_pct") is not None and p.get("d200_pct") is not None) else "—",
+            "Sector Weather": f"{p.get('sec_state', '—')} ({p['sec_b50_pct']:.0f}%)" if p.get("sec_b50_pct") is not None else p.get("sec_state", "—"),
+            "Floor": p.get("floor") or "None",
+            "Ceiling": p.get("ceiling") or "Blue Sky",
+            "9Y Peers 3M": f"{p['peer_3m_pct']:+.1f}% ({p['peer_hit_pct']:.0f}% up)" if (p.get("peer_3m_pct") is not None and p.get("peer_hit_pct") is not None) else "—",
             "Phase Read": p.get("action_read", "—"),
         } for p in phases])
         st.dataframe(ph_df, hide_index=True, use_container_width=True)
@@ -370,7 +371,7 @@ def render_cockpit_inline(
     c_left, c_right = st.columns(2)
     with c_left:
         st.markdown("**Big Institutional Volume Bars (≥1.8×)**")
-        bb = story.get("big_bars") or []
+        bb = story.get("big_volume_bars") or []
         if bb:
             bb_df = pd.DataFrame([{
                 "Date": b["date"],
@@ -386,46 +387,63 @@ def render_cockpit_inline(
             st.caption("No ≥1.8× volume bars in this window.")
     with c_right:
         st.markdown("**Last 12-Session Delivery & Coil Tape**")
-        t12 = story.get("tape_12") or []
+        t12 = story.get("last_12_sessions") or []
         if t12:
             t12_df = pd.DataFrame([{
                 "Date": r_["date"],
                 "Price": f"₹{r_['close']:,.1f}",
-                "% Chg": f"{r_['chg_pct']:+.1f}%",
+                "% Chg": f"{r_['chg_pct']:+.1f}%" if r_.get("chg_pct") is not None else "—",
+                "vs 50D": f"{r_['d50_pct']:+.1f}%" if r_.get("d50_pct") is not None else "—",
                 "Vol ×": f"{r_['vol_x']:.1f}×" if r_.get("vol_x") is not None else "—",
                 "Deliv %": f"{r_['deliv_pct']:.0f}%" if r_.get("deliv_pct") is not None else "—",
                 "Close": "Top" if (r_.get("clv") or 0) >= 0.65 else ("Low" if (r_.get("clv") or 0) <= 0.35 else "Mid"),
-                "Coil": f"🌀 Tight ({r_['volcomp']:.2f})" if (r_.get("volcomp") is not None and r_["volcomp"] <= 0.85) else (f"{r_['volcomp']:.2f}" if r_.get("volcomp") is not None else "—"),
+                "Coil": f"🌀 Tight ({r_['coil']:.2f})" if (r_.get("coil") is not None and r_["coil"] <= 0.85) else (f"{r_['coil']:.2f}" if r_.get("coil") is not None else "—"),
             } for r_ in t12])
             st.dataframe(t12_df, hide_index=True, use_container_width=True)
+        else:
+            st.caption("No recent session tape available.")
 
     # Own Past vs 9Y Peer Stocks + PIT Earnings + "I'm Wrong If..."
-    with st.expander("🧬 Historical Proof (Own Past vs. 9Y Peer Stocks) & PIT Quarterly Earnings", expanded=False):
-        latest_st = story.get("latest") or {}
-        own_sum = latest_st.get("summary") or {}
+    with st.expander("🧬 Historical Proof (Own Past vs. 9Y Peer Stocks) & PIT Quarterly Earnings", expanded=True):
+        own_sum = story.get("latest_own") or {}
         p1, p2 = st.columns(2)
         with p1:
             st.markdown("**Own-Stock Past Matches**")
             if own_sum.get("n"):
-                st.write(f"Matches: **{own_sum['n']}** · 3M Med: **{own_sum.get('med_fwd63', 0)*100:+.1f}%** · "
-                         f"6M Med: **{own_sum.get('med_fwd126', 0)*100:+.1f}%** · Hit Rate: **{own_sum.get('hit63', 0)*100:.0f}%**")
+                m3 = own_sum.get("med_fwd63")
+                m6 = own_sum.get("med_fwd126")
+                h3 = own_sum.get("hit63")
+                st.write(
+                    f"Matches: **{own_sum['n']}** · 3M Med: **{f'{m3*100:+.1f}%' if m3 is not None else '—'}** · "
+                    f"6M Med: **{f'{m6*100:+.1f}%' if m6 is not None else '—'}** · "
+                    f"Hit Rate: **{f'{h3*100:.0f}%' if h3 is not None else '—'}**"
+                )
                 if own_sum.get("hindsight_caveat"):
                     st.warning("⚠️ Own past is flattered by a multi-year re-rating — trust 9Y Peer Odds more.")
+            elif phases and phases[-1].get("own_n"):
+                st.write(f"Matches: **{phases[-1]['own_n']}** · 3M Med: **{phases[-1].get('own_3m_pct', 0):+.1f}%**")
             else:
                 st.caption("No clean own-stock matches.")
         with p2:
             st.markdown("**9Y Peer Stocks in Same Setup**")
             if peers.get("n_twins"):
-                st.write(f"Peers: **{peers['n_twins']}** · 3M Med: **{peers.get('med_fwd63', 0)*100:+.1f}%** · "
-                         f"6M Med: **{peers.get('med_fwd126', 0)*100:+.1f}%** · Hit Rate: **{peers.get('hit63', 0)*100:.0f}%**")
+                pm3 = peers.get("med_3m_pct")
+                ph3 = peers.get("hit_3m_pct")
+                pf10 = peers.get("fail_lt_neg10_pct")
+                st.write(
+                    f"Peers ({peers.get('pool') or 'sector'}, {peers.get('peer_window') or '9Y'}): **{peers['n_twins']}** · "
+                    f"3M Med: **{f'{pm3:+.1f}%' if pm3 is not None else '—'}** · "
+                    f"Up: **{f'{ph3:.0f}%' if ph3 is not None else '—'}** · "
+                    f"Fell >10%: **{f'{pf10:.0f}%' if pf10 is not None else '—'}**"
+                )
             else:
                 st.caption("No peer matches available.")
         q_hist = story.get("pit_quarters") or []
         if q_hist:
-            st.markdown("**Last 6 PIT Quarters (Zero Lookahead)**")
+            st.markdown("**Last 5 PIT Quarters (Zero Lookahead)**")
             st.dataframe(pd.DataFrame(q_hist), hide_index=True, use_container_width=True)
 
-    pb = story.get("playbook") or {}
+    pb = story.get("action_plan") or {}
     wrong_if = pb.get("wrong_if") or []
     if wrong_if:
         st.markdown("##### 🛑 I'm Wrong If… (3 Clear Exit / Invalidation Rules)")
@@ -435,7 +453,7 @@ def render_cockpit_inline(
     # Download Playbook Markdown
     try:
         from utils import stock_timeline as ST
-        md_txt = ST.format_story_markdown(story)
+        md_txt = ST.render_markdown(story)
         dl1, dl2 = st.columns([2, 1.5])
         dl1.download_button(f"⬇️ Download {sym_clean} Full Playbook (.md)", data=md_txt,
                             file_name=f"{sym_clean}_cockpit_playbook.md", mime="text/markdown",
@@ -443,6 +461,7 @@ def render_cockpit_inline(
         if not asof and dl2.button(f"💰 Full Valuation Monte Carlo for {sym_clean} →", key=f"{key_prefix}_dl_val_{sym_clean}", use_container_width=True):
             st.session_state["val_lab_ticker"] = sym_clean
             st.session_state["tv_next_view"] = "💰 Valuation Lab"
+            st.session_state["nav_page"] = "🔬 Technical & Valuation Cockpit"
             st.rerun()
     except Exception:
         pass
