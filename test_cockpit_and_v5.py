@@ -269,11 +269,10 @@ def test_stock_score_universe_screener_and_mcp():
     scored = SR.score_universe(df, my_tickers={"HEROMOTOCO", "KPRMILL"})
     assert len(scored) >= 500
     assert scored["stock_score"].is_monotonic_decreasing
-    assert (scored["pts_cycle"].between(0, 20)).all()
-    assert (scored["pts_trend"].between(0, 35)).all()
-    assert (scored["pts_business"].between(0, 15)).all()
-    assert (scored["pts_setup"].between(0, 15)).all()
-    assert (scored["pts_valuation"].between(0, 15)).all()
+    from utils.stock_rating import PILLAR_WEIGHTS as _PW
+    assert sum(_PW.values()) == 100
+    for _k, _mx in _PW.items():
+        assert (scored[f"pts_{_k}"].between(0, _mx)).all(), _k
 
     # Preset & Industry filtering invariants
     clean_leaders = SR.filter_score_universe(scored, min_score=75, hide_veto=True)

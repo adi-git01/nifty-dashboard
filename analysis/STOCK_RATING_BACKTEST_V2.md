@@ -26,7 +26,17 @@ Reproduce: `python research/backtest_stock_rating.py full` → `research/stock_r
 - **Walk-forward (2023–25):** picks ValBiz-tilt every year; IC .314 vs LIVE .249. Only 3 test years — weak evidence.
 - **CAP_STRICT hurts** IC at every horizon (LIVE 12M .175 → .136); caps protect crash rate but cost ranking.
 
-## Recommendation (not applied)
+## Decision (shipped Dec 2026): static 15 / 35 / 20 / 5 / 25
+
+Chosen over 15/30/20/5/30 to keep trend at 35, and over 15/35/25/5/20 because valuation is the steadier pillar in 2019–22.
+With production caps the OOS (2023–25) 12M IC is +0.227 (t 6.2) and the 30%-crash rate falls from 34.6% (<50) to 6.7% (80+).
+Screener presets are now expressed as a share of each pillar's max, so they rescale with the weights.
+
+**Regime-dynamic weights were tested and rejected.** Breadth- or momentum-switched weights matched static A within noise.
+Adaptive weights (blend with trailing pillar IC) won 2023–25 but were worst in 2019–22 and swung trend 19↔45 quarter to
+quarter. Hypothesis to watch, not tuned: below 40% breadth, trend IC turned negative (3 washout quarters only).
+
+## Original recommendation
 Cut `setup` hard (15 → 0–5) — the cleanest evidence. Move weight to valuation/business, but keep trend ≥ 25 because
 it carries 1M–3M ranking in momentum regimes. Candidates (rank IC ALL, 1M / 3M / 6M / 12M; 12M by year 2019→2025):
 

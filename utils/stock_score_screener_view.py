@@ -1,7 +1,7 @@
 """
 🥇 Stock Score (/100) Screener & Universe Leaderboard (`utils/stock_score_screener_view.py`).
 Ranks the entire liquid NSE universe by our 9-Year PIT-backtested `/100` Composite Rating
-and all 5 orthogonal pillar sub-scores (Cycle /20 · Trend /35 · Business /15 · Setup /15 · Valuation /15)
+and all 5 orthogonal pillar sub-scores (max points from `stock_rating.PILLAR_WEIGHTS`)
 with 1-Click Quick-Filter Presets, native pillar sliders, Hard-Veto filter, and 1-click Compare / Cockpit handoff.
 """
 from __future__ import annotations
@@ -32,13 +32,14 @@ def _feed_mtime_stamp() -> str:
     return ":".join(bits)
 
 
+_PW = SR.PILLAR_WEIGHTS
 _SORT_OPTIONS = [
     ("stock_score", "🏆 Overall Score (/100)"),
-    ("pts_cycle", "🌦️ Cycle & Sector (/20)"),
-    ("pts_trend", "📈 Trend & RS (/35)"),
-    ("pts_business", "🏢 Business & Flows (/15)"),
-    ("pts_setup", "🎯 Setup & Timing (/15)"),
-    ("pts_valuation", "💰 Valuation v5 (/15)"),
+    ("pts_cycle", f"🌦️ Cycle & Sector (/{_PW['cycle']})"),
+    ("pts_trend", f"📈 Trend & RS (/{_PW['trend']})"),
+    ("pts_business", f"🏢 Business & Flows (/{_PW['business']})"),
+    ("pts_setup", f"🎯 Setup & Timing (/{_PW['setup']})"),
+    ("pts_valuation", f"💰 Valuation v5 (/{_PW['valuation']})"),
     ("comp_rs", "⚡ RS vs Nifty"),
     ("val_upside_p50", "💎 Fair-Value Upside %"),
 ]
@@ -160,15 +161,15 @@ def render(df: pd.DataFrame) -> None:
 
         # 5 Native Pillar Sub-Score Sliders
         s1, s2, s3, s4, s5 = st.columns(5)
-        min_cycle = s1.slider("🌦️ Cycle (0–20)", 0, 20, step=1, key="sss_min_cycle",
+        min_cycle = s1.slider(f"🌦️ Cycle (0–{_PW['cycle']})", 0, _PW["cycle"], step=1, key="sss_min_cycle",
                               help="V3-Cycle sector state, sub-industry rank & breadth.")
-        min_trend = s2.slider("📈 Trend (0–35)", 0, 35, step=1, key="sss_min_trend",
+        min_trend = s2.slider(f"📈 Trend (0–{_PW['trend']})", 0, _PW["trend"], step=1, key="sss_min_trend",
                               help="Stage-2, 50/200-DMA structure & RS vs Nifty.")
-        min_business = s3.slider("🏢 Business (0–15)", 0, 15, step=1, key="sss_min_business",
+        min_business = s3.slider(f"🏢 Business (0–{_PW['business']})", 0, _PW["business"], step=1, key="sss_min_business",
                                  help="PIT Sales/PAT growth, Business Health & FII/DII flows.")
-        min_setup = s4.slider("🎯 Setup (0–15)", 0, 15, step=1, key="sss_min_setup",
+        min_setup = s4.slider(f"🎯 Setup (0–{_PW['setup']})", 0, _PW["setup"], step=1, key="sss_min_setup",
                               help="Forensics anchor, clean air vs supply, coil & RSI timing.")
-        min_valuation = s5.slider("💰 Valuation (0–15)", 0, 15, step=1, key="sss_min_valuation",
+        min_valuation = s5.slider(f"💰 Valuation (0–{_PW['valuation']})", 0, _PW["valuation"], step=1, key="sss_min_valuation",
                                   help="Valuation v5 fair-value upside & Expectations Gap.")
 
         # Industry & Universe Filters
@@ -287,11 +288,11 @@ def render(df: pd.DataFrame) -> None:
             "name": st.column_config.TextColumn("Company", width="medium"),
             "stock_score": st.column_config.ProgressColumn("Score /100", min_value=0, max_value=100, format="%d"),
             "grade": st.column_config.TextColumn("Grade", width="small"),
-            "pts_cycle": st.column_config.NumberColumn("Cyc /20", format="%.1f", width="small"),
-            "pts_trend": st.column_config.NumberColumn("Trd /35", format="%.1f", width="small"),
-            "pts_business": st.column_config.NumberColumn("Biz /15", format="%.1f", width="small"),
-            "pts_setup": st.column_config.NumberColumn("Set /15", format="%.1f", width="small"),
-            "pts_valuation": st.column_config.NumberColumn("Val /15", format="%.1f", width="small"),
+            "pts_cycle": st.column_config.NumberColumn(f"Cyc /{_PW['cycle']}", format="%.1f", width="small"),
+            "pts_trend": st.column_config.NumberColumn(f"Trd /{_PW['trend']}", format="%.1f", width="small"),
+            "pts_business": st.column_config.NumberColumn(f"Biz /{_PW['business']}", format="%.1f", width="small"),
+            "pts_setup": st.column_config.NumberColumn(f"Set /{_PW['setup']}", format="%.1f", width="small"),
+            "pts_valuation": st.column_config.NumberColumn(f"Val /{_PW['valuation']}", format="%.1f", width="small"),
             "veto_badge": st.column_config.TextColumn("Veto Guardrail", width="medium"),
             "v3_state": st.column_config.TextColumn("Sector", width="small"),
             "price": st.column_config.NumberColumn("Price ₹", format="₹%.1f", width="small"),
@@ -343,20 +344,22 @@ def render(df: pd.DataFrame) -> None:
             "#": int(r["rank"]),
             "Symbol": r["sym"],
             "Score": f"{int(r['stock_score'])}/100 ({r['grade']})",
-            "Cycle (/20)": f"{r['pts_cycle']:.1f} · {r['note_cycle']}",
-            "Trend (/35)": f"{r['pts_trend']:.1f} · {r['note_trend']}",
-            "Business (/15)": f"{r['pts_business']:.1f} · {r['note_business']}",
-            "Setup (/15)": f"{r['pts_setup']:.1f} · {r['note_setup']}",
-            "Valuation (/15)": f"{r['pts_valuation']:.1f} · {r['note_valuation']}",
+            f"Cycle (/{_PW['cycle']})": f"{r['pts_cycle']:.1f} · {r['note_cycle']}",
+            f"Trend (/{_PW['trend']})": f"{r['pts_trend']:.1f} · {r['note_trend']}",
+            f"Business (/{_PW['business']})": f"{r['pts_business']:.1f} · {r['note_business']}",
+            f"Setup (/{_PW['setup']})": f"{r['pts_setup']:.1f} · {r['note_setup']}",
+            f"Valuation (/{_PW['valuation']})": f"{r['pts_valuation']:.1f} · {r['note_valuation']}",
             "Guardrail": r["veto_badge"],
         } for _, r in top5.iterrows()])
         st.dataframe(r_tbl, hide_index=True, use_container_width=True)
 
     with st.expander("ℹ️ Why These Weights? (9-Year Strict PIT Walk-Forward Backtest)", expanded=False):
         st.markdown(
-            "- **Backtest Proof (2019–2025, 19,394 stock-quarters):** Out-of-sample 12-month rank correlation **IC = +0.1144 (t = +3.77)**, "
-            "top quintile vs bottom quintile spread **+13.43 pp/yr**, and **30%-crash rate cut in half** (from 33.6% below 50 to 15.2% above 80).\n"
-            "- **5 Orthogonal Pillars (Zero Double-Counting):** "
-            "**Cycle (20)** · **Trend (35)** · **Business & Flows (15)** · **Setup & Microstructure (15)** · **Valuation v5 & Expectations (15)**.\n"
+            "- **Backtest Proof (2019–2025, 20,673 stock-quarters, dead stocks included):** Out-of-sample (2023–25) 12-month "
+            "rank correlation **IC = +0.227 (t = +6.2)**, top vs bottom quintile spread **+28.9 pp/yr**, and **30%-crash rate cut "
+            "from 34.6% (score < 50) to 6.7% (80+)**.\n"
+            f"- **5 Orthogonal Pillars (Zero Double-Counting):** **Cycle ({_PW['cycle']})** · **Trend ({_PW['trend']})** · "
+            f"**Business & Flows ({_PW['business']})** · **Setup & Microstructure ({_PW['setup']})** · "
+            f"**Valuation v5 & Expectations ({_PW['valuation']})**. Setup is kept small: it showed ~0 predictive power at 1–12 months.\n"
             "- **Hard-Veto Guardrails:** High score on one pillar can never override a broken chart or value trap — stocks with broken Exit Watch / Stage-4 / Forensics VETO / loss-making are capped at **≤49**, and stocks in `HARD_EXIT` sectors, below 200-DMA, or flagged by Valuation v5 Traps are capped at **≤64**."
         )

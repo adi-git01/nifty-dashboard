@@ -27,6 +27,8 @@ from utils import stock_compare as sc_legacy
 from utils import stock_rating as SR
 from utils import stock_report_xray as XRAY
 
+_PW = SR.PILLAR_WEIGHTS
+
 
 def _bare(t: str) -> str:
     return str(t or "").replace(".NS", "").replace(".BO", "").upper().strip()
@@ -552,15 +554,15 @@ def build_workbench(
          [f"{c['score_card']['total']}/100 (Grade {c['score_card']['grade']})" + (f" · 🛑 Cap≤{c['score_card']['veto_cap']['cap']}" if c['score_card']['veto_cap'] else "") for c in cards],
          _pick_edge(bares, [c["score_card"]["total"] for c in cards])),
         ("Mandate Sleeve", [c["score_card"]["sleeve"] for c in cards], "—"),
-        ("P1 · Sector & Cycle (/20)", [f"{c['score_card']['pillar_map']['cycle']['pts']:.1f}/20 ({c['score_card']['pillar_map']['cycle']['note']})" for c in cards],
+        (f"P1 · Sector & Cycle (/{_PW['cycle']})", [f"{c['score_card']['pillar_map']['cycle']['pts']:.1f}/{_PW['cycle']} ({c['score_card']['pillar_map']['cycle']['note']})" for c in cards],
          _pick_edge(bares, [c["score_card"]["pillar_map"]["cycle"]["pts"] for c in cards])),
-        ("P2 · Trend & RS (/35)", [f"{c['score_card']['pillar_map']['trend']['pts']:.1f}/35 ({c['score_card']['pillar_map']['trend']['note']})" for c in cards],
+        (f"P2 · Trend & RS (/{_PW['trend']})", [f"{c['score_card']['pillar_map']['trend']['pts']:.1f}/{_PW['trend']} ({c['score_card']['pillar_map']['trend']['note']})" for c in cards],
          _pick_edge(bares, [c["score_card"]["pillar_map"]["trend"]["pts"] for c in cards])),
-        ("P3 · Quality & PIT (/15)", [f"{c['score_card']['pillar_map']['business']['pts']:.1f}/15 ({c['score_card']['pillar_map']['business']['note']})" for c in cards],
+        (f"P3 · Quality & PIT (/{_PW['business']})", [f"{c['score_card']['pillar_map']['business']['pts']:.1f}/{_PW['business']} ({c['score_card']['pillar_map']['business']['note']})" for c in cards],
          _pick_edge(bares, [c["score_card"]["pillar_map"]["business"]["pts"] for c in cards])),
-        ("P4 · Tactical Setup (/15)", [f"{c['score_card']['pillar_map']['setup']['pts']:.1f}/15 ({c['score_card']['pillar_map']['setup']['note']})" for c in cards],
+        (f"P4 · Tactical Setup (/{_PW['setup']})", [f"{c['score_card']['pillar_map']['setup']['pts']:.1f}/{_PW['setup']} ({c['score_card']['pillar_map']['setup']['note']})" for c in cards],
          _pick_edge(bares, [c["score_card"]["pillar_map"]["setup"]["pts"] for c in cards])),
-        ("P5 · Valuation v5 (/15)", [f"{c['score_card']['pillar_map']['valuation']['pts']:.1f}/15 ({c['score_card']['pillar_map']['valuation']['note']})" for c in cards],
+        (f"P5 · Valuation v5 (/{_PW['valuation']})", [f"{c['score_card']['pillar_map']['valuation']['pts']:.1f}/{_PW['valuation']} ({c['score_card']['pillar_map']['valuation']['note']})" for c in cards],
          _pick_edge(bares, [c["score_card"]["pillar_map"]["valuation"]["pts"] for c in cards])),
     ]
 

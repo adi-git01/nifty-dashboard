@@ -324,6 +324,7 @@ def render_compare_stocks(df: pd.DataFrame) -> None:
             st.info("Price history unavailable locally for the selected symbols.")
 
     with v_tab2:
+        from utils.stock_rating import weights_label as _weights_label
         p_keys = ["cycle", "trend", "business", "setup", "valuation"]
         p_labs = ["Sector & Cycle", "Trend & RS", "Quality & PIT", "Tactical Setup", "Valuation v5"]
         ch1, ch2 = st.columns([1.3, 1.0])
@@ -341,7 +342,7 @@ def render_compare_stocks(df: pd.DataFrame) -> None:
                     )
                 )
             fig_bar.update_layout(
-                title="5-Pillar Strength (% of Max Weight · Backtested 20/35/15/15/15)",
+                title=f"5-Pillar Strength (% of Max Weight · Backtested {_weights_label()})",
                 barmode="group", yaxis=dict(range=[0, 114], title="% of Pillar Max"),
                 height=380, template="plotly_white", margin=dict(l=10, r=10, t=42, b=10),
                 legend=dict(orientation="h", yanchor="bottom", y=-0.22),
