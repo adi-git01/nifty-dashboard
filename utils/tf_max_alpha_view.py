@@ -88,11 +88,12 @@ def render(df: pd.DataFrame | None = None) -> None:
     as_of_lbl = pd.Timestamp(snap["as_of"]).strftime("%d %b %Y") if snap.get("as_of") else None
     inc_lbl = pd.Timestamp(snap["inception_date"]).strftime("%d %b '%y") if snap.get("inception_date") else "08 Dec '26"
 
-    # 1-Click Mode Switcher: G4c Shielded vs TF-MaxAlpha Full vs Side-by-Side
-    mode_opts = ["G4C", "FULL", "BOTH"]
+    # 1-Click Mode Switcher: G4c Shielded vs TF-MaxAlpha Full vs NextGen Shadow vs Side-by-Side
+    mode_opts = ["G4C", "FULL", "NEXTGEN", "BOTH"]
     mode_labs = {
-        "G4C": "🛡️ G4c — V3-Cycle Shielded (1.16 Sharpe · -21.9% MaxDD)",
-        "FULL": "🚀 TF-MaxAlpha — Full Throttle (28.2% · Dual 28.8%)",
+        "G4C": "🛡️ G4c — V3-Cycle Shielded (Frozen)",
+        "FULL": "🚀 TF-MaxAlpha — Full Throttle (Frozen)",
+        "NEXTGEN": "🧪 NextGen Shadow (Qtr EI + OPM/CWIP)",
         "BOTH": "⚖️ Side-by-Side Comparison",
     }
     if hasattr(st, "segmented_control"):
@@ -164,6 +165,54 @@ def render(df: pd.DataFrame | None = None) -> None:
             f"10Y PIT Backtest (`2016–2026`): **Standalone {prov.get('standalone_cagr_pct', 28.2)}% CAGR / {prov.get('standalone_sharpe', 1.00)} Sharpe / {prov.get('standalone_maxdd_pct', -37.9)}% MaxDD** · "
             f"**Dual-MaxAlpha {prov.get('dual_cagr_pct', 28.8)}% CAGR / {prov.get('dual_sharpe', 1.09)} Sharpe / {prov.get('dual_maxdd_pct', -28.8)}% MaxDD ({prov.get('dual_calmar', 1.00)} Calmar, 8/8 starts)**."
         )
+    elif mode == "NEXTGEN":
+        from utils import workflow_v3_shadow as _sh
+        sh_path = os.path.join(".", _sh.SNAPSHOT_FILE)
+        sh_snap = None
+        if os.path.exists(sh_path):
+            try:
+                with open(sh_path, "r", encoding="utf-8") as fh:
+                    sh_snap = json.load(fh)
+            except Exception:
+                sh_snap = None
+        if not sh_snap:
+            st.info("Workflow-v3-NextGen Shadow book has not run yet. Click below or wait for the next EOD run.")
+            if st.button("🧪 Initialize Shadow Book Now", key="wfv3_init_btn"):
+                with st.spinner("Running Workflow-v3-NextGen Shadow Book…"):
+                    _sh.update_shadow_book(".")
+                st.rerun()
+            return
+        sh_sub = (
+            f"SHADOW PAPER TEST (Session #{sh_snap.get('sessions_live', 0)}/45) · "
+            f"Invested: <b>{float(sh_snap.get('equity_pct', 0.0)):.1f}%</b> · "
+            f"Throttle: <b>{float(sh_snap.get('throttle_pct', 50.0)):.0f}%</b>"
+        )
+        st.markdown(
+            hero_pnl_card(
+                portfolio_value=float(sh_snap.get("nav", _sh.INITIAL_CAPITAL)),
+                return_pct=float(sh_snap.get("return_pct", 0.0)),
+                holdings_count=int(sh_snap.get("holdings_count", 0)),
+                strategy_name="🧪 Workflow-v3-NextGen (Shadow)",
+                since=pd.Timestamp(sh_snap["inception_date"]).strftime("%d %b '%y") if sh_snap.get("inception_date") else inc_lbl,
+                as_of=pd.Timestamp(sh_snap["as_of"]).strftime("%d %b %Y") if sh_snap.get("as_of") else as_of_lbl,
+                strategy_desc="G4c Shielded + Qtr EI (+48d) + OPM/CWIP + Bank Native",
+                max_positions_desc="15 equal-weight · Shadow paper-test beside frozen G4c",
+                return_decimals=2,
+                sub_note=sh_sub,
+            ),
+            unsafe_allow_html=True,
+        )
+        st.info(
+            "**📘 Plain-English Shadow Mode Note:** This book tests our 10-year & 3-year backtest winners "
+            "(**+20.8% 10Y / +25.2% 3Y**, **+2.0% in 2025–26**) live side-by-side against frozen `G4c` for 8–12 weeks "
+            "without altering ANY frozen model book (`G4c`, `V3-Lean`, `V3-Cycle`, `DNA3`, `TF-MaxAlpha` stay 100% untouched)."
+        )
+        _render_queue_and_holdings(sh_snap.get("action_queue") or [], sh_snap.get("holdings") or [], "🧪 NextGen Shadow")
+        sh_rows = sh_snap.get("top_ranked") or []
+        if sh_rows:
+            st.markdown(f"#### 🧪 NextGen Shadow Top-25 Candidates (as of {sh_snap.get('as_of')})")
+            st.dataframe(pd.DataFrame(sh_rows), hide_index=True, use_container_width=True, height=min(len(sh_rows) * 35 + 42, 540))
+        return
     else:
         c_left, c_right = st.columns(2)
         with c_left:

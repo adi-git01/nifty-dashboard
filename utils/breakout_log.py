@@ -171,7 +171,7 @@ def update_log(df: pd.DataFrame, snap: pd.Timestamp, save: bool = True) -> tuple
     new = []
     for _, e in ev.iterrows():
         same = log[(log.ticker == e.ticker) & (log.kind == e.kind) &
-                   ((pd.to_datetime(log.breakout_date) - e.breakout_date).abs() <= pd.Timedelta(days=3))]
+                   ((pd.to_datetime(log.breakout_date) - e.breakout_date).abs() <= pd.Timedelta(days=5))]
         if len(same):
             j = same.index[-1]
             log.loc[j, "held"] = bool(log.loc[j, "held"]) and bool(e.held)
@@ -212,6 +212,14 @@ def update_log(df: pd.DataFrame, snap: pd.Timestamp, save: bool = True) -> tuple
     except Exception:
         fac = pd.Series(1.0, index=log.index)
     log.loc[ok, "return_pct"] = (cur[ok] / (pd.to_numeric(log.loc[ok, "signal_price"]) * fac[ok]) - 1) * 100
+    # Re-evaluate `held` beyond the 10-session fresh window so collapsed breakouts never stay frozen at held=True
+    if "bo_low" in log.columns:
+        bo_l = pd.to_numeric(log["bo_low"], errors="coerce") * fac
+        broken = ok & bo_l.notna() & (cur < bo_l)
+        log.loc[broken, "held"] = False
+    else:
+        broken = ok & (pd.to_numeric(log["return_pct"], errors="coerce") < -5.0)
+        log.loc[broken, "held"] = False
     log.loc[ok, "last_seen"] = snap
     cal = _nse_session_dates()
     log["sessions_since"] = [_sessions_between(b, snap, cal) for b in pd.to_datetime(log.breakout_date)]

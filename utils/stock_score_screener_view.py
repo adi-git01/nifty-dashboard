@@ -1,0 +1,346 @@
+"""
+🥇 Stock Score (/100) Screener & Universe Leaderboard (`utils/stock_score_screener_view.py`).
+Ranks the entire liquid NSE universe by our 9-Year PIT-backtested `/100` Composite Rating
+and all 5 orthogonal pillar sub-scores (Cycle /20 · Trend /35 · Business /15 · Setup /15 · Valuation /15)
+with 1-Click Quick-Filter Presets, native pillar sliders, Hard-Veto filter, and 1-click Compare / Cockpit handoff.
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+import streamlit as st
+
+from utils import stock_rating as SR
+from utils import positions as POS
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def _cached_universe_scores(_snap_key: str, _df: pd.DataFrame, _mine_tuple: tuple[str, ...]) -> pd.DataFrame:
+    return SR.score_universe(_df, my_tickers=set(_mine_tuple))
+
+
+_SORT_OPTIONS = [
+    ("stock_score", "🏆 Overall Score (/100)"),
+    ("pts_cycle", "🌦️ Cycle & Sector (/20)"),
+    ("pts_trend", "📈 Trend & RS (/35)"),
+    ("pts_business", "🏢 Business & Flows (/15)"),
+    ("pts_setup", "🎯 Setup & Timing (/15)"),
+    ("pts_valuation", "💰 Valuation v5 (/15)"),
+    ("comp_rs", "⚡ RS vs Nifty"),
+    ("val_upside_p50", "💎 Fair-Value Upside %"),
+]
+_SORT_LABELS = {k: v for k, v in _SORT_OPTIONS}
+
+
+def _apply_preset_cb(preset: dict) -> None:
+    st.session_state["sss_active_preset"] = preset["id"]
+    st.session_state["sss_min_score"] = int(preset["min_score"])
+    st.session_state["sss_min_cycle"] = int(preset["min_cycle"])
+    st.session_state["sss_min_trend"] = int(preset["min_trend"])
+    st.session_state["sss_min_business"] = int(preset["min_business"])
+    st.session_state["sss_min_setup"] = int(preset["min_setup"])
+    st.session_state["sss_min_valuation"] = int(preset["min_valuation"])
+    st.session_state["sss_hide_veto"] = bool(preset["hide_veto"])
+    st.session_state["sss_only_mine"] = bool(preset["only_mine"])
+
+
+def render(df: pd.DataFrame) -> None:
+    """Render the dedicated 🥇 Stock Score (/100) Screener tab."""
+    st.markdown("### 🥇 Stock Score (/100) Screener & Pillar Leaderboard")
+    st.caption(
+        "Ranks every liquid NSE stock using our **9-Year PIT-Backtested `/100` Score** "
+        "(**Cycle 20** + **Trend 35** + **Business 15** + **Setup 15** + **Valuation v5 15**) "
+        "with automatic **Hard-Veto Safety Caps** (`≤49` broken trend / VETO / loss-making · `≤64` Hard-Exit sector / Value Trap / below 200D)."
+    )
+
+    if df is None or df.empty:
+        st.info("Market snapshot is still loading.")
+        return
+
+    # Pull user's active book & watchlist for the 'My Book' preset & indicator
+    try:
+        all_pos = POS.get_all_positions()
+        my_syms = sorted({
+            str(p.get("ticker") or "").replace(".NS", "").replace(".BO", "").upper().strip()
+            for p in all_pos
+            if p.get("status") in ("active", "watching") and p.get("ticker")
+        })
+    except Exception:
+        my_syms = []
+
+    bar_dt = str(df["bar_date"].iloc[0]) if ("bar_date" in df.columns and len(df)) else "live"
+    snap_key = f"{bar_dt}|{len(df)}"
+    with st.spinner("Scoring NSE universe across all 5 pillars…"):
+        scored = _cached_universe_scores(snap_key, df, tuple(my_syms))
+
+    if scored.empty:
+        st.warning("Unable to compute universe scores from current snapshot.")
+        return
+
+    # Initialize filter defaults on first visit (default: All-Round Leaders? No — Full Universe sorted by Score so user sees Top 1..N immediately, with 1-click presets right on top!)
+    defaults = {
+        "sss_active_preset": "full",
+        "sss_min_score": 0,
+        "sss_min_cycle": 0,
+        "sss_min_trend": 0,
+        "sss_min_business": 0,
+        "sss_min_setup": 0,
+        "sss_min_valuation": 0,
+        "sss_hide_veto": False,
+        "sss_only_mine": False,
+        "sss_sort_by": "stock_score",
+    }
+    for k, v in defaults.items():
+        if k not in st.session_state:
+            st.session_state[k] = v
+
+    # ---- 1-Click Quick-Filter Presets ----
+    st.markdown("##### ⚡ 1-Click Quick-Filter Presets")
+    p_cols = st.columns(len(SR.SCORE_PRESETS))
+    cur_pid = st.session_state.get("sss_active_preset", "full")
+    for col, preset in zip(p_cols, SR.SCORE_PRESETS):
+        is_active = (cur_pid == preset["id"])
+        lbl = preset["label"]
+        if preset["id"] == "my_book":
+            lbl = f"📒 My Book ({len(my_syms)})"
+        col.button(
+            lbl,
+            key=f"sss_pre_{preset['id']}",
+            type=("primary" if is_active else "secondary"),
+            use_container_width=True,
+            help=preset["desc"],
+            on_click=_apply_preset_cb,
+            args=(preset,),
+        )
+    active_meta = next((p for p in SR.SCORE_PRESETS if p["id"] == cur_pid), None)
+    if active_meta:
+        st.caption(f"**Active preset:** {active_meta['desc']}")
+
+    # ---- Master + Individual Pillar Sliders ----
+    with st.expander("🎛️ Score & Individual Pillar Filters", expanded=True):
+        r1c1, r1c2, r1c3, r1c4 = st.columns([1.8, 1.5, 1.15, 1.15])
+        min_score = r1c1.slider(
+            "🏆 Min Overall Stock Score (0–100)", 0, 100, step=1, key="sss_min_score",
+            help="Composite score across all 5 pillars after Hard-Veto caps.",
+        )
+        sort_by = r1c2.selectbox(
+            "Sort Leaderboard By",
+            [k for k, _ in _SORT_OPTIONS],
+            format_func=lambda k: _SORT_LABELS[k],
+            key="sss_sort_by",
+        )
+        r1c3.markdown("<div style='height: 26px;'></div>", unsafe_allow_html=True)
+        hide_veto = r1c3.toggle(
+            "🛡️ Hide Veto-Capped",
+            key="sss_hide_veto",
+            help="Hides stocks capped at ≤49 (broken trend / VETO / loss-making) or ≤64 (Hard-Exit sector / Value Trap / below 200D).",
+        )
+        r1c4.markdown("<div style='height: 26px;'></div>", unsafe_allow_html=True)
+        only_mine = r1c4.toggle(
+            "📒 My Book Only",
+            key="sss_only_mine",
+            help="Show only stocks currently in your active portfolio or watchlist.",
+        )
+
+        # 5 Native Pillar Sub-Score Sliders
+        s1, s2, s3, s4, s5 = st.columns(5)
+        min_cycle = s1.slider("🌦️ Cycle (0–20)", 0, 20, step=1, key="sss_min_cycle",
+                              help="V3-Cycle sector state, sub-industry rank & breadth.")
+        min_trend = s2.slider("📈 Trend (0–35)", 0, 35, step=1, key="sss_min_trend",
+                              help="Stage-2, 50/200-DMA structure & RS vs Nifty.")
+        min_business = s3.slider("🏢 Business (0–15)", 0, 15, step=1, key="sss_min_business",
+                                 help="PIT Sales/PAT growth, Business Health & FII/DII flows.")
+        min_setup = s4.slider("🎯 Setup (0–15)", 0, 15, step=1, key="sss_min_setup",
+                              help="Forensics anchor, clean air vs supply, coil & RSI timing.")
+        min_valuation = s5.slider("💰 Valuation (0–15)", 0, 15, step=1, key="sss_min_valuation",
+                                  help="Valuation v5 fair-value upside & Expectations Gap.")
+
+        # Industry & Universe Filters
+        u1, u2, u3 = st.columns([1.4, 1.4, 1.6])
+        q_search = u1.text_input("🔍 Search Ticker / Company / Sub-Industry", placeholder="e.g. KPRMILL, Defence, Pharma…", key="sss_search")
+        sel_sec = u2.multiselect(
+            "🏭 Industry (Broad Sector)",
+            sorted(scored["sector"].dropna().astype(str).unique().tolist()),
+            default=[],
+            key="sss_sec",
+            help="Broad industry group; narrows the Sub-Industry list to the right.",
+        )
+        sub_pool = scored[scored["sector"].isin(sel_sec)] if sel_sec else scored
+        sel_sub = u3.multiselect(
+            "🧩 Sub-Industry (Clean56)",
+            sorted(sub_pool["sub_industry"].dropna().astype(str).unique().tolist()),
+            default=[],
+            key="sss_sub",
+            help="Exact Clean56 sub-industries ranked by V3-Cycle & Industry Board.",
+        )
+
+        u4, u5, u6 = st.columns([1.5, 1.5, 1.4])
+        sel_v3 = u4.multiselect(
+            "🌦️ Sector Weather (V3-Cycle)",
+            ["🟢 Clean", "🟡 Soft Trim", "🔴 Hard Exit"],
+            default=[],
+            key="sss_v3_state",
+            help="Filter by V3-Cycle sub-industry regime (e.g. pick 🟢 Clean for uptrending sectors only).",
+        )
+        sel_grp = u5.multiselect(
+            "📊 Industry Board Quadrant",
+            ["LEADING", "IMPROVING", "WEAKENING", "LAGGING"],
+            default=[],
+            key="sss_ind_grp",
+            help="From Industry Board: pick LEADING & IMPROVING to focus on rotating winners.",
+        )
+        sel_cap = u6.multiselect("📏 Size Tier", ["Large", "Mid", "Small", "Micro"], default=[], key="sss_cap")
+
+    filtered = SR.filter_score_universe(
+        scored,
+        min_score=int(min_score),
+        min_cycle=float(min_cycle),
+        min_trend=float(min_trend),
+        min_business=float(min_business),
+        min_setup=float(min_setup),
+        min_valuation=float(min_valuation),
+        hide_veto=bool(hide_veto),
+        only_mine=bool(only_mine),
+        sectors=sel_sec,
+        sub_industries=sel_sub,
+        v3_states=sel_v3,
+        ind_groups=sel_grp,
+        size_tiers=sel_cap,
+        search=q_search,
+        sort_by=sort_by,
+    )
+
+    # ---- KPI Strip ----
+    clean_75 = int(((scored["stock_score"] >= 75) & (~scored["veto_capped"])).sum())
+    clean_65 = int(((scored["stock_score"] >= 65) & (~scored["veto_capped"])).sum())
+    veto_n = int(scored["veto_capped"].sum())
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Ranked Universe", f"{len(scored):,} stocks")
+    k2.metric("Clean Leaders (≥75)", f"{clean_75}", f"{clean_65} clean ≥65", delta_color="off")
+    k3.metric("Matching Filter", f"{len(filtered):,}", f"Sorted by {_SORT_LABELS[sort_by].split(' ', 1)[-1]}", delta_color="off")
+    k4.metric("Veto-Capped (Safety)", f"{veto_n:,}", "Protected ≤49 / ≤64", delta_color="off")
+
+    if filtered.empty:
+        st.warning("No stocks match the current pillar floors. Try loosening one slider or clicking **🌐 Full Universe (Custom)**.")
+        return
+
+    # ---- Top Actions Bar (Compare Top 4 + CSV Export) ----
+    ac1, ac2, ac3 = st.columns([2.2, 1.3, 1.1])
+    ac1.caption("💡 **Tip:** Tick 1–4 rows in the leaderboard below to jump straight into **Stock Report**, **Single-Stock Cockpit**, **Valuation Lab**, or **Compare Stocks**.")
+    if ac2.button("⚖️ Compare Top 4 Shown →", key="sss_cmp_top4", use_container_width=True):
+        top4 = filtered["ticker"].head(4).tolist()
+        if len(top4) >= 2:
+            st.session_state["cmp_next_tickers"] = top4
+            st.session_state["nav_page"] = "⚖️ Compare Stocks"
+            st.rerun()
+        else:
+            st.toast("Need at least 2 stocks to compare.", icon="⚠️")
+    csv_cols = [
+        "rank", "sym", "name", "stock_score", "grade", "pts_cycle", "pts_trend",
+        "pts_business", "pts_setup", "pts_valuation", "veto_badge", "v3_state",
+        "price", "comp_rs", "pat_yoy", "val_verdict", "val_upside_p50", "sub_industry", "size_tier",
+    ]
+    ac3.download_button(
+        "⬇️ Export CSV",
+        filtered[csv_cols].to_csv(index=False).encode("utf-8"),
+        file_name="nifty_stock_score_leaderboard.csv",
+        mime="text/csv",
+        key="sss_dl_csv",
+        use_container_width=True,
+    )
+
+    # ---- Ranked Leaderboard Table (Multi-Row Selectable) ----
+    disp = filtered[[
+        "rank", "sym", "name", "stock_score", "grade",
+        "pts_cycle", "pts_trend", "pts_business", "pts_setup", "pts_valuation",
+        "veto_badge", "v3_state", "price", "comp_rs", "pat_yoy",
+        "val_verdict", "val_upside_p50", "sub_industry", "size_tier",
+    ]].copy()
+
+    ev = st.dataframe(
+        disp,
+        use_container_width=True,
+        hide_index=True,
+        height=min(620, 44 + 35 * min(len(disp), 18)),
+        on_select="rerun",
+        selection_mode="multi-row",
+        key="sss_table",
+        column_config={
+            "rank": st.column_config.NumberColumn("#", width="small", format="%d"),
+            "sym": st.column_config.TextColumn("Symbol", width="small"),
+            "name": st.column_config.TextColumn("Company", width="medium"),
+            "stock_score": st.column_config.ProgressColumn("Score /100", min_value=0, max_value=100, format="%d"),
+            "grade": st.column_config.TextColumn("Grade", width="small"),
+            "pts_cycle": st.column_config.NumberColumn("Cyc /20", format="%.1f", width="small"),
+            "pts_trend": st.column_config.NumberColumn("Trd /35", format="%.1f", width="small"),
+            "pts_business": st.column_config.NumberColumn("Biz /15", format="%.1f", width="small"),
+            "pts_setup": st.column_config.NumberColumn("Set /15", format="%.1f", width="small"),
+            "pts_valuation": st.column_config.NumberColumn("Val /15", format="%.1f", width="small"),
+            "veto_badge": st.column_config.TextColumn("Veto Guardrail", width="medium"),
+            "v3_state": st.column_config.TextColumn("Sector", width="small"),
+            "price": st.column_config.NumberColumn("Price ₹", format="₹%.1f", width="small"),
+            "comp_rs": st.column_config.NumberColumn("RS vs Nifty", format="%+.1f", width="small"),
+            "pat_yoy": st.column_config.NumberColumn("PAT YoY", format="%+.0f%%", width="small"),
+            "val_verdict": st.column_config.TextColumn("Val v5", width="small"),
+            "val_upside_p50": st.column_config.NumberColumn("P50 Upside", format="%+.0f%%", width="small"),
+            "sub_industry": st.column_config.TextColumn("Sub-Industry", width="medium"),
+            "size_tier": st.column_config.TextColumn("Cap", width="small"),
+        },
+    )
+
+    sel_idx = getattr(getattr(ev, "selection", None), "rows", None) or []
+    if sel_idx:
+        sel_rows = filtered.iloc[sel_idx]
+        first_sym = str(sel_rows.iloc[0]["sym"])
+        first_tk = str(sel_rows.iloc[0]["ticker"])
+        sel_tks = sel_rows["ticker"].tolist()[:4]
+        sel_names = ", ".join(sel_rows["sym"].tolist()[:4])
+
+        st.markdown(f"**Selected ({len(sel_idx)}):** `{sel_names}`")
+        b1, b2, b3, b4 = st.columns(4)
+        if b1.button(f"📋 Stock Report ({first_sym}) →", key="sss_go_sr", type="primary", use_container_width=True):
+            st.session_state["sr_pick"] = first_tk
+            st.session_state["nav_page"] = "📋 Stock Report"
+            st.rerun()
+        if b2.button(f"🎛️ Cockpit ({first_sym}) →", key="sss_go_ck", use_container_width=True):
+            st.session_state["cockpit_ticker"] = first_sym
+            st.session_state["tv_next_view"] = "🎛️ Single-Stock Cockpit"
+            st.session_state["nav_page"] = "🔬 Technical & Valuation Cockpit"
+            st.rerun()
+        if b3.button(f"💰 Valuation Lab ({first_sym}) →", key="sss_go_vl", use_container_width=True):
+            st.session_state["val_lab_ticker"] = first_sym
+            st.session_state["tv_next_view"] = "💰 Valuation Lab"
+            st.session_state["nav_page"] = "🔬 Technical & Valuation Cockpit"
+            st.rerun()
+        if len(sel_tks) >= 2:
+            if b4.button(f"⚖️ Compare Selected ({len(sel_tks)}) →", key="sss_go_cmp", use_container_width=True):
+                st.session_state["cmp_next_tickers"] = sel_tks
+                st.session_state["nav_page"] = "⚖️ Compare Stocks"
+                st.rerun()
+        else:
+            b4.button("⚖️ Pick 2–4 rows to Compare", disabled=True, key="sss_go_cmp_dis", use_container_width=True)
+
+    # ---- Pillar Readout for Top 5 Filtered Matches ----
+    with st.expander("🔍 Pillar-by-Pillar Reason Readout (Top 5 Matches)", expanded=False):
+        top5 = filtered.head(5)
+        r_tbl = pd.DataFrame([{
+            "#": int(r["rank"]),
+            "Symbol": r["sym"],
+            "Score": f"{int(r['stock_score'])}/100 ({r['grade']})",
+            "Cycle (/20)": f"{r['pts_cycle']:.1f} · {r['note_cycle']}",
+            "Trend (/35)": f"{r['pts_trend']:.1f} · {r['note_trend']}",
+            "Business (/15)": f"{r['pts_business']:.1f} · {r['note_business']}",
+            "Setup (/15)": f"{r['pts_setup']:.1f} · {r['note_setup']}",
+            "Valuation (/15)": f"{r['pts_valuation']:.1f} · {r['note_valuation']}",
+            "Guardrail": r["veto_badge"],
+        } for _, r in top5.iterrows()])
+        st.dataframe(r_tbl, hide_index=True, use_container_width=True)
+
+    with st.expander("ℹ️ Why These Weights? (9-Year Strict PIT Walk-Forward Backtest)", expanded=False):
+        st.markdown(
+            "- **Backtest Proof (2019–2025, 19,394 stock-quarters):** Out-of-sample 12-month rank correlation **IC = +0.1144 (t = +3.77)**, "
+            "top quintile vs bottom quintile spread **+13.43 pp/yr**, and **30%-crash rate cut in half** (from 33.6% below 50 to 15.2% above 80).\n"
+            "- **5 Orthogonal Pillars (Zero Double-Counting):** "
+            "**Cycle (20)** · **Trend (35)** · **Business & Flows (15)** · **Setup & Microstructure (15)** · **Valuation v5 & Expectations (15)**.\n"
+            "- **Hard-Veto Guardrails:** High score on one pillar can never override a broken chart or value trap — stocks with broken Exit Watch / Stage-4 / Forensics VETO / loss-making are capped at **≤49**, and stocks in `HARD_EXIT` sectors, below 200-DMA, or flagged by Valuation v5 Traps are capped at **≤64**."
+        )

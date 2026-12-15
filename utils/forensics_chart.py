@@ -262,3 +262,272 @@ def retention_chart(P: dict) -> go.Figure | None:
                       xaxis=dict(title="Sessions since anchor", dtick=5 if len(post) > 20 else 1),
                       yaxis=dict(title="% vs pre-anchor close", gridcolor="rgba(128,128,128,0.15)", zeroline=False))
     return fig
+
+
+def cockpit_chart(
+    cockpit: dict,
+    *,
+    months: int = 6,
+    show_ma_extra: bool = True,
+    show_supply: bool = True,
+    show_sr: bool = True,
+) -> go.Figure:
+    """
+    3-Pane Institutional Technical Cockpit Master Chart:
+      Pane 1: Candlesticks + 20/50/100/200-DMA + S/R Floor & Ceiling bands (with Respect %)
+              + Delivery-Weighted Trapped Supply & Demand Shelves + Big Volume Anchor Bars
+              + 4 unified right-edge execution lines (Trigger, Swing Stop, Disaster GTT, Held Entry).
+      Pane 2: Volume bars + 50-session median + Daily NSE Delivery % overlay (secondary Y-axis).
+      Pane 3: Regime-Adaptive RSI(14) with automatic Bull (40-50 Support / 60-80 Power)
+              or Bear (52-65 Ceiling / 20-30 Washout) shaded zones.
+    """
+    sym = cockpit.get("symbol", "")
+    d = cockpit["df_ohlcv"].copy()
+    rsi_s = cockpit["rsi_series"]
+    lad = cockpit["ladder"]
+    fx = cockpit.get("forensics") or {}
+    r_fx = fx.get("r") or {}
+    sr_map = cockpit.get("sr_map") or {}
+    sr_piv = sr_map.get("sr_pivot") or {}
+    rsi_info = cockpit.get("rsi") or {}
+    story = cockpit.get("story") or {}
+    is_cyc = str(lad.get("archetype", "")).lower().startswith("cyc")
+
+    for n in (20, 50, 100, 200):
+        d[f"MA{n}"] = d["Close"].rolling(n).mean()
+    d["vmed"] = d["Volume"].rolling(50, min_periods=25).median().shift(1)
+    d["rsi"] = rsi_s.reindex(d.index)
+
+    start = d.index[-1] - pd.DateOffset(months=months)
+    view = d[d.index >= start].copy()
+    if view.empty:
+        view = d.tail(120).copy()
+
+    fig = make_subplots(
+        rows=3, cols=1, shared_xaxes=True,
+        row_heights=[0.58, 0.21, 0.21],
+        vertical_spacing=0.035,
+        specs=[[{"secondary_y": False}], [{"secondary_y": True}], [{"secondary_y": False}]],
+    )
+
+    # --- Pane 1: Candlesticks + MAs ---
+    fig.add_trace(
+        go.Candlestick(
+            x=view.index, open=view["Open"], high=view["High"], low=view["Low"], close=view["Close"],
+            name="Price",
+            increasing=dict(line=dict(color=UP, width=1), fillcolor=UP),
+            decreasing=dict(line=dict(color=DOWN, width=1), fillcolor=DOWN),
+            showlegend=False,
+        ),
+        row=1, col=1,
+    )
+    ma_list = [("MA50", 2.0, "solid"), ("MA200", 2.2 if not is_cyc else 1.4, "dash")]
+    if show_ma_extra:
+        ma_list = [("MA20", 1.1, "dot")] + ma_list + [("MA100", 2.2 if is_cyc else 1.2, "solid")]
+    for k, w_, dash_ in ma_list:
+        fig.add_trace(
+            go.Scatter(
+                x=view.index, y=view[k], name=k, mode="lines", hoverinfo="skip",
+                line=dict(color=MA_COL[k], width=w_, dash=dash_),
+            ),
+            row=1, col=1,
+        )
+
+    # Horizontal S/R Floors & Ceilings (2.5Y Price Memory + Respect Badge)
+    if show_sr:
+        sup = sr_piv.get("nearest_support")
+        if sup and sup.get("zone_low") and sup.get("zone_high"):
+            resp_txt = sr_piv.get("respect_badge", "")
+            fig.add_hrect(
+                y0=sup["zone_low"], y1=sup["zone_high"], row=1, col=1, line_width=0,
+                fillcolor="rgba(27,175,122,0.14)",
+                annotation_text=f"Floor ₹{sup['level']:,.1f} ({sup['touches']}×) · {resp_txt}",
+                annotation_position="bottom left",
+                annotation_font=dict(size=10, color="#0d6e4a"),
+                annotation_bgcolor="rgba(255,255,255,0.82)",
+            )
+        ce = sr_piv.get("nearest_resistance")
+        if ce and ce.get("zone_low") and ce.get("zone_high"):
+            fig.add_hrect(
+                y0=ce["zone_low"], y1=ce["zone_high"], row=1, col=1, line_width=0,
+                fillcolor="rgba(227,73,72,0.12)",
+                annotation_text=f"Ceiling ₹{ce['level']:,.1f} ({ce['touches']}×)",
+                annotation_position="top left",
+                annotation_font=dict(size=10, color="#a82424"),
+                annotation_bgcolor="rgba(255,255,255,0.82)",
+            )
+
+    # Delivery-Weighted Trapped Supply (Above) & Institutional Demand (Below) Shelves
+    if show_supply:
+        for idx_s, z in enumerate((sr_map.get("turnover_overhead") or [])[:2]):
+            fig.add_hrect(
+                y0=z["low"], y1=z["high"], row=1, col=1,
+                line=dict(color="rgba(235,104,52,0.45)", width=1, dash="dot"),
+                fillcolor="rgba(235,104,52,0.11)" if idx_s == 0 else "rgba(138,137,132,0.09)",
+                annotation_text=f"Trapped Supply · {z['share_pct']:.0f}% deliv-vol · {z['age']}d",
+                annotation_position="top right",
+                annotation_font=dict(size=9, color="#8c3b15"),
+                annotation_bgcolor="rgba(255,255,255,0.78)",
+            )
+        for z in (sr_map.get("turnover_demand") or [])[:1]:
+            fig.add_hrect(
+                y0=z["low"], y1=z["high"], row=1, col=1, line_width=0,
+                fillcolor="rgba(14,165,233,0.08)",
+                annotation_text=f"Demand Shelf · {z['share_pct']:.0f}% deliv-vol",
+                annotation_position="bottom right",
+                annotation_font=dict(size=9, color="#0369a1"),
+                annotation_bgcolor="rgba(255,255,255,0.78)",
+            )
+
+    # Big Institutional Volume Anchor Bars (>=1.8x) plotted directly on candles
+    big_bars = story.get("big_bars") or []
+    anchor_dt = str(r_fx.get("anchor_date", ""))[:10] if r_fx.get("anchor_date") else ""
+    if big_bars:
+        bx, by, bsym, bcol, bsz, brg, btxt = [], [], [], [], [], [], []
+        for b in big_bars:
+            ts = pd.Timestamp(b["date"])
+            if ts not in view.index:
+                continue
+            tag = str(b.get("tag", ""))
+            hi_b = float(view.loc[ts, "High"])
+            lo_b = float(view.loc[ts, "Low"])
+            is_anc = (str(b["date"]) == anchor_dt)
+            if "EPISODIC PIVOT" in tag:
+                bx.append(ts); by.append(hi_b * 1.022); bsym.append("diamond"); bcol.append("#0ea5e9")
+            elif "CLIMAX" in tag:
+                bx.append(ts); by.append(hi_b * 1.025); bsym.append("triangle-down"); bcol.append("#f59e0b")
+            elif "BEAR" in tag:
+                bx.append(ts); by.append(lo_b * 0.980); bsym.append("triangle-down"); bcol.append(DOWN)
+            elif "BULL" in tag:
+                bx.append(ts); by.append(hi_b * 1.020); bsym.append("triangle-up"); bcol.append(UP)
+            else:
+                bx.append(ts); by.append(hi_b * 1.018); bsym.append("circle"); bcol.append(MUTED)
+            bsz.append(15 if is_anc else float(np.clip((b.get("vol_x") or 2.0) * 2.4 + 6, 9, 17)))
+            brg.append("#0b0b0b" if is_anc else "#ffffff")
+            dp_s = f"{b['deliv_pct']:.0f}%" if b.get("deliv_pct") is not None else "n/a"
+            btxt.append(f"<b>{b['date']}</b> · {tag}<br>Vol {b.get('vol_x', 0):.1f}× · Deliv {dp_s} · Close {b.get('chg_pct', 0):+.1f}%")
+        if bx:
+            fig.add_trace(
+                go.Scatter(
+                    x=bx, y=by, mode="markers", name="Institutional Vol Bars",
+                    marker=dict(symbol=bsym, size=bsz, color=bcol, line=dict(color=brg, width=2)),
+                    text=btxt, hovertemplate="%{text}<extra></extra>",
+                ),
+                row=1, col=1,
+            )
+
+    # Shakeout star from Forensics
+    if r_fx.get("shakeout") and "shakeout_date" in r_fx:
+        sd = pd.Timestamp(r_fx["shakeout_date"])
+        if sd in view.index:
+            fig.add_trace(
+                go.Scatter(
+                    x=[sd], y=[float(view.loc[sd, "Low"]) * 0.98], mode="markers", name="Shakeout",
+                    marker=dict(symbol="star", size=15, color="#eda100", line=dict(color="#0b0b0b", width=1)),
+                    hovertemplate="<b>Shakeout</b> %{x|%d %b %Y} — intraday undercut & strong reclaim<extra></extra>",
+                ),
+                row=1, col=1,
+            )
+
+    # 4 Clean Right-Edge Execution Lines (strictly ordered!)
+    exec_lines = [
+        (f"Trigger ₹{lad['breakout_trigger']:,.1f}", lad["breakout_trigger"], "#008300", "dash", 1.8),
+        (f"Swing Stop ₹{lad['swing_stop']:,.1f} (-{lad['stop_risk_pct']:.1f}%)", lad["swing_stop"], DOWN, "solid", 2.0),
+        (f"Disaster GTT ₹{lad['disaster_gtt']:,.1f}", lad["disaster_gtt"], "#991b1b", "dot", 1.3),
+    ]
+    if fx.get("held") and fx.get("held_price"):
+        exec_lines.append((f"My Entry ₹{fx['held_price']:,.1f}", float(fx["held_price"]), "#0b0b0b", "solid", 1.6))
+    for lbl, yv, col, dash_, w_ in exec_lines:
+        fig.add_hline(
+            y=yv, row=1, col=1, line=dict(color=col, dash=dash_, width=w_),
+            annotation_text=lbl, annotation_position="right",
+            annotation_font=dict(size=10, color=col),
+        )
+
+    # --- Pane 2: Volume + Daily NSE Delivery % Overlay ---
+    up_bar = view["Close"] >= view["Open"].fillna(view["Close"].shift(1))
+    vcol = np.where(up_bar, "rgba(27,175,122,0.55)", "rgba(227,73,72,0.55)")
+    fig.add_trace(
+        go.Bar(x=view.index, y=view["Volume"], name="Volume", marker=dict(color=vcol, line_width=0),
+               showlegend=False, hovertemplate="Vol: %{y:,.0f}<extra></extra>"),
+        row=2, col=1, secondary_y=False,
+    )
+    fig.add_trace(
+        go.Scatter(x=view.index, y=view["vmed"], name="50d Vol Med", mode="lines",
+                   line=dict(color="#eb6834", width=1.4), hoverinfo="skip"),
+        row=2, col=1, secondary_y=False,
+    )
+    if "deliv_pct" in view.columns and view["deliv_pct"].notna().any():
+        fig.add_trace(
+            go.Scatter(
+                x=view.index, y=view["deliv_pct"], name="Delivery %", mode="lines+markers",
+                line=dict(color="#0d9488", width=1.6), marker=dict(size=3.5, color="#0d9488"),
+                hovertemplate="Delivery: %{y:.0f}%<extra></extra>",
+            ),
+            row=2, col=1, secondary_y=True,
+        )
+        fig.add_hline(y=50, row=2, col=1, secondary_y=True, line=dict(color="rgba(13,148,136,0.45)", dash="dot", width=1))
+
+    # --- Pane 3: Regime-Adaptive RSI(14) ---
+    is_bull_reg = (rsi_info.get("regime") == "BULL")
+    if is_bull_reg:
+        fig.add_hrect(y0=40, y1=50, row=3, col=1, line_width=0, fillcolor="rgba(27,175,122,0.16)",
+                      annotation_text="Bull Dip Zone (40–50)", annotation_position="bottom left",
+                      annotation_font=dict(size=9, color="#0d6e4a"))
+        fig.add_hrect(y0=60, y1=80, row=3, col=1, line_width=0, fillcolor="rgba(42,120,214,0.10)",
+                      annotation_text="Power Momentum (60–80)", annotation_position="top left",
+                      annotation_font=dict(size=9, color="#1d4ed8"))
+    else:
+        fig.add_hrect(y0=52, y1=65, row=3, col=1, line_width=0, fillcolor="rgba(227,73,72,0.16)",
+                      annotation_text="Bear-Rally Ceiling (52–65)", annotation_position="top left",
+                      annotation_font=dict(size=9, color="#a82424"))
+        fig.add_hrect(y0=20, y1=30, row=3, col=1, line_width=0, fillcolor="rgba(100,116,139,0.12)",
+                      annotation_text="Oversold Washout", annotation_position="bottom left",
+                      annotation_font=dict(size=9, color="#475569"))
+
+    fig.add_trace(
+        go.Scatter(
+            x=view.index, y=view["rsi"], name="RSI(14)", mode="lines",
+            line=dict(color="#6366f1", width=2.0),
+            hovertemplate="RSI(14): %{y:.1f}<extra></extra>",
+        ),
+        row=3, col=1,
+    )
+    if pd.notna(view["rsi"].iloc[-1]):
+        fig.add_annotation(
+            x=view.index[-1], y=float(view["rsi"].iloc[-1]), row=3, col=1,
+            text=f"<b>{rsi_info.get('badge', '')}</b>", showarrow=False,
+            xanchor="left", xshift=6, font=dict(size=10, color="#312e81"),
+            bgcolor="rgba(255,255,255,0.85)",
+        )
+
+    # Clean axes & layout (collapse weekends/holidays via category/rangebreaks)
+    all_days = pd.date_range(view.index.min(), view.index.max(), freq="D")
+    missing_days = all_days.difference(view.index.normalize())
+    rb = [dict(values=[d_.strftime("%Y-%m-%d") for d_ in missing_days])] if len(missing_days) else []
+
+    lo_p = min(float(view["Low"].min()), lad["swing_stop"] * 0.98)
+    hi_p = max(float(view["High"].max()), lad["breakout_trigger"] * 1.02)
+    pad_p = (hi_p - lo_p) * 0.05
+
+    title_txt = (f"<b>{sym}</b> · ₹{cockpit['close']:,.2f} · "
+                 f"{cockpit['verdict']['headline']} · {cockpit['adx'].get('label', '')}")
+    fig.update_layout(
+        title=dict(text=title_txt, x=0, font=dict(size=14)),
+        height=760,
+        hovermode="x unified",
+        margin=dict(l=12, r=165, t=58, b=28),
+        legend=dict(orientation="h", y=1.03, x=0, font=dict(size=10)),
+        xaxis_rangeslider_visible=False,
+        bargap=0.15,
+    )
+    for r_i in (1, 2, 3):
+        fig.update_xaxes(rangebreaks=rb, showgrid=True, gridcolor="rgba(128,128,128,0.10)", row=r_i, col=1)
+    fig.update_yaxes(title_text="Price (₹)", range=[lo_p - pad_p, hi_p + pad_p], row=1, col=1,
+                     gridcolor="rgba(128,128,128,0.12)")
+    fig.update_yaxes(title_text="Volume", row=2, col=1, secondary_y=False, showgrid=False)
+    fig.update_yaxes(title_text="Deliv %", range=[0, 100], row=2, col=1, secondary_y=True,
+                     showgrid=False, title_font=dict(color="#0d9488"), tickfont=dict(color="#0d9488"))
+    fig.update_yaxes(title_text="RSI(14)", range=[15, 90], row=3, col=1,
+                     gridcolor="rgba(128,128,128,0.12)")
+    return fig

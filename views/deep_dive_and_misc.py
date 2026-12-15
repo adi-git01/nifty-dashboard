@@ -4,6 +4,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 import os
 
+import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -31,15 +32,48 @@ def _nifty_rs_refs(_nifty_recent_fn):
         return 0.0, 0.0, 0.0
 
 
+@st.cache_data(ttl=900, show_spinner=False)
+def _cmp_prices_cached(tickers_tup: tuple, days: int):
+    from utils import stock_compare_v2 as sc2
+    return sc2.fetch_comparison_prices(list(tickers_tup), days=days)
+
+
+def _style_cmp_matrix(df_m: pd.DataFrame, bares: list[str]):
+    """Highlight row-winner cells in soft emerald and veto/trap warning cells in soft crimson."""
+    def _row_style(row: pd.Series) -> list[str]:
+        edge = str(row.get("🏆 Edge", ""))
+        winners = {x.strip() for x in edge.split("/") if x.strip() in bares}
+        styles = []
+        for col in row.index:
+            val = str(row[col])
+            if col in bares:
+                if any(tok in val for tok in ("🛑", "🚨", "🔴", "HARD_EXIT", "VETO", "Trap")):
+                    styles.append("background-color: #FEE4E2; color: #B42318; font-weight: 600;")
+                elif col in winners:
+                    styles.append("background-color: #E3FBEF; color: #006B58; font-weight: 600;")
+                else:
+                    styles.append("")
+            else:
+                styles.append("font-weight: 600; color: #1A1F36;" if col == "Metric" else "")
+        return styles
+    return df_m.style.apply(_row_style, axis=1)
+
+
 def render_compare_stocks(df: pd.DataFrame) -> None:
-    from utils import funnel, funnel_view, stock_compare
+    from plotly.subplots import make_subplots
+    from utils import funnel_view, stock_compare_v2 as sc2
     from utils.industry_board_view import get_board
-    from utils.yf_safe import safe_history
+    from utils.nifty1000_list import SUB_INDUSTRY_MAP
+    from utils.ui_components import (
+        BENCHMARK_COLOR,
+        COMPARE_PALETTE,
+        render_compare_hero_card_html,
+    )
 
     st.markdown(
         page_header(
-            "⚖️ Stock Comparison & Decision Matrix",
-            "Compare 2–4 stocks head-to-head across Funnel Stages, Scanner RS, Technicals v6, Quarterly Earnings, and Valuation v4.1",
+            "⚖️ Stock Comparison & Capital Allocation Workbench",
+            "Head-to-head 2–4 stock audit across our 9Y-backtested /100 Rating, V3-Cycle Sector Weather, Technical Cockpit, PIT Earnings, Valuation v5.0 & Scanner X-Ray",
         ),
         unsafe_allow_html=True,
     )
@@ -53,156 +87,318 @@ def render_compare_stocks(df: pd.DataFrame) -> None:
         st.info("Need at least 2 tickers in the universe to compare.")
         return
 
-    # Quick presets
-    p1, p2, _ = st.columns([1.4, 1.8, 2.8])
-    if p1.button("🏆 Top 3 Funnel Picks", key="cmp_preset_top3", use_container_width=True):
-        try:
-            T_all = funnel_view.get_table(df)
-            picks = funnel.run(T_all)["picks"]["ticker"].tolist()[:3]
-            if len(picks) >= 2:
-                st.session_state["compare_tickers"] = picks
-                st.session_state["cmp_multi_tickers"] = picks
-        except Exception:
-            pass
-    auto_pair = [t for t in ("MINDACORP.NS", "ASKAUTOLTD.NS") if t in available_tickers]
-    if len(auto_pair) == 2 and p2.button("🚗 MINDACORP vs ASKAUTOLTD", key="cmp_preset_auto", use_container_width=True):
-        st.session_state["compare_tickers"] = auto_pair
-        st.session_state["cmp_multi_tickers"] = auto_pair
+    name_map = dict(zip(df["ticker"].astype(str), df.get("name", df["ticker"]).astype(str)))
 
-    seed = stock_compare.normalize_tickers(
-        st.session_state.get("compare_tickers") or auto_pair or available_tickers[:2],
-        available=available_tickers,
-        max_items=4,
-    )
-    if len(seed) < 2:
-        seed = available_tickers[:2]
-    if "cmp_multi_tickers" in st.session_state:
-        cleaned = stock_compare.normalize_tickers(st.session_state["cmp_multi_tickers"], available=available_tickers, max_items=4)
-        st.session_state["cmp_multi_tickers"] = cleaned if len(cleaned) >= 2 else seed
-    else:
-        st.session_state["cmp_multi_tickers"] = seed
+    def _fmt_tk(x: str) -> str:
+        b = x.replace(".NS", "").replace(".BO", "")
+        nm = name_map.get(x, "")
+        ind = SUB_INDUSTRY_MAP.get(x, "")
+        bits = [b]
+        if nm and nm != b:
+            bits.append(nm[:24])
+        if ind:
+            bits.append(ind[:22])
+        return " — ".join(bits[:2]) + (f" · {bits[2]}" if len(bits) > 2 else "")
 
-    selected = st.multiselect(
-        "📊 Select 2 to 4 stocks to compare head-to-head",
-        options=available_tickers,
-        max_selections=4,
-        format_func=lambda x: x.replace(".NS", ""),
-        key="cmp_multi_tickers",
-    )
-    st.session_state["compare_tickers"] = selected
+    # Pre-widget programmatic ticker handoff (from presets OR Stock Report "Compare Peers")
+    _nxt = st.session_state.pop("cmp_next_tickers", None)
+    if _nxt is not None:
+        st.session_state["cmp_multi_tickers"] = [t for t in _nxt if t in available_tickers][:4]
+        st.session_state["compare_tickers"] = list(st.session_state["cmp_multi_tickers"])
+    elif "cmp_multi_tickers" not in st.session_state:
+        prev = st.session_state.get("compare_tickers") or []
+        st.session_state["cmp_multi_tickers"] = [t for t in prev if t in available_tickers][:4]
 
+    # ---- Smart Control Dock ----
+    with st.container(border=True):
+        c1, c2, c3, c4, c5 = st.columns([1.45, 1.35, 1.35, 1.35, 0.75])
+        with c1.popover("🏭 Auto-Compare Sector Peers", use_container_width=True):
+            anchor_pick = st.selectbox(
+                "Pick any stock to auto-load its top 3 sector peers",
+                options=available_tickers,
+                index=None,
+                placeholder="Type a ticker (e.g. HEROMOTOCO, NITINSPIN)…",
+                format_func=_fmt_tk,
+                key="cmp_peer_anchor",
+            )
+            if anchor_pick and st.button("Load Stock + Top 3 Peers →", key="cmp_load_peers", type="primary", use_container_width=True):
+                peers = sc2.preset_sector_peers(anchor_pick, df, max_items=4)
+                st.session_state["cmp_next_tickers"] = peers
+                st.rerun()
+
+        if c2.button("🏆 Top 3 G4c Leaders", key="cmp_pre_g4c", use_container_width=True):
+            st.session_state["cmp_next_tickers"] = sc2.preset_top_g4c(df, max_items=3)
+            st.rerun()
+
+        if c3.button("📒 My Book Holdings", key="cmp_pre_book", use_container_width=True):
+            bk = sc2.preset_my_book(df, max_items=4)
+            if len(bk) >= 2:
+                st.session_state["cmp_next_tickers"] = bk
+                st.rerun()
+            else:
+                st.toast("Need at least 2 tracked stocks in My Book / Watchlist.", icon="ℹ️")
+
+        if c4.button("🤝 Top Double-Green", key="cmp_pre_dg", use_container_width=True):
+            dg = sc2.preset_double_green(df, max_items=4)
+            if len(dg) >= 2:
+                st.session_state["cmp_next_tickers"] = dg
+                st.rerun()
+            else:
+                st.toast("Fewer than 2 Double-Green matches in today's snapshot.", icon="ℹ️")
+
+        if c5.button("🧹 Clear", key="cmp_pre_clear", use_container_width=True):
+            st.session_state["cmp_next_tickers"] = []
+            st.rerun()
+
+        selected = st.multiselect(
+            "📊 Select 2 to 4 NSE stocks to compare head-to-head",
+            options=available_tickers,
+            max_selections=4,
+            format_func=_fmt_tk,
+            placeholder="Search 2–4 NSE stocks (e.g. HEROMOTOCO, BAJAJ-AUTO, TVSMOTOR) or click a preset above…",
+            key="cmp_multi_tickers",
+        )
+        st.session_state["compare_tickers"] = list(selected)
+
+    # Clean empty onboarding state (zero forced demo stocks!)
     if len(selected) < 2:
-        st.info("Select at least 2 stocks above to build the side-by-side Decision Matrix.")
+        st.info(
+            "⚖️ **Pick 2 to 4 NSE stocks above — or click a 1-click preset** (`🏭 Sector Peers`, `🏆 Top 3 G4c Leaders`, "
+            "`📒 My Book Holdings`, or `🤝 Top Double-Green`) to launch the head-to-head Allocation Workbench."
+        )
         return
 
-    board = get_board(df)
-    val = funnel_view.valuation()
-    res = stock_compare.build_comparison(selected, df, board=board, val=val)
-    matrix = res["matrix"]
-    sw = res.get("swing_winner", {})
-    gw = res.get("garp_winner", {})
+    with st.spinner("Building unified /100 Rating, Valuation v5 & Scanner X-Ray comparison…"):
+        board = get_board(df)
+        val = funnel_view.valuation()
+        wb = sc2.build_workbench(selected, df, board=board, val=val)
 
-    c_sw, c_gw = st.columns(2)
-    if sw.get("bare"):
-        c_sw.info(f"**🏆 3–6m Swing / Momentum Advantage: `{sw['bare']}`**  \n{sw.get('why', '')}")
-    if gw.get("bare"):
-        c_gw.success(f"**🛡️ 2–3y Core / GARP Advantage: `{gw['bare']}`**  \n{gw.get('why', '')}")
+    if not wb.get("ok"):
+        st.error(wb.get("error", "Comparison failed."))
+        return
 
-    st.markdown("### 🧭 Unified 5-Pillar Decision Matrix")
-    st.dataframe(matrix, use_container_width=True, hide_index=True, height=470)
+    cards = wb["cards"]
+    bares = wb["bares"]
+    alloc = wb["allocation"]
+    crowns = wb["pillar_crowns"]
+    badges = wb["card_badges"]
 
-    act_c1, act_c2, act_c3 = st.columns([2.2, 1.2, 1.6])
-    rpt_t = act_c1.selectbox(
-        "Open full Stock Report for",
-        options=res["tickers"],
-        format_func=lambda x: x.replace(".NS", ""),
-        key="cmp_open_rpt_sel",
-        label_visibility="collapsed",
-    )
-    if act_c2.button("📋 Open Stock Report", key="cmp_open_rpt_btn", use_container_width=True):
-        st.session_state["report_ticker"] = rpt_t
-        st.session_state["nav_page"] = "📋 Stock Report"
-        st.rerun()
-    act_c3.download_button(
-        "⬇️ Download Matrix CSV",
-        data=matrix.to_csv(index=False).encode("utf-8"),
-        file_name=f"comparison_{'_vs_'.join(res['bares'])}.csv",
+    # ---- Next ₹1L Capital Allocation Winner Banner (with Hard CASH Override) ----
+    if alloc["cash_override"]:
+        st.error(f"**{alloc['headline']}**  \n{alloc['detail']}")
+    else:
+        st.success(f"**{alloc['headline']}**  \n{alloc['detail']}")
+
+    # ---- Side-by-Side Hero Scoreboard Cards (2-4 Equal Columns) ----
+    cols = st.columns(len(cards))
+    for idx, (col, card) in enumerate(zip(cols, cards)):
+        color = COMPARE_PALETTE[idx % len(COMPARE_PALETTE)]
+        b = card["bare"]
+        t = card["ticker"]
+        with col:
+            st.markdown(
+                render_compare_hero_card_html(card, color, badges.get(b, []), crowns.get(b, set())),
+                unsafe_allow_html=True,
+            )
+            a1, a2, a3, a4 = st.columns(4)
+            if a1.button("📋", key=f"cmp_rpt_{b}", help=f"Open Stock Report ({b})", use_container_width=True):
+                st.session_state["report_ticker"] = t
+                st.session_state["nav_page"] = "📋 Stock Report"
+                st.rerun()
+            if a2.button("🔬", key=f"cmp_ck_{b}", help=f"Open Technical Cockpit ({b})", use_container_width=True):
+                st.session_state["cockpit_ticker"] = b
+                st.session_state["tv_next_view"] = "🎛️ Single-Stock Cockpit"
+                st.session_state["nav_page"] = "🔬 Technical & Valuation Cockpit"
+                st.rerun()
+            if a3.button("💰", key=f"cmp_vl_{b}", help=f"Open Full Valuation Lab ({b})", use_container_width=True):
+                st.session_state["val_lab_ticker"] = b
+                st.session_state["tv_next_view"] = "💰 Valuation Lab"
+                st.session_state["nav_page"] = "🔬 Technical & Valuation Cockpit"
+                st.rerun()
+            if a4.button("⚡", key=f"cmp_ord_{b}", help=f"Open Armed Dhan v2 Order Ticket ({b})", use_container_width=True):
+                st.session_state["report_ticker"] = t
+                st.session_state["sr_next_tab"] = "5 · Verdict, Caveats & ⚡ Order Ticket"
+                st.session_state["nav_page"] = "📋 Stock Report"
+                st.rerun()
+
+    st.caption("Card buttons: `📋` Stock Report · `🔬` Technical Cockpit · `💰` Full Valuation Monte Carlo · `⚡` Armed Dhan v2 Order Ticket")
+
+    # ---- Interactive Visual Comparison Deck (Fast Local Batch Prices + 5-Pillar Charts) ----
+    v_tab1, v_tab2 = st.tabs(["📈 Relative Performance, RS vs Nifty & Drawdown", "🎯 5-Pillar /100 Breakdown (Bar + Spider)"])
+
+    with v_tab1:
+        r1, r2, r3 = st.columns([1.2, 1.8, 1.2])
+        tf_lbl = r1.radio("Window", ["3M", "6M", "1Y", "2Y"], index=1, horizontal=True, key="cmp_tf")
+        mode_lbl = r2.radio("Mode", ["Normalized Price (Base 100)", "Relative Strength vs Nifty"], index=0, horizontal=True, key="cmp_mode")
+        show_dd = r3.checkbox("Show Drawdown Pane", value=True, key="cmp_dd")
+
+        tf_days = {"3M": 95, "6M": 185, "1Y": 370, "2Y": 740}[tf_lbl]
+        close_df, nifty_s, data_note = _cmp_prices_cached(tuple(wb["tickers"]), tf_days)
+
+        if not close_df.empty:
+            n_rows = 2 if show_dd else 1
+            fig_p = make_subplots(
+                rows=n_rows, cols=1, shared_xaxes=True,
+                row_heights=[0.68, 0.32] if show_dd else [1.0],
+                vertical_spacing=0.06,
+            )
+            stats_rows = []
+            nifty_ret = float((nifty_s.iloc[-1] / nifty_s.iloc[0] - 1.0) * 100.0) if (nifty_s is not None and len(nifty_s) >= 2 and nifty_s.iloc[0] > 0) else None
+            if mode_lbl.startswith("Normalized") and nifty_s is not None and len(nifty_s) >= 2:
+                n_norm = (nifty_s / nifty_s.iloc[0]) * 100.0
+                fig_p.add_trace(
+                    go.Scatter(
+                        x=n_norm.index, y=n_norm.values,
+                        name=f"Nifty 50 ({nifty_ret:+.1f}%)",
+                        line=dict(color=BENCHMARK_COLOR, width=1.6, dash="dot"),
+                    ),
+                    row=1, col=1,
+                )
+
+            for idx, b in enumerate(bares):
+                if b not in close_df.columns:
+                    continue
+                s = close_df[b].dropna()
+                if len(s) < 2 or float(s.iloc[0]) <= 0:
+                    continue
+                color = COMPARE_PALETTE[idx % len(COMPARE_PALETTE)]
+                ret_p = float((s.iloc[-1] / s.iloc[0] - 1.0) * 100.0)
+                if mode_lbl.startswith("Relative") and nifty_s is not None:
+                    n_al = nifty_s.reindex(s.index).ffill().bfill()
+                    ratio = s / n_al.replace(0, np.nan)
+                    y_s = (ratio / ratio.iloc[0]) * 100.0
+                    lbl_s = f"{b} ({(y_s.iloc[-1] - 100.0):+.1f} pp RS)"
+                else:
+                    y_s = (s / float(s.iloc[0])) * 100.0
+                    lbl_s = f"{b} ({ret_p:+.1f}%)"
+
+                fig_p.add_trace(
+                    go.Scatter(x=y_s.index, y=y_s.values, name=lbl_s, line=dict(color=color, width=2.3)),
+                    row=1, col=1,
+                )
+
+                dd = (s / s.cummax() - 1.0) * 100.0
+                max_dd = float(dd.min())
+                cur_dd = float(dd.iloc[-1])
+                if show_dd:
+                    fig_p.add_trace(
+                        go.Scatter(x=dd.index, y=dd.values, name=f"{b} DD", showlegend=False,
+                                   line=dict(color=color, width=1.4), fill="tozeroy", opacity=0.35),
+                        row=2, col=1,
+                    )
+                stats_rows.append({
+                    "Stock": b,
+                    f"{tf_lbl} Return": f"{ret_p:+.1f}%",
+                    "Alpha vs Nifty": f"{ret_p - nifty_ret:+.1f} pp" if nifty_ret is not None else "—",
+                    f"{tf_lbl} Max Drawdown": f"{max_dd:.1f}%",
+                    "Current Off Peak": f"{cur_dd:.1f}%",
+                })
+
+            fig_p.add_hline(y=100, line_dash="dash", line_color="#CBD5E1", row=1, col=1)
+            fig_p.update_yaxes(title_text="Base 100", row=1, col=1)
+            if show_dd:
+                fig_p.update_yaxes(title_text="Drawdown %", row=2, col=1)
+            fig_p.update_layout(
+                height=440 if show_dd else 340,
+                template="plotly_white",
+                hovermode="x unified",
+                margin=dict(l=10, r=10, t=24, b=10),
+                legend=dict(orientation="h", yanchor="bottom", y=1.02),
+            )
+            st.plotly_chart(fig_p, use_container_width=True, config={"displayModeBar": False},
+                            key=f"cmp_perf_{'_'.join(bares)}_{tf_lbl}_{mode_lbl}_{show_dd}")
+            st.caption(f"Data: {data_note}")
+
+            if stats_rows:
+                st.dataframe(pd.DataFrame(stats_rows), hide_index=True, use_container_width=True)
+
+            # 60-Day Pairwise Correlation Strip
+            corr_df, corr_warns = sc2.pairwise_correlation(close_df, window=60)
+            if corr_warns:
+                for cw in corr_warns:
+                    st.warning(cw)
+            if not corr_df.empty:
+                with st.expander("🔗 60-Day Return Correlation Matrix (Diversification Check)", expanded=bool(corr_warns)):
+                    st.dataframe(corr_df, use_container_width=True)
+        else:
+            st.info("Price history unavailable locally for the selected symbols.")
+
+    with v_tab2:
+        p_keys = ["cycle", "trend", "business", "setup", "valuation"]
+        p_labs = ["Sector & Cycle", "Trend & RS", "Quality & PIT", "Tactical Setup", "Valuation v5"]
+        ch1, ch2 = st.columns([1.3, 1.0])
+        with ch1:
+            fig_bar = go.Figure()
+            for idx, c in enumerate(cards):
+                pm = c["score_card"]["pillar_map"]
+                ys = [pm[k]["pct"] for k in p_keys]
+                txts = [f"{pm[k]['pts']:.1f}/{pm[k]['max']}" for k in p_keys]
+                fig_bar.add_trace(
+                    go.Bar(
+                        name=f"{c['bare']} ({c['score_card']['total']}/100)",
+                        x=p_labs, y=ys, text=txts, textposition="outside",
+                        marker_color=COMPARE_PALETTE[idx % len(COMPARE_PALETTE)],
+                    )
+                )
+            fig_bar.update_layout(
+                title="5-Pillar Strength (% of Max Weight · Backtested 20/35/15/15/15)",
+                barmode="group", yaxis=dict(range=[0, 114], title="% of Pillar Max"),
+                height=380, template="plotly_white", margin=dict(l=10, r=10, t=42, b=10),
+                legend=dict(orientation="h", yanchor="bottom", y=-0.22),
+            )
+            st.plotly_chart(fig_bar, use_container_width=True, config={"displayModeBar": False},
+                            key=f"cmp_pbar_{'_'.join(bares)}")
+        with ch2:
+            fig_rad = go.Figure()
+            for idx, c in enumerate(cards):
+                pm = c["score_card"]["pillar_map"]
+                vals = [pm[k]["pct"] for k in p_keys]
+                fig_rad.add_trace(
+                    go.Scatterpolar(
+                        r=vals + [vals[0]], theta=p_labs + [p_labs[0]],
+                        fill="toself", opacity=0.65,
+                        name=c["bare"],
+                        line=dict(color=COMPARE_PALETTE[idx % len(COMPARE_PALETTE)], width=2.2),
+                    )
+                )
+            fig_rad.update_layout(
+                title="5-Pillar Shape Overlay (0–100%)",
+                polar=dict(radialaxis=dict(visible=True, range=[0, 100])),
+                height=380, template="plotly_white", margin=dict(l=24, r=24, t=42, b=10),
+                legend=dict(orientation="h", yanchor="bottom", y=-0.22),
+            )
+            st.plotly_chart(fig_rad, use_container_width=True, config={"displayModeBar": False},
+                            key=f"cmp_pradar_{'_'.join(bares)}")
+
+    # ---- 5-Tab Winner-Highlighted Comparison Matrix ----
+    st.markdown("### 🧭 Side-by-Side Decision Matrix (Winner Highlighted in Green · Vetoes/Traps in Red)")
+    grouped = wb["grouped_matrices"]
+    m_tabs = st.tabs(list(grouped.keys()))
+    for mt, (sec_name, df_m) in zip(m_tabs, grouped.items()):
+        with mt:
+            st.dataframe(
+                _style_cmp_matrix(df_m, bares),
+                hide_index=True,
+                use_container_width=True,
+                height=min(420, 44 + 36 * len(df_m)),
+            )
+
+    # ---- Bottom Action Bar (Export + Debate Winner in Expert Council) ----
+    b1, b2, _ = st.columns([1.6, 1.8, 2.6])
+    b1.download_button(
+        "⬇️ Download Full Comparison CSV",
+        data=wb["full_matrix"].to_csv(index=False).encode("utf-8"),
+        file_name=f"comparison_v2_{'_vs_'.join(bares)}.csv",
         mime="text/csv",
+        key=f"cmp_csv_{'_'.join(bares)}",
         use_container_width=True,
     )
+    if alloc.get("winner_ticker"):
+        if b2.button(f"🏛️ Debate Winner ({alloc['winner']}) in Expert Council →", key=f"cmp_ec_{alloc['winner']}", use_container_width=True):
+            st.session_state["council_ticker"] = alloc["winner_ticker"]
+            st.session_state["nav_page"] = "🏛️ Expert Council"
+            st.rerun()
 
-    # 6-Month Relative Price Performance (Base 100) using local-first safe_history
-    st.markdown("---")
-    st.markdown("### 📈 Price Performance (Last 6 Months · Base 100)")
-    palette = ["#00d4ff", "#ff6b6b", "#10b981", "#f59e0b"]
-    fig2 = go.Figure()
-    perfs: list[tuple[str, float]] = []
-    for idx, (t, bare) in enumerate(zip(res["tickers"], res["bares"])):
-        hist = safe_history(t, period="6mo", timeout=10)
-        if hist is None or hist.empty or "Close" not in hist.columns:
-            continue
-        s_close = pd.to_numeric(hist["Close"], errors="coerce").dropna()
-        if len(s_close) < 2 or float(s_close.iloc[0]) <= 0:
-            continue
-        norm = (s_close / float(s_close.iloc[0])) * 100.0
-        ret_6m = float((s_close.iloc[-1] / s_close.iloc[0] - 1.0) * 100.0)
-        perfs.append((bare, ret_6m))
-        fig2.add_trace(
-            go.Scatter(
-                x=norm.index,
-                y=norm.values,
-                name=f"{bare} ({ret_6m:+.1f}%)",
-                line=dict(color=palette[idx % len(palette)], width=2.2),
-            )
-        )
-    if perfs:
-        fig2.add_hline(y=100, line_dash="dash", line_color="gray", annotation_text="Base 100")
-        fig2.update_layout(
-            height=360,
-            template="plotly_white",
-            yaxis_title="Performance (Base 100)",
-            legend=dict(orientation="h", yanchor="bottom", y=1.02),
-        )
-        st.plotly_chart(fig2, use_container_width=True)
-        p_cols = st.columns(len(perfs) + 1)
-        for i, (bare, ret_6m) in enumerate(perfs):
-            p_cols[i].metric(f"{bare} (6M)", f"{ret_6m:+.1f}%")
-        best_6m = max(perfs, key=lambda x: x[1])
-        p_cols[-1].metric("🏆 6M Price Leader", best_6m[0], f"{best_6m[1]:+.1f}%")
-
-    # Collapsible Legacy 0-10 Pillar Radar
-    with st.expander("📊 Legacy 0–10 Pillar Radar & Scores", expanded=False):
-        categories = ["Trend", "Quality", "Value", "Growth", "Momentum", "Volume"]
-        fig = go.Figure()
-        for idx, (t, bare) in enumerate(zip(res["tickers"], res["bares"])):
-            sub_row = df[df["ticker"] == t]
-            if sub_row.empty:
-                continue
-            r0 = sub_row.iloc[0]
-            vals = [
-                float(r0.get("trend_score", 0) or 0) / 10.0,
-                float(r0.get("quality", 0) or 0),
-                float(r0.get("value", 0) or 0),
-                float(r0.get("growth", 0) or 0),
-                float(r0.get("momentum", 0) or 0),
-                float(r0.get("volume_signal_score", 0) or 0),
-            ]
-            fig.add_trace(
-                go.Scatterpolar(
-                    r=vals + [vals[0]],
-                    theta=categories + [categories[0]],
-                    fill="toself",
-                    name=bare,
-                    line_color=palette[idx % len(palette)],
-                )
-            )
-        fig.update_layout(
-            polar=dict(radialaxis=dict(visible=True, range=[0, 10])),
-            showlegend=True,
-            template="plotly_white",
-            height=380,
-        )
-        st.plotly_chart(fig, use_container_width=True)
 
 
 def render_deep_dive() -> None:
@@ -357,7 +553,6 @@ def render_deep_dive() -> None:
                 h_col3.metric("Market Cap", f"₹{mcap:,.0f} Cr")
                 h_col4.metric("P/E Ratio", f"{pe_ratio:.1f}x")
 
-                # --- PATTERN FLAGS (statistical situations + own-history analogs) ---
                 from utils.pattern_lab_ui import render_situation_flags
                 render_situation_flags(target_ticker)
             

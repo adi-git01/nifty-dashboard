@@ -146,13 +146,21 @@ def _load_master_cached(root: str = ".") -> Tuple[pd.DataFrame, str]:
         df["_dist_52wh"] = np.where((hi52 > 0) & px.notna(), (px / hi52 - 1.0) * 100.0, np.nan)
 
         # Infer Weinstein Stage 1-4 from simba_stage or DMA stack fallback
+        # Guard: never call Stage 2 when close <= 200-DMA or 50-DMA <= 200-DMA, and never tag young IPOs (NaN 200-DMA) as Stage 3 Top
         st_raw = pd.to_numeric(df.get("simba_stage"), errors="coerce") if "simba_stage" in df.columns else pd.Series(np.nan, index=df.index)
+        has_200 = d200.notna() & (d200 > 0) & px.notna()
         inferred = np.where(
-            (px > d200) & (d50 > d200), 2,
-            np.where((px < d200) & (d50 < d200), 4,
-                     np.where((px >= d200) & (d50 <= d200), 1, 3))
+            ~has_200, 0,
+            np.where(
+                (px > d200) & (d50 > d200), 2,
+                np.where((px < d200) & (d50 < d200), 4,
+                         np.where((px >= d200) & (d50 <= d200), 1, 3))
+            )
         )
-        df["_stage"] = np.where(st_raw.isin([1, 2, 3, 4]), st_raw, inferred).astype(int)
+        raw_stage = np.where(st_raw.isin([1, 2, 3, 4]), st_raw, inferred).astype(int)
+        # Enforce Stage-2 trend integrity: if simba_stage==2 (150D slope) disagrees with 200-DMA stack, use DMA stack
+        bad_s2 = (raw_stage == 2) & has_200 & ((px <= d200) | (d50 <= d200))
+        df["_stage"] = np.where(bad_s2, inferred, raw_stage).astype(int)
 
         bar_dt = str(df["bar_date"].dropna().iloc[0])[:10] if ("bar_date" in df.columns and df["bar_date"].notna().any()) else os.path.basename(p)[14:24].replace("_", "-")
         val = (df, bar_dt)
@@ -392,9 +400,57 @@ def _ohlcv_derived_metrics(symbols: List[str], *, root: str = ".", as_of: str = 
 
     out: Dict[str, Dict[str, Any]] = {}
 
-    # Primary: adjusted daily OHLCV from data/nse/prices/
-    if files:
-        d = _load_nse_rows_for(syms, root=root)
+    # Primary: fully corporate-action + demerger + rights + rename adjusted OHLCV via utils/nse_prices.py
+    used_nse_prices = False
+    if files and os.path.abspath(root) == os.path.abspath("."):
+        try:
+            from utils import nse_prices as _npx
+            end_ts = (pd.Timestamp(as_of) + pd.Timedelta(days=1)) if as_of else (pd.Timestamp.today().normalize() + pd.Timedelta(days=1))
+            start_ts = end_ts - pd.DateOffset(months=12)
+            tks_ns = [f"{s}.NS" for s in syms]
+            hmap = _npx.history(tks_ns, start=start_ts, end=end_ts)
+            for s, tk_ns in zip(syms, tks_ns):
+                hdf = hmap.get(tk_ns)
+                if hdf is None or hdf.empty:
+                    continue
+                if as_of:
+                    hdf = hdf.loc[hdf.index <= pd.Timestamp(as_of)]
+                if hdf.empty:
+                    continue
+                c_s = pd.to_numeric(hdf["Close"], errors="coerce").reset_index(drop=True)
+                v_s = pd.to_numeric(hdf["Volume"], errors="coerce").reset_index(drop=True)
+                valid_c = c_s.dropna()
+                if valid_c.empty:
+                    continue
+                last_c = float(c_s.iloc[-1])
+                ma100_s = c_s.rolling(100, min_periods=80).mean()
+                dma100 = float(ma100_s.iloc[-1]) if pd.notna(ma100_s.iloc[-1]) else None
+                dist100 = ((last_c / dma100 - 1.0) * 100.0) if (dma100 and dma100 > 0 and np.isfinite(last_c)) else None
+                vmed = v_s.rolling(50, min_periods=30).median().shift(1)
+                vm_last = float(vmed.iloc[-1]) if pd.notna(vmed.iloc[-1]) else np.nan
+                v_last = float(v_s.iloc[-1]) if pd.notna(v_s.iloc[-1]) else np.nan
+                vol_x_50m = (v_last / vm_last) if (np.isfinite(v_last) and np.isfinite(vm_last) and vm_last > 0) else None
+                ma50_s = c_s.rolling(50, min_periods=50).mean()
+                consec = 0
+                for ci, mi in zip(reversed(c_s.values), reversed(ma50_s.values)):
+                    if np.isfinite(ci) and np.isfinite(mi) and ci < mi:
+                        consec += 1
+                    else:
+                        break
+                out[s] = {
+                    "dma100": dma100,
+                    "dist_100dma_pct": dist100,
+                    "vol_x_50m": vol_x_50m,
+                    "closes_below_ma50": int(consec),
+                }
+            used_nse_prices = bool(out)
+        except Exception:
+            used_nse_prices = False
+
+    # Fallback: direct parquet scan (e.g. isolated temp-root unit tests or missing nse_prices symbols)
+    rem_syms = [s for s in syms if s not in out]
+    if files and rem_syms:
+        d = _load_nse_rows_for(rem_syms, root=root)
         if not d.empty:
             if as_of:
                 try:
@@ -653,12 +709,14 @@ def _enriched_universe(root: str = ".") -> Tuple[pd.DataFrame, str]:
     df["_tf_elig_now"] = tf_pre & ret12_ok
     df["_g4c_elig_now"] = df["_tf_elig_now"] & df["_v3_state"].isin(["CLEAN_STAGE2", "START_v3"])
 
-    # 4. Merge valuation rating
+    # 4. Merge valuation rating (valuation_snapshot.csv stores bare symbols -> match via _sym!)
     val_df = _load_csv_cached(val_p)
     if not val_df.empty and "ticker" in val_df.columns:
-        vmap = val_df.drop_duplicates("ticker").set_index("ticker")
-        df["_val_rating"] = df["ticker"].map(vmap["rating"]).fillna("") if "rating" in vmap.columns else ""
-        df["_val_p50"] = df["ticker"].map(vmap["p50"]) if "p50" in vmap.columns else np.nan
+        vtmp = val_df.copy()
+        vtmp["_vsym"] = vtmp["ticker"].map(_norm_sym)
+        vmap = vtmp.drop_duplicates("_vsym").set_index("_vsym")
+        df["_val_rating"] = df["_sym"].map(vmap["rating"]).fillna("") if "rating" in vmap.columns else ""
+        df["_val_p50"] = pd.to_numeric(df["_sym"].map(vmap["p50"]), errors="coerce") if "p50" in vmap.columns else np.nan
     else:
         df["_val_rating"] = ""
         df["_val_p50"] = np.nan
@@ -667,10 +725,16 @@ def _enriched_universe(root: str = ".") -> Tuple[pd.DataFrame, str]:
     hi52_bo = pd.to_numeric(df.get("hi52_bo_days"), errors="coerce")
     ath_bo = pd.to_numeric(df.get("ath_bo_days"), errors="coerce")
     sq_bo = pd.to_numeric(df.get("sq_days"), errors="coerce")
+    hi52_ok = df["hi52_bo_held"].ne(False) if "hi52_bo_held" in df.columns else pd.Series(True, index=df.index)
+    ath_ok = df["ath_bo_held"].ne(False) if "ath_bo_held" in df.columns else pd.Series(True, index=df.index)
+    sq_ok = df["sq_held"].ne(False) if "sq_held" in df.columns else pd.Series(True, index=df.index)
     vcp = df["simba_vcp"].eq(True) if "simba_vcp" in df.columns else pd.Series(False, index=df.index)
     dryup = df["simba_dryup"].eq(True) if "simba_dryup" in df.columns else pd.Series(False, index=df.index)
     base_rng = pd.to_numeric(df.get("simba_base_range"), errors="coerce") if "simba_base_range" in df.columns else pd.Series(np.nan, index=df.index)
-    m_piv = pd.to_numeric(df.get("simba_m_pivot"), errors="coerce").gt(0) if "simba_m_pivot" in df.columns else pd.Series(False, index=df.index)
+    m_piv_any = pd.to_numeric(df.get("simba_m_pivot"), errors="coerce").gt(0) if "simba_m_pivot" in df.columns else pd.Series(False, index=df.index)
+    m_since = pd.to_numeric(df.get("simba_m_since"), errors="coerce") if "simba_m_since" in df.columns else pd.Series(np.nan, index=df.index)
+    # simba_m_pivot stays populated for 60 sessions; only treat <=5 sessions old as FRESH_BREAKOUT!
+    m_piv_fresh = m_piv_any & (m_since.notna() & (m_since <= 5))
     chg_p = pd.to_numeric(df.get("change_p"), errors="coerce").fillna(0.0)
     ret_1w = pd.to_numeric(df.get("return_1w"), errors="coerce").fillna(0.0)
 
@@ -683,15 +747,15 @@ def _enriched_universe(root: str = ".") -> Tuple[pd.DataFrame, str]:
         (df["_stage"] == 2)
         & (
             ((df["_dist_52wh"] >= -8.0) & (df["_dist_52wh"] <= 0.5))
-            | vcp | dryup | m_piv
+            | vcp | dryup | m_piv_fresh
             | (base_rng.notna() & (base_rng <= 15.0) & (df["_dist_52wh"] >= -12.0))
         )
     )
     df["_is_fresh_breakout"] = (
-        (hi52_bo.notna() & (hi52_bo <= 5))
-        | (ath_bo.notna() & (ath_bo <= 5))
-        | (sq_bo.notna() & (sq_bo <= 5))
-        | m_piv
+        (hi52_bo.notna() & (hi52_bo <= 5) & hi52_ok)
+        | (ath_bo.notna() & (ath_bo <= 5) & ath_ok)
+        | (sq_bo.notna() & (sq_bo <= 5) & sq_ok)
+        | m_piv_fresh
     )
     df["_is_vcp_dryup"] = vcp | dryup
 
@@ -784,6 +848,8 @@ def screen_stocks(
     min_sales_yoy: Optional[float] = None,
     min_pat_yoy: Optional[float] = None,
     min_roce: Optional[float] = None,
+    min_stock_score: Optional[int] = None,
+    hide_veto: bool = False,
     sort_by: str = "composite",
     limit: int = 15,
     root: str = ".",
@@ -920,7 +986,28 @@ def screen_stocks(
     )
 
     sb = str(sort_by or "composite").strip().lower()
-    if sb == "dist_50dma":
+    score_map: Dict[str, Dict[str, Any]] = {}
+    if sb == "stock_score" or min_stock_score is not None or hide_veto:
+        try:
+            from utils import stock_rating as _sr_mcp
+            sdf = _sr_mcp.score_universe(sub, root=root)
+            if not sdf.empty:
+                score_map = {str(r["sym"]): r for r in sdf.to_dict("records")}
+                sub["_stock_score"] = sub["_sym"].map(lambda s: score_map.get(s, {}).get("stock_score", np.nan))
+                sub["_veto_capped"] = sub["_sym"].map(lambda s: bool(score_map.get(s, {}).get("veto_capped", False)))
+                if min_stock_score is not None:
+                    sub = sub[pd.to_numeric(sub["_stock_score"], errors="coerce") >= int(min_stock_score)]
+                    filters["min_stock_score"] = int(min_stock_score)
+                if hide_veto:
+                    sub = sub[~sub["_veto_capped"]]
+                    filters["hide_veto"] = True
+                matched = int(len(sub))
+        except Exception:
+            pass
+
+    if sb == "stock_score" and "_stock_score" in sub.columns:
+        sub = sub.sort_values(["_stock_score", "_comp_sort"], ascending=[False, False], na_position="last")
+    elif sb == "dist_50dma":
         sub["_abs_d50"] = sub["_dist_50dma"].abs()
         sub = sub.sort_values(["_abs_d50", "_comp_sort"], ascending=[True, False])
     elif sb == "dist_52wh":
@@ -939,7 +1026,23 @@ def screen_stocks(
         sub = sub.sort_values("_comp_sort", ascending=False)
 
     lim = max(1, min(int(limit or 15), 40))
-    rows = [_row_summary(sub.iloc[i]) for i in range(min(len(sub), lim))]
+    rows = []
+    for i in range(min(len(sub), lim)):
+        r_sum = _row_summary(sub.iloc[i])
+        sm_i = score_map.get(str(sub.iloc[i]["_sym"]))
+        if sm_i:
+            r_sum["stock_score"] = int(sm_i["stock_score"])
+            r_sum["stock_grade"] = str(sm_i["grade"])
+            r_sum["pillar_pts"] = {
+                "cycle_20": float(sm_i["pts_cycle"]),
+                "trend_35": float(sm_i["pts_trend"]),
+                "business_15": float(sm_i["pts_business"]),
+                "setup_15": float(sm_i["pts_setup"]),
+                "valuation_15": float(sm_i["pts_valuation"]),
+            }
+            r_sum["veto_cap"] = sm_i["veto_cap"]
+            r_sum["veto_reason"] = sm_i["veto_reason"] or None
+        rows.append(r_sum)
     return _sanitize({
         "as_of": as_of,
         "matched_count": matched,
@@ -995,16 +1098,19 @@ def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
                 "pulse_source": cp_meta.get("pulse_source"),
             }
 
-    # Valuation detail
+    # Valuation detail (valuation_snapshot.csv stores bare symbols without .NS)
     val_df = _load_csv_cached(os.path.join(root, "data", "valuation_snapshot.csv"))
     val_detail = {}
     if not val_df.empty and "ticker" in val_df.columns:
-        vh = val_df[val_df["ticker"] == tk]
+        v_sym = val_df["ticker"].astype(str).str.upper().str.replace(".NS", "", regex=False).str.replace(".BO", "", regex=False)
+        vh = val_df[v_sym == sym_exact]
         if not vh.empty:
             v0 = vh.iloc[0]
             val_detail = {
+                "status": v0.get("status"),
                 "rating": v0.get("rating"),
                 "label": v0.get("label"),
+                "cmp_pct": v0.get("cmp_pct"),
                 "p10": v0.get("p10"),
                 "p50": v0.get("p50"),
                 "p90": v0.get("p90"),
@@ -1015,11 +1121,20 @@ def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
                 "quality_note": v0.get("q_note"),
             }
 
+    # Winner Archetype Pattern Fingerprint (VolComp, Dormant_Leader, Ignition_Thrust, QtrEI, Climax, Exit Watch)
+    winner_fp = {}
+    try:
+        from utils import winner_radar as _wr
+        winner_fp = _wr.lookup_symbol(sym_exact, root=root)
+    except Exception:
+        winner_fp = {}
+
     # Recent breakout & consensus hits
     bo_df = _load_csv_cached(os.path.join(root, "data", "breakout_log.csv"))
     bo_hits = []
     if not bo_df.empty and "ticker" in bo_df.columns:
-        bh = bo_df[bo_df["ticker"] == tk].tail(3)
+        # breakout_log.csv is sorted descending by breakout_date -> head(3) is the 3 MOST RECENT breakouts
+        bh = bo_df[bo_df["ticker"] == tk].sort_values("breakout_date", ascending=False).head(3)
         for _, b0 in bh.iterrows():
             bo_hits.append({
                 "date": b0.get("breakout_date"),
@@ -1104,6 +1219,7 @@ def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
         },
         "sector_cycle": sec_detail,
         "valuation": val_detail,
+        "winner_pattern_fingerprint": winner_fp,
         "model_books": {
             "tf_max_alpha_eligible": bool(r["_tf_elig_now"]),
             "g4c_shielded_eligible": bool(r["_g4c_elig_now"]),
@@ -1193,6 +1309,7 @@ def get_model_books(book: str = "all", *, root: str = ".") -> dict:
     v3l_snap = _load_json_cached(os.path.join(root, "data", "v3_lean_snapshot.json")) or {}
     v3c_snap = _load_json_cached(os.path.join(root, "data", "v3_cycle_snapshot.json")) or {}
     dna_snap = _load_json_cached(os.path.join(root, "data", "dna3_portfolio_snapshot.json")) or {}
+    sh_snap = _load_json_cached(os.path.join(root, "data", "wfv3_nextgen_snapshot.json")) or {}
 
     out: Dict[str, Any] = {}
     if b in ("all", "g4c", "g4c_shielded"):
@@ -1267,6 +1384,22 @@ def get_model_books(book: str = "all", *, root: str = ".") -> dict:
             "regime": dna_snap.get("regime"),
             "holdings_count": len(dna_holds),
             "holdings": dna_holds[:20],
+        }
+    if b in ("all", "wfv3_nextgen", "nextgen", "shadow"):
+        out["wfv3_nextgen_shadow"] = {
+            "mode": "SHADOW_PAPER_TEST",
+            "as_of": sh_snap.get("as_of"),
+            "rule_hash": sh_snap.get("rule_hash"),
+            "sessions_live": sh_snap.get("sessions_live"),
+            "nav": sh_snap.get("nav"),
+            "return_pct": sh_snap.get("return_pct"),
+            "equity_pct": sh_snap.get("equity_pct"),
+            "cash_pct": sh_snap.get("cash_pct"),
+            "throttle_pct": sh_snap.get("throttle_pct"),
+            "eligible_count": sh_snap.get("eligible_count"),
+            "holdings": sh_snap.get("holdings") or [],
+            "action_queue": sh_snap.get("action_queue") or [],
+            "top_15": (sh_snap.get("top_ranked") or [])[:15],
         }
     return _sanitize(out)
 
@@ -1916,6 +2049,247 @@ def get_journal_insights(*, root: str = ".") -> dict:
     }
 
 
+# ===================================================================== TOOL 9
+def get_pattern_analogs(
+    symbol: str,
+    k: int = 8,
+    since: Optional[str] = None,
+    asof: Optional[str] = None,
+    include_peers: bool = True,
+    *,
+    root: str = ".",
+) -> dict:
+    """Deterministic Pattern Lab read: active statistical situations, Own-Stock Past matches,
+    Peer-Stock Past matches (same industry / liquid NSE), PIT earnings, FII+DII & Delivery flows,
+    V3-Cycle sector state, and Sector-Adaptive Discretionary Exit Watch."""
+    sym = _norm_sym(symbol)
+    if not sym:
+        return {"error": "Please provide a valid NSE symbol (e.g. SAREGAMA, MANORAMA, TDPOWERSYS)."}
+    from utils import pattern_engine as PE
+    res = PE.analyze_ticker(sym, k=max(3, min(15, int(k or 8))), since=since, asof=asof, include_peers=bool(include_peers), root=root)
+    if "error" in res:
+        return res
+    d = res["d"]
+    today = d.iloc[-1]
+    an = res["analogs"]
+    an_rows = []
+    if an is not None and not an.empty:
+        for r in an.itertuples():
+            an_rows.append({
+                "date": r.date.strftime("%Y-%m-%d"),
+                "match_score": float(r.similarity),
+                "dist_50dma_pct": round(float(r.d50) * 100, 1) if pd.notna(r.d50) else None,
+                "dist_200dma_pct": round(float(r.d200) * 100, 1) if pd.notna(getattr(r, "d200", np.nan)) else None,
+                "nifty_200dma_pct": round(float(r.nifty_d200) * 100, 1) if pd.notna(getattr(r, "nifty_d200", np.nan)) else None,
+                "deliv_pct": round(float(r.deliv_pct), 1) if pd.notna(getattr(r, "deliv_pct", np.nan)) else None,
+                "pit_pat_yoy_pct": round(float(r.pit_pat_yoy), 1) if pd.notna(getattr(r, "pit_pat_yoy", np.nan)) else None,
+                "fii_dii_pct": round(float(r.fii_dii_pct), 1) if pd.notna(getattr(r, "fii_dii_pct", np.nan)) else None,
+                "fwd_1m_pct": round(float(r.fwd21) * 100, 1) if pd.notna(r.fwd21) else None,
+                "fwd_3m_pct": round(float(r.fwd63) * 100, 1) if pd.notna(r.fwd63) else None,
+                "fwd_6m_pct": round(float(r.fwd126) * 100, 1) if pd.notna(r.fwd126) else None,
+                "worst_dip_3m_pct": round(float(r.mae63) * 100, 1) if pd.notna(r.mae63) else None,
+                "key_differences": r.key_differences,
+            })
+    flags_out = []
+    for fl in res.get("flags") or []:
+        u = fl.get("universe") or {}
+        o = fl.get("own") or {}
+        flags_out.append({
+            "id": fl["id"],
+            "name": fl["name"],
+            "group": fl["group"],
+            "plain_english_note": fl.get("note", ""),
+            "universe_bucket": u.get("bucket"),
+            "universe_n": u.get("n"),
+            "universe_med_3m_pct": round(float(u["med_fwd63"]) * 100, 1) if pd.notna(u.get("med_fwd63")) else None,
+            "universe_hit_3m_pct": round(float(u["hit63"]) * 100, 0) if pd.notna(u.get("hit63")) else None,
+            "universe_reclaim50_20d_pct": round(float(u["x_reclaim50_20"]) * 100, 0) if pd.notna(u.get("x_reclaim50_20")) else None,
+            "universe_lose200_63d_pct": round(float(u["x_lose200_63"]) * 100, 0) if pd.notna(u.get("x_lose200_63")) else None,
+            "universe_hold_sup_21d_pct": round(float(u["x_hold_sup_21"]) * 100, 0) if pd.notna(u.get("x_hold_sup_21")) else None,
+            "universe_break_res_21d_pct": round(float(u["x_break_res_21"]) * 100, 0) if pd.notna(u.get("x_break_res_21")) else None,
+            "own_n": o.get("n", 0),
+            "own_med_3m_pct": round(float(o["med_fwd63"]) * 100, 1) if pd.notna(o.get("med_fwd63")) else None,
+        })
+    s = res.get("summary") or {}
+    peers = res.get("peer_twins") or {}
+    return _sanitize({
+        "symbol": res["symbol"],
+        "as_of": res["asof"].strftime("%Y-%m-%d"),
+        "cap_bucket": res["bucket"],
+        "mcap_cr": res["mcap_cr"],
+        "sector_info": res.get("sector_info"),
+        "current_chart_and_flows": {
+            "close": float(today["close"]),
+            "ma50": float(today["ma50"]) if pd.notna(today["ma50"]) else None,
+            "ma100": float(today["ma100"]) if pd.notna(today.get("ma100")) else None,
+            "ma200": float(today["ma200"]) if pd.notna(today["ma200"]) else None,
+            "high_52w": float(today["high252"]) if pd.notna(today["high252"]) else None,
+            "dist_50dma_pct": round(float(today["d50"]) * 100, 1) if pd.notna(today["d50"]) else None,
+            "dist_100dma_pct": round(float(today["d100"]) * 100, 1) if pd.notna(today.get("d100")) else None,
+            "dist_200dma_pct": round(float(today["d200"]) * 100, 1) if pd.notna(today["d200"]) else None,
+            "dist_52wh_pct": round(float(today["dd"]) * 100, 1) if pd.notna(today["dd"]) else None,
+            "consec_below_100dma": int(today.get("consec_below_100", 0) or 0),
+            "consec_below_200dma": int(today.get("consec_below_200", 0) or 0),
+            "vol_comp_ratio": round(float(today["volcomp"]), 3) if pd.notna(today.get("volcomp")) else None,
+            "climax_squat_warn": bool(today.get("climax_squat", False)),
+            "deliv_pct": round(float(today["deliv_pct"]), 1) if pd.notna(today.get("deliv_pct")) else None,
+            "rs63_pct": round(float(today["rs63"]) * 100, 1) if pd.notna(today.get("rs63")) else None,
+        },
+        "today_pit_fundamentals_and_flows": res.get("today_pit"),
+        "support_resistance": res.get("sr_info"),
+        "active_situation_flags": flags_out,
+        "own_stock_past_summary": {
+            "n": s.get("n", 0),
+            "match_quality": (
+                "NONE (no close historical match >=60 similarity in same trend & market regime)"
+                if s.get("n", 0) == 0 else
+                f"SPARSE ({s.get('n')} genuine match(es) >=60 similarity)"
+                if s.get("n", 0) < 4 else
+                f"SOLID ({s.get('n')} genuine matches >=60 similarity)"
+            ),
+            "matching_rules": "15 chart/trend/S&R/RS/volume/regime features (50/100/200-DMA + horizontal support/resistance shelves + Nifty); hard gates: similarity >= 60, same 200-DMA side, same Nifty bull/bear regime, >=42 sessions apart.",
+            "med_1m_pct": round(float(s["med_fwd21"]) * 100, 1) if pd.notna(s.get("med_fwd21")) else None,
+            "med_3m_pct": round(float(s["med_fwd63"]) * 100, 1) if pd.notna(s.get("med_fwd63")) else None,
+            "med_6m_pct": round(float(s["med_fwd126"]) * 100, 1) if pd.notna(s.get("med_fwd126")) else None,
+            "hit_3m_pct": round(float(s["hit63"]) * 100, 0) if pd.notna(s.get("hit63")) else None,
+            "stock_own_norm_3m_pct": round(float(s["stock_base_fwd63"]) * 100, 1) if pd.notna(s.get("stock_base_fwd63")) else None,
+            "worst_dip_3m_pct": round(float(s["worst_mae63"]) * 100, 1) if pd.notna(s.get("worst_mae63")) else None,
+        },
+        "own_stock_past_matches": an_rows,
+        "peer_stocks_same_setup": {
+            "pool": peers.get("pool"),
+            "peer_window": peers.get("peer_window"),
+            "n_twins": peers.get("n_twins", 0),
+            "med_3m_pct": round(float(peers["med_fwd63"]) * 100, 1) if pd.notna(peers.get("med_fwd63")) else None,
+            "med_6m_pct": round(float(peers["med_fwd126"]) * 100, 1) if pd.notna(peers.get("med_fwd126")) else None,
+            "hit_3m_pct": round(float(peers["hit63"]) * 100, 0) if pd.notna(peers.get("hit63")) else None,
+            "big_win_gt15_pct": round(float(peers["big_win_gt15"]) * 100, 0) if pd.notna(peers.get("big_win_gt15")) else None,
+            "fail_lt_neg10_pct": round(float(peers["fail_lt_neg10"]) * 100, 0) if pd.notna(peers.get("fail_lt_neg10")) else None,
+            "top_examples": peers.get("examples", [])[:6],
+        },
+    })
+
+
+# ===================================================================== TOOL 10
+def get_winner_radar(
+    min_score: int = 2,
+    archetype: Optional[str] = None,
+    signal: Optional[str] = None,
+    hide_climax: bool = True,
+    limit: int = 20,
+    *,
+    root: str = ".",
+) -> dict:
+    """Query the Winner Archetype Radar (Tight Spring Coil / Sleeping-Sector #1 Leader / Big Delivery Jump /
+    Qtr EI / OPM-CWIP) and live self-learning ledger performance."""
+    from utils import winner_radar as WR
+    latest_path = os.path.join(root, WR.RADAR_LATEST)
+    if os.path.exists(latest_path):
+        df = _load_csv_cached(latest_path)
+    else:
+        df, _ = WR.scan_universe(root=root)
+    if df.empty:
+        return {"status": "empty", "candidates": [], "signal_notes": WR.SIGNAL_NOTES}
+
+    v = df[pd.to_numeric(df["winner_score"], errors="coerce") >= int(min_score)].copy()
+    if hide_climax and "climax_warn" in v.columns:
+        v = v[~v["climax_warn"].astype(str).str.lower().isin(["true", "1"])]
+    if archetype:
+        al = str(archetype).strip().lower().replace(" ", "_")
+        v = v[v["predicted_archetype"].astype(str).str.lower().str.contains(al, regex=False)]
+    sig_map = {
+        "vol_comp": "vol_comp", "tight_coil": "vol_comp",
+        "dormant_leader": "dormant_leader", "sleeping_sector": "dormant_leader",
+        "ignition_thrust": "ignition_thrust", "delivery_jump": "ignition_thrust",
+        "rs_126h": "rs_126h", "qtr_ei": "qtr_ei_48d", "opm_trough": "opm_trough",
+        "cwip": "cwip_inflect", "bank_native": "bank_native", "fii_dii": "fii_dii_accum",
+    }
+    if signal:
+        col = sig_map.get(str(signal).strip().lower(), str(signal).strip().lower())
+        if col in v.columns:
+            v = v[v[col].astype(str).str.lower().isin(["true", "1"])]
+
+    total_matching = int(len(v))
+    v = v.head(max(1, min(40, int(limit or 20)))).copy()
+    if not v.empty and "sub_industry" in v.columns:
+        from utils import pattern_engine as PE
+        v["exit_watch_rule"] = v["sub_industry"].map(
+            lambda ind: f"{PE.exit_archetype_for_industry(str(ind or ''))['archetype']}: {PE.exit_archetype_for_industry(str(ind or ''))['rule']}"
+        )
+    keep_cols = [c for c in (
+        "symbol", "name", "winner_score", "predicted_archetype", "badges", "signal_price",
+        "sub_industry", "v3_state", "vol_comp_ratio", "deliv_pct", "vol_x", "rs63_pct",
+        "pat_yoy", "sales_yoy", "fii_dii_chg_q", "exit_watch_rule",
+    ) if c in v.columns]
+    ls = WR.learning_summary(root=root)
+    return _sanitize({
+        "as_of": str(df["signal_date"].iloc[0]) if "signal_date" in df.columns else "",
+        "total_scanned": int(len(df)),
+        "matching_count": total_matching,
+        "candidates": v[keep_cols].to_dict(orient="records"),
+        "self_learning_summary": ls.to_dict(orient="records") if not ls.empty else [],
+        "signal_notes": WR.SIGNAL_NOTES,
+    })
+
+
+# ===================================================================== TOOL 11
+def get_stock_story(
+    symbol: str,
+    lookback_days: int = 110,
+    asof: Optional[str] = None,
+    *,
+    root: str = ".",
+) -> dict:
+    """Build the full 3-6 Month Story-of-the-Tape & Action Playbook for any NSE stock (live or strictly
+    blind `asof` replay): phase-by-phase market/sector/S&R/9Y-peer evolution, big institutional volume
+    anchor bars (Bull Anchor / Fresh-Base Episodic Pivot / Climax Squat / Bear Shakeout), last 12-session
+    Delivery & Coil tape, strict PIT quarterly earnings/flows, and exact ₹ action plan with invalidation rules."""
+    from utils import stock_timeline as ST
+    sym = _norm_sym(symbol)
+    if not sym:
+        return {"error": "Provide a valid NSE symbol (e.g. 'NRBBEARING')."}
+    days = max(45, min(240, int(lookback_days or 110)))
+    return _sanitize(ST.build_stock_timeline(sym, lookback_days=days, asof=asof, root=root))
+
+
+def get_technical_cockpit(
+    symbol: str,
+    lookback_days: int = 120,
+    asof: Optional[str] = None,
+    capital: float = 1_000_000.0,
+    risk_pct: float = 1.0,
+    *,
+    root: str = ".",
+) -> dict:
+    """Unified Single-Stock Technical Cockpit telemetry: Decision Card, Conflict Resolver, 4-Level Execution Ladder,
+    Position Sizer, Regime-Adaptive RSI, ADX Lifecycle, Tight Coil, NSE Delivery Conviction, RS Lead,
+    Unified Dual-Layer S/R, and Valuation v5."""
+    from utils import technical_cockpit as TC
+    ck = TC.build_cockpit(
+        ticker=symbol, lookback_days=int(lookback_days), asof=asof,
+        capital=float(capital), risk_pct=float(risk_pct), root=root,
+    )
+    if "error" in ck:
+        return _sanitize(ck)
+    out = {k: v for k, v in ck.items() if k not in ("df_ohlcv", "rsi_series", "forensics", "story")}
+    fx = ck.get("forensics") or {}
+    r_fx = fx.get("r") or {}
+    out["forensics_summary"] = {
+        "action": fx.get("action"),
+        "state": r_fx.get("state"),
+        "supply": r_fx.get("supply"),
+        "retention": r_fx.get("retention"),
+        "shakeout": r_fx.get("shakeout"),
+        "signature": r_fx.get("signature"),
+    }
+    st_ = ck.get("story") or {}
+    out["latest_regime"] = st_.get("latest_regime")
+    out["exit_watch"] = st_.get("exit_watch")
+    out["wrong_if"] = (st_.get("playbook") or {}).get("wrong_if", [])
+    out["recent_big_bars"] = (st_.get("big_bars") or [])[-5:]
+    return _sanitize(out)
+
+
 # ===================================================================== OPENAI TOOL SCHEMA & DISPATCHER
 OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
     {
@@ -1954,7 +2328,9 @@ OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
                     "min_sales_yoy": {"type": "number", "description": "Minimum Sales YoY %."},
                     "min_pat_yoy": {"type": "number", "description": "Minimum PAT YoY %."},
                     "min_roce": {"type": "number", "description": "Minimum ROCE %."},
-                    "sort_by": {"type": "string", "enum": ["composite", "dist_50dma", "dist_52wh", "rs_3m", "pat_yoy", "overall", "turn_cr", "v3_lean_rank"]},
+                    "min_stock_score": {"type": "integer", "description": "Minimum 9Y-backtested /100 Stock Score (0-100)."},
+                    "hide_veto": {"type": "boolean", "description": "Hide stocks capped by Hard-Veto safety guardrails (<=49 or <=64)."},
+                    "sort_by": {"type": "string", "enum": ["composite", "stock_score", "dist_50dma", "dist_52wh", "rs_3m", "pat_yoy", "overall", "turn_cr", "v3_lean_rank"]},
                     "limit": {"type": "integer", "description": "Max rows to return (1-40, default 15)."},
                 },
             },
@@ -1990,7 +2366,7 @@ OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "book": {"type": "string", "enum": ["all", "g4c", "tf_max_alpha", "v3_lean", "v3_cycle", "optcomp_v22"]},
+                    "book": {"type": "string", "enum": ["all", "g4c", "tf_max_alpha", "v3_lean", "v3_cycle", "optcomp_v22", "wfv3_nextgen"]},
                 },
             },
         },
@@ -2051,6 +2427,85 @@ OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
             "parameters": {"type": "object", "properties": {}},
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_pattern_analogs",
+            "description": "Run deterministic Pattern Lab on any NSE stock (including outside Nifty-1000 like SAREGAMA, MANORAMA, TDPOWERSYS): active statistical situations, This Stock's Own Past matches, Peer Stocks in the Same Setup (cross-sectional twins), PIT earnings, FII+DII & Delivery flows, V3-Cycle sector state, and Sector-Adaptive Discretionary Exit Watch.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "symbol": {"type": "string", "description": "NSE symbol (e.g. SAREGAMA, MANORAMA, TDPOWERSYS)."},
+                    "k": {"type": "integer", "description": "Number of own-stock past matches (default 8)."},
+                    "since": {"type": "string", "description": "Optional YYYY-MM-DD floor for own-stock matches after a business re-rating (e.g. 2021-01-01)."},
+                    "asof": {"type": "string", "description": "Optional YYYY-MM-DD point-in-time replay date."},
+                    "include_peers": {"type": "boolean", "description": "Include peer stocks in the same chart setup (default True)."},
+                },
+                "required": ["symbol"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_winner_radar",
+            "description": "Query the self-learning Winner Archetype Radar funnel: Tight Spring Coil (VolComp), First Leader in Sleeping Sector (Dormant_Leader), Big Delivery Jump (Ignition_Thrust), 6M RS High, Qtr Earnings Jump (+48d PIT), OPM/CWIP Jump, Bank Native, FII+DII buying, plus live self-learning win-rate stats.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "min_score": {"type": "integer", "description": "Minimum Winner Pattern Score 0-5 (default 2)."},
+                    "archetype": {"type": "string", "description": "Optional filter: Sleeping_Sector_Leader, Fast_Cyclical_Wave, Structural_Compounder."},
+                    "signal": {"type": "string", "description": "Optional filter: vol_comp, dormant_leader, ignition_thrust, rs_126h, qtr_ei, opm_trough, cwip, bank_native, fii_dii."},
+                    "hide_climax": {"type": "boolean", "description": "Hide stocks with Parabolic Climax / Squat warnings (default True)."},
+                    "limit": {"type": "integer", "description": "Max candidates (default 20)."},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_stock_story",
+            "description": (
+                "Run the full 3-6 Month Story-of-the-Tape & Action Playbook on ANY NSE stock (live or strictly blind "
+                "`asof` replay): phase-by-phase Market/V3-Cycle/S&R/9Y-Peer evolution, Big Institutional Volume Anchor "
+                "Bars (Bull Anchor, Fresh-Base Episodic Pivot Surge, Climax Squat, Bear Flush), last 12-session Delivery % "
+                "& Coil tape, strict PIT quarterly earnings & FII+DII flows, and a deterministic ₹ Action Plan + 3 'I'm Wrong If...' rules."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "symbol": {"type": "string", "description": "NSE symbol (e.g. NRBBEARING, UJJIVANSFB, MANORAMA)."},
+                    "lookback_days": {"type": "integer", "description": "Calendar lookback window (default 110 days ≈ 3.5-4 months; 45-240)."},
+                    "asof": {"type": "string", "description": "Optional YYYY-MM-DD strict zero-lookahead blind replay cutoff date."},
+                },
+                "required": ["symbol"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_technical_cockpit",
+            "description": (
+                "Run the Unified Single-Stock Technical Cockpit on any NSE stock: Reconciled Verdict Card + Conflict Resolver, "
+                "4-Level Execution Ladder (Trigger, Pullback Zone, Respect-Calibrated Swing Stop, Disaster GTT & Core Exit Watch), "
+                "Inline Position Sizer, Regime-Adaptive RSI(14), ADX Trend Lifecycle, Tight Spring Coil, NSE Delivery Conviction, "
+                "RS Leading Price, Unified Dual-Layer S/R, and Valuation v5 summary."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "symbol": {"type": "string", "description": "NSE symbol (e.g. NRBBEARING, THELEELA, HEROMOTOCO)."},
+                    "lookback_days": {"type": "integer", "description": "Lookback days for story & bars (default 120)."},
+                    "asof": {"type": "string", "description": "Optional YYYY-MM-DD blind replay cutoff date."},
+                    "capital": {"type": "number", "description": "Account capital in ₹ for position sizing (default 1000000)."},
+                    "risk_pct": {"type": "number", "description": "Risk per trade % (default 1.0)."},
+                },
+                "required": ["symbol"],
+            },
+        },
+    },
 ]
 
 _DISPATCH_MAP = {
@@ -2062,6 +2517,10 @@ _DISPATCH_MAP = {
     "get_scans_and_breakouts": get_scans_and_breakouts,
     "audit_portfolio": audit_portfolio,
     "get_journal_insights": get_journal_insights,
+    "get_pattern_analogs": get_pattern_analogs,
+    "get_winner_radar": get_winner_radar,
+    "get_stock_story": get_stock_story,
+    "get_technical_cockpit": get_technical_cockpit,
 }
 
 

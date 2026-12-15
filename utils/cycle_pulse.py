@@ -23,6 +23,7 @@ import pandas as pd
 
 PULSE_CSV = os.path.join("data", "sub_industry_cycle_pulse.csv")
 PAPER_LOG_CSV = os.path.join("data", "cycle_pulse_paper_log.csv")
+MIN_SECTOR_TURN_CR = 2.0  # 20d median turnover floor matching 10Y V3-Cycle n_liq spec
 CONFIG_SPEC = {
     "engine": "V3_A_Clean56_NoCrashRule",
     "version": "3.0.1",
@@ -197,6 +198,10 @@ def compute_cycle_pulse(df: pd.DataFrame, root: str = ".") -> Tuple[pd.DataFrame
     work = df.drop_duplicates("ticker").copy()
     if "extended" in work.columns:
         work = work[work["extended"].ne(True)]
+    if "med_turn_20d_cr" in work.columns:
+        mt = pd.to_numeric(work["med_turn_20d_cr"], errors="coerce")
+        if mt.notna().any():
+            work = work[mt >= MIN_SECTOR_TURN_CR].copy()
     work["industry"] = work["ticker"].map(SUB_INDUSTRY_MAP)
     work = work[work["industry"].notna() & (work["industry"] != "Unknown")].copy()
     if work.empty:
@@ -262,7 +267,7 @@ def compute_cycle_pulse(df: pd.DataFrame, root: str = ".") -> Tuple[pd.DataFrame
 
     # EXIT v3 & START v3 & EW4 Rank
     v_guard = (grp["b50"] >= 65.0) & (grp["rs_63"] > 0.0)
-    hard_exit = (grp["dist_dma200"] <= 0.0) | (
+    hard_exit = grp["dist_dma200"].isna() | (grp["dist_dma200"] <= 0.0) | (
         (grp["dist_dma200"] > 0.0) & (~v_guard) & (
             ((grp["dist_dma200"] < 5.0) & (grp["b200"] < 55.0) & (grp["rs_63"] < 0.0))
             | ((grp["b50"] < 40.0) & (grp["rs_63"] < 0.0))

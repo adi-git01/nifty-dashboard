@@ -669,13 +669,13 @@ except Exception as e:
 st.sidebar.markdown("---")
 
 _NAV = {
-    "🔍 Market Specs": ("page_market_specs", ["☀️ Daily Brief", "🤖 Ask Desk AI", "🧭 Investment Funnel", "🌊 Trend Scanner", "🔬 Technicals",
+    "🔍 Market Specs": ("page_market_specs", ["☀️ Daily Brief", "🤖 Ask Desk AI", "🔬 Technical & Valuation Cockpit", "🧭 Investment Funnel", "🌊 Trend Scanner",
                                              "📊 Sector Pulse", "🧪 Signal Lab", "🔍 Market Explorer", "🖥️ AI Capex",
                                              "🇺🇸 US AI Play", "🇺🇸 US Scanner"]),
     "📋 Portfolio Manager": ("page_portfolio", ["📊 Return Tracker", "📝 Notes"]),
-    "⚖️ Analysis Lab": ("page_analysis", ["📋 Stock Report", "🏛️ Expert Council", "⚖️ Compare Stocks", "📉 Deep Dive", "🧬 Pattern Lab", "⏳ Time Trends"]),
-    # Replaced by Daily Brief + Signal Lab (analysis/PAGE_AUDIT_2026_11.md); kept, unchanged, for reference.
-    "🗄️ Archive": ("page_archive", ["☀️ Morning Pulse", "🚀 Live Trading Desk", "🎯 Turnaround Radar"]),
+    "⚖️ Analysis Lab": ("page_analysis", ["📋 Stock Report", "🏛️ Expert Council", "🧬 Pattern Lab", "⚖️ Compare Stocks", "⏳ Time Trends"]),
+    # Replaced by Daily Brief + Signal Lab + Technical Cockpit; kept, unchanged, for reference.
+    "🗄️ Archive": ("page_archive", ["📉 Deep Dive", "☀️ Morning Pulse", "🚀 Live Trading Desk", "🎯 Turnaround Radar"]),
 }
 
 # Shortcut buttons ("Open Position Manager", Deep Dive "Report", ...) leave a
@@ -693,8 +693,18 @@ try:
 except Exception as _e:
     st.session_state["sync_error"] = f"Broker sync failed: {type(_e).__name__}"
 
+# Universal clickable stock-symbol links (?report=SYMBOL -> 📋 Stock Report) across all screeners/tables
+try:
+    from utils import stock_link as _sl
+    _sl.install_global_stock_links()
+    _sl.handle_report_query_param()
+except Exception:
+    pass
+
 if 'nav_page' in st.session_state:
     _want = st.session_state.pop('nav_page')
+    if _want in ("🔬 Technicals", "🔬 Technical Cockpit"):
+        _want = "🔬 Technical & Valuation Cockpit"
     for _ws, (_key, _pages) in _NAV.items():
         if _want in _pages:
             st.session_state['active_workspace'] = _ws
@@ -741,7 +751,7 @@ elif page == "🌊 Trend Scanner":
     from views.trend_scanner import render as _render_trend_scanner
     _render_trend_scanner(df_screen, yf_download_cached=_yf_download_cached, nifty_recent=_nifty_recent)
 
-elif page == "🔬 Technicals":
+elif page in ("🔬 Technical & Valuation Cockpit", "🔬 Technical Cockpit", "🔬 Technicals"):
     from utils.technicals_view import render as _render_technicals
     _render_technicals(df_screen)
 
@@ -795,13 +805,13 @@ elif page == "🏛️ Expert Council":
     from utils import expert_council_view
     expert_council_view.render(df)
 
-elif page == "📉 Deep Dive":
-    from views.deep_dive_and_misc import render_deep_dive
-    render_deep_dive()
-
 elif page == "🧬 Pattern Lab":
     from utils.pattern_lab_ui import render_pattern_lab
     render_pattern_lab()
+
+elif page == "📉 Deep Dive":
+    from views.deep_dive_and_misc import render_deep_dive
+    render_deep_dive()
 
 elif page == "📝 Notes":
     from views.deep_dive_and_misc import render_notes

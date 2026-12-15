@@ -381,7 +381,7 @@ def test_valuation_fingerprint_warnings_and_fmt():
     from utils import valuation, valuation_view
 
     fp = valuation.features_fingerprint()
-    assert fp.startswith("f2|")
+    assert fp.startswith(f"{valuation.FEATURES_VERSION}|")
 
     with warnings.catch_warnings(record=True) as ws:
         warnings.simplefilter("always")

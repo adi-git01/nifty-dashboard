@@ -38,6 +38,9 @@ BROWSE = {
     "Funnel passes and near misses": ("data/funnel_log.csv", "first_seen",
                                       ["first_seen", "ticker", "name", "kind", "missed", "industry", "signal_price", "biz_score", "technicals",
                                        "risk_pct", "last_seen", "active"]),
+    "🎯 Winner Archetype Radar (self-learning log)": ("data/winner_archetype_log.csv", "signal_date",
+                                                     ["signal_date", "ticker", "name", "sub_industry", "predicted_archetype", "winner_score",
+                                                      "badges", "signal_price", "current_price", "return_since_signal", "ret_21d", "ret_63d", "ret_126d"]),
     "V2.2 watchlist BUY alerts": ("data/watchlist_history.csv", "added_date", ["added_date", "ticker", "sector", "v3_score", "rs_score", "status"]),
 }
 
@@ -63,11 +66,14 @@ def _scorecard():
     V = pd.DataFrame({
         "Signal": S.signal, "Verdict": S.verdict.map(ICON).fillna(S.verdict), "Signals": S.signals,
         "5 sessions": S.avg_5d, "21 sessions": S.avg_21d, "Winners 21": S.hit_21d, "63 sessions": S.avg_63d,
-        "Winners 63": S.hit_63d, "Outcomes (21 / 63)": S.n_21d.astype(int).astype(str) + " / " + S.n_63d.astype(int).astype(str),
+        "Winners 63": S.hit_63d,
+        **({"126 sessions": S.avg_126d} if "avg_126d" in S.columns else {}),
+        "Outcomes (21 / 63)": S.n_21d.astype(int).astype(str) + " / " + S.n_63d.astype(int).astype(str),
         "Shown on": S["where"], "Idea": S.claim})
     pp = lambda t: st.column_config.NumberColumn(t, format="%+.1f pp")
     st.dataframe(V, hide_index=True, use_container_width=True, height=len(V) * 35 + 40, column_config={
         "5 sessions": pp("5 sessions"), "21 sessions": pp("21 sessions"), "63 sessions": pp("63 sessions"),
+        **({"126 sessions": pp("126 sessions")} if "avg_126d" in S.columns else {}),
         "Winners 21": st.column_config.NumberColumn("Beat median, 21", format="%.0f%%", help="Share of signals that beat the median stock"),
         "Winners 63": st.column_config.NumberColumn("Beat median, 63", format="%.0f%%"),
         "Outcomes (21 / 63)": st.column_config.TextColumn(help="Signals old enough to have a 21- / 63-session outcome")})

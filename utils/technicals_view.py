@@ -103,22 +103,770 @@ def _history_live(ticker: str) -> pd.DataFrame:
     return _history_mode(ticker, "yahoo")
 
 
+def _cockpit_my_nav(df: pd.DataFrame) -> float:
+    try:
+        from utils import positions as pos
+        summary = pos.get_summary(df)
+        nav = float(summary.get("current_value") or summary.get("total_invested") or 0)
+        if nav >= 10_000:
+            return round(nav, -2)
+    except Exception:
+        pass
+    return 1_000_000.0
+
+
+def _cockpit_my_tickers() -> list[str]:
+    try:
+        from utils import positions as pos
+        return [
+            str(p.get("ticker", "")).replace(".NS", "").replace(".BO", "").upper()
+            for p in pos.get_all_positions()
+            if p.get("status") in ("active", "watching") and p.get("ticker")
+        ]
+    except Exception:
+        return []
+
+
+def render_cockpit_inline(
+    ticker: str,
+    df: pd.DataFrame | None = None,
+    *,
+    months: int = 6,
+    lookback_days: int = 120,
+    asof: str | None = None,
+    compact: bool = False,
+    key_prefix: str = "ck",
+    precomputed_ck: dict | None = None,
+    show_mismatch: bool = True,
+):
+    """
+    Reusable Single-Stock Technical Cockpit renderer (shared by Technical Cockpit Tab 1
+    and Stock Report Tab 2 so Verdict, 3-Pane Chart, and 4-Level Stops match 100%).
+    """
+    from utils import forensics_chart as FC
+    from utils import technical_cockpit as TC
+    from utils import pattern_lab_ui as PLU
+    from utils import positions as pos
+
+    sym_clean = str(ticker).replace(".NS", "").replace(".BO", "").upper().strip()
+    known = set(df["ticker"]) if (df is not None and not df.empty and "ticker" in df.columns) else set()
+    mine = _holding(f"{sym_clean}.NS", known) or _holding(sym_clean, known)
+    held_px = float(mine["entry_price"]) if (mine and mine.get("entry_price")) else None
+    held_dt = str(mine["entry_date"])[:10] if (mine and mine.get("entry_date")) else None
+
+    default_cap = _cockpit_my_nav(df) if df is not None else 1_000_000.0
+    cap_val = float(st.session_state.get(f"{key_prefix}_cap", default_cap))
+    risk_pct = float(st.session_state.get(f"{key_prefix}_rpct", 1.0))
+    max_pos = int(st.session_state.get(f"{key_prefix}_mpos", 15))
+
+    if precomputed_ck is not None:
+        ck = precomputed_ck
+    else:
+        with st.spinner(f"Building Technical Cockpit for {sym_clean}…"):
+            ck = TC.build_cockpit(
+                sym_clean,
+                lookback_days=lookback_days,
+                asof=asof,
+                held_price=held_px,
+                held_date=held_dt,
+                capital=cap_val,
+                risk_pct=risk_pct,
+                max_pos=max_pos,
+            )
+    if "error" in ck:
+        st.error(ck["error"])
+        return None
+
+    v = ck["verdict"]
+    lad = ck["ladder"]
+    sz = ck["sizing"]
+    story = ck["story"]
+    reg = story.get("latest_regime") or {}
+    sr_piv = (ck.get("sr_map") or {}).get("sr_pivot") or {}
+    peers = story.get("latest_peers") or {}
+    deliv = ck.get("delivery") or {}
+    rsi_i = ck.get("rsi") or {}
+    adx_i = ck.get("adx") or {}
+    coil_i = ck.get("coil") or {}
+    rs_i = ck.get("rs") or {}
+
+    # ---- Zone 1: Single Unified Trade Decision Card ----
+    hl = v["headline"]
+    box_fn = (st.success if hl.startswith(("🟢", "✅")) else
+              st.error if hl.startswith(("🔴", "🚨")) else
+              st.info if hl.startswith(("🎯", "🚀")) else st.warning)
+    held_tag = f" · 💼 Held @ ₹{held_px:,.1f} ({(ck['close']/held_px - 1)*100:+.1f}%)" if held_px else ""
+    blind_tag = f" · 🕵️ BLIND REPLAY AS OF {ck['asof']}" if ck.get("is_blind") else ""
+    box_fn(
+        f"### {sym_clean} (₹{ck['close']:,.2f}){held_tag}{blind_tag}\n"
+        f"**{hl}**\n\n"
+        f"- **If NOT holding:** {v['if_not_holding']}\n"
+        f"- **If HOLDING:** {v['if_holding']}"
+    )
+    for conf_msg in v.get("conflicts") or []:
+        st.caption(conf_msg)
+
+    # ---- 6 Zero-Jargon Context Tiles ----
+    tcols = st.columns(6)
+    sec_st = str(reg.get("sec_state") or "Unknown")
+    sec_b50 = reg.get("sec_b50_pct")
+    sec_lbl = ("🟢 Strong" if sec_st == "CLEAN_STAGE2" else "🟡 Cooling" if sec_st == "SOFT_TRIM_50%" else "🔴 Broken" if sec_st == "HARD_EXIT" else sec_st)
+    tcols[0].metric("Sector Weather", sec_lbl, f"{reg.get('sub_industry', '')} · {sec_b50:.0f}% >50D" if sec_b50 is not None else reg.get("sub_industry", ""), delta_color="off")
+    d50_s = f"{ck['d50_pct']:+.1f}% vs 50D" if ck.get("d50_pct") is not None else "n/a"
+    d200_s = f"{ck['d200_pct']:+.1f}% vs 200D" if ck.get("d200_pct") is not None else "n/a"
+    tcols[1].metric("Trend Stage", "✅ Stage-2" if ck["stage2"] else "⛔ Weak/Base", f"{d50_s} · {d200_s}", delta_color="off")
+    sup = sr_piv.get("nearest_support")
+    tcols[2].metric("Floor Reliability", sr_piv.get("respect_badge", "n/a").split(" (")[0],
+                    f"Floor ₹{sup['level']:,.1f} ({sup['touches']}×)" if sup else "No nearby floor", delta_color="off")
+    if peers.get("n_twins") and peers.get("med_3m_pct") is not None:
+        tcols[3].metric("9Y Peer 3M Odds", f"{peers['med_3m_pct']:+.1f}% med",
+                        f"{peers.get('hit_3m_pct', 0):.0f}% Up (n={peers['n_twins']})", delta_color="off")
+    else:
+        tcols[3].metric("9Y Peer 3M Odds", "—", "Small sample", delta_color="off")
+    dp_s = f"{deliv['deliv_pct']:.0f}% Deliv" if deliv.get("deliv_pct") is not None and np.isfinite(deliv["deliv_pct"]) else "Deliv n/a"
+    vx_s = f"{deliv['vol_x']:.1f}× vol" if deliv.get("vol_x") is not None and np.isfinite(deliv["vol_x"]) else ""
+    tcols[4].metric("Volume & Coil", coil_i.get("label", "Normal").split(" (")[0], f"{vx_s} · {dp_s}", delta_color="off")
+    tcols[5].metric("Momentum (RSI / RS)", rsi_i.get("badge", "—").split(" · ")[0],
+                    f"{rsi_i.get('badge', '').split(' · ')[-1]} · {rs_i.get('state', '')}", delta_color="off")
+
+    # ---- Compact 5-Metric Valuation v5 Snapshot Card (1-click jump to Full Monte Carlo Lab!) ----
+    if not compact and not asof:
+        vr = ck.get("valuation") or {}
+        if vr.get("status") == "OK":
+            from utils import valuation_radar as VR
+            vc_hdr, vc_btn = st.columns([3.5, 1.5])
+            vc_hdr.markdown("##### 💰 Valuation v5.0 Snapshot *(Damodaran ROIC + Capital-Cycle + Expectations)*")
+            if vc_btn.button("💰 Open Full Valuation Deep Dive →", key=f"{key_prefix}_open_vallab_{sym_clean}", type="primary", use_container_width=True):
+                st.session_state["val_lab_ticker"] = sym_clean
+                st.session_state["tv_next_view"] = "💰 Valuation Lab"
+                st.session_state["nav_page"] = "🔬 Technical & Valuation Cockpit"
+                st.rerun()
+            vm = st.columns(5)
+            v_rat = str(vr.get("rating") or "—")
+            v_q = f"{vr.get('q_icon', '')} {vr.get('q_grade', '')} · {vr.get('uncertainty', '')}".strip(" ·")
+            vm[0].metric("Valuation Verdict", v_rat if len(v_rat) <= 24 else v_rat[:23] + "…", v_q, delta_color="off")
+            p10, p50, p90 = vr.get("p10"), vr.get("p50"), vr.get("p90")
+            if p50 is not None and np.isfinite(float(p50)):
+                up50 = (float(p50) / ck["close"] - 1.0) * 100.0
+                vm[1].metric("Fair Band (P50)", f"₹{float(p50):,.0f} ({up50:+.0f}%)",
+                             f"Bear ₹{float(p10):,.0f} · Bull ₹{float(p90):,.0f}" if (p10 is not None and p90 is not None) else "", delta_color="off")
+            else:
+                vm[1].metric("Fair Band (P50)", "—", delta_color="off")
+            imp_m, del_m, gap_m = vr.get("implied_metric"), vr.get("delivered_metric"), vr.get("expectations_gap_pp")
+            if imp_m is not None and np.isfinite(float(imp_m)):
+                vm[2].metric(f"Prices In ({vr.get('exp_metric_kind', '5Y g')})", f"{float(imp_m):.1f}%",
+                             f"Delivered {float(del_m):.0f}% ({float(gap_m):+.0f}pp)" if (del_m is not None and gap_m is not None) else "", delta_color="off")
+            else:
+                vm[2].metric("Market Prices In", "—", delta_color="off")
+            roic_v, wacc_v = vr.get("roic_op"), vr.get("wacc")
+            if roic_v is not None and np.isfinite(float(roic_v)):
+                vm[3].metric("Operating ROIC", f"{float(roic_v):.1f}%",
+                             f"vs WACC {float(wacc_v):.1f}%" if (wacc_v is not None and np.isfinite(float(wacc_v))) else "", delta_color="off")
+            else:
+                vm[3].metric("Operating ROIC", "—", f"Track: {vr.get('identity', '')}", delta_color="off")
+            trk_lbl = VR.TRACK_LABELS.get(str(vr.get("track") or ""), str(vr.get("track") or vr.get("identity") or "—"))
+            traps_s = str(vr.get("trap_flags") or "").strip()
+            rer_s = str(vr.get("rerate_flags") or "").strip()
+            sub_pill = (f"🚨 Trap: {traps_s.split(';')[0].replace('_', ' ').title()}" if traps_s
+                        else (f"✅ {rer_s.split(';')[0].replace('_', ' ').title()}" if rer_s else "✅ Zero Traps"))
+            vm[4].metric("Track & Guardrail", trk_lbl, sub_pill, delta_color="off")
+        else:
+            _v1, _v2 = st.columns([3.5, 1.5])
+            _v1.caption(f"💰 Valuation v5 snapshot: `{vr.get('status', 'Run live')}` — {vr.get('reason', 'click button to compute live Monte Carlo')}")
+            if _v2.button("💰 Open Full Valuation Deep Dive →", key=f"{key_prefix}_open_vallab_{sym_clean}", use_container_width=True):
+                st.session_state["val_lab_ticker"] = sym_clean
+                st.session_state["tv_next_view"] = "💰 Valuation Lab"
+                st.rerun()
+
+    # ---- Unified 4-Level Execution Ladder + Inline Position Sizer ----
+    if not compact:
+        lc, sc = st.columns([1.25, 1.0])
+        with lc:
+            st.markdown("##### 🎯 Unified 4-Level Execution Ladder (Single Source of Truth)")
+            lad_df = pd.DataFrame([
+                {"Level": "🟢 Breakout Trigger", "Price ₹": f"₹{lad['breakout_trigger']:,.2f}",
+                 "Distance / Rule": f"{(lad['breakout_trigger']/ck['close'] - 1)*100:+.1f}% above CMP · Close above wall"},
+                {"Level": "🎯 Calm Pullback Zone", "Price ₹": lad["pullback_label"],
+                 "Distance / Rule": "Stage-2 Bull-Dip RSI (40–50) entry zone"},
+                {"Level": "🔴 Swing Stop (Tactical)", "Price ₹": f"₹{lad['swing_stop']:,.2f}",
+                 "Distance / Rule": f"-{lad['stop_risk_pct']:.1f}% ({lad['stop_atr_mult']:.1f}× ATR · Respect-calibrated)"},
+                {"Level": "🛡️ Disaster GTT & Core Exit", "Price ₹": f"₹{lad['disaster_gtt']:,.2f}",
+                 "Distance / Rule": f"{lad['archetype']}: {lad['core_exit_rule']} ({lad['core_exit_label']})"},
+            ])
+            st.dataframe(lad_df, hide_index=True, use_container_width=True)
+        with sc:
+            st.markdown("##### 📐 Inline Position Sizer & Execution Actions")
+            s1, s2, s3 = st.columns(3)
+            s1.number_input("Capital ₹", min_value=50_000.0, value=cap_val, step=50_000.0, key=f"{key_prefix}_cap")
+            s2.number_input("Risk %", min_value=0.25, max_value=3.0, value=risk_pct, step=0.25, key=f"{key_prefix}_rpct")
+            s3.number_input("Max Slots", min_value=5, max_value=30, value=max_pos, step=1, key=f"{key_prefix}_mpos")
+            st.info(
+                f"**Buy Size:** `{sz['shares']:,} shares` (₹{sz['order_value']:,.0f}) · "
+                f"**Risk at Swing Stop:** ₹{sz['risk_rs']:,.0f} · **Cap:** {sz['sized_by']}"
+            )
+            b1, b2, b3 = st.columns(3)
+            if b1.button("🧾 Order Card", key=f"{key_prefix}_oc_{sym_clean}", use_container_width=True):
+                st.session_state["prefill_order_card"] = {
+                    "ticker": f"{sym_clean}.NS",
+                    "trigger": lad["breakout_trigger"],
+                    "stop": lad["swing_stop"],
+                    "disaster_gtt": lad["disaster_gtt"],
+                    "shares": sz["shares"],
+                    "notes": f"Cockpit: {hl}",
+                }
+                st.session_state["nav_page"] = "📊 Return Tracker"
+                st.rerun()
+            if mine:
+                if b2.button("📒 Sync Stop", key=f"{key_prefix}_sync_{sym_clean}", use_container_width=True):
+                    pos.update_position(mine["ticker"], stop_loss=lad["swing_stop"])
+                    st.session_state["book_ver"] = st.session_state.get("book_ver", 0) + 1
+                    st.toast(f"Updated {sym_clean} stop in My Book -> ₹{lad['swing_stop']:,.2f}", icon="📒")
+            else:
+                if b2.button("⭐ Watchlist", key=f"{key_prefix}_wl_{sym_clean}", use_container_width=True):
+                    try:
+                        pos.add_position(f"{sym_clean}.NS", entry_price=ck["close"], stop_loss=lad["swing_stop"],
+                                         target=round(ck["close"] * 1.25, 2), notes=f"Cockpit: {hl}", status="watching")
+                        st.toast(f"Added {sym_clean} to Watchlist", icon="⭐")
+                    except Exception:
+                        st.toast(f"{sym_clean} already tracked", icon="ℹ️")
+            if b3.button("📋 Stock Report", key=f"{key_prefix}_sr_{sym_clean}", use_container_width=True):
+                st.session_state["report_ticker"] = f"{sym_clean}.NS"
+                st.session_state["nav_page"] = "📋 Stock Report"
+                st.rerun()
+
+    # ---- Zone 2: Interactive 3-Pane Institutional Master Chart ----
+    ct1, ct2, ct3, ct4 = st.columns([1.2, 1.2, 1.2, 2.4])
+    show_ma = ct1.checkbox("Show 20D/100D", value=True, key=f"{key_prefix}_ma_{sym_clean}")
+    show_sup = ct2.checkbox("Show Trapped Supply", value=True, key=f"{key_prefix}_sup_{sym_clean}")
+    show_sr = ct3.checkbox("Show S/R Floors", value=True, key=f"{key_prefix}_srfloor_{sym_clean}")
+    ct4.caption(f"{adx_i.get('label', '')} · {rs_i.get('label', '')}")
+
+    fig = FC.cockpit_chart(ck, months=months, show_ma_extra=show_ma, show_supply=show_sup, show_sr=show_sr)
+    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False},
+                    key=f"{key_prefix}_master_{sym_clean}")
+
+    if compact:
+        if st.button(f"🎛️ Open Full Technical & Valuation Cockpit for {sym_clean}", key=f"{key_prefix}_openfull_{sym_clean}"):
+            st.session_state["cockpit_ticker"] = sym_clean
+            st.session_state["tv_next_view"] = "🎛️ Single-Stock Cockpit"
+            st.session_state["nav_page"] = "🔬 Technical & Valuation Cockpit"
+            st.rerun()
+        return ck
+
+    # ---- Zone 2B: Business-Chart Mismatch & 6 Industry-Native Levers (Instant Layer 1 + 1-Click Concall AI) ----
+    if show_mismatch and not asof:
+        try:
+            from utils import business_levers as _bl_ck, expert_council as _ec_ck
+            qp = _bl_ck.build_cockpit_mismatch_fast(ck, df=df)
+            shared_ai_key = f"bl_ai_shared::{sym_clean}"
+            st.markdown(f"#### ⚙️ Business-Chart Mismatch & 6 Levers — **{sym_clean}**")
+            mm_fn = {"error": st.error, "warning": st.warning, "success": st.success}.get(qp.get("mismatch_tone"), st.info)
+            mm_fn(f"**\"{qp['mismatch_tag']}\"**  \n\n{qp['mismatch_p1']}  \n\n{qp['mismatch_p2']}")
+
+            # 1-Click Live Concall + Google Search 6-Lever Scorecard (produces exact 450-700w gold-standard brief!)
+            prov_keys = ["gemini", "opencode_go", "opencode", "deepseek", "custom"]
+            auto_prov, _ = _ec_ck.llm_backend_status()
+            def_prov = auto_prov if auto_prov in prov_keys else "gemini"
+            ck_p_key = f"{key_prefix}_bl_prov"
+            if ck_p_key not in st.session_state or st.session_state[ck_p_key] not in prov_keys:
+                st.session_state[ck_p_key] = def_prov
+
+            bc1, bc2, bc3 = st.columns([2.2, 1.2, 1.2])
+            sel_prov = st.session_state[ck_p_key]
+            pspec = _ec_ck.LLM_PROVIDERS[sel_prov]
+            sel_model = st.session_state.get(f"{key_prefix}_bl_model_{sel_prov}") or pspec["default_model"]
+            run_ck_bl = bc1.button(
+                f"🔎 Generate Live 6-Lever Concall Mismatch ({pspec['label']} · {sel_model})",
+                key=f"{key_prefix}_run_bl_{sym_clean}",
+                type="primary",
+                use_container_width=True,
+                help="Downloads latest BSE Concall PDF + India News + Google Search and produces the exact 450–700 word Business-Chart Mismatch & 3-column 6-Lever Scorecard.",
+            )
+            use_web_ck = bc2.checkbox("📄 BSE Concall + 🌐 Web", value=True, key=f"{key_prefix}_bl_web_{sym_clean}")
+            with bc3.popover("⚙️ LLM Settings", use_container_width=True):
+                sel_prov = st.selectbox("Provider", prov_keys, key=ck_p_key,
+                                        format_func=lambda k: _ec_ck.LLM_PROVIDERS[k]["label"])
+                pspec = _ec_ck.LLM_PROVIDERS[sel_prov]
+                ck_live_k = f"sr_live_models_{sel_prov}"
+                ck_auto = _ec_ck.get_live_models(sel_prov) if sel_prov in ("opencode_go", "opencode") else list(pspec["models"])
+                ck_models = list(dict.fromkeys(list(st.session_state.get(ck_live_k) or []) + ck_auto + list(pspec["models"])))
+                sel_model = st.selectbox("Model", ck_models, key=f"{key_prefix}_bl_model_{sel_prov}")
+                ck_api_key = st.text_input("API Key (optional if in secrets)", type="password",
+                                           key=f"{key_prefix}_bl_key_{sel_prov}").strip() or None
+                if sel_prov in ("opencode_go", "opencode", "deepseek", "custom"):
+                    if st.button("🔄 Fetch Live Models", key=f"{key_prefix}_bl_fetch_{sel_prov}", use_container_width=True):
+                        try:
+                            _lids = _ec_ck.get_live_models(sel_prov, api_key=ck_api_key, force_refresh=True)
+                            if _lids:
+                                st.session_state[ck_live_k] = _lids
+                                st.toast(f"Loaded {len(_lids)} live models", icon="✅")
+                                st.rerun()
+                        except Exception as _fe:
+                            st.warning(f"Fetch failed: {_fe}")
+            ck_api_key = st.session_state.get(f"{key_prefix}_bl_key_{sel_prov}", "").strip() or None
+
+            if run_ck_bl:
+                with st.spinner(f"Mining BSE concall & generating 6-Lever Business-Chart Mismatch for {sym_clean}…"):
+                    try:
+                        st.session_state[shared_ai_key] = _bl_ck.run_cockpit_mismatch_ai(
+                            ck, df=df, provider=sel_prov, api_key=ck_api_key, model=sel_model,
+                            enable_web_search=bool(use_web_ck),
+                        )
+                    except Exception as exc:
+                        st.error(f"Live 6-Lever Concall AI failed ({exc}). Click ⚙️ LLM Settings to check provider/key.")
+
+            if shared_ai_key in st.session_state:
+                ai_r = st.session_state[shared_ai_key]
+                el_s = f" · {ai_r['elapsed_sec']}s" if ai_r.get("elapsed_sec") else ""
+                with st.container(border=True):
+                    st.caption(f"✨ **Live Grounded Business-Chart Mismatch & 6-Lever Brief** ({ai_r.get('provider')} · {ai_r.get('model')}{el_s})")
+                    st.markdown(ai_r["markdown"])
+                    srcs = ai_r.get("sources") or []
+                    if srcs:
+                        st.caption("**Primary Filings & Sources:** " + " · ".join(f"[{s['title']}]({s['url']})" for s in srcs[:6]))
+                    st.download_button(
+                        f"⬇️ Download {sym_clean} 6-Lever Mismatch (.md)",
+                        ai_r["markdown"],
+                        file_name=f"{sym_clean}_business_chart_mismatch.md",
+                        mime="text/markdown",
+                        key=f"{key_prefix}_bl_dl_{sym_clean}",
+                    )
+            else:
+                with st.expander(f"📊 Instant 6-Lever Telemetry Scorecard (Layer 1 — Click button above for full BSE Concall & Volume Forensics)", expanded=True):
+                    st.dataframe(pd.DataFrame(qp["levers_3col"]), hide_index=True, use_container_width=True)
+        except Exception as _e_bl:
+            st.caption(f"Business-Chart Mismatch card skipped ({type(_e_bl).__name__}).")
+
+    # ---- Zone 3: 4-Month Story, 12-Session Tape, Own vs 9Y Peers, PIT Earnings & Valuation v5 ----
+    st.markdown("#### 🎞️ 4-Month Story-of-the-Tape & Institutional Footprints")
+    phases = story.get("phases") or []
+    if phases:
+        ph_df = pd.DataFrame([{
+            "Date": p["date"],
+            "Price ₹": f"₹{p['close']:,.1f}",
+            "vs 50D / 200D": f"{p['d50_pct']:+.1f}% / {p['d200_pct']:+.1f}%" if (p.get("d50_pct") is not None and p.get("d200_pct") is not None) else "—",
+            "Sector Weather": f"{p.get('sec_state', '—')} ({p['sec_b50_pct']:.0f}%)" if p.get("sec_b50_pct") is not None else p.get("sec_state", "—"),
+            "Floor": p.get("floor") or "None",
+            "Ceiling": p.get("ceiling") or "Blue Sky",
+            "9Y Peers 3M": f"{p['peer_3m_pct']:+.1f}% ({p['peer_hit_pct']:.0f}% up)" if (p.get("peer_3m_pct") is not None and p.get("peer_hit_pct") is not None) else "—",
+            "Phase Read": p.get("action_read", "—"),
+        } for p in phases])
+        st.dataframe(ph_df, hide_index=True, use_container_width=True)
+
+    c_left, c_right = st.columns(2)
+    with c_left:
+        st.markdown("**Big Institutional Volume Bars (≥1.8×)**")
+        bb = story.get("big_volume_bars") or []
+        if bb:
+            bb_df = pd.DataFrame([{
+                "Date": b["date"],
+                "Price": f"₹{b['close']:,.1f}",
+                "% Chg": f"{b['chg_pct']:+.1f}%",
+                "Vol ×": f"{b['vol_x']:.1f}×",
+                "Close": "Top" if (b.get("clv") or 0) >= 0.65 else ("Low" if (b.get("clv") or 0) <= 0.35 else "Mid"),
+                "Deliv %": f"{b['deliv_pct']:.0f}%" if b.get("deliv_pct") is not None else "—",
+                "Signal": b["tag"],
+            } for b in bb[-10:]])
+            st.dataframe(bb_df, hide_index=True, use_container_width=True)
+        else:
+            st.caption("No ≥1.8× volume bars in this window.")
+    with c_right:
+        st.markdown("**Last 12-Session Delivery & Coil Tape**")
+        t12 = story.get("last_12_sessions") or []
+        if t12:
+            t12_df = pd.DataFrame([{
+                "Date": r_["date"],
+                "Price": f"₹{r_['close']:,.1f}",
+                "% Chg": f"{r_['chg_pct']:+.1f}%" if r_.get("chg_pct") is not None else "—",
+                "vs 50D": f"{r_['d50_pct']:+.1f}%" if r_.get("d50_pct") is not None else "—",
+                "Vol ×": f"{r_['vol_x']:.1f}×" if r_.get("vol_x") is not None else "—",
+                "Deliv %": f"{r_['deliv_pct']:.0f}%" if r_.get("deliv_pct") is not None else "—",
+                "Close": "Top" if (r_.get("clv") or 0) >= 0.65 else ("Low" if (r_.get("clv") or 0) <= 0.35 else "Mid"),
+                "Coil": f"🌀 Tight ({r_['coil']:.2f})" if (r_.get("coil") is not None and r_["coil"] <= 0.85) else (f"{r_['coil']:.2f}" if r_.get("coil") is not None else "—"),
+            } for r_ in t12])
+            st.dataframe(t12_df, hide_index=True, use_container_width=True)
+        else:
+            st.caption("No recent session tape available.")
+
+    # Own Past vs 9Y Peer Stocks + PIT Earnings + "I'm Wrong If..."
+    with st.expander("🧬 Historical Proof (Own Past vs. 9Y Peer Stocks) & PIT Quarterly Earnings", expanded=True):
+        own_sum = story.get("latest_own") or {}
+        p1, p2 = st.columns(2)
+        with p1:
+            st.markdown("**Own-Stock Past Matches**")
+            if own_sum.get("n"):
+                m3 = own_sum.get("med_fwd63")
+                m6 = own_sum.get("med_fwd126")
+                h3 = own_sum.get("hit63")
+                st.write(
+                    f"Matches: **{own_sum['n']}** · 3M Med: **{f'{m3*100:+.1f}%' if m3 is not None else '—'}** · "
+                    f"6M Med: **{f'{m6*100:+.1f}%' if m6 is not None else '—'}** · "
+                    f"Hit Rate: **{f'{h3*100:.0f}%' if h3 is not None else '—'}**"
+                )
+                if own_sum.get("hindsight_caveat"):
+                    st.warning("⚠️ Own past is flattered by a multi-year re-rating — trust 9Y Peer Odds more.")
+            elif phases and phases[-1].get("own_n"):
+                st.write(f"Matches: **{phases[-1]['own_n']}** · 3M Med: **{phases[-1].get('own_3m_pct', 0):+.1f}%**")
+            else:
+                st.caption("No clean own-stock matches.")
+        with p2:
+            st.markdown("**9Y Peer Stocks in Same Setup**")
+            if peers.get("n_twins"):
+                pm3 = peers.get("med_3m_pct")
+                ph3 = peers.get("hit_3m_pct")
+                pf10 = peers.get("fail_lt_neg10_pct")
+                st.write(
+                    f"Peers ({peers.get('pool') or 'sector'}, {peers.get('peer_window') or '9Y'}): **{peers['n_twins']}** · "
+                    f"3M Med: **{f'{pm3:+.1f}%' if pm3 is not None else '—'}** · "
+                    f"Up: **{f'{ph3:.0f}%' if ph3 is not None else '—'}** · "
+                    f"Fell >10%: **{f'{pf10:.0f}%' if pf10 is not None else '—'}**"
+                )
+            else:
+                st.caption("No peer matches available.")
+        q_hist = story.get("pit_quarters") or []
+        if q_hist:
+            st.markdown("**Last 5 PIT Quarters (Zero Lookahead)**")
+            st.dataframe(pd.DataFrame(q_hist), hide_index=True, use_container_width=True)
+
+    pb = story.get("action_plan") or {}
+    wrong_if = pb.get("wrong_if") or []
+    if wrong_if:
+        st.markdown("##### 🛑 I'm Wrong If… (3 Clear Exit / Invalidation Rules)")
+        for w_i, w_txt in enumerate(wrong_if[:3], 1):
+            st.markdown(f"{w_i}. {w_txt}")
+
+    # Download Playbook Markdown
+    try:
+        from utils import stock_timeline as ST
+        md_txt = ST.render_markdown(story)
+        dl1, dl2 = st.columns([2, 1.5])
+        dl1.download_button(f"⬇️ Download {sym_clean} Full Playbook (.md)", data=md_txt,
+                            file_name=f"{sym_clean}_cockpit_playbook.md", mime="text/markdown",
+                            key=f"{key_prefix}_dl_{sym_clean}")
+        if not asof and dl2.button(f"💰 Full Valuation Monte Carlo for {sym_clean} →", key=f"{key_prefix}_dl_val_{sym_clean}", use_container_width=True):
+            st.session_state["val_lab_ticker"] = sym_clean
+            st.session_state["tv_next_view"] = "💰 Valuation Lab"
+            st.session_state["nav_page"] = "🔬 Technical & Valuation Cockpit"
+            st.rerun()
+    except Exception:
+        pass
+    return ck
+
+
+def _render_cockpit_tab(df: pd.DataFrame):
+    from utils.pattern_lab_ui import _ticker_search_box
+
+    pre_sym = st.session_state.pop("cockpit_ticker", None)
+    if pre_sym:
+        st.session_state["ck_sym_search"] = str(pre_sym).replace(".NS", "").replace(".BO", "").upper()
+
+    c1, c2, c3 = st.columns([2.2, 1.1, 1.3])
+    sym = _ticker_search_box(c1, "NSE Stock (type symbol or company name)", key="ck_sym_search")
+    with c2:
+        win_opt = st.selectbox("Chart Window", ["4M Story", "6M", "9M", "1Y"], index=1, key="ck_win")
+        win_map = {"4M Story": (4, 110), "6M": (6, 130), "9M": (9, 180), "1Y": (12, 240)}
+        months, lb_days = win_map[win_opt]
+    with c3:
+        blind = st.checkbox("🕵️ Blind Replay as of…", value=False, key="ck_blind")
+        asof_str = None
+        if blind:
+            dt_v = st.date_input("Replay Date", value=pd.Timestamp("2026-06-15").date(), key="ck_asof_dt")
+            asof_str = dt_v.strftime("%Y-%m-%d")
+
+    if not sym:
+        st.info("👆 Pick any NSE stock above — or click any row inside **🤝 Techno-Funda Sweet Spot**, **🎯 Technical Setup Radar**, or **💎 Valuation Radar** — to load the unified Single-Stock Cockpit, 3-Pane Chart, 4-Month Story, Position Sizer & Valuation v5 Snapshot.")
+        return
+
+    render_cockpit_inline(sym, df=df, months=months, lookback_days=lb_days, asof=asof_str, compact=False, key_prefix="ck")
+
+
+def _render_setup_radar_tab(df: pd.DataFrame):
+    from utils import setup_scanners as SS
+
+    my_tks = _cockpit_my_tickers()
+    c_top1, c_top2 = st.columns([3, 1.5])
+    c_top1.caption("5 mutually-exclusive actionable scanners — zero overlap across Breakouts, Tight Coils, Pullbacks & Sleeping Leaders. Click any row to open it directly in **🎛️ Single-Stock Cockpit**.")
+    only_mine = c_top2.checkbox(
+        f"📒 My Book & Watchlist Only for Warnings ({len(my_tks)})",
+        value=bool(len(my_tks) > 0),
+        key="sr_only_mine_warn",
+    )
+
+    buckets = SS.build_setup_buckets(df, my_tickers=my_tks, warnings_only_mine=only_mine)
+    b_labels = [f"{title} ({len(buckets[k])})" for k, title, _ in SS.BUCKET_META]
+    sub_tabs = st.tabs(b_labels)
+    disp_cols = ["Symbol", "Price ₹", "Setup Signal", "Sector Weather", "RSI Zone",
+                 "Vol & Deliv %", "Entry / Trigger ₹", "Swing Stop", "PIT PAT & Flows", "Valuation v5"]
+
+    for tab, (k, title, desc) in zip(sub_tabs, SS.BUCKET_META):
+        with tab:
+            st.caption(desc)
+            dfb = buckets[k]
+            if dfb.empty:
+                st.info("No stocks currently match this bucket.")
+                continue
+            ev = st.dataframe(
+                dfb[disp_cols],
+                hide_index=True,
+                use_container_width=True,
+                height=min(480, 42 + 35 * len(dfb)),
+                on_select="rerun",
+                selection_mode="single-row",
+                key=f"sr_tbl_{k}",
+            )
+            sel_rows = getattr(getattr(ev, "selection", None), "rows", None) or []
+            if sel_rows:
+                picked_sym = str(dfb.iloc[sel_rows[0]]["_sym"])
+                b_go1, b_go2, _ = st.columns([1.6, 1.8, 2.6])
+                if b_go1.button(f"🎛️ Open {picked_sym} in Cockpit →", key=f"sr_go_{k}_{picked_sym}", type="primary", use_container_width=True):
+                    st.session_state["cockpit_ticker"] = picked_sym
+                    st.session_state["tv_next_view"] = "🎛️ Single-Stock Cockpit"
+                    st.rerun()
+                if b_go2.button(f"💰 Open {picked_sym} in Valuation Lab →", key=f"sr_val_{k}_{picked_sym}", use_container_width=True):
+                    st.session_state["val_lab_ticker"] = picked_sym
+                    st.session_state["tv_next_view"] = "💰 Valuation Lab"
+                    st.rerun()
+
+
+def _render_sweet_spot_tab(df: pd.DataFrame):
+    """View 2: 🤝 Techno-Funda Sweet Spot — Upgraded Technical x Valuation v5 Marriage Screener."""
+    from utils import valuation_radar as VR
+    st.caption("Marries **Technical Timing (Forensics + Trend + Sector Weather)** with **Valuation v5.0 (4 Native Tracks + Expectations Gap + Trap Guardrails)**. Pick a preset below or filter the full Technical × Valuation matrix freely.")
+
+    preset_ids = [p[0] for p in VR.TF_PRESETS]
+    preset_labels = {p[0]: p[1] for p in VR.TF_PRESETS}
+    preset_descs = {p[0]: p[2] for p in VR.TF_PRESETS}
+    pid = st.radio(
+        "Techno-Funda Marriage Preset",
+        preset_ids,
+        format_func=lambda k: preset_labels[k],
+        horizontal=True,
+        index=0,
+        key="tf_ss_preset",
+    )
+    st.caption(preset_descs[pid])
+    with st.expander("ℹ️ What each Forensics flag is worth (2016–2026 backtest)", expanded=False):
+        st.markdown(HELP)
+    if "fx_state" not in df.columns:
+        st.info("Technicals snapshot fields pending next daily run.")
+        return
+    _table(df, preset_id=pid)
+
+
+def _render_valuation_lab_tab(df: pd.DataFrame):
+    """View 4: 💰 Valuation Lab — Full-Fledge Damodaran + Capital-Cycle Monte Carlo for any NSE or US stock."""
+    from utils.pattern_lab_ui import _ticker_search_box
+    from utils.valuation_view import render_reference, render_stock
+
+    pre_sym = st.session_state.pop("val_lab_ticker", None)
+    if pre_sym:
+        st.session_state["vl_sym_search"] = str(pre_sym).replace(".NS", "").replace(".BO", "").upper()
+
+    c_mkt, c_pick, c_btn = st.columns([1.0, 2.4, 1.4])
+    mkt = c_mkt.radio("Market", ["🇮🇳 NSE", "🇺🇸 US S&P 500"], horizontal=True, key="vl_mkt")
+    if mkt == "🇺🇸 US S&P 500":
+        _deep_dive_us()
+        return
+
+    sym = _ticker_search_box(c_pick, "NSE Stock for Full Valuation v5 Monte Carlo", key="vl_sym_search")
+    if sym:
+        c_btn.write("")
+        if c_btn.button(f"🎛️ Check {sym} Chart in Cockpit →", key=f"vl_to_ck_{sym}", use_container_width=True):
+            st.session_state["cockpit_ticker"] = sym
+            st.session_state["tv_next_view"] = "🎛️ Single-Stock Cockpit"
+            st.rerun()
+
+    if not sym:
+        st.info("👆 Pick any NSE stock above — or click **💰 Open Full Valuation Deep Dive** from Single-Stock Cockpit / Valuation Radar — to run the full Damodaran + Capital-Cycle Monte Carlo valuation.")
+        st.divider()
+        render_reference(df)
+        return
+
+    # Fetch live/latest price + 52w H/L & technical posture cleanly
+    t_ns = f"{sym}.NS"
+    price, hi52, lo52, tech_buy, below_both = np.nan, None, None, None, None
+    if df is not None and not df.empty and "ticker" in df.columns:
+        m_row = df[df["ticker"].astype(str).str.upper().isin([t_ns, sym])]
+        if not m_row.empty:
+            r0 = m_row.iloc[-1]
+            for pc in ("price", "currentPrice"):
+                if pc in r0 and pd.notna(r0[pc]) and float(r0[pc]) > 0:
+                    price = float(r0[pc]); break
+            if "fiftyTwoWeekHigh" in r0 and pd.notna(r0["fiftyTwoWeekHigh"]):
+                hi52 = float(r0["fiftyTwoWeekHigh"])
+            if "fiftyTwoWeekLow" in r0 and pd.notna(r0["fiftyTwoWeekLow"]):
+                lo52 = float(r0["fiftyTwoWeekLow"])
+            if "fx_action" in r0 and pd.notna(r0["fx_action"]):
+                tech_buy = str(r0["fx_action"]) == "BUY NOW"
+            if "dist_50dma" in r0 and "dist_200dma" in r0 and pd.notna(r0["dist_50dma"]) and pd.notna(r0["dist_200dma"]):
+                below_both = bool(float(r0["dist_50dma"]) < 0 and float(r0["dist_200dma"]) < 0)
+
+    if not (np.isfinite(price) and price > 0):
+        try:
+            from utils import pattern_engine as PE
+            h = PE.fetch_history(sym)
+            if h is not None and not h.empty:
+                c_col = "close" if "close" in h.columns else "Close"
+                h_col = "high" if "high" in h.columns else "High"
+                l_col = "low" if "low" in h.columns else "Low"
+                price = float(h[c_col].iloc[-1])
+                h1y = h.tail(252)
+                hi52 = float(h1y[h_col].max())
+                lo52 = float(h1y[l_col].min())
+        except Exception:
+            pass
+
+    render_stock(
+        sym,
+        price,
+        hi52=hi52,
+        lo52=lo52,
+        tech_buy=tech_buy,
+        below_both=below_both,
+        market="IN",
+        key_prefix="vallab_full",
+    )
+    st.divider()
+    render_reference(df)
+
+
+def _render_valuation_radar_tab(df: pd.DataFrame):
+    """View 5: 💎 Valuation Radar — 1,288-Stock Damodaran + Capital-Cycle Mispricing & Trap Screener."""
+    from utils import valuation_radar as VR
+
+    my_tks = _cockpit_my_tickers()
+    df_val = VR.load_valuation_universe(df_screen=df, my_tickers=my_tks)
+    if df_val.empty:
+        st.info("Valuation v5 snapshot not built yet — run `valuation_run.py`.")
+        return
+
+    # KPI strip across the valued universe
+    n_ok = len(df_val)
+    n_clean_buy = int((df_val["gates_ok_b"] & (~df_val["has_trap"]) & (~df_val["is_early_turn"]) & df_val["Verdict"].isin(["🟢🟢 STRONG BUY", "🟢 BUY"])).sum())
+    n_turn = int(df_val["is_early_turn"].sum())
+    n_traps = int(df_val["has_trap"].sum())
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Valued NSE Stocks", f"{n_ok:,}", f"Median CMP Pct: P{df_val['CMP Pct'].median():.0f}", delta_color="off")
+    k2.metric("🟢 Clean BUYs (Zero Traps)", f"{n_clean_buy}", "All sanity gates pass", delta_color="off")
+    k3.metric("🌅 Early Turnarounds", f"{n_turn}", "PIT accel + Inst buying", delta_color="off")
+    k4.metric("🚨 Value Traps Blocked", f"{n_traps}", "HARD_EXIT / Glut / Crack", delta_color="off")
+
+    p_ids = [p[0] for p in VR.VAL_PRESETS]
+    p_labs = {p[0]: p[1] for p in VR.VAL_PRESETS}
+    p_desc = {p[0]: p[2] for p in VR.VAL_PRESETS}
+    pid = st.radio("Valuation Radar View", p_ids, format_func=lambda k: p_labs[k], horizontal=True, index=0, key="vr_preset")
+    st.caption(p_desc[pid])
+
+    f1, f2, f3, f4 = st.columns([1.4, 1.4, 1.4, 1.2])
+    tracks_avail = sorted(df_val["Track"].dropna().unique().tolist())
+    sel_tracks = f1.multiselect("Native Track", tracks_avail, default=[], key="vr_tracks")
+    weathers = sorted(df_val["Sector Weather"].dropna().unique().tolist())
+    sel_weather = f2.multiselect("Sector Weather", weathers, default=[], key="vr_weather")
+    search_q = f3.text_input("🔎 Search ticker / company / sector", value="", key="vr_search", placeholder="e.g. Hero, Finance, Hotel")
+    only_mine = f4.checkbox(f"📒 My Book / Watchlist ({len(my_tks)})", value=False, key="vr_only_mine")
+
+    sub = VR.filter_valuation_preset(df_val, pid, only_mine=only_mine)
+    if sel_tracks:
+        sub = sub[sub["Track"].isin(sel_tracks)]
+    if sel_weather:
+        sub = sub[sub["Sector Weather"].isin(sel_weather)]
+    if search_q.strip():
+        q_l = search_q.strip().lower()
+        sub = sub[
+            sub["sym"].str.lower().str.contains(q_l, na=False)
+            | sub["Company"].str.lower().str.contains(q_l, na=False)
+            | sub["Sub-Industry"].str.lower().str.contains(q_l, na=False)
+        ]
+
+    disp_cols = [
+        "Symbol", "Company", "Sub-Industry", "Track", "Verdict", "CMP ₹", "Bear ₹", "Fair (P50) ₹", "Bull ₹",
+        "Upside to P50 %", "Implied g/ROE %", "Delivered %", "Exp Gap (pp)", "Zero-Rerate %",
+        "ROIC %", "Sector Weather", "Chart Action", "Traps",
+    ]
+    st.caption(f"Showing **{len(sub):,}** stocks. Click any row to jump directly into **💰 Valuation Lab** (full Monte Carlo) or **🎛️ Single-Stock Cockpit**.")
+    if sub.empty:
+        st.info("No stocks match the selected Valuation Radar filters.")
+        return
+
+    ev = st.dataframe(
+        sub[disp_cols],
+        hide_index=True,
+        use_container_width=True,
+        height=min(520, 44 + 35 * len(sub)),
+        on_select="rerun",
+        selection_mode="single-row",
+        key=f"vr_tbl_{pid}",
+        column_config={
+            "CMP ₹": st.column_config.NumberColumn(format="₹%.1f"),
+            "Bear ₹": st.column_config.NumberColumn(format="₹%.0f"),
+            "Fair (P50) ₹": st.column_config.NumberColumn(format="₹%.0f"),
+            "Bull ₹": st.column_config.NumberColumn(format="₹%.0f"),
+            "Upside to P50 %": st.column_config.NumberColumn(format="%+.0f%%"),
+            "Implied g/ROE %": st.column_config.NumberColumn(format="%.1f%%"),
+            "Delivered %": st.column_config.NumberColumn(format="%.1f%%"),
+            "Exp Gap (pp)": st.column_config.NumberColumn(format="%+.1f pp"),
+            "Zero-Rerate %": st.column_config.NumberColumn(format="%+.0f%%"),
+            "ROIC %": st.column_config.NumberColumn(format="%.1f%%"),
+        },
+    )
+    sel = getattr(getattr(ev, "selection", None), "rows", None) or []
+    if sel:
+        picked = str(sub.iloc[sel[0]]["sym"])
+        b1, b2, _ = st.columns([1.8, 1.8, 2.4])
+        if b1.button(f"💰 Full Monte Carlo Valuation ({picked}) →", key=f"vr_go_val_{picked}", type="primary", use_container_width=True):
+            st.session_state["val_lab_ticker"] = picked
+            st.session_state["tv_next_view"] = "💰 Valuation Lab"
+            st.rerun()
+        if b2.button(f"🎛️ Check {picked} Chart in Cockpit →", key=f"vr_go_ck_{picked}", use_container_width=True):
+            st.session_state["cockpit_ticker"] = picked
+            st.session_state["tv_next_view"] = "🎛️ Single-Stock Cockpit"
+            st.rerun()
+    st.download_button("⬇️ Download Valuation Radar CSV", sub[disp_cols].to_csv(index=False).encode(),
+                       f"valuation_radar_{pid}.csv", "text/csv", key="vr_dl")
+
+
+_TV_VIEWS = [
+    "🎛️ Single-Stock Cockpit",
+    "🤝 Techno-Funda Sweet Spot",
+    "🎯 Technical Setup Radar",
+    "💰 Valuation Lab",
+    "💎 Valuation Radar",
+]
+
+
 def render(df: pd.DataFrame):
     from utils.ui_components import page_header
-    st.markdown(page_header("🔬 Technicals + Valuation", "Structural forensics (chart-prompt v6, backtested) followed "
-                            "by a mechanical v4.1 Monte Carlo valuation -- no LLM calls"), unsafe_allow_html=True)
-    with st.expander("ℹ️ What each flag is worth (backtest)", expanded=False):
-        st.markdown(HELP)
+    st.markdown(page_header(
+        "🔬 Technical & Valuation Cockpit",
+        "Single-Stock Execution Cockpit · Techno-Funda Sweet Spot (Chart × Valuation v5) · 5 Technical Setup Scanners · Full Valuation Lab & 1,288-Stock Valuation Radar",
+    ), unsafe_allow_html=True)
 
-    if "fx_state" not in df.columns:
-        st.info("The loaded snapshot predates the Technicals fields -- they arrive with the next daily engine run. "
-                "The single-stock deep dive below works now.")
-    else:
-        _table(df)
+    # Handle programmatic 1-click view switching BEFORE the radio widget renders
+    _nxt = st.session_state.pop("tv_next_view", None)
+    if _nxt in _TV_VIEWS:
+        st.session_state["tv_active_view"] = _nxt
+    if "tv_active_view" not in st.session_state or st.session_state["tv_active_view"] not in _TV_VIEWS:
+        st.session_state["tv_active_view"] = _TV_VIEWS[0]
+
+    view = st.radio(
+        "Workspace View",
+        _TV_VIEWS,
+        horizontal=True,
+        label_visibility="collapsed",
+        key="tv_active_view",
+    )
     st.divider()
-    _deep_dive(df)
-    from utils.valuation_view import render_reference
-    render_reference(df)
+
+    if view == "🎛️ Single-Stock Cockpit":
+        _render_cockpit_tab(df)
+    elif view == "🤝 Techno-Funda Sweet Spot":
+        _render_sweet_spot_tab(df)
+    elif view == "🎯 Technical Setup Radar":
+        _render_setup_radar_tab(df)
+    elif view == "💰 Valuation Lab":
+        _render_valuation_lab_tab(df)
+    elif view == "💎 Valuation Radar":
+        _render_valuation_radar_tab(df)
 
 
 def _add_distance_cols(v: pd.DataFrame) -> pd.DataFrame:
@@ -150,9 +898,10 @@ def _add_distance_cols(v: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def _table(df: pd.DataFrame):
+def _table(df: pd.DataFrame, preset_id: str = "full_matrix"):
     from utils.breakout_tags import load_industry_scores
     from utils.nifty1000_list import SUB_INDUSTRY_MAP
+    from utils import valuation_radar as _vr
 
     d = df[df["extended"] != True].copy() if "extended" in df.columns else df.copy()
     d["sub_industry"] = d["ticker"].map(SUB_INDUSTRY_MAP)
@@ -166,43 +915,114 @@ def _table(df: pd.DataFrame):
     d["price"] = px_main.fillna(px_cur)
     from utils.valuation_view import QUALITY_LEVELS, VAL_BUCKETS, snapshot_date, table_columns
     d = table_columns(d)
+    d = _add_distance_cols(d)
+    try:                                       # FII + DII holding change from the quarterly filings (context, not scored)
+        from utils import fund_trends as _ft
+        _im = _ft.inst_map()
+        _icon = {"ACCUMULATING": "🟢", "DISTRIBUTING": "🔴", "NEUTRAL": "⚪"}
+        d["inst_y"] = [(_im.get(t) or {}).get("d_inst_y", np.nan) for t in d.ticker]
+        d["inst_l"] = [_icon.get((_im.get(t) or {}).get("label", ""), "") for t in d.ticker]
+    except Exception:
+        d["inst_y"], d["inst_l"] = np.nan, ""
 
-    g1 = d[d.fx_gate1]
+    d["_sym_clean"] = d["ticker"].astype(str).str.replace(".NS", "", regex=False).str.replace(".BO", "", regex=False).str.upper().str.strip()
+    my_tks = set(_cockpit_my_tickers())
+    d["_is_mine"] = d["_sym_clean"].isin(my_tks)
+
+    # Distance to 200-DMA helper
+    _d200 = pd.to_numeric(d["dist_200dma"], errors="coerce") if "dist_200dma" in d.columns else pd.Series(np.nan, index=d.index, dtype="float64")
+    if "twoHundredDayAverage" in d.columns:
+        _ma200 = pd.to_numeric(d["twoHundredDayAverage"], errors="coerce")
+        _d200_calc = pd.Series(np.where((d["price"] > 0) & (_ma200 > 0), (d["price"] / _ma200 - 1.0) * 100.0, np.nan), index=d.index)
+        _d200 = _d200.fillna(_d200_calc)
+    d["_d200_pct"] = _d200
+    _traps = d["val_trap_flag"].fillna("").astype(str)
+    _exp_gap = pd.to_numeric(d["val_exp_gap"], errors="coerce")
+    _d50 = pd.to_numeric(d["dist_ma50_pct"], errors="coerce")
+
+    # Apply Techno-Funda Sweet Spot preset before fine-grained user filters
+    if preset_id == "double_green":
+        _chart_ok = (
+            d["fx_action"].isin(["BUY NOW", "BUY ON TRIGGER"])
+            | d["fx_shakeout"]
+            | (_d50.between(-6.0, 4.0) & (_d200 > 0))
+        )
+        _val_ok = (
+            d["val_bucket"].isin(["BUY", "ACCUMULATE"])
+            | (_exp_gap >= 5.0)
+        )
+        _no_trap = (_traps.str.len() == 0) & (~_traps.str.contains("HARD_EXIT", na=False))
+        d_pre = d[_chart_ok & _val_ok & _no_trap & ((_d200 > 0) | d["fx_gate1"])].copy()
+    elif preset_id == "momentum_rich":
+        _chart_hot = d["fx_action"].isin(["BUY NOW", "BUY ON TRIGGER"]) | (d["fx_gate1"] & (d["fx_state"] == "GO"))
+        _val_rich = d["val_bucket"].isin(["REDUCE", "SELL"])
+        d_pre = d[_chart_hot & _val_rich].copy()
+    elif preset_id == "cheap_turnaround":
+        _val_cheap = (
+            d["val_rating"].fillna("").astype(str).str.contains("TURNAROUND", na=False)
+            | (d["val_bucket"].isin(["BUY", "ACCUMULATE"]) & (_traps.str.len() == 0))
+        )
+        _wait_chart = (~d["fx_gate1"]) | (d["fx_action"].isin(["WATCH", "WAIT FOR RECLAIM"]))
+        _inst_or_turn = (pd.to_numeric(d["inst_y"], errors="coerce").fillna(0) >= 0.5) | d["val_rating"].fillna("").astype(str).str.contains("TURNAROUND", na=False)
+        d_pre = d[_val_cheap & _wait_chart & _inst_or_turn].copy()
+    elif preset_id == "danger_zone":
+        _bad_chart = (d["fx_state"] == "VETO") | ((_d50 < -3.0) & (_d200 < 0))
+        _has_trap = _traps.str.len() > 0
+        d_pre = d[_bad_chart | _has_trap].copy()
+    else:
+        d_pre = d.copy()
+
+    g1 = d_pre[d_pre.fx_gate1]
     go = g1[g1.fx_state == "GO"]
     m = st.columns(5)
-    m[0].metric("Gate 1 pass", len(g1), help="Above MA50 & MA200, within 15% of the 52w high")
-    m[1].metric("🟢 BUY NOW", int((d.fx_action == "BUY NOW").sum()))
-    m[2].metric("⛔ BUY ON TRIGGER", int((d.fx_action == "BUY ON TRIGGER").sum()))
-    m[3].metric("⭐ GO + absorption", int((go.fx_signature == "ABSORPTION").sum()))
-    m[4].metric("🪤 Shakeouts (Gate 1)", int(g1.fx_shakeout.sum()))
+    m[0].metric("Matching Preset", len(d_pre), f"of {len(d)} universe", delta_color="off")
+    m[1].metric("🟢 BUY NOW", int((d_pre.fx_action == "BUY NOW").sum()))
+    m[2].metric("⛔ BUY ON TRIGGER", int((d_pre.fx_action == "BUY ON TRIGGER").sum()))
+    m[3].metric("🟢 Val BUY / ACC", int(d_pre.val_bucket.isin(["BUY", "ACCUMULATE"]).sum()))
+    m[4].metric("🚨 Trap Flagged", int((d_pre.val_trap_flag.fillna("").astype(str).str.len() > 0).sum()))
 
-    f1, f2, f3, f4 = st.columns([2, 1, 1, 1])
+    f1, f2, f3, f4, f5 = st.columns([2.0, 1.0, 1.0, 1.0, 1.1])
+    _default_acts = ["BUY NOW", "BUY ON TRIGGER"] if preset_id == "full_matrix" else []
     with f1:
-        acts = st.multiselect("Action", ACTIONS, default=["BUY NOW", "BUY ON TRIGGER"], key="tx_actions")
+        acts = st.multiselect("Action", ACTIONS, default=_default_acts, key=f"tx_actions_{preset_id}")
     with f2:
         absorb = st.toggle("⭐ Absorption only", value=False, key="tx_absorb")
     with f3:
         shake = st.toggle("🪤 Shakeout only", value=False, key="tx_shake")
     with f4:
-        lead = st.toggle("🟢 Leader industries", value=False, key="tx_lead",
+        lead = st.toggle("🟢 Leader ind.", value=False, key="tx_lead",
                          help="Sub-industry rotation score >= 70. BUY NOW in a leader industry: +2.2 / +3.7 pp, 12/12 years")
-    g1c, g2c, g3c = st.columns(3)
+    with f5:
+        only_mine = st.toggle(f"📒 My Book ({len(my_tks)})", value=False, key="tx_only_mine")
+
+    g1c, g2c, g3c, g4c, g5c = st.columns([1.1, 1.4, 1.1, 1.2, 0.9])
     with g1c:
-        sigs = st.multiselect("🎯 Signal (technicals × valuation)", ["BUY", "HOLD", "SELL"], default=[], key="tx_sig",
+        sigs = st.multiselect("🎯 Signal (tech × val)", ["BUY", "HOLD", "SELL"], default=[], key="tx_sig",
                               help=SIGNAL_HELP)
     with g2c:
-        vals = st.multiselect("💰 Valuation (v4.1 mechanical)", VAL_BUCKETS + ["NOT VALUED"], default=[],
-                              key="tx_val", help="Where today's price sits in the stock's own fair-value distribution: "
-                              "<P20 BUY · P20-40 ACCUMULATE · P40-70 HOLD · P70-88 REDUCE · >P88 SELL. The icon after "
-                              "it is the quality grade; the reason and which way it bends the verdict are in Val note. "
-                              "Nothing selected = no filter."
-                              + (f" Distribution as of {snapshot_date()}." if snapshot_date() else
-                                 " Not built yet -- run the workflow with script = fundamentals."))
+        vals = st.multiselect("💰 Valuation (v5.0)", VAL_BUCKETS + ["NOT VALUED"], default=[],
+                              key="tx_val", help="Valuation v5.0 (4 Native Tracks + Cycle/Trap Guardrails): "
+                              "<P20 BUY · P20-40 ACCUMULATE · P40-70 HOLD · P70-88 REDUCE · >P88 SELL. "
+                              "Trap-flagged stocks are capped at HOLD (Trap). Snapshot as of "
+                              + (f"{snapshot_date()}." if snapshot_date() else "pending."))
     with g3c:
-        quals = st.multiselect("🧭 Valuation quality", QUALITY_LEVELS, default=[], key="tx_vq",
-                               help="✅ clean: all v4.1 gates pass · 🟡 caution: read the reason · 🟠 weak: counts one "
-                                    "notch less in the signal · 🔴 unreliable: ignored in the signal")
-    v = d
+        quals = st.multiselect("🧭 Val quality", QUALITY_LEVELS, default=[], key="tx_vq",
+                               help="✅ clean: all v5.0 sanity gates pass · 🟡 caution · 🟠 weak / trap guardrail · 🔴 unreliable / UNRATED")
+    with g4c:
+        _tracks = sorted([t for t in d_pre["val_track"].dropna().unique().tolist() if str(t).strip()])
+        sel_tracks = st.multiselect("🛤️ Native Track", _tracks, default=[],
+                                    format_func=lambda x: _vr.TRACK_LABELS.get(x, x), key="tx_tracks")
+    with g5c:
+        hide_traps = st.toggle("🛡️ Hide Traps", value=False, key="tx_notrap",
+                               help="Exclude stocks with active Valuation v5 Value-Trap Guardrails")
+
+    v = d_pre
+    if only_mine:
+        v = v[v["_is_mine"]]
+    if hide_traps:
+        v = v[v["val_trap_flag"].fillna("").astype(str).str.len() == 0]
+    if sel_tracks:
+        v = v[v["val_track"].isin(sel_tracks)]
     if quals:
         v = v[v.val_quality.isin(quals)]
     if sigs:
@@ -214,7 +1034,7 @@ def _table(df: pd.DataFrame):
                       help="Part of a company name or ticker; separate several with commas. A search shows "
                            "the stock whatever its action.")
     if q:
-        v = match(v, q)
+        v = match(d if preset_id == "full_matrix" else v, q)
     if acts and not q:
         v = v[v.fx_action.isin(acts)]
     if absorb:
@@ -262,30 +1082,30 @@ def _table(df: pd.DataFrame):
     _bare_tk = v.ticker.astype(str).str.replace(".NS", "", regex=False).str.replace(".BO", "", regex=False)
     v["link"] = "https://www.screener.in/company/" + _bare_tk + "/"
     v["_bare_tk"] = _bare_tk
-    v = _add_distance_cols(v)
-    try:                                       # FII + DII holding change from the quarterly filings (context, not scored)
-        from utils import fund_trends as _ft
-        _im = _ft.inst_map()
-        _icon = {"ACCUMULATING": "🟢", "DISTRIBUTING": "🔴", "NEUTRAL": "⚪"}
-        v["inst_y"] = [(_im.get(t) or {}).get("d_inst_y", np.nan) for t in v.ticker]
-        v["inst_l"] = [_icon.get((_im.get(t) or {}).get("label", ""), "") for t in v.ticker]
-    except Exception:
-        v["inst_y"], v["inst_l"] = np.nan, ""
     order = {a: k for k, a in enumerate(ACTIONS)}
-    v = v.assign(_o=v.fx_action.map(order)).sort_values(["_o", "edge_6m", "ind_score"],
-                                                        ascending=[True, False, False], na_position="last")
+    if preset_id == "cheap_turnaround":
+        v = v.sort_values(["val_exp_gap", "inst_y", "val_pct"], ascending=[False, False, True], na_position="last")
+    elif preset_id == "danger_zone":
+        v = v.sort_values(["_is_mine", "dist_ma50_pct"], ascending=[False, True], na_position="last")
+    else:
+        v = v.assign(_o=v.fx_action.map(order)).sort_values(["_o", "edge_6m", "ind_score"],
+                                                            ascending=[True, False, False], na_position="last")
+    v = v.reset_index(drop=True)
     cols = [
         "link", "name", "sub_industry", "ind_score", "price",
         "dist_stop_pct", "dist_ma50_pct", "dist_52w_pct",
         "signal", "fx_action", "inst_l", "inst_y",
-        "val_rating", "val_band", "val_pct", "val_cagr_base", "val_note",
+        "val_rating", "val_track", "val_exp_gap", "val_cf_up", "val_trap_flag", "val_band", "val_pct", "val_cagr_base", "val_note",
         "state_l", "flags", "fx_anchor_date", "fx_anchor_volx", "fx_days",
         "fx_retention", "supply_l", "trigger", "fx_stop", "fx_stop_pct",
         "shares", "buy_value", "sized_by", "fx_t1", "fx_t2",
         "edge_3m", "edge_6m", "edge_years", "fx_dist_hi", "fx_adx", "fx_bbp", "fx_rsi",
     ]
-    st.caption(f"Showing **{len(v)}** stocks. Sorted by action, then the backtested 6-month edge of the row's cell.")
-    st.dataframe(
+    st.caption(f"Showing **{len(v)}** stocks. Click any row to open it directly in **🎛️ Single-Stock Cockpit** or **💰 Valuation Lab** (full Monte Carlo).")
+    if v.empty:
+        st.info("No stocks match this preset + filter combination. Try clearing a filter or switching to **🌐 Full Technical × Valuation Matrix**.")
+        return
+    ev = st.dataframe(
         v[cols],
         column_config={
             "link": st.column_config.LinkColumn("Ticker", display_text=r"https://www\.screener\.in/company/(.*?)/"),
@@ -333,9 +1153,12 @@ def _table(df: pd.DataFrame):
                                                              "tests (within 15%). The scanner's '% from 52W High' uses "
                                                              "intraday highs, so the two can differ by a point or two."),
             "signal": st.column_config.TextColumn("Signal", help=SIGNAL_HELP),
-            "val_rating": st.column_config.TextColumn("Valuation", help="Mechanical v4.1 verdict at today's price "
-                                                      "(BUY / ACCUMULATE / HOLD / REDUCE / SELL) + quality: ✅ clean · "
-                                                      "🟡 caution · 🟠 weak · 🔴 unreliable"),
+            "val_rating": st.column_config.TextColumn("Valuation v5", help="Valuation v5.0 (Damodaran ROIC + Capital-Cycle + Expectations) "
+                                                      "exact verdict matching Single-Stock Cockpit, with Trap Guardrails & Quality badge."),
+            "val_track": st.column_config.TextColumn("Track", help="Native Valuation Track: BFSI_EXCESS_RETURN, CAPEX_EV_EBITDA, CYCLICAL_MIDCYCLE, or COMPOUNDER_2STAGE"),
+            "val_exp_gap": st.column_config.NumberColumn("Exp Gap", format="%+.0f pp", help="Delivered growth/ROE minus Market-Implied growth/ROE (positive = low expectations)"),
+            "val_cf_up": st.column_config.NumberColumn("Zero-Rerate", format="%+.0f%%", help="Counterfactual upside at today's spot multiple (zero multiple expansion)"),
+            "val_trap_flag": st.column_config.TextColumn("Trap Flags", help="Active Value-Trap Guardrails (HARD_EXIT, Capital Glut, Earnings Decel, Retail Crowd Exit)"),
             "val_note": st.column_config.TextColumn("Val note", help="Main reason behind the quality grade and which "
                                                     "way it bends the verdict (may be too optimistic / too harsh), "
                                                     "or why the stock is not valued"),
@@ -352,10 +1175,23 @@ def _table(df: pd.DataFrame):
                                                                 "the 12% hurdle"),
         },
         height=520, use_container_width=True, hide_index=True,
+        on_select="rerun", selection_mode="single-row", key=f"tx_tbl_{preset_id}",
     )
+    sel = getattr(getattr(ev, "selection", None), "rows", None) or []
+    if sel:
+        picked = str(v.iloc[sel[0]]["_bare_tk"]).upper()
+        b1, b2, _ = st.columns([1.8, 2.0, 2.2])
+        if b1.button(f"🎛️ Open {picked} in Single-Stock Cockpit →", key=f"tx_go_ck_{preset_id}_{picked}", type="primary", use_container_width=True):
+            st.session_state["cockpit_ticker"] = picked
+            st.session_state["tv_next_view"] = "🎛️ Single-Stock Cockpit"
+            st.rerun()
+        if b2.button(f"💰 Full Monte Carlo Valuation ({picked}) →", key=f"tx_go_val_{preset_id}_{picked}", use_container_width=True):
+            st.session_state["val_lab_ticker"] = picked
+            st.session_state["tv_next_view"] = "💰 Valuation Lab"
+            st.rerun()
     _dl_cols = ["ticker"] + [c for c in cols if c not in ("link", "ticker")]
-    st.download_button("⬇️ Download CSV", v[_dl_cols].to_csv(index=False).encode(), "technicals.csv", "text/csv",
-                       key="tx_dl")
+    st.download_button("⬇️ Download CSV", v[_dl_cols].to_csv(index=False).encode(), f"techno_funda_{preset_id}.csv", "text/csv",
+                       key=f"tx_dl_{preset_id}")
 
 
 def _norm_nse_ticker(raw: str) -> str:
@@ -626,7 +1462,7 @@ def _visual_report(h: pd.DataFrame, name: str, held_price, held_date, risk: floa
                 help=f"Risk {cur}{risk:,.0f} ÷ ({'trigger' if P['trigger'] else 'close'} − stop), halved when the stop is wider than 10%")
 
     val = _trade_plan_card(P, name, dc, us=us, extended=extended)
-    st.plotly_chart(price_chart(P, name), use_container_width=True, config=cfg)
+    st.plotly_chart(price_chart(P, name), use_container_width=True, config=cfg, key=f"tx_leg_price_{name}")
 
     if P.get("currency", "INR") == "INR":                        # NSE delivery %, surveillance, next results (utils/nse_data.py)
         try:
@@ -648,11 +1484,11 @@ def _visual_report(h: pd.DataFrame, name: str, held_price, held_date, risk: floa
             pass
     c1, c2 = st.columns([1, 1])
     with c1:
-        st.plotly_chart(levels_ladder(P), use_container_width=True, config=cfg)
+        st.plotly_chart(levels_ladder(P), use_container_width=True, config=cfg, key=f"tx_leg_lad_{name}")
     with c2:
         fr = retention_chart(P)
         if fr is not None:
-            st.plotly_chart(fr, use_container_width=True, config=cfg)
+            st.plotly_chart(fr, use_container_width=True, config=cfg, key=f"tx_leg_ret_{name}")
         # the report's qualitative lines, as short cards
         sig = r.get("signature")
         notes = []
@@ -706,4 +1542,4 @@ def _visual_report(h: pd.DataFrame, name: str, held_price, held_date, risk: floa
     render_stock(name, float(r["close"]), hi52=float(hh["High"].max()), lo52=float(hh["Low"].min()),
                  tech_buy=P["r"]["action"] == "BUY NOW" and not P["held"],
                  below_both=bool(r["close"] < r["ma50"] and r["close"] < r["ma200"]),
-                 market="US" if us else "IN", precomputed=val, extended=extended)
+                 market="US" if us else "IN", precomputed=val, extended=extended, key_prefix="tx_legacy")

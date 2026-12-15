@@ -1476,7 +1476,7 @@ def resolve_llm_config(
                 or spec["base_url"]
             )
 
-    mdl = (model or "").strip()
+    mdl = normalize_model_id(model) or ""
     if not mdl:
         if prov == "gemini":
             mdl = os.environ.get("COUNCIL_GEMINI_MODEL", spec["default_model"])
@@ -1492,33 +1492,117 @@ def resolve_llm_config(
     }
 
 
+_LIVE_MODEL_CACHE: Dict[Tuple[str, str], Tuple[float, List[str]]] = {}
+_LIVE_MODEL_NAME_MAP: Dict[str, str] = {}
+
+
+def _rank_model_id(mid: str) -> Tuple[int, str]:
+    lo = mid.lower()
+    if "glm-5.4" in lo or "glm-5.3" in lo:
+        return (0, lo)
+    if "kimi-k3" in lo or "kimi-k2.6" in lo:
+        return (1, lo)
+    if "muse-spark" in lo or "deepseek-v4" in lo:
+        return (2, lo)
+    if "glm-5" in lo or "kimi-k" in lo or "claude" in lo or "gpt-6" in lo or "gemini-4" in lo:
+        return (3, lo)
+    return (4, lo)
+
+
 def list_provider_models(
     provider: str,
     api_key: Optional[str] = None,
     base_url: Optional[str] = None,
 ) -> List[str]:
-    """Query GET /models on an OpenAI-compatible provider (e.g. OpenCode Go) for live model IDs."""
+    """Query GET /models on an OpenAI-compatible provider (e.g. OpenCode Go / Zen) for live chat model IDs."""
     cfg = resolve_llm_config(provider=provider, api_key=api_key, base_url=base_url)
     if cfg["provider"] in ("none", "gemini") or not cfg["base_url"]:
         return list((LLM_PROVIDERS.get(provider) or {}).get("models") or [])
-    from openai import OpenAI
-    headers = _opencode_headers(cfg)
-    client = OpenAI(base_url=cfg["base_url"], api_key=(cfg["api_key"] or "not-needed"), timeout=20, default_headers=headers or None)
-    resp = client.models.list()
-    ids = [str(m.id) for m in getattr(resp, "data", []) if getattr(m, "id", None)]
-    # Prioritize GLM 5.x and Kimi K2.x/K3 models at the top for fast picking
-    def _rank(mid: str) -> Tuple[int, str]:
-        lo = mid.lower()
-        if "glm-5.3" in lo:
-            return (0, lo)
-        if "kimi-k2.6" in lo:
-            return (1, lo)
-        if "glm-5" in lo or "kimi-k" in lo:
-            return (2, lo)
-        if "deepseek" in lo:
-            return (3, lo)
-        return (4, lo)
-    return sorted(dict.fromkeys(ids), key=_rank)
+
+    b_url = str(cfg["base_url"]).rstrip("/")
+    headers = dict(_opencode_headers(cfg) or {})
+    if cfg.get("api_key") and cfg["api_key"] != "not-needed":
+        headers.setdefault("Authorization", f"Bearer {cfg['api_key']}")
+
+    ids: List[str] = []
+    # 1. Fast direct HTTP GET /models (works publicly on OpenCode Go & Zen even before key entry, preserves type/name)
+    try:
+        import requests
+        r = requests.get(f"{b_url}/models", headers=headers, timeout=8)
+        if r.ok:
+            payload = r.json()
+            for item in (payload.get("data") or []):
+                mid = str(item.get("id") or "").strip()
+                mtype = str(item.get("type") or "").lower()
+                if not mid or mtype == "embedding" or "embedding" in mid.lower():
+                    continue
+                ids.append(mid)
+                mname = str(item.get("name") or "").strip().lower()
+                if mname:
+                    _LIVE_MODEL_NAME_MAP[mname] = mid
+                    _LIVE_MODEL_NAME_MAP[re.sub(r"[^a-z0-9]+", "-", mname).strip("-")] = mid
+    except Exception:
+        ids = []
+
+    # 2. Fallback to OpenAI SDK client.models.list() for custom/private endpoints
+    if not ids:
+        from openai import OpenAI
+        client = OpenAI(base_url=b_url, api_key=(cfg["api_key"] or "not-needed"), timeout=15, default_headers=_opencode_headers(cfg) or None)
+        resp = client.models.list()
+        ids = [
+            str(m.id) for m in getattr(resp, "data", [])
+            if getattr(m, "id", None) and "embedding" not in str(m.id).lower()
+        ]
+
+    return sorted(dict.fromkeys(ids), key=_rank_model_id)
+
+
+def get_live_models(
+    provider: str,
+    api_key: Optional[str] = None,
+    base_url: Optional[str] = None,
+    *,
+    force_refresh: bool = False,
+    ttl_sec: int = 1800,
+) -> List[str]:
+    """Return merged static + live `/models` list for OpenCode/DeepSeek/Custom with 30m in-memory TTL cache."""
+    import time as _tm
+    static_models = list((LLM_PROVIDERS.get(provider) or {}).get("models") or [])
+    if provider not in ("opencode_go", "opencode"):
+        if not force_refresh:
+            return static_models
+    cfg_url = str(base_url or (LLM_PROVIDERS.get(provider) or {}).get("base_url") or "").rstrip("/")
+    ckey = (provider, cfg_url)
+    now = _tm.time()
+    if not force_refresh and ckey in _LIVE_MODEL_CACHE:
+        ts, cached = _LIVE_MODEL_CACHE[ckey]
+        if (now - ts) < ttl_sec and cached:
+            return list(dict.fromkeys(cached + static_models))
+    try:
+        live = list_provider_models(provider, api_key=api_key, base_url=base_url)
+        if live:
+            merged = list(dict.fromkeys(live + static_models))
+            _LIVE_MODEL_CACHE[ckey] = (now, merged)
+            return merged
+    except Exception:
+        pass
+    return static_models
+
+
+def normalize_model_id(model_id: Optional[str]) -> Optional[str]:
+    """Map accidental display names (e.g. 'Muse Spark 1.3 Contributor') to canonical slug IDs."""
+    if not model_id:
+        return model_id
+    s = str(model_id).strip()
+    lo = s.lower()
+    if lo in _LIVE_MODEL_NAME_MAP:
+        return _LIVE_MODEL_NAME_MAP[lo]
+    if " " in s:
+        slug = re.sub(r"[^a-z0-9.]+", "-", lo).strip("-")
+        if slug in _LIVE_MODEL_NAME_MAP:
+            return _LIVE_MODEL_NAME_MAP[slug]
+        return slug
+    return s
 
 
 def llm_backend_status(
@@ -1567,12 +1651,24 @@ def _opencode_headers(cfg: Dict[str, str], session_id: Optional[str] = None) -> 
 
 def _compact_dossier_for_llm(dossier: Dict[str, Any]) -> str:
     """Trim redundant verbose keys to keep prompt tokens tight and LLM latency low (~35% smaller)."""
+    wfp = None
+    try:
+        from utils import winner_radar as _wr, pattern_engine as _pe
+        _tk = str(dossier.get("ticker") or "")
+        _ind = (dossier.get("industry_and_funnel") or {}).get("industry") or ""
+        wfp = {
+            **(_wr.lookup_symbol(_tk) or {}),
+            "exit_watch": _pe.exit_archetype_for_industry(_ind),
+        }
+    except Exception:
+        wfp = None
     d = {
         "ticker": dossier.get("ticker"),
         "name": dossier.get("name"),
         "as_of": dossier.get("as_of"),
         "market_regime": dossier.get("market_regime"),
         "price_and_trend": dossier.get("price_and_trend"),
+        "winner_pattern_fingerprint": wfp,
         "forensics_v6": {
             k: v for k, v in (dossier.get("forensics_v6") or {}).items()
             if k != "recent_anchors_60d"
@@ -1660,14 +1756,15 @@ _ROLE_SYSTEMS = {
         "You are Council Member 2: GARP & Valuation-Ladder Investor on the Nifty Dashboard Expert Council. "
         "Enforce Poisoned-Universe validated rules: primary CFO/PAT>=0.80 gate (audit multi-year vs single-year inflection), MANDATORY earnings-growth floor (Q_NP_YoY > 0% — block shrinking-earnings value traps), "
         "NO repeated averaging into Stage-4 falling knives (require Stage-1/2 base stabilization, cap unconfirmed Stage-3/4 positions <= 10%, enforce 60-day post-stop cooldown after any -25% catastrophe stop-out), "
-        "strip out multiple-expansion optimism using zero-rerating Counterfactual price when Quality=Caution, and exit on HFCL cash-flow break (CFO/PAT < 0.80). "
+        "IMPORTANT WINNER-CAPTURE RULE: NEVER veto a Stage-2 Earnings Inflection or Winner Pattern Score >=3/5 stock solely because P/E is >p90 (high multiples are normal for early Indian multi-baggers; flag valuation risk and rely on 5d<100-DMA / 3d<200-DMA trails instead). "
+        "Always output 2-3 falsifiable 'I am wrong if...' thesis-break conditions. "
         "Stay 100% grounded in the provided dossier JSON; never invent external facts."
     ),
     "hybrid_pm": (
         "You are Council Member 3: Macro-Regime & Hybrid Contrarian PM on the Nifty Dashboard Expert Council. "
-        "Synthesize India VIX percentile, Breadth, RECOVERY detector, FII/DII cash & FII Long%, sector rank, delivery, and Valuation Bear Blend into non-overlapping Core+Tactical triggers (>=2xATR stop buffer). "
+        "Synthesize India VIX percentile, Breadth, RECOVERY detector, FII/DII cash & FII Long%, sector rank, delivery, `winner_pattern_fingerprint` (Tight Spring Coil / Sleeping-Sector #1 / Big Delivery Jump / Climax Warning), and Valuation Bear Blend into non-overlapping Core+Tactical triggers (>=2xATR stop buffer). "
         "Enforce Poisoned-Universe anti-trap guardrails: (1) BBP<20 squeezes ONLY in Stage-2 with CompRS>+5 (0% trap rate), (2) GARP/Bear-Blend leg requires CFO/PAT>=0.80 AND Q_NP_YoY>0% with NO Stage-4 knife-catching, "
-        "(3) cap unconfirmed Stage-3/4 value positions <= 10% and pair with a 20% trailing stop once profitable. "
+        "(3) flag Parabolic Climax warnings (>=50% over 200-DMA) so fresh buys are not chased, and (4) never override Tier-1 hard stops or HARD_EXIT sector vetoes. "
         "Stay 100% grounded in the provided dossier JSON; never invent external facts."
     ),
 }

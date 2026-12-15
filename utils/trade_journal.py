@@ -37,6 +37,25 @@ BUYS, SELLS = ("BUY", "ADD"), ("REDUCE", "SELL")
 KEEP = ["industry", "ind_group", "ind_score", "s_industry", "s_trend", "s_business", "s_setup", "scanner", "technicals", "comp_rs",
         "rs_3m", "dist_52w", "stage", "biz_score", "biz_verdict", "val_pct", "risk_pct", "stop"]
 
+# 15 Fixed Workflow-v3 Reason Codes (plain-English definitions for Journal attribution & MCP get_journal_insights)
+REASON_CODES: Dict[str, str] = {
+    "S1_STARTER": "Initial starter buy (Tier-1 pass + setup trigger)",
+    "A1_CONFIRMED": "First add after breakout holds in profit",
+    "A2_PYRAMID": "Second pyramid add on healthy pullback above cost",
+    "REENTRY_POST_CD": "Fresh re-entry after post-stopout cooldown",
+    "X_THESIS": "Full exit — falsifiable business thesis broke",
+    "X_RISK_STOP": "Full exit — hard technical / disaster stop hit",
+    "X_RISK_100D": "Full exit — cyclical/theme 5 closes below 100-DMA",
+    "X_RISK_200D": "Full exit — compounder 3 closes below 200-DMA",
+    "X_SECTOR_HARD": "Full exit — sub-industry flipped to HARD_EXIT",
+    "X_TIME_DEAD": "Full exit — dead money timeout (no progress)",
+    "T_PROFIT_2R": "Partial trim — booked profits at 2R+ cushion",
+    "T_CLIMAX_TRIM": "Partial trim — Parabolic Climax / Squat warning",
+    "SECTOR_TRIM_50": "50% trim — sub-industry flipped to SOFT_TRIM_50%",
+    "ERR_CHASE_FOMO": "Mistake audit — chased extended / climax stock",
+    "ERR_AVG_DOWN": "Mistake audit — averaged down below cost (banned!)",
+}
+
 
 def _clean(v):
     if isinstance(v, (np.bool_, bool)):
@@ -243,6 +262,7 @@ DIMENSIONS = {
     "Status when sold": ("exit_status", "cat"),
     "Exit rule had fired when sold": ("exit_exit_rule_hit", "cat"),
     "Industry (name)": ("entry_industry", "cat"),
+    "Reason Code (15-Code Tag)": ("tags", "cat"),
     "Your tag": ("tags", "cat"),
 }
 

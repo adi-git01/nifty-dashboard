@@ -72,6 +72,8 @@ def build_mcp_server(root: str = REPO_ROOT):
         min_sales_yoy: Optional[float] = None,
         min_pat_yoy: Optional[float] = None,
         min_roce: Optional[float] = None,
+        min_stock_score: Optional[int] = None,
+        hide_veto: bool = False,
         sort_by: str = "composite",
         limit: int = 15,
     ) -> dict:
@@ -98,6 +100,8 @@ def build_mcp_server(root: str = REPO_ROOT):
             min_sales_yoy=min_sales_yoy,
             min_pat_yoy=min_pat_yoy,
             min_roce=min_roce,
+            min_stock_score=min_stock_score,
+            hide_veto=hide_veto,
             sort_by=sort_by,
             limit=limit,
             root=root,
@@ -117,8 +121,8 @@ def build_mcp_server(root: str = REPO_ROOT):
 
     @mcp.tool()
     def get_model_books(book: str = "all") -> dict:
-        """Inspect live NAV, holdings, next-open queues, and top-15 candidates for frozen model books:
-        'all', 'g4c', 'tf_max_alpha', 'v3_lean', 'v3_cycle', or 'optcomp_v22'."""
+        """Inspect live NAV, holdings, next-open queues, and top-15 candidates for model books:
+        'all', 'g4c', 'tf_max_alpha', 'v3_lean', 'v3_cycle', 'optcomp_v22', or 'wfv3_nextgen' (shadow)."""
         return at.get_model_books(book=book, root=root)
 
     @mcp.tool()
@@ -151,6 +155,62 @@ def build_mcp_server(root: str = REPO_ROOT):
         """Summarize live trade journal performance from alert-state:trade_journal.json, splitting LEGACY vs LIVE
         cohorts, enforcing N<100 ANECDOTAL guard, 15-code reason attribution, override audit, and add discipline."""
         return at.get_journal_insights(root=root)
+
+    @mcp.tool()
+    def get_pattern_analogs(
+        symbol: str,
+        k: int = 8,
+        since: Optional[str] = None,
+        asof: Optional[str] = None,
+        include_peers: bool = True,
+    ) -> dict:
+        """Run deterministic Pattern Lab on any NSE stock (including outside Nifty-1000 like SAREGAMA, MANORAMA,
+        TDPOWERSYS): active statistical situations, This Stock's Own Past matches, Peer Stocks in the Same Setup,
+        PIT earnings, FII+DII & Delivery flows, V3-Cycle sector state, and Sector-Adaptive Discretionary Exit Watch."""
+        return at.get_pattern_analogs(symbol=symbol, k=k, since=since, asof=asof, include_peers=include_peers, root=root)
+
+    @mcp.tool()
+    def get_winner_radar(
+        min_score: int = 2,
+        archetype: Optional[str] = None,
+        signal: Optional[str] = None,
+        hide_climax: bool = True,
+        limit: int = 20,
+    ) -> dict:
+        """Query the self-learning Winner Archetype Radar funnel: Tight Spring Coil (VolComp), First Leader in
+        Sleeping Sector (Dormant_Leader), Big Delivery Jump (Ignition_Thrust), 6M RS High, Qtr Earnings Jump (+48d PIT),
+        OPM/CWIP Jump, Bank Native, FII+DII buying, plus live self-learning win-rate stats."""
+        return at.get_winner_radar(
+            min_score=min_score, archetype=archetype, signal=signal, hide_climax=hide_climax, limit=limit, root=root
+        )
+
+    @mcp.tool()
+    def get_stock_story(
+        symbol: str,
+        lookback_days: int = 110,
+        asof: Optional[str] = None,
+    ) -> dict:
+        """Run the full 3-6 Month Story-of-the-Tape & Action Playbook on ANY NSE stock (live or strictly blind `asof`
+        replay): phase-by-phase Market/V3-Cycle/S&R/9Y-Peer evolution, Big Institutional Volume Anchor Bars, last
+        12-session Delivery % & Coil tape, strict PIT quarterly earnings/flows, and exact ₹ Action Plan + invalidation rules."""
+        return at.get_stock_story(symbol=symbol, lookback_days=lookback_days, asof=asof, root=root)
+
+    @mcp.tool()
+    def get_technical_cockpit(
+        symbol: str,
+        lookback_days: int = 120,
+        asof: Optional[str] = None,
+        capital: float = 1_000_000.0,
+        risk_pct: float = 1.0,
+    ) -> dict:
+        """Run the Unified Institutional Technical Cockpit on any NSE stock: Reconciled Verdict Card + Conflict Resolver,
+        4-Level Execution Ladder (Trigger, Pullback Zone, Respect-Calibrated Swing Stop, Disaster GTT & Core Exit Watch),
+        Position Sizer, Regime-Adaptive RSI(14), ADX Lifecycle, Tight Coil, NSE Delivery Conviction, RS Lead,
+        Unified Dual-Layer S/R, and Valuation v5 summary."""
+        return at.get_technical_cockpit(
+            symbol=symbol, lookback_days=lookback_days, asof=asof,
+            capital=capital, risk_pct=risk_pct, root=root,
+        )
 
     return mcp
 
@@ -252,7 +312,20 @@ def main() -> None:
         mcp = build_mcp_server(root=args.root)
         mcp.run(transport="stdio")
     else:
+        import threading
         import uvicorn
+
+        def _warm_mcp_caches() -> None:
+            """Pre-warm lean float32 peer & breadth caches in background so first MCP story call never times out."""
+            try:
+                from utils import pattern_engine as PE, stock_timeline as ST
+                PE.fetch_nifty("max", root=args.root)
+                PE._load_peer_sym_index(root=args.root)
+                ST._cached_price_and_turn_matrices(root=args.root)
+            except Exception:
+                pass
+
+        threading.Thread(target=_warm_mcp_caches, daemon=True, name="mcp-cache-warmer").start()
         token = os.environ.get("MCP_AUTH_TOKEN", "").strip()
         allow_q = os.environ.get("MCP_ALLOW_QUERY_TOKEN", "0").strip() == "1"
         asgi = build_http_app(root=args.root, auth_token=token, allow_query_token=allow_q)

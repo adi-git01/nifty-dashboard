@@ -25,11 +25,12 @@ def calculate_volume_ratio(volume: pd.Series, lookback: int = 20) -> float:
     Returns:
         Volume ratio (>1 means above average, <1 means below)
     """
-    if len(volume) < lookback:
+    if len(volume) <= lookback:
         return 1.0
     
     current_vol = volume.iloc[-1]
-    avg_vol = volume.iloc[-lookback:].mean()
+    # Exclude today's spike from its own baseline denominator
+    avg_vol = volume.iloc[-(lookback + 1):-1].mean()
     
     if pd.isna(current_vol) or pd.isna(avg_vol) or avg_vol == 0:
         return 1.0

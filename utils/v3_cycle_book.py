@@ -57,6 +57,7 @@ TOP_K_SECTORS = 5                      # Enter Top-5 clean sub-industries
 HOLD_SECTOR_RANK_MAX = 10              # O'Neil hysteresis buffer for held sectors
 STOCKS_PER_SECTOR = 3                  # Top-3 V3B stocks per active sector (max 15)
 STOCK_EXIT_RANK_MAX = 75               # Low-turnover stock rank buffer inside active sectors
+MIN_SECTOR_TURN_CR = 2.0               # 20d median turnover floor matching 10Y V3-Cycle n_liq spec
 DRIFT_CAP_WEIGHT = 0.20                # Trim single holding if > 20% MV -> 15%
 DRIFT_TRIM_TO = 0.15
 RT_COST_BPS = 100.0                    # 50 bps per side
@@ -117,6 +118,13 @@ def _pit_cycle_pulse_at(
             ind_to_js.setdefault(ind, []).append(j)
 
     c_t = C[t]
+    TURN = panel.get("TURN")
+    if TURN is not None:
+        with np.errstate(all="ignore"):
+            med_t20 = np.nanmedian(TURN[max(0, t - 19):t + 1], axis=0)
+        liq_ok = np.isfinite(med_t20) & (med_t20 >= MIN_SECTOR_TURN_CR)
+    else:
+        liq_ok = np.ones(C.shape[1], dtype=bool)
     # 50-DMA & 200-DMA strictly up to t
     ma50 = np.nanmean(C[max(0, t - 49):t + 1], axis=0)
     ma200 = np.nanmean(C[max(0, t - 199):t + 1], axis=0) if t >= 150 else np.full(C.shape[1], np.nan)
@@ -155,7 +163,7 @@ def _pit_cycle_pulse_at(
         px_v = c_t[idx]
         m50_v = ma50[idx]
         m200_v = ma200[idx]
-        ok = np.isfinite(px_v) & (px_v > 0) & np.isfinite(m200_v) & (m200_v > 0)
+        ok = np.isfinite(px_v) & (px_v > 0) & np.isfinite(m200_v) & (m200_v > 0) & liq_ok[idx]
         n_ok = int(ok.sum())
         if n_ok == 0:
             continue
@@ -191,12 +199,18 @@ def _pit_cycle_pulse_at(
             break
         ck = C[tk]
         m200_k = np.nanmean(C[tk - 199:tk + 1], axis=0)
+        if TURN is not None:
+            with np.errstate(all="ignore"):
+                mt20_k = np.nanmedian(TURN[max(0, tk - 19):tk + 1], axis=0)
+            liq_k = np.isfinite(mt20_k) & (mt20_k >= MIN_SECTOR_TURN_CR)
+        else:
+            liq_k = np.ones(C.shape[1], dtype=bool)
         b200_k, dist_k = [], []
         for ind, js in ind_to_js.items():
             if len(js) < 4:
                 continue
             arr = np.array(js, dtype=int)
-            ok = np.isfinite(ck[arr]) & (ck[arr] > 0) & np.isfinite(m200_k[arr]) & (m200_k[arr] > 0)
+            ok = np.isfinite(ck[arr]) & (ck[arr] > 0) & np.isfinite(m200_k[arr]) & (m200_k[arr] > 0) & liq_k[arr]
             if ok.sum() >= 4:
                 b200_k.append(float(np.mean(ck[arr[ok]] > m200_k[arr[ok]]) * 100.0))
                 dist_k.append(float(np.nanmedian((ck[arr[ok]] / m200_k[arr[ok]] - 1.0) * 100.0)))
@@ -224,7 +238,7 @@ def _pit_cycle_pulse_at(
         regime = "CAUTIOUS_NARROW"
 
     v_guard = (grp["b50"] >= 65.0) & (grp["rs_63"] > 0.0)
-    hard_exit = (grp["dist_dma200"] <= 0.0) | (
+    hard_exit = grp["dist_dma200"].isna() | (grp["dist_dma200"] <= 0.0) | (
         (grp["dist_dma200"] > 0.0) & (~v_guard) & (
             ((grp["dist_dma200"] < 5.0) & (grp["b200"] < 55.0) & (grp["rs_63"] < 0.0))
             | ((grp["b50"] < 40.0) & (grp["rs_63"] < 0.0))

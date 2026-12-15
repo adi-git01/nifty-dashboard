@@ -21,13 +21,17 @@ def render(df: pd.DataFrame, *, yf_download_cached, nifty_recent) -> None:
     # === HERO SECTION ===
     st.markdown(page_header("🌊 Alpha Trend Scanner", "Real-time momentum intelligence for Liquid NSE Equities (≥ ₹2 Cr/d) | Powered by AI"), unsafe_allow_html=True)
 
-    # SIMBA, Agreement, V3-Lean, and TF-MaxAlpha sit beside the scanner; key + on_change keeps the chosen tab
+    # Stock Score (/100), SIMBA, Agreement, V3-Lean, TF-MaxAlpha, and Winner Radar sit beside the scanner; key + on_change keeps the chosen tab
     # across reruns, and .open lets hidden tabs skip their work (the scanner body is heavy).
-    _ts_main, _ts_simba, _ts_agree, _ts_v3, _ts_tf = st.tabs(
-        ["🌊 Scanner", "🦁 SIMBA", "🤝 Agreement", "⚡ V3-Lean", "🏆 TF-MaxAlpha"],
+    _ts_main, _ts_score, _ts_simba, _ts_agree, _ts_v3, _ts_tf, _ts_wr = st.tabs(
+        ["🌊 Scanner", "🥇 Stock Score (/100)", "🦁 SIMBA", "🤝 Agreement", "⚡ V3-Lean", "🏆 TF-MaxAlpha", "🎯 Winner Radar"],
         key="ts_tab",
         on_change="rerun",
     )
+    with _ts_score:
+        if _ts_score.open:
+            from utils.stock_score_screener_view import render as _score_render
+            _score_render(df)
     with _ts_simba:
         if _ts_simba.open:
             from utils.simba_view import render as _simba_render
@@ -44,6 +48,10 @@ def render(df: pd.DataFrame, *, yf_download_cached, nifty_recent) -> None:
         if _ts_tf.open:
             from utils.tf_max_alpha_view import render as _tf_render
             _tf_render(df)
+    with _ts_wr:
+        if _ts_wr.open:
+            from utils.winner_radar_view import render as _wr_render
+            _wr_render(df)
     with _ts_main:
         if _ts_main.open is not False:
 

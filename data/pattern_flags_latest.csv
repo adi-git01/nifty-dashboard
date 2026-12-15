@@ -1,116 +1,892 @@
 ticker,sub_industry,bucket,mcap_cr,sit_id,situation,close,d50,d200,ret63,date
-ABCAPITAL.NS,Finance,Mid (₹30k–1L cr),96537.0,squeeze,Volatility squeeze in uptrend,414.0,5.6,10.6,4.3,2026-12-11
-ADANIGREEN.NS,Power,Large (>₹1L cr),244210.0,deliv_distrib,Delivery surge on a down-move,1158.0,-11.4,-9.4,-10.4,2026-12-11
-ADOR.NS,Industrial Manufacturing,Unknown,,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",1392.3,-3.3,8.8,-13.9,2026-12-11
-AEROFLEX.NS,Industrial Products,Unknown,,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",469.4,-7.3,11.9,-18.2,2026-12-11
-AEROFLEX.NS,Industrial Products,Unknown,,squeeze,Volatility squeeze in uptrend,469.4,-7.3,11.9,-18.2,2026-12-11
-AFFLE.NS,Media,Small (₹5k–30k cr),20905.0,squeeze,Volatility squeeze in uptrend,1558.0,2.4,3.6,-3.2,2026-12-11
-AGI.NS,Industrial Products,Micro (<₹5k cr),4273.0,dryup_pullback,Quiet pullback (volume dry-up),627.05,-9.8,-3.9,-19.3,2026-12-11
-AHCL.NS,Pharmaceuticals & Biotechnology,Unknown,,pause50_3_6,Pause 3–6% below 50-DMA,26.28,-3.0,46.6,68.4,2026-12-11
-AHCL.NS,Pharmaceuticals & Biotechnology,Unknown,,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",26.28,-3.0,46.6,68.4,2026-12-11
-AHCL.NS,Pharmaceuticals & Biotechnology,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),26.28,-3.0,46.6,68.4,2026-12-11
-AIIL.NS,Capital Markets,Mid (₹30k–1L cr),47446.0,squeeze,Volatility squeeze in uptrend,534.8,-1.8,3.5,1.6,2026-12-11
-AJANTPHARM.NS,Pharmaceuticals & Biotechnology,Mid (₹30k–1L cr),38160.0,pullback200,Pullback to 200-DMA in uptrend,3306.1,-1.7,2.6,-7.6,2026-12-11
-AJANTPHARM.NS,Pharmaceuticals & Biotechnology,Mid (₹30k–1L cr),38160.0,squeeze,Volatility squeeze in uptrend,3306.1,-1.7,2.6,-7.6,2026-12-11
-AJMERA.NS,Realty,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),139.61,3.6,11.7,19.3,2026-12-11
-ALIVUS.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),12902.0,pause50_0_3,Pause 0–3% below 50-DMA,1390.7,-0.2,16.4,1.4,2026-12-11
-ALIVUS.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),12902.0,squeeze,Volatility squeeze in uptrend,1390.7,-0.2,16.4,1.4,2026-12-11
-ALIVUS.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),12902.0,deliv_held_pause,50-DMA pause with delivery held up,1390.7,-0.2,16.4,1.4,2026-12-11
-ALLCARGO.NS,Transport Services,Micro (<₹5k cr),1375.0,dryup_pullback,Quiet pullback (volume dry-up),8.89,-8.2,-4.7,-31.7,2026-12-11
-ANTELOPUS.NS,Oil,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),774.3,-18.7,-5.1,-29.6,2026-12-11
-APARINDS.NS,Electrical Equipment,Mid (₹30k–1L cr),64223.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",14730.0,-5.8,3.9,-16.2,2026-12-11
-APLLTD.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),14501.0,squeeze,Volatility squeeze in uptrend,1026.2,12.2,27.9,26.9,2026-12-11
-APOLLOPIPE.NS,Other Construction Materials,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),444.65,-11.5,-8.9,-24.8,2026-12-11
-ARIHANTCAP.NS,Capital Markets,Unknown,,pause50_6_10,Pause 6–10% below 50-DMA,81.81,-9.5,5.8,4.8,2026-12-11
-ARIHANTCAP.NS,Capital Markets,Unknown,,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",81.81,-9.5,5.8,4.8,2026-12-11
-ARIHANTCAP.NS,Capital Markets,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),81.81,-9.5,5.8,4.8,2026-12-11
-ARIS.NS,Construction,Unknown,,extended50,Stretched ≥25% above 50-DMA,202.44,28.5,54.6,59.1,2026-12-11
-ARVIND.NS,Textiles & Apparels,Small (₹5k–30k cr),13072.0,squeeze,Volatility squeeze in uptrend,521.85,1.9,8.8,-10.2,2026-12-11
-ASKAUTOLTD.NS,Auto Components,Small (₹5k–30k cr),8911.0,squeeze,Volatility squeeze in uptrend,629.2,3.3,20.3,3.1,2026-12-11
-ATHERENERG.NS,Automobiles,Mid (₹30k–1L cr),39362.0,squeeze,Volatility squeeze in uptrend,2022.0,16.8,60.8,28.1,2026-12-11
-AURUM.NS,Realty,Unknown,,squeeze,Volatility squeeze in uptrend,220.9,0.7,8.1,-2.8,2026-12-11
-AXISCADES.NS,Construction,Unknown,,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",1879.0,-4.2,6.1,1.6,2026-12-11
-AXISCADES.NS,Construction,Unknown,,squeeze,Volatility squeeze in uptrend,1879.0,-4.2,6.1,1.6,2026-12-11
-AYMSYNTEX.NS,Textiles & Apparels,Unknown,,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",249.9,-5.3,4.3,-21.9,2026-12-11
-BALAMINES.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),6830.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",1819.4,-4.9,0.5,-26.5,2026-12-11
-BALAMINES.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),6830.0,pullback200,Pullback to 200-DMA in uptrend,1819.4,-4.9,0.5,-26.5,2026-12-11
-BALUFORGE.NS,Industrial Products,Small (₹5k–30k cr),5159.0,squeeze,Volatility squeeze in uptrend,513.4,3.0,5.5,-5.2,2026-12-11
-BANCOINDIA.NS,Auto Components,Small (₹5k–30k cr),9833.0,first_52wh,First 52-week high after ≥6-month base,798.1,24.6,28.7,28.7,2026-12-11
-BEPL.NS,Chemicals & Petrochemicals,Unknown,,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",110.41,-3.1,5.3,-16.8,2026-12-11
-BEPL.NS,Chemicals & Petrochemicals,Unknown,,squeeze,Volatility squeeze in uptrend,110.41,-3.1,5.3,-16.8,2026-12-11
-BLISSGVS.NS,Pharmaceuticals & Biotechnology,Unknown,,squeeze,Volatility squeeze in uptrend,709.35,8.4,50.2,-1.8,2026-12-11
-BLKASHYAP.NS,Construction,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),53.21,-1.4,-0.5,-6.3,2026-12-11
-BLUEJET.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),8748.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",498.55,-3.7,0.0,-14.1,2026-12-11
-BLUESTONE.NS,Consumer Durables,Unknown,,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",706.7,-3.1,10.4,-18.6,2026-12-11
-BOSCH-HCIL.NS,Consumer Durables,Small (₹5k–30k cr),20562.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",1654.3,-6.6,8.7,-7.8,2026-12-11
-BOSCH-HCIL.NS,Consumer Durables,Small (₹5k–30k cr),20562.0,dryup_pullback,Quiet pullback (volume dry-up),1654.3,-6.6,8.7,-7.8,2026-12-11
-CAPLIPOINT.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),17974.0,dryup_pullback,Quiet pullback (volume dry-up),2076.0,-9.4,-6.3,-24.9,2026-12-11
-CARTRADE.NS,Retailing,Small (₹5k–30k cr),11165.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",2566.4,-5.0,6.2,-19.2,2026-12-11
-CARTRADE.NS,Retailing,Small (₹5k–30k cr),11165.0,squeeze,Volatility squeeze in uptrend,2566.4,-5.0,6.2,-19.2,2026-12-11
-CDSL.NS,Capital Markets,Small (₹5k–30k cr),26453.0,squeeze,Volatility squeeze in uptrend,1391.2,3.8,6.7,-0.6,2026-12-11
-CEIGALL.NS,Construction,Small (₹5k–30k cr),6570.0,squeeze,Volatility squeeze in uptrend,389.95,2.0,12.8,4.2,2026-12-11
-CEMPRO.NS,Construction,Small (₹5k–30k cr),20245.0,dryup_pullback,Quiet pullback (volume dry-up),1250.5,-0.6,14.7,-2.7,2026-12-11
-CHEMPLASTS.NS,Chemicals & Petrochemicals,Unknown,,extended50,Stretched ≥25% above 50-DMA,329.7,42.6,49.8,82.4,2026-12-11
-CHENNPETRO.NS,Petroleum Products,Small (₹5k–30k cr),18027.0,pullback200,Pullback to 200-DMA in uptrend,1174.8,-16.5,-0.3,-18.1,2026-12-11
-CHENNPETRO.NS,Petroleum Products,Small (₹5k–30k cr),18027.0,dryup_pullback,Quiet pullback (volume dry-up),1174.8,-16.5,-0.3,-18.1,2026-12-11
-CLSEL.NS,Food Products,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),262.45,-4.8,-4.5,-13.3,2026-12-11
-CNL.NS,IT - Hardware,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),1292.8,4.6,40.1,12.5,2026-12-11
-COMSYN.NS,Industrial Products,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),246.4,-0.9,18.0,-18.2,2026-12-11
-CONFIPET.NS,Petroleum Products,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),62.38,-12.1,-5.2,-24.3,2026-12-11
-CONTROLPR.NS,Commercial Services & Supplies,Unknown,,reclaim200,Reclaim 200-DMA after long downtrend,621.7,3.1,1.5,4.8,2026-12-11
-COSMOFIRST.NS,Industrial Products,Unknown,,squeeze,Volatility squeeze in uptrend,819.2,2.2,4.3,-9.9,2026-12-11
-CUBEXTUB.NS,Non - Ferrous Metals,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),210.33,4.2,79.8,166.6,2026-12-11
-CUPID.NS,Personal Products,Unknown,,extended50,Stretched ≥25% above 50-DMA,465.2,27.8,111.3,69.3,2026-12-11
-DCMSRIND.NS,Food Products,Unknown,,extended50,Stretched ≥25% above 50-DMA,71.14,30.6,63.3,62.5,2026-12-11
-DEEPINDS.NS,Oil,Unknown,,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",614.25,-9.2,10.0,-25.0,2026-12-11
-DEEPINDS.NS,Oil,Unknown,,squeeze,Volatility squeeze in uptrend,614.25,-9.2,10.0,-25.0,2026-12-11
-DEVYANI.NS,Leisure Services,Small (₹5k–30k cr),13735.0,squeeze,Volatility squeeze in uptrend,128.29,3.1,5.8,-7.0,2026-12-11
-DIFFNKG.NS,Industrial Manufacturing,Unknown,,squeeze,Volatility squeeze in uptrend,446.4,4.2,20.8,0.9,2026-12-11
-DMCC.NS,Chemicals & Petrochemicals,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),227.92,-16.6,-14.0,-21.5,2026-12-11
-DOLPHIN.NS,Oil,Unknown,,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",573.75,-8.5,15.9,-16.6,2026-12-11
-DOLPHIN.NS,Oil,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),573.75,-8.5,15.9,-16.6,2026-12-11
-E2E.NS,IT - Software,Unknown,,pullback200,Pullback to 200-DMA in uptrend,462.0,-18.5,2.9,-25.2,2026-12-11
-EBGNG.NS,IT - Hardware,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),480.8,-21.6,-8.4,-27.7,2026-12-11
-EDELWEISS.NS,Finance,Small (₹5k–30k cr),10840.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",120.47,-5.1,0.4,-12.2,2026-12-11
-EDELWEISS.NS,Finance,Small (₹5k–30k cr),10840.0,dryup_pullback,Quiet pullback (volume dry-up),120.47,-5.1,0.4,-12.2,2026-12-11
-ELLEN.NS,Chemicals & Petrochemicals,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),271.05,-12.4,-4.6,-16.0,2026-12-11
-EMUDHRA.NS,IT - Software,Micro (<₹5k cr),3753.0,extended50,Stretched ≥25% above 50-DMA,557.95,28.0,18.6,9.6,2026-12-11
-ENTERO.NS,Healthcare Services,Micro (<₹5k cr),4885.0,dryup_pullback,Quiet pullback (volume dry-up),1768.7,1.6,25.9,-4.5,2026-12-11
-ESAFSFB.NS,Banks,Unknown,,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",41.25,-3.1,19.1,-0.5,2026-12-11
-ETHOSLTD.NS,Consumer Durables,Small (₹5k–30k cr),6544.0,squeeze,Volatility squeeze in uptrend,2750.0,3.5,8.2,-0.4,2026-12-11
-EXICOM.NS,Electrical Equipment,Unknown,,pullback200,Pullback to 200-DMA in uptrend,139.22,1.4,1.5,-23.4,2026-12-11
-EXPLEOSOL.NS,IT - Services,Unknown,,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",777.2,-4.7,1.2,-12.5,2026-12-11
-FAZE3Q.NS,Textiles & Apparels,Unknown,,first_52wh,First 52-week high after ≥6-month base,661.0,32.4,32.3,32.9,2026-12-11
-FAZE3Q.NS,Textiles & Apparels,Unknown,,extended50,Stretched ≥25% above 50-DMA,661.0,32.4,32.3,32.9,2026-12-11
-FINCABLES.NS,Electrical Equipment,Small (₹5k–30k cr),15968.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",1194.3,-4.6,8.1,-8.3,2026-12-11
-FINCABLES.NS,Electrical Equipment,Small (₹5k–30k cr),15968.0,squeeze,Volatility squeeze in uptrend,1194.3,-4.6,8.1,-8.3,2026-12-11
-FMGOETZE.NS,Auto Components,Unknown,,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",419.0,-4.9,3.9,-10.7,2026-12-11
-FMGOETZE.NS,Auto Components,Unknown,,squeeze,Volatility squeeze in uptrend,419.0,-4.9,3.9,-10.7,2026-12-11
-FMGOETZE.NS,Auto Components,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),419.0,-4.9,3.9,-10.7,2026-12-11
-FORCEMOT.NS,Automobiles,Small (₹5k–30k cr),24429.0,extended50,Stretched ≥25% above 50-DMA,24620.0,28.8,27.5,40.1,2026-12-11
-GABRIEL.NS,Auto Components,Small (₹5k–30k cr),20316.0,squeeze,Volatility squeeze in uptrend,1460.9,1.5,18.5,5.3,2026-12-11
-GANDHAR.NS,Petroleum Products,Unknown,,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",246.85,-8.1,19.7,-6.5,2026-12-11
-GCSL.NS,Capital Markets,Unknown,,squeeze,Volatility squeeze in uptrend,883.75,12.7,67.0,47.7,2026-12-11
-GNA.NS,Auto Components,Unknown,,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",527.4,-4.3,9.8,-4.7,2026-12-11
-GNA.NS,Auto Components,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),527.4,-4.3,9.8,-4.7,2026-12-11
-GOCLCORP.NS,Chemicals & Petrochemicals,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),311.55,-7.4,-6.7,-23.4,2026-12-11
-GOODLUCK.NS,Ferrous Metals,Unknown,,pause50_3_6,Pause 3–6% below 50-DMA,511.85,-3.7,9.7,-0.6,2026-12-11
-GOODLUCK.NS,Ferrous Metals,Unknown,,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",511.85,-3.7,9.7,-0.6,2026-12-11
-GOODLUCK.NS,Ferrous Metals,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),511.85,-3.7,9.7,-0.6,2026-12-11
-GOODLUCK.NS,Ferrous Metals,Unknown,,deliv_held_pause,50-DMA pause with delivery held up,511.85,-3.7,9.7,-0.6,2026-12-11
-GRANULES.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),18548.0,squeeze,Volatility squeeze in uptrend,826.65,0.6,7.0,-7.7,2026-12-11
-GRAPHITE.NS,Electrical Equipment,Small (₹5k–30k cr),12913.0,squeeze,Volatility squeeze in uptrend,816.55,4.3,15.0,11.2,2026-12-11
-GREAVESCOT.NS,Industrial Manufacturing,Micro (<₹5k cr),4460.0,extended50,Stretched ≥25% above 50-DMA,342.35,38.5,71.1,77.3,2026-12-11
-GRWRHITECH.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),14684.0,pause50_0_3,Pause 0–3% below 50-DMA,7174.5,-1.7,17.7,3.0,2026-12-11
-GRWRHITECH.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),14684.0,dryup_pullback,Quiet pullback (volume dry-up),7174.5,-1.7,17.7,3.0,2026-12-11
-GUFICBIO.NS,Pharmaceuticals & Biotechnology,Unknown,,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",407.5,-3.7,10.2,-7.4,2026-12-11
-GUFICBIO.NS,Pharmaceuticals & Biotechnology,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),407.5,-3.7,10.2,-7.4,2026-12-11
-GUJTHEM.NS,Pharmaceuticals & Biotechnology,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),350.1,-3.7,-2.8,-22.6,2026-12-11
-HERITGFOOD.NS,Food Products,Micro (<₹5k cr),2981.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",362.6,-3.9,3.4,-5.1,2026-12-11
-HIKAL.NS,Pharmaceuticals & Biotechnology,Micro (<₹5k cr),2309.0,first_52wh,First 52-week high after ≥6-month base,257.12,17.2,24.0,4.5,2026-12-11
-HINDOILEXP.NS,Oil,Unknown,,dryup_pullback,Quiet pullback (volume dry-up),220.39,18.0,33.6,13.8,2026-12-11
-HMAAGRO.NS,Food Products,Unknown,,extended50,Stretched ≥25% above 50-DMA,39.95,32.7,60.9,99.7,2026-12-11
-HPL.NS,Electrical Equipment,Unknown,,reclaim200,Reclaim 200-DMA after long downtrend,329.17,30.5,5.5,9.0,2026-12-11
-HPL.NS,Electrical Equipment,Unknown,,extended50,Stretched ≥25% above 50-DMA,329.17,30.5,5.5,9.0,2026-12-11
-ICIL.NS,Textiles & Apparels,Small (₹5k–30k cr),6924.0,extended50,Stretched ≥25% above 50-DMA,683.45,30.6,74.7,51.6,2026-12-11
-PIIND.NS,,Mid (₹30k–1L cr),43000.0,capitulation,Capitulation day in deep drawdown,1348.1,-29.0,-47.0,-43.7,2026-12-11
+20MICRONS.NS,Minerals & Mining,Micro (<₹5k cr),635.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,170.1,-6.9,-8.8,-19.7,2026-12-14
+360ONE.NS,Capital Markets,Mid (₹30k–1L cr),52859.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1285.0,13.8,16.5,17.4,2026-12-14
+3MINDIA.NS,Diversified,Mid (₹30k–1L cr),31736.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,27720.0,-4.0,-14.1,-15.5,2026-12-14
+63MOONS.NS,IT - Software,Micro (<₹5k cr),3988.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,952.0,6.3,27.2,7.4,2026-12-14
+AAATECH.NS,IT - Services,Micro (<₹5k cr),117.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),88.71,-10.7,-7.6,-4.4,2026-12-14
+AADHARHFC.NS,Finance,Small (₹5k–30k cr),18859.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),415.0,-4.2,-11.8,-10.3,2026-12-14
+AARTIDRUGS.NS,Pharmaceuticals & Biotechnology,Micro (<₹5k cr),4513.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),549.9,19.3,35.3,25.8,2026-12-14
+AARTIPHARM.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),9418.0,parabolic_climax_warning,Parabolic Climax / Squat Warning,1219.4,26.1,54.8,47.7,2026-12-14
+AARTIPHARM.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),9418.0,extended50,Stretched ≥25% above 50-DMA,1219.4,26.1,54.8,47.7,2026-12-14
+AAVAS.NS,Finance,Small (₹5k–30k cr),8751.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1087.1,-4.0,-15.4,-15.5,2026-12-14
+ABBOTINDIA.NS,Pharmaceuticals & Biotechnology,Mid (₹30k–1L cr),59107.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),27370.0,3.4,2.9,8.4,2026-12-14
+ABCAPITAL.NS,Finance,Large (>₹1L cr),115399.0,squeeze,Volatility squeeze in uptrend,413.4,5.2,10.2,3.3,2026-12-14
+ABCAPITAL.NS,Finance,Large (>₹1L cr),115399.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,413.4,5.2,10.2,3.3,2026-12-14
+ABDL.NS,Beverages,Small (₹5k–30k cr),24397.0,dryup_pullback,Quiet pullback (volume dry-up),816.2,7.5,31.8,33.5,2026-12-14
+ABREL.NS,Realty,Small (₹5k–30k cr),14426.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1217.6,6.0,-4.7,-9.0,2026-12-14
+ABSLAMC.NS,Capital Markets,Small (₹5k–30k cr),26647.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,882.05,-4.3,-12.2,-19.0,2026-12-14
+ACE.NS,"Agricultural, Commercial & Construction Vehicles",Small (₹5k–30k cr),16154.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1336.4,12.5,29.5,19.2,2026-12-14
+ACI.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),5442.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,554.6,20.5,6.1,15.4,2026-12-14
+ACMESOLAR.NS,Power,Mid (₹30k–1L cr),30662.0,support_100dma_test,100-DMA Institutional Support Test,412.5,0.1,16.6,3.8,2026-12-14
+ADANIENSOL.NS,Power,Large (>₹1L cr),163937.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1331.8,-2.4,-3.4,-4.3,2026-12-14
+ADANIENT.NS,Consumable Fuels,Large (>₹1L cr),354382.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),2466.0,-6.8,-8.0,-19.9,2026-12-14
+ADANIGREEN.NS,Power,Large (>₹1L cr),200072.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1145.6,-12.3,-10.6,-11.8,2026-12-14
+ADANIPORTS.NS,Transport Services,Large (>₹1L cr),430287.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1862.5,0.9,8.3,5.3,2026-12-14
+ADFFOODS.NS,Food Products,Micro (<₹5k cr),2522.0,gap_up_vol,High-volume gap-up (results-type),250.2,1.3,-1.6,-8.7,2026-12-14
+ADFFOODS.NS,Food Products,Micro (<₹5k cr),2522.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),250.2,1.3,-1.6,-8.7,2026-12-14
+ADVAIT.NS,Industrial Manufacturing,Micro (<₹5k cr),2036.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1841.6,1.0,-6.8,-10.5,2026-12-14
+ADVANCE.NS,Fertilizers & Agrochemicals,Micro (<₹5k cr),780.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",114.5,-9.4,0.1,-3.8,2026-12-14
+ADVANCE.NS,Fertilizers & Agrochemicals,Micro (<₹5k cr),780.0,squeeze,Volatility squeeze in uptrend,114.5,-9.4,0.1,-3.8,2026-12-14
+ADVANCE.NS,Fertilizers & Agrochemicals,Micro (<₹5k cr),780.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),114.5,-9.4,0.1,-3.8,2026-12-14
+ADVENTHTL.NS,Leisure Services,Micro (<₹5k cr),643.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,118.73,-0.5,-15.6,-10.3,2026-12-14
+ADVENZYMES.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),3161.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,283.15,2.3,-8.2,-6.7,2026-12-14
+AEGISVOPAK.NS,Oil,Mid (₹30k–1L cr),33422.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,310.75,12.9,26.0,6.5,2026-12-14
+AEQUS.NS,Aerospace & Defense,Small (₹5k–30k cr),15067.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",218.78,-8.4,3.8,-4.9,2026-12-14
+AEQUS.NS,Aerospace & Defense,Small (₹5k–30k cr),15067.0,dryup_pullback,Quiet pullback (volume dry-up),218.78,-8.4,3.8,-4.9,2026-12-14
+AEQUS.NS,Aerospace & Defense,Small (₹5k–30k cr),15067.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),218.78,-8.4,3.8,-4.9,2026-12-14
+AEROENTER.NS,Ferrous Metals,Micro (<₹5k cr),1408.0,dryup_pullback,Quiet pullback (volume dry-up),125.78,-1.2,11.2,-6.8,2026-12-14
+AEROFLEX.NS,Industrial Products,Small (₹5k–30k cr),6490.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",458.05,-9.1,8.5,-18.8,2026-12-14
+AEROFLEX.NS,Industrial Products,Small (₹5k–30k cr),6490.0,squeeze,Volatility squeeze in uptrend,458.05,-9.1,8.5,-18.8,2026-12-14
+AEROFLEX.NS,Industrial Products,Small (₹5k–30k cr),6490.0,dryup_pullback,Quiet pullback (volume dry-up),458.05,-9.1,8.5,-18.8,2026-12-14
+AEROFLEX.NS,Industrial Products,Small (₹5k–30k cr),6490.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),458.05,-9.1,8.5,-18.8,2026-12-14
+AFCONS.NS,Construction,Small (₹5k–30k cr),9002.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),206.29,-8.3,-26.1,-20.9,2026-12-14
+AFFLE.NS,Media,Small (₹5k–30k cr),23486.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1498.6,-1.6,-0.3,-6.0,2026-12-14
+AFFLE.NS,Media,Small (₹5k–30k cr),23486.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1498.6,-1.6,-0.3,-6.0,2026-12-14
+AGARWALEYE.NS,Healthcare Equipment & Supplies,Small (₹5k–30k cr),18616.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,560.3,7.7,16.1,10.2,2026-12-14
+AGI.NS,Industrial Products,Micro (<₹5k cr),4176.0,dryup_pullback,Quiet pullback (volume dry-up),626.0,-9.1,-4.7,-19.5,2026-12-14
+AGI.NS,Industrial Products,Micro (<₹5k cr),4176.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,626.0,-9.1,-4.7,-19.5,2026-12-14
+AIAENG.NS,Industrial Manufacturing,Mid (₹30k–1L cr),30332.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),3121.1,-9.2,-22.1,-24.2,2026-12-14
+AJANTPHARM.NS,Pharmaceuticals & Biotechnology,Mid (₹30k–1L cr),41725.0,pullback200,Pullback to 200-DMA in uptrend,3337.9,-0.5,2.9,-5.2,2026-12-14
+AJANTPHARM.NS,Pharmaceuticals & Biotechnology,Mid (₹30k–1L cr),41725.0,squeeze,Volatility squeeze in uptrend,3337.9,-0.5,2.9,-5.2,2026-12-14
+AJANTPHARM.NS,Pharmaceuticals & Biotechnology,Mid (₹30k–1L cr),41725.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),3337.9,-0.5,2.9,-5.2,2026-12-14
+AJAXENGG.NS,"Agricultural, Commercial & Construction Vehicles",Small (₹5k–30k cr),6888.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,652.65,12.9,18.4,10.7,2026-12-14
+AJMERA.NS,Realty,Micro (<₹5k cr),3111.0,dryup_pullback,Quiet pullback (volume dry-up),135.63,0.2,8.0,14.2,2026-12-14
+AJMERA.NS,Realty,Micro (<₹5k cr),3111.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),135.63,0.2,8.0,14.2,2026-12-14
+ALEMBICLTD.NS,Realty,Micro (<₹5k cr),2793.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,107.27,5.6,14.7,0.7,2026-12-14
+ALGOQUANT.NS,Capital Markets,Micro (<₹5k cr),2122.0,healthy_50dma_dip_lowvol,Healthy Low-Vol 50-DMA Dip (above 100-DMA),72.23,-5.3,12.3,13.0,2026-12-14
+ALGOQUANT.NS,Capital Markets,Micro (<₹5k cr),2122.0,pause50_3_6,Pause 3–6% below 50-DMA,72.23,-5.3,12.3,13.0,2026-12-14
+ALGOQUANT.NS,Capital Markets,Micro (<₹5k cr),2122.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",72.23,-5.3,12.3,13.0,2026-12-14
+ALGOQUANT.NS,Capital Markets,Micro (<₹5k cr),2122.0,support_100dma_test,100-DMA Institutional Support Test,72.23,-5.3,12.3,13.0,2026-12-14
+ALICON.NS,Industrial Products,Micro (<₹5k cr),1649.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1027.2,11.5,38.0,38.7,2026-12-14
+ALIVUS.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),17542.0,squeeze,Volatility squeeze in uptrend,1430.5,2.2,18.9,2.9,2026-12-14
+ALIVUS.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),17542.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1430.5,2.2,18.9,2.9,2026-12-14
+ALKEM.NS,Pharmaceuticals & Biotechnology,Mid (₹30k–1L cr),61935.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,5203.0,0.7,-3.1,1.3,2026-12-14
+ALKYLAMINE.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),7977.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1470.5,-10.2,-12.9,-23.4,2026-12-14
+ALOKINDS.NS,Textiles & Apparels,Micro (<₹5k cr),3938.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),7.77,-4.5,-29.7,5.0,2026-12-14
+AMAGI.NS,IT - Software,Small (₹5k–30k cr),12882.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),560.65,-0.1,11.6,-2.0,2026-12-14
+AMBER.NS,Consumer Durables,Small (₹5k–30k cr),24005.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,6776.5,3.7,-6.2,-6.9,2026-12-14
+AMRUTANJAN.NS,Pharmaceuticals & Biotechnology,Micro (<₹5k cr),1509.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),533.55,3.5,0.5,8.2,2026-12-14
+ANANTRAJ.NS,Realty,Small (₹5k–30k cr),16452.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),429.85,-10.7,-18.9,-29.4,2026-12-14
+ANANTRAJ.NS,Realty,Small (₹5k–30k cr),16452.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,429.85,-10.7,-18.9,-29.4,2026-12-14
+ANDHRAPAP.NS,"Paper, Forest & Jute Products",Micro (<₹5k cr),1252.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),61.88,-4.3,-3.7,-14.7,2026-12-14
+ANDHRSUGAR.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),1065.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),79.52,-4.6,-7.3,-17.6,2026-12-14
+ANDHRSUGAR.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),1065.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,79.52,-4.6,-7.3,-17.6,2026-12-14
+ANTELOPUS.NS,Oil,Micro (<₹5k cr),2879.0,dryup_pullback,Quiet pullback (volume dry-up),751.05,-20.1,-8.2,-33.2,2026-12-14
+ANTELOPUS.NS,Oil,Micro (<₹5k cr),2879.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),751.05,-20.1,-8.2,-33.2,2026-12-14
+ANTELOPUS.NS,Oil,Micro (<₹5k cr),2879.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,751.05,-20.1,-8.2,-33.2,2026-12-14
+ANUP.NS,Industrial Manufacturing,Micro (<₹5k cr),3520.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1720.9,10.6,-5.3,0.1,2026-12-14
+ANURAS.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),15411.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1422.7,14.9,12.9,15.6,2026-12-14
+APARINDS.NS,Electrical Equipment,Mid (₹30k–1L cr),61012.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",14850.0,-4.3,4.1,-14.4,2026-12-14
+APCOTEXIND.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),2527.0,pullback200,Pullback to 200-DMA in uptrend,515.9,-1.0,2.1,-14.6,2026-12-14
+APLAPOLLO.NS,Ferrous Metals,Mid (₹30k–1L cr),44061.0,death_cross,Death cross (50 below 200-DMA),1605.9,-18.9,-19.0,-26.8,2026-12-14
+APLAPOLLO.NS,Ferrous Metals,Mid (₹30k–1L cr),44061.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1605.9,-18.9,-19.0,-26.8,2026-12-14
+APLLTD.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),20154.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1107.9,20.0,36.5,35.7,2026-12-14
+APOLLO.NS,Aerospace & Defense,Small (₹5k–30k cr),16239.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),420.75,-0.9,16.0,1.8,2026-12-14
+APOLLOPIPE.NS,Other Construction Materials,Micro (<₹5k cr),2252.0,dryup_pullback,Quiet pullback (volume dry-up),447.25,-10.7,-8.7,-21.4,2026-12-14
+APOLLOTYRE.NS,Auto Components,Small (₹5k–30k cr),27201.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),462.5,12.2,10.2,10.2,2026-12-14
+ARIHANTCAP.NS,Capital Markets,Micro (<₹5k cr),935.0,pause50_6_10,Pause 6–10% below 50-DMA,81.73,-9.5,5.1,6.9,2026-12-14
+ARIHANTCAP.NS,Capital Markets,Micro (<₹5k cr),935.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",81.73,-9.5,5.1,6.9,2026-12-14
+ARIHANTCAP.NS,Capital Markets,Micro (<₹5k cr),935.0,confirmed_5d_below_100dma,5-Day Confirmed Break Below 100-DMA,81.73,-9.5,5.1,6.9,2026-12-14
+ARIHANTCAP.NS,Capital Markets,Micro (<₹5k cr),935.0,dryup_pullback,Quiet pullback (volume dry-up),81.73,-9.5,5.1,6.9,2026-12-14
+ARIHANTCAP.NS,Capital Markets,Micro (<₹5k cr),935.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),81.73,-9.5,5.1,6.9,2026-12-14
+ARKADE.NS,Realty,Micro (<₹5k cr),2159.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,121.97,7.4,2.6,-0.8,2026-12-14
+ARSSBL.NS,Finance,Micro (<₹5k cr),3159.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),467.45,-6.0,-9.7,-6.9,2026-12-14
+ARVINDFASN.NS,Retailing,Micro (<₹5k cr),4952.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),336.65,-7.7,-21.0,-25.7,2026-12-14
+ARVSMART.NS,Realty,Micro (<₹5k cr),3158.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),659.35,6.6,9.7,10.4,2026-12-14
+ASHIANA.NS,Realty,Micro (<₹5k cr),3515.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,363.05,1.4,2.0,4.4,2026-12-14
+ASHOKA.NS,Construction,Micro (<₹5k cr),3241.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,105.54,-0.7,-11.1,-7.0,2026-12-14
+ASHOKLEY.NS,"Agricultural, Commercial & Construction Vehicles",Mid (₹30k–1L cr),87234.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),150.93,-2.0,-7.5,-9.1,2026-12-14
+ASHOKLEY.NS,"Agricultural, Commercial & Construction Vehicles",Mid (₹30k–1L cr),87234.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,150.93,-2.0,-7.5,-9.1,2026-12-14
+ASIANENE.NS,Oil,Micro (<₹5k cr),1685.0,dryup_pullback,Quiet pullback (volume dry-up),313.55,-20.4,-15.7,-41.3,2026-12-14
+ASIANENE.NS,Oil,Micro (<₹5k cr),1685.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),313.55,-20.4,-15.7,-41.3,2026-12-14
+ASIANPAINT.NS,Chemicals & Petrochemicals,Large (>₹1L cr),248047.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,2628.7,6.6,4.3,5.2,2026-12-14
+ASIANTILES.NS,Other Construction Materials,Micro (<₹5k cr),1216.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,38.92,-12.9,-28.6,-22.8,2026-12-14
+ASKAUTOLTD.NS,Auto Components,Small (₹5k–30k cr),12496.0,squeeze,Volatility squeeze in uptrend,633.95,4.1,20.6,1.9,2026-12-14
+ASTEC.NS,Fertilizers & Agrochemicals,Micro (<₹5k cr),1217.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),517.8,-14.1,-20.8,-27.7,2026-12-14
+ASTERDM.NS,Healthcare Services,Mid (₹30k–1L cr),64369.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,825.75,14.6,11.8,7.7,2026-12-14
+ASTRAL.NS,Other Construction Materials,Mid (₹30k–1L cr),33801.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1229.9,-6.8,-16.1,-15.7,2026-12-14
+ASTRAZEN.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),15358.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),6052.5,-1.2,-20.0,-11.8,2026-12-14
+ATALREAL.NS,Construction,Micro (<₹5k cr),170.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),13.6,1.9,-42.1,-10.9,2026-12-14
+ATLANTAELE.NS,Electrical Equipment,Small (₹5k–30k cr),11161.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1275.0,-18.0,-18.9,-29.4,2026-12-14
+ATUL.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),14795.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),5014.0,-6.7,-19.5,-21.1,2026-12-14
+ATULAUTO.NS,Automobiles,Micro (<₹5k cr),1102.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),384.25,-4.5,-15.3,-14.5,2026-12-14
+ATULAUTO.NS,Automobiles,Micro (<₹5k cr),1102.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,384.25,-4.5,-15.3,-14.5,2026-12-14
+AUBANK.NS,Banks,Mid (₹30k–1L cr),73794.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),969.8,1.1,-2.8,-8.0,2026-12-14
+AURIONPRO.NS,IT - Software,Micro (<₹5k cr),3108.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,660.7,12.7,-11.2,-1.6,2026-12-14
+AURUM.NS,Realty,Micro (<₹5k cr),1617.0,support_100dma_test,100-DMA Institutional Support Test,218.63,-0.1,6.7,-0.8,2026-12-14
+AURUM.NS,Realty,Micro (<₹5k cr),1617.0,squeeze,Volatility squeeze in uptrend,218.63,-0.1,6.7,-0.8,2026-12-14
+AURUM.NS,Realty,Micro (<₹5k cr),1617.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,218.63,-0.1,6.7,-0.8,2026-12-14
+AVALON.NS,Industrial Manufacturing,Small (₹5k–30k cr),13102.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,2197.3,7.7,29.7,-1.3,2026-12-14
+AVANTEL.NS,Telecom - Equipment & Accessories,Micro (<₹5k cr),4185.0,confirmed_3d_below_200dma,3-Day Confirmed Break Below 200-DMA,147.58,-1.1,-5.0,-7.2,2026-12-14
+AVANTEL.NS,Telecom - Equipment & Accessories,Micro (<₹5k cr),4185.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),147.58,-1.1,-5.0,-7.2,2026-12-14
+AVL.NS,Retailing,Small (₹5k–30k cr),7182.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),500.1,-9.4,-10.8,-17.1,2026-12-14
+AVL.NS,Retailing,Small (₹5k–30k cr),7182.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,500.1,-9.4,-10.8,-17.1,2026-12-14
+AWFIS.NS,Commercial Services & Supplies,Micro (<₹5k cr),1856.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,273.05,5.2,-4.5,9.4,2026-12-14
+AXISCADES.NS,Construction,Small (₹5k–30k cr),8090.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",1858.6,-4.6,4.8,-0.6,2026-12-14
+AXISCADES.NS,Construction,Small (₹5k–30k cr),8090.0,squeeze,Volatility squeeze in uptrend,1858.6,-4.6,4.8,-0.6,2026-12-14
+AYMSYNTEX.NS,Textiles & Apparels,Micro (<₹5k cr),1544.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",253.75,-3.5,5.6,-13.4,2026-12-14
+AYMSYNTEX.NS,Textiles & Apparels,Micro (<₹5k cr),1544.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),253.75,-3.5,5.6,-13.4,2026-12-14
+AYMSYNTEX.NS,Textiles & Apparels,Micro (<₹5k cr),1544.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,253.75,-3.5,5.6,-13.4,2026-12-14
+AZAD.NS,Industrial Manufacturing,Small (₹5k–30k cr),16545.0,support_100dma_test,100-DMA Institutional Support Test,2691.0,3.6,17.4,-3.0,2026-12-14
+BAJAJ-AUTO.NS,Automobiles,Large (>₹1L cr),281234.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,10633.0,2.1,1.8,-9.6,2026-12-14
+BAJAJCON.NS,Personal Products,Small (₹5k–30k cr),5077.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),363.0,-13.1,-24.0,-30.8,2026-12-14
+BAJAJFINSV.NS,Finance,Large (>₹1L cr),294635.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1890.9,5.8,3.2,-2.6,2026-12-14
+BAJAJHCARE.NS,Pharmaceuticals & Biotechnology,Micro (<₹5k cr),1220.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,382.45,16.2,17.9,14.7,2026-12-14
+BAJAJHIND.NS,Food Products,Micro (<₹5k cr),4220.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,17.27,-7.1,-6.7,-19.3,2026-12-14
+BAJAJHLDNG.NS,Capital Markets,Large (>₹1L cr),140771.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,12090.0,7.8,12.6,10.0,2026-12-14
+BAJEL.NS,Power,Micro (<₹5k cr),1740.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),143.83,-8.4,-16.9,-18.9,2026-12-14
+BAJFINANCE.NS,Finance,Large (>₹1L cr),688535.0,squeeze,Volatility squeeze in uptrend,1103.5,7.3,11.4,5.7,2026-12-14
+BAJFINANCE.NS,Finance,Large (>₹1L cr),688535.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1103.5,7.3,11.4,5.7,2026-12-14
+BALAMINES.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),6129.0,pullback200,Pullback to 200-DMA in uptrend,1806.4,-4.9,-0.8,-22.9,2026-12-14
+BALAMINES.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),6129.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1806.4,-4.9,-0.8,-22.9,2026-12-14
+BALKRISIND.NS,Auto Components,Mid (₹30k–1L cr),46687.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,2393.0,7.7,7.4,9.1,2026-12-14
+BALMLAWRIE.NS,Diversified,Micro (<₹5k cr),2898.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,169.22,3.8,-2.0,-2.8,2026-12-14
+BALUFORGE.NS,Industrial Products,Small (₹5k–30k cr),6383.0,squeeze,Volatility squeeze in uptrend,526.7,5.5,8.2,-1.9,2026-12-14
+BALUFORGE.NS,Industrial Products,Small (₹5k–30k cr),6383.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),526.7,5.5,8.2,-1.9,2026-12-14
+BANDHANBNK.NS,Banks,Small (₹5k–30k cr),26638.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),157.71,-3.7,-11.8,-9.4,2026-12-14
+BANKBARODA.NS,Banks,Large (>₹1L cr),143453.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,294.5,14.0,12.8,23.9,2026-12-14
+BANKINDIA.NS,Banks,Mid (₹30k–1L cr),75442.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,173.11,16.9,18.8,22.8,2026-12-14
+BATAINDIA.NS,Consumer Durables,Small (₹5k–30k cr),8015.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),606.55,-3.1,-10.6,-7.1,2026-12-14
+BAYERCROP.NS,Fertilizers & Agrochemicals,Small (₹5k–30k cr),15228.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),3316.9,-2.5,-19.0,-16.6,2026-12-14
+BBL.NS,Electrical Equipment,Micro (<₹5k cr),2912.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),2422.0,-0.9,-3.6,8.6,2026-12-14
+BBTC.NS,Food Products,Small (₹5k–30k cr),9276.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1297.4,2.5,-10.4,-9.6,2026-12-14
+BDL.NS,Aerospace & Defense,Mid (₹30k–1L cr),41622.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1144.5,6.6,-7.3,-4.2,2026-12-14
+BECTORFOOD.NS,Food Products,Small (₹5k–30k cr),6682.0,support_100dma_test,100-DMA Institutional Support Test,217.65,3.1,7.0,-11.3,2026-12-14
+BECTORFOOD.NS,Food Products,Small (₹5k–30k cr),6682.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),217.65,3.1,7.0,-11.3,2026-12-14
+BEL.NS,Aerospace & Defense,Large (>₹1L cr),307018.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,424.4,8.1,3.0,4.8,2026-12-14
+BELRISE.NS,Auto Components,Small (₹5k–30k cr),23713.0,squeeze,Volatility squeeze in uptrend,236.08,3.3,6.1,3.4,2026-12-14
+BEML.NS,Diversified,Small (₹5k–30k cr),19893.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),2289.1,9.7,22.6,12.8,2026-12-14
+BEPL.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),2761.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",108.82,-4.3,2.0,-16.5,2026-12-14
+BEPL.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),2761.0,squeeze,Volatility squeeze in uptrend,108.82,-4.3,2.0,-16.5,2026-12-14
+BEPL.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),2761.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),108.82,-4.3,2.0,-16.5,2026-12-14
+BETA.NS,Pharmaceuticals & Biotechnology,Micro (<₹5k cr),1919.0,dryup_pullback,Quiet pullback (volume dry-up),1658.7,-7.9,-6.2,-20.5,2026-12-14
+BETA.NS,Pharmaceuticals & Biotechnology,Micro (<₹5k cr),1919.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1658.7,-7.9,-6.2,-20.5,2026-12-14
+BETA.NS,Pharmaceuticals & Biotechnology,Micro (<₹5k cr),1919.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1658.7,-7.9,-6.2,-20.5,2026-12-14
+BHARATFORG.NS,Auto Components,Mid (₹30k–1L cr),88929.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1914.9,6.9,-0.4,-2.0,2026-12-14
+BHARATSE.NS,Auto Components,Micro (<₹5k cr),1385.0,support_100dma_test,100-DMA Institutional Support Test,211.81,2.1,5.1,-2.4,2026-12-14
+BHARATWIRE.NS,Ferrous Metals,Micro (<₹5k cr),1039.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),144.02,-5.3,-21.8,-16.8,2026-12-14
+BHARTIARTL.NS,Telecom - Services,Large (>₹1L cr),1309052.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),2016.3,1.1,6.1,9.6,2026-12-14
+BHARTIHEXA.NS,Telecom - Services,Mid (₹30k–1L cr),77375.0,dryup_pullback,Quiet pullback (volume dry-up),1503.4,-5.4,-3.2,-2.3,2026-12-14
+BHARTIHEXA.NS,Telecom - Services,Mid (₹30k–1L cr),77375.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1503.4,-5.4,-3.2,-2.3,2026-12-14
+BHEL.NS,Industrial Manufacturing,Large (>₹1L cr),155404.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,428.9,0.9,11.7,-0.1,2026-12-14
+BIOCON.NS,Pharmaceuticals & Biotechnology,Mid (₹30k–1L cr),60657.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),411.0,13.7,5.3,4.9,2026-12-14
+BIOCON.NS,Pharmaceuticals & Biotechnology,Mid (₹30k–1L cr),60657.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,411.0,13.7,5.3,4.9,2026-12-14
+BLACKBUCK.NS,IT - Software,Small (₹5k–30k cr),9417.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,527.9,-3.9,-6.7,-9.9,2026-12-14
+BLKASHYAP.NS,Construction,Micro (<₹5k cr),1227.0,dryup_pullback,Quiet pullback (volume dry-up),52.53,-2.9,-1.9,-5.4,2026-12-14
+BLKASHYAP.NS,Construction,Micro (<₹5k cr),1227.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),52.53,-2.9,-1.9,-5.4,2026-12-14
+BLS.NS,Commercial Services & Supplies,Small (₹5k–30k cr),9318.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,240.5,8.0,-3.0,2.1,2026-12-14
+BLSE.NS,Commercial Services & Supplies,Micro (<₹5k cr),2745.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,162.88,8.7,29.4,2.9,2026-12-14
+BLUEDART.NS,Transport Services,Small (₹5k–30k cr),11190.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,4569.5,1.9,-7.0,-6.4,2026-12-14
+BLUEJET.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),9774.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),492.85,-4.7,-1.6,-14.3,2026-12-14
+BLUESTARCO.NS,Other Construction Materials,Mid (₹30k–1L cr),36003.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1744.0,6.5,5.4,15.2,2026-12-14
+BLUESTARCO.NS,Other Construction Materials,Mid (₹30k–1L cr),36003.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1744.0,6.5,5.4,15.2,2026-12-14
+BLUESTONE.NS,Consumer Durables,Small (₹5k–30k cr),10256.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",697.3,-3.9,8.4,-18.5,2026-12-14
+BLUESTONE.NS,Consumer Durables,Small (₹5k–30k cr),10256.0,squeeze,Volatility squeeze in uptrend,697.3,-3.9,8.4,-18.5,2026-12-14
+BOROLTD.NS,Consumer Durables,Micro (<₹5k cr),3800.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,318.65,7.7,25.1,20.8,2026-12-14
+BOSCH-HCIL.NS,Consumer Durables,Micro (<₹5k cr),4699.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",1652.7,-6.2,8.4,-2.2,2026-12-14
+BOSCH-HCIL.NS,Consumer Durables,Micro (<₹5k cr),4699.0,dryup_pullback,Quiet pullback (volume dry-up),1652.7,-6.2,8.4,-2.2,2026-12-14
+BOSCH-HCIL.NS,Consumer Durables,Micro (<₹5k cr),4699.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1652.7,-6.2,8.4,-2.2,2026-12-14
+BPCL.NS,Petroleum Products,Large (>₹1L cr),131092.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),300.6,0.5,-2.3,-0.8,2026-12-14
+BRIGADE.NS,Realty,Small (₹5k–30k cr),20202.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),596.05,4.1,-4.9,-8.5,2026-12-14
+BRITANNIA.NS,Food Products,Large (>₹1L cr),120617.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,4898.0,1.7,-7.2,-2.2,2026-12-14
+CAMPUS.NS,Consumer Durables,Small (₹5k–30k cr),6210.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,212.01,7.1,-5.4,-0.8,2026-12-14
+CAMS.NS,IT - Services,Small (₹5k–30k cr),18228.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,762.4,7.9,3.9,7.1,2026-12-14
+CANBK.NS,Banks,Large (>₹1L cr),119824.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),131.13,4.1,0.5,5.2,2026-12-14
+CANFINHOME.NS,Finance,Small (₹5k–30k cr),10545.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),766.05,1.7,-6.3,-2.1,2026-12-14
+CANHLIFE.NS,Insurance,Small (₹5k–30k cr),12745.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),125.91,-3.0,-11.1,-17.4,2026-12-14
+CANTABIL.NS,Textiles & Apparels,Micro (<₹5k cr),2151.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,281.23,10.8,15.8,17.1,2026-12-14
+CAPLIPOINT.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),15724.0,dryup_pullback,Quiet pullback (volume dry-up),2050.5,-9.7,-7.8,-26.6,2026-12-14
+CAPLIPOINT.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),15724.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,2050.5,-9.7,-7.8,-26.6,2026-12-14
+CARBORUNIV.NS,Diversified,Small (₹5k–30k cr),20265.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1093.8,1.2,5.5,0.3,2026-12-14
+CARERATING.NS,Capital Markets,Micro (<₹5k cr),4703.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1660.3,4.6,1.9,-1.9,2026-12-14
+CARTRADE.NS,Retailing,Small (₹5k–30k cr),12170.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",2551.4,-5.2,5.3,-15.9,2026-12-14
+CARTRADE.NS,Retailing,Small (₹5k–30k cr),12170.0,squeeze,Volatility squeeze in uptrend,2551.4,-5.2,5.3,-15.9,2026-12-14
+CARTRADE.NS,Retailing,Small (₹5k–30k cr),12170.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),2551.4,-5.2,5.3,-15.9,2026-12-14
+CASTROLIND.NS,Petroleum Products,Small (₹5k–30k cr),18913.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),192.18,-0.3,2.6,2.2,2026-12-14
+CASTROLIND.NS,Petroleum Products,Small (₹5k–30k cr),18913.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,192.18,-0.3,2.6,2.2,2026-12-14
+CCL.NS,Food Products,Small (₹5k–30k cr),12493.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,983.45,0.5,-8.6,-10.3,2026-12-14
+CDSL.NS,Capital Markets,Mid (₹30k–1L cr),30569.0,squeeze,Volatility squeeze in uptrend,1426.9,6.1,8.9,5.3,2026-12-14
+CDSL.NS,Capital Markets,Mid (₹30k–1L cr),30569.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1426.9,6.1,8.9,5.3,2026-12-14
+CDSL.NS,Capital Markets,Mid (₹30k–1L cr),30569.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1426.9,6.1,8.9,5.3,2026-12-14
+CEATLTD.NS,Auto Components,Small (₹5k–30k cr),14498.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),3705.9,8.9,7.3,12.4,2026-12-14
+CEIGALL.NS,Construction,Small (₹5k–30k cr),6425.0,squeeze,Volatility squeeze in uptrend,387.45,1.2,11.7,2.2,2026-12-14
+CEIGALL.NS,Construction,Small (₹5k–30k cr),6425.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,387.45,1.2,11.7,2.2,2026-12-14
+CELLO.NS,Consumer Durables,Small (₹5k–30k cr),8571.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),356.15,-1.6,-5.3,5.1,2026-12-14
+CEMPRO.NS,Construction,Small (₹5k–30k cr),24283.0,dryup_pullback,Quiet pullback (volume dry-up),1286.4,2.0,17.2,2.8,2026-12-14
+CEMPRO.NS,Construction,Small (₹5k–30k cr),24283.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1286.4,2.0,17.2,2.8,2026-12-14
+CENTENKA.NS,Textiles & Apparels,Micro (<₹5k cr),1069.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,466.4,-5.0,-6.4,-18.0,2026-12-14
+CENTRALBK.NS,Banks,Mid (₹30k–1L cr),30666.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,34.22,8.4,4.7,11.0,2026-12-14
+CENTURYPLY.NS,"Paper, Forest & Jute Products",Small (₹5k–30k cr),14211.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),620.8,-4.8,-14.3,-15.4,2026-12-14
+CERA.NS,Other Construction Materials,Small (₹5k–30k cr),6613.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),4969.5,1.2,-8.5,-11.5,2026-12-14
+CESC.NS,Power,Small (₹5k–30k cr),16935.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,125.56,-2.3,-18.8,-14.9,2026-12-14
+CGCL.NS,Finance,Small (₹5k–30k cr),21565.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,251.19,5.8,14.9,-7.7,2026-12-14
+CGPOWER.NS,Electrical Equipment,Large (>₹1L cr),128843.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),785.0,-4.6,-6.3,-14.2,2026-12-14
+CHALET.NS,Leisure Services,Small (₹5k–30k cr),19188.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),886.15,5.8,8.6,1.2,2026-12-14
+CHEMPLASTS.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),4121.0,parabolic_climax_warning,Parabolic Climax / Squat Warning,348.35,48.3,58.3,97.8,2026-12-14
+CHEMPLASTS.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),4121.0,extended50,Stretched ≥25% above 50-DMA,348.35,48.3,58.3,97.8,2026-12-14
+CHENNPETRO.NS,Petroleum Products,Small (₹5k–30k cr),19193.0,confirmed_3d_below_200dma,3-Day Confirmed Break Below 200-DMA,1125.9,-20.2,-8.1,-30.8,2026-12-14
+CHENNPETRO.NS,Petroleum Products,Small (₹5k–30k cr),19193.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1125.9,-20.2,-8.1,-30.8,2026-12-14
+CHENNPETRO.NS,Petroleum Products,Small (₹5k–30k cr),19193.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1125.9,-20.2,-8.1,-30.8,2026-12-14
+CHOICEIN.NS,Capital Markets,Small (₹5k–30k cr),17268.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,767.95,3.8,5.0,-0.3,2026-12-14
+CHOLAFIN.NS,Finance,Large (>₹1L cr),154535.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1778.3,4.8,5.7,-4.3,2026-12-14
+CIEINDIA.NS,Auto Components,Small (₹5k–30k cr),14750.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,395.3,5.9,-7.1,3.5,2026-12-14
+CIPLA.NS,Pharmaceuticals & Biotechnology,Large (>₹1L cr),117588.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1508.5,8.2,9.7,9.8,2026-12-14
+CLEAN.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),7134.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),650.7,-9.4,-14.5,-23.3,2026-12-14
+CLSEL.NS,Food Products,Micro (<₹5k cr),1295.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,263.95,-4.2,-4.7,-12.8,2026-12-14
+CNL.NS,IT - Hardware,Micro (<₹5k cr),1963.0,dryup_pullback,Quiet pullback (volume dry-up),1294.2,3.9,39.2,19.1,2026-12-14
+CNL.NS,IT - Hardware,Micro (<₹5k cr),1963.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1294.2,3.9,39.2,19.1,2026-12-14
+COALINDIA.NS,Consumable Fuels,Large (>₹1L cr),242595.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),387.75,-2.9,-9.5,-10.2,2026-12-14
+COCHINSHIP.NS,Aerospace & Defense,Mid (₹30k–1L cr),30175.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1114.9,-5.4,-20.2,-26.7,2026-12-14
+COMSYN.NS,Industrial Products,Micro (<₹5k cr),1132.0,dryup_pullback,Quiet pullback (volume dry-up),248.15,0.2,18.4,-17.0,2026-12-14
+CONCOR.NS,Transport Services,Mid (₹30k–1L cr),32422.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,402.1,-6.3,-14.9,-20.2,2026-12-14
+CONCORDBIO.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),11668.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,604.45,-1.4,-3.8,-16.8,2026-12-14
+CONFIPET.NS,Petroleum Products,Micro (<₹5k cr),2261.0,dryup_pullback,Quiet pullback (volume dry-up),60.32,-13.8,-8.8,-31.3,2026-12-14
+CONFIPET.NS,Petroleum Products,Micro (<₹5k cr),2261.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),60.32,-13.8,-8.8,-31.3,2026-12-14
+CONTROLPR.NS,Commercial Services & Supplies,Micro (<₹5k cr),1006.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),622.2,3.2,1.1,8.6,2026-12-14
+CONTROLPR.NS,Commercial Services & Supplies,Micro (<₹5k cr),1006.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,622.2,3.2,1.1,8.6,2026-12-14
+COSMOFIRST.NS,Industrial Products,Micro (<₹5k cr),2130.0,squeeze,Volatility squeeze in uptrend,819.5,2.4,3.9,-6.9,2026-12-14
+COSMOFIRST.NS,Industrial Products,Micro (<₹5k cr),2130.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,819.5,2.4,3.9,-6.9,2026-12-14
+CRAMC.NS,Capital Markets,Micro (<₹5k cr),4543.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),220.9,-0.3,-8.9,-8.0,2026-12-14
+CRISIL.NS,Capital Markets,Small (₹5k–30k cr),28737.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),3879.2,-9.9,-9.2,-17.8,2026-12-14
+CRISIL.NS,Capital Markets,Small (₹5k–30k cr),28737.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,3879.2,-9.9,-9.2,-17.8,2026-12-14
+CROMPTON.NS,Consumer Durables,Small (₹5k–30k cr),13794.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,207.72,0.4,-14.6,-9.7,2026-12-14
+CSBBANK.NS,Banks,Small (₹5k–30k cr),5168.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),285.05,-6.4,-16.6,-7.3,2026-12-14
+CSBBANK.NS,Banks,Small (₹5k–30k cr),5168.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,285.05,-6.4,-16.6,-7.3,2026-12-14
+CUB.NS,Banks,Small (₹5k–30k cr),22798.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),206.7,-8.1,-11.8,-8.7,2026-12-14
+CUBEXTUB.NS,Non - Ferrous Metals,Micro (<₹5k cr),326.0,pause50_0_3,Pause 0–3% below 50-DMA,201.06,-0.9,70.6,160.4,2026-12-14
+CUBEXTUB.NS,Non - Ferrous Metals,Micro (<₹5k cr),326.0,dryup_pullback,Quiet pullback (volume dry-up),201.06,-0.9,70.6,160.4,2026-12-14
+CUMMINSIND.NS,Industrial Manufacturing,Large (>₹1L cr),118738.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),4241.0,-3.8,-15.6,-17.7,2026-12-14
+CYIENTDLM.NS,Aerospace & Defense,Small (₹5k–30k cr),6704.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,871.8,3.5,43.1,-5.6,2026-12-14
+DABUR.NS,Personal Products,Mid (₹30k–1L cr),74023.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),400.0,3.2,-4.7,6.3,2026-12-14
+DATAMATICS.NS,IT - Services,Micro (<₹5k cr),4242.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),699.6,-3.9,-8.6,-10.4,2026-12-14
+DATAMATICS.NS,IT - Services,Micro (<₹5k cr),4242.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,699.6,-3.9,-8.6,-10.4,2026-12-14
+DBL.NS,Construction,Small (₹5k–30k cr),6397.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),378.5,-3.4,-10.0,-7.2,2026-12-14
+DCBBANK.NS,Banks,Small (₹5k–30k cr),7199.0,support_100dma_test,100-DMA Institutional Support Test,213.43,0.8,9.6,-6.0,2026-12-14
+DCMSHRIRAM.NS,Diversified,Small (₹5k–30k cr),13843.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),892.0,-3.2,-13.1,-11.5,2026-12-14
+DCW.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),1396.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,51.57,12.3,11.7,9.6,2026-12-14
+DCXINDIA.NS,Aerospace & Defense,Micro (<₹5k cr),1620.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,154.74,4.6,-11.6,-7.7,2026-12-14
+DEEPAKFERT.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),19178.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1446.4,8.5,8.3,8.3,2026-12-14
+DEEPAKFERT.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),19178.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1446.4,8.5,8.3,8.3,2026-12-14
+DEEPAKNTR.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),20931.0,confirmed_3d_below_200dma,3-Day Confirmed Break Below 200-DMA,1604.0,3.1,-0.7,-2.5,2026-12-14
+DEEPAKNTR.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),20931.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1604.0,3.1,-0.7,-2.5,2026-12-14
+DEEPINDS.NS,Oil,Micro (<₹5k cr),4029.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",608.1,-9.3,8.2,-22.3,2026-12-14
+DEEPINDS.NS,Oil,Micro (<₹5k cr),4029.0,squeeze,Volatility squeeze in uptrend,608.1,-9.3,8.2,-22.3,2026-12-14
+DEEPINDS.NS,Oil,Micro (<₹5k cr),4029.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),608.1,-9.3,8.2,-22.3,2026-12-14
+DEEPINDS.NS,Oil,Micro (<₹5k cr),4029.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,608.1,-9.3,8.2,-22.3,2026-12-14
+DELHIVERY.NS,Transport Services,Mid (₹30k–1L cr),34513.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),468.25,9.4,4.5,4.6,2026-12-14
+DELTACORP.NS,Leisure Services,Micro (<₹5k cr),2146.0,pause50_0_3,Pause 0–3% below 50-DMA,77.47,-1.0,15.4,42.6,2026-12-14
+DELTACORP.NS,Leisure Services,Micro (<₹5k cr),2146.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),77.47,-1.0,15.4,42.6,2026-12-14
+DENTA.NS,Construction,Micro (<₹5k cr),667.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),223.76,-5.8,-17.9,-22.2,2026-12-14
+DEVYANI.NS,Leisure Services,Small (₹5k–30k cr),15881.0,support_100dma_test,100-DMA Institutional Support Test,127.26,2.3,5.0,-6.4,2026-12-14
+DEVYANI.NS,Leisure Services,Small (₹5k–30k cr),15881.0,squeeze,Volatility squeeze in uptrend,127.26,2.3,5.0,-6.4,2026-12-14
+DHAMPURSUG.NS,Food Products,Micro (<₹5k cr),1303.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,191.84,6.6,23.9,15.3,2026-12-14
+DHANUKA.NS,Fertilizers & Agrochemicals,Micro (<₹5k cr),4080.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),885.9,-1.8,-11.2,-9.6,2026-12-14
+DIFFNKG.NS,Industrial Manufacturing,Micro (<₹5k cr),1645.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,469.5,9.6,26.2,4.4,2026-12-14
+DIVGIITTS.NS,Auto Components,Micro (<₹5k cr),2398.0,death_cross,Death cross (50 below 200-DMA),722.85,-18.4,-18.9,-38.3,2026-12-14
+DIVGIITTS.NS,Auto Components,Micro (<₹5k cr),2398.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),722.85,-18.4,-18.9,-38.3,2026-12-14
+DIXON.NS,Consumer Durables,Mid (₹30k–1L cr),81408.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,12570.0,-0.1,1.9,-6.9,2026-12-14
+DLF.NS,Realty,Large (>₹1L cr),199362.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),799.8,9.5,23.9,21.9,2026-12-14
+DLINKINDIA.NS,Telecom - Equipment & Accessories,Micro (<₹5k cr),1435.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),393.2,-3.5,-10.3,-9.4,2026-12-14
+DMCC.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),605.0,dryup_pullback,Quiet pullback (volume dry-up),221.68,-17.9,-16.7,-24.1,2026-12-14
+DMCC.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),605.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,221.68,-17.9,-16.7,-24.1,2026-12-14
+DODLA.NS,Food Products,Small (₹5k–30k cr),6373.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1057.4,4.9,-0.2,-3.0,2026-12-14
+DOLLAR.NS,Textiles & Apparels,Micro (<₹5k cr),1438.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),249.85,-4.3,-6.3,-8.1,2026-12-14
+DOLPHIN.NS,Oil,Micro (<₹5k cr),2586.0,dryup_pullback,Quiet pullback (volume dry-up),546.45,-12.6,9.9,-16.4,2026-12-14
+DOLPHIN.NS,Oil,Micro (<₹5k cr),2586.0,oversold_up,Oversold (RSI<30) above 200-DMA,546.45,-12.6,9.9,-16.4,2026-12-14
+DOLPHIN.NS,Oil,Micro (<₹5k cr),2586.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),546.45,-12.6,9.9,-16.4,2026-12-14
+DOMS.NS,Commercial Services & Supplies,Small (₹5k–30k cr),13914.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,2386.8,14.2,8.1,10.2,2026-12-14
+DREDGECORP.NS,Construction,Micro (<₹5k cr),2366.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),781.7,-7.6,-19.8,-24.2,2026-12-14
+DRREDDY.NS,Pharmaceuticals & Biotechnology,Large (>₹1L cr),115101.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1372.6,3.1,8.1,20.1,2026-12-14
+DSSL.NS,IT - Services,Micro (<₹5k cr),1341.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1220.3,17.1,7.6,18.2,2026-12-14
+DWARKESH.NS,Food Products,Micro (<₹5k cr),964.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,48.62,7.2,10.3,6.2,2026-12-14
+DYCL.NS,Electrical Equipment,Micro (<₹5k cr),1615.0,death_cross,Death cross (50 below 200-DMA),329.3,-9.9,-10.0,-27.6,2026-12-14
+DYCL.NS,Electrical Equipment,Micro (<₹5k cr),1615.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,329.3,-9.9,-10.0,-27.6,2026-12-14
+DYNAMATECH.NS,Auto Components,Small (₹5k–30k cr),9975.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,14607.0,8.7,27.2,26.5,2026-12-14
+EASEMYTRIP.NS,Leisure Services,Micro (<₹5k cr),2403.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),5.94,0.6,-12.4,2.6,2026-12-14
+EBGNG.NS,IT - Hardware,Small (₹5k–30k cr),5922.0,dryup_pullback,Quiet pullback (volume dry-up),446.45,-26.5,-15.2,-34.1,2026-12-14
+EBGNG.NS,IT - Hardware,Small (₹5k–30k cr),5922.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,446.45,-26.5,-15.2,-34.1,2026-12-14
+EDELWEISS.NS,Finance,Small (₹5k–30k cr),11588.0,dryup_pullback,Quiet pullback (volume dry-up),115.54,-8.5,-4.4,-15.5,2026-12-14
+EDELWEISS.NS,Finance,Small (₹5k–30k cr),11588.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),115.54,-8.5,-4.4,-15.5,2026-12-14
+EFCIL.NS,Realty,Micro (<₹5k cr),2535.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,177.6,5.3,-5.3,-5.6,2026-12-14
+EICHERMOT.NS,Automobiles,Large (>₹1L cr),221546.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,8328.0,9.6,11.5,8.2,2026-12-14
+EIDPARRY.NS,Fertilizers & Agrochemicals,Small (₹5k–30k cr),11840.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),652.25,-0.9,-13.3,-11.1,2026-12-14
+EIEL.NS,Construction,Micro (<₹5k cr),2993.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,169.54,-1.6,-10.6,-19.9,2026-12-14
+EIHOTEL.NS,Leisure Services,Small (₹5k–30k cr),22428.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,369.85,17.1,17.9,29.7,2026-12-14
+EKC.NS,Industrial Manufacturing,Micro (<₹5k cr),1124.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),96.54,-5.1,-11.5,-5.7,2026-12-14
+ELECTCAST.NS,Other Construction Materials,Micro (<₹5k cr),3939.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),60.99,-10.7,-18.2,-23.6,2026-12-14
+ELGIEQUIP.NS,Industrial Manufacturing,Small (₹5k–30k cr),17737.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),568.0,1.6,0.4,-8.6,2026-12-14
+ELLEN.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),3982.0,dryup_pullback,Quiet pullback (volume dry-up),269.0,-12.2,-5.4,-28.0,2026-12-14
+EMIL.NS,Retailing,Small (₹5k–30k cr),5142.0,confirmed_3d_below_200dma,3-Day Confirmed Break Below 200-DMA,129.96,-16.3,-5.5,-32.2,2026-12-14
+EMIL.NS,Retailing,Small (₹5k–30k cr),5142.0,dryup_pullback,Quiet pullback (volume dry-up),129.96,-16.3,-5.5,-32.2,2026-12-14
+EMIL.NS,Retailing,Small (₹5k–30k cr),5142.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),129.96,-16.3,-5.5,-32.2,2026-12-14
+EMKAY.NS,Capital Markets,Micro (<₹5k cr),723.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,245.0,-5.8,-0.8,-1.7,2026-12-14
+EMMVEE.NS,Power,Small (₹5k–30k cr),18967.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),247.0,-7.4,-13.4,-27.9,2026-12-14
+EMSLIMITED.NS,Construction,Micro (<₹5k cr),1700.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),289.25,-4.9,-15.1,-26.1,2026-12-14
+EMUDHRA.NS,IT - Software,Micro (<₹5k cr),2946.0,extended50,Stretched ≥25% above 50-DMA,585.8,36.0,24.3,17.7,2026-12-14
+EMUDHRA.NS,IT - Software,Micro (<₹5k cr),2946.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,585.8,36.0,24.3,17.7,2026-12-14
+ENDURANCE.NS,Auto Components,Mid (₹30k–1L cr),36693.0,gap_up_vol,High-volume gap-up (results-type),2970.4,19.1,14.8,9.4,2026-12-14
+ENDURANCE.NS,Auto Components,Mid (₹30k–1L cr),36693.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,2970.4,19.1,14.8,9.4,2026-12-14
+ENRIN.NS,Power,Large (>₹1L cr),117232.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,3390.0,10.6,6.1,6.6,2026-12-14
+ENTERO.NS,Healthcare Services,Small (₹5k–30k cr),8005.0,dryup_pullback,Quiet pullback (volume dry-up),1752.0,0.3,24.0,-2.3,2026-12-14
+EPIGRAL.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),4012.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,972.45,2.3,-8.1,-15.4,2026-12-14
+EPL.NS,Industrial Products,Small (₹5k–30k cr),7523.0,dryup_pullback,Quiet pullback (volume dry-up),218.1,-5.0,-4.2,-11.1,2026-12-14
+EPL.NS,Industrial Products,Small (₹5k–30k cr),7523.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),218.1,-5.0,-4.2,-11.1,2026-12-14
+EQUITASBNK.NS,Banks,Small (₹5k–30k cr),5970.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),48.11,-18.0,-28.4,-33.8,2026-12-14
+ERIS.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),18079.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1255.1,2.0,-5.7,-7.5,2026-12-14
+ESABINDIA.NS,Industrial Products,Small (₹5k–30k cr),8021.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),5144.0,-2.6,-9.9,-11.7,2026-12-14
+ESAFSFB.NS,Banks,Micro (<₹5k cr),2154.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",41.01,-3.4,17.9,1.5,2026-12-14
+ESAFSFB.NS,Banks,Micro (<₹5k cr),2154.0,support_100dma_test,100-DMA Institutional Support Test,41.01,-3.4,17.9,1.5,2026-12-14
+ETHOSLTD.NS,Consumer Durables,Small (₹5k–30k cr),7455.0,squeeze,Volatility squeeze in uptrend,2693.4,1.0,5.9,0.2,2026-12-14
+ETHOSLTD.NS,Consumer Durables,Small (₹5k–30k cr),7455.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),2693.4,1.0,5.9,0.2,2026-12-14
+EUREKAFORB.NS,Consumer Durables,Small (₹5k–30k cr),7776.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,400.85,11.0,-6.8,0.9,2026-12-14
+EUROPRATIK.NS,Other Construction Materials,Micro (<₹5k cr),1949.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,202.91,10.4,-16.6,-18.1,2026-12-14
+EVEREADY.NS,Electrical Equipment,Micro (<₹5k cr),2341.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),307.2,-2.5,-6.1,-16.1,2026-12-14
+EXCELSOFT.NS,IT - Software,Micro (<₹5k cr),841.0,confirmed_5d_below_100dma,5-Day Confirmed Break Below 100-DMA,71.53,-7.1,-10.4,-10.7,2026-12-14
+EXCELSOFT.NS,IT - Software,Micro (<₹5k cr),841.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,71.53,-7.1,-10.4,-10.7,2026-12-14
+EXICOM.NS,Electrical Equipment,Micro (<₹5k cr),1764.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),144.69,5.7,5.1,-18.1,2026-12-14
+EXIDEIND.NS,Auto Components,Mid (₹30k–1L cr),33116.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),396.9,5.3,3.5,-5.7,2026-12-14
+EXIDEIND.NS,Auto Components,Mid (₹30k–1L cr),33116.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,396.9,5.3,3.5,-5.7,2026-12-14
+EXPLEOSOL.NS,IT - Services,Micro (<₹5k cr),1186.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,795.5,-2.2,-3.2,-10.0,2026-12-14
+FACT.NS,Fertilizers & Agrochemicals,Mid (₹30k–1L cr),51258.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),794.0,5.9,-2.4,0.5,2026-12-14
+FCL.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),5526.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",46.36,-7.9,16.4,-21.0,2026-12-14
+FCL.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),5526.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),46.36,-7.9,16.4,-21.0,2026-12-14
+FDC.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),5912.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,342.6,-5.2,-7.3,-0.8,2026-12-14
+FIEMIND.NS,Auto Components,Small (₹5k–30k cr),5532.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,2104.3,9.3,-1.0,5.9,2026-12-14
+FINCABLES.NS,Electrical Equipment,Small (₹5k–30k cr),18595.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",1179.6,-5.2,5.9,-16.8,2026-12-14
+FINCABLES.NS,Electrical Equipment,Small (₹5k–30k cr),18595.0,squeeze,Volatility squeeze in uptrend,1179.6,-5.2,5.9,-16.8,2026-12-14
+FINCABLES.NS,Electrical Equipment,Small (₹5k–30k cr),18595.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1179.6,-5.2,5.9,-16.8,2026-12-14
+FINOPB.NS,Banks,Micro (<₹5k cr),974.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),116.18,-6.1,-17.1,-17.0,2026-12-14
+FIRSTCRY.NS,Retailing,Small (₹5k–30k cr),8769.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),162.72,-3.0,-19.8,-5.1,2026-12-14
+FMGOETZE.NS,Auto Components,Micro (<₹5k cr),2411.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),410.05,-6.8,-8.8,-7.6,2026-12-14
+FORCEMOT.NS,Automobiles,Small (₹5k–30k cr),28460.0,extended50,Stretched ≥25% above 50-DMA,25650.0,32.7,32.7,41.1,2026-12-14
+FORTIS.NS,Healthcare Services,Mid (₹30k–1L cr),62300.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,892.8,12.7,0.7,-1.1,2026-12-14
+FOSECOIND.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),4702.0,support_100dma_test,100-DMA Institutional Support Test,6000.5,-1.1,9.9,-3.1,2026-12-14
+FOSECOIND.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),4702.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,6000.5,-1.1,9.9,-3.1,2026-12-14
+FSL.NS,IT - Services,Small (₹5k–30k cr),19680.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,294.15,3.1,13.9,17.0,2026-12-14
+FUSION.NS,Finance,Micro (<₹5k cr),2494.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),149.69,-2.8,-16.7,-21.5,2026-12-14
+GABRIEL.NS,Auto Components,Small (₹5k–30k cr),28722.0,squeeze,Volatility squeeze in uptrend,1472.6,1.9,18.7,10.0,2026-12-14
+GABRIEL.NS,Auto Components,Small (₹5k–30k cr),28722.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1472.6,1.9,18.7,10.0,2026-12-14
+GAIL.NS,Gas,Large (>₹1L cr),125531.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),200.88,10.9,18.3,15.1,2026-12-14
+GALAPREC.NS,Industrial Manufacturing,Micro (<₹5k cr),1433.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1197.0,5.8,20.7,15.3,2026-12-14
+GALAXYSURF.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),7659.0,support_100dma_test,100-DMA Institutional Support Test,2229.7,-1.6,9.9,-0.8,2026-12-14
+GALAXYSURF.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),7659.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),2229.7,-1.6,9.9,-0.8,2026-12-14
+GALLANTT.NS,Ferrous Metals,Small (₹5k–30k cr),13116.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,552.2,0.9,-10.6,-0.2,2026-12-14
+GANDHAR.NS,Petroleum Products,Micro (<₹5k cr),2423.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",243.58,-9.0,17.1,-10.2,2026-12-14
+GANDHAR.NS,Petroleum Products,Micro (<₹5k cr),2423.0,dryup_pullback,Quiet pullback (volume dry-up),243.58,-9.0,17.1,-10.2,2026-12-14
+GANDHAR.NS,Petroleum Products,Micro (<₹5k cr),2423.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),243.58,-9.0,17.1,-10.2,2026-12-14
+GANECOS.NS,Textiles & Apparels,Micro (<₹5k cr),2410.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),848.15,-8.5,-13.2,-19.1,2026-12-14
+GANESHBE.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),642.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),89.58,-3.6,-11.0,-32.8,2026-12-14
+GANESHBE.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),642.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,89.58,-3.6,-11.0,-32.8,2026-12-14
+GANESHHOU.NS,Realty,Small (₹5k–30k cr),5349.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),628.35,-4.8,-11.0,-18.7,2026-12-14
+GARFIBRES.NS,Textiles & Apparels,Small (₹5k–30k cr),7029.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),699.45,-5.1,-1.5,-10.8,2026-12-14
+GARUDA.NS,Construction,Micro (<₹5k cr),1373.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),141.01,-7.8,-16.4,-21.4,2026-12-14
+GATEWAY.NS,Transport Services,Micro (<₹5k cr),2719.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,55.93,11.7,2.1,4.2,2026-12-14
+GENUSPOWER.NS,Electrical Equipment,Small (₹5k–30k cr),7568.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,245.6,-10.1,-16.4,-24.7,2026-12-14
+GHCL.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),3834.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,450.6,8.2,1.9,6.1,2026-12-14
+GICRE.NS,Insurance,Mid (₹30k–1L cr),60226.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,331.2,0.5,-7.8,-3.6,2026-12-14
+GILLETTE.NS,Personal Products,Small (₹5k–30k cr),23629.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,7537.0,3.9,-1.0,2.1,2026-12-14
+GIPCL.NS,Power,Micro (<₹5k cr),2458.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),150.35,-6.5,-6.4,-25.3,2026-12-14
+GIPCL.NS,Power,Micro (<₹5k cr),2458.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,150.35,-6.5,-6.4,-25.3,2026-12-14
+GKENERGY.NS,Power,Micro (<₹5k cr),1837.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),89.58,-10.0,-25.1,-30.0,2026-12-14
+GKSL.NS,Healthcare Services,Micro (<₹5k cr),1144.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),126.99,-21.7,-9.4,-26.7,2026-12-14
+GMBREW.NS,Beverages,Micro (<₹5k cr),1964.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,855.5,-0.1,-7.1,-6.2,2026-12-14
+GMRAIRPORT.NS,Transport Infrastructure,Large (>₹1L cr),106588.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),92.93,-2.7,-6.1,-4.6,2026-12-14
+GMRP&UI.NS,Consumable Fuels,Small (₹5k–30k cr),6814.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,89.54,-4.1,-10.7,-7.2,2026-12-14
+GNA.NS,Auto Components,Micro (<₹5k cr),2351.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",519.2,-5.4,7.5,-6.3,2026-12-14
+GNA.NS,Auto Components,Micro (<₹5k cr),2351.0,dryup_pullback,Quiet pullback (volume dry-up),519.2,-5.4,7.5,-6.3,2026-12-14
+GNA.NS,Auto Components,Micro (<₹5k cr),2351.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),519.2,-5.4,7.5,-6.3,2026-12-14
+GNFC.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),6637.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,437.9,-12.0,-13.5,-23.3,2026-12-14
+GOCLCORP.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),1619.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),303.8,-9.2,-13.6,-29.7,2026-12-14
+GODFRYPHLP.NS,Cigarettes & Tobacco Products,Small (₹5k–30k cr),29215.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1713.9,-3.9,-16.3,-13.1,2026-12-14
+GODREJAGRO.NS,Food Products,Small (₹5k–30k cr),11554.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),570.7,-4.8,-3.7,-15.2,2026-12-14
+GODREJCP.NS,Personal Products,Mid (₹30k–1L cr),95622.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),895.3,2.0,-9.2,2.9,2026-12-14
+GODREJIND.NS,Diversified,Mid (₹30k–1L cr),36622.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1051.4,3.2,-2.3,-6.3,2026-12-14
+GODREJPROP.NS,Realty,Mid (₹30k–1L cr),58139.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1911.0,9.8,5.8,2.1,2026-12-14
+GOKEX.NS,Textiles & Apparels,Small (₹5k–30k cr),5730.0,extended50,Stretched ≥25% above 50-DMA,918.35,26.8,26.0,18.6,2026-12-14
+GOKEX.NS,Textiles & Apparels,Small (₹5k–30k cr),5730.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,918.35,26.8,26.0,18.6,2026-12-14
+GOKULAGRO.NS,Food Products,Small (₹5k–30k cr),5987.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),196.17,-6.8,-8.3,-13.4,2026-12-14
+GOLDIAM.NS,Consumer Durables,Micro (<₹5k cr),4385.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),280.45,-6.6,-20.6,-14.4,2026-12-14
+GOODLUCK.NS,Ferrous Metals,Small (₹5k–30k cr),5204.0,pause50_3_6,Pause 3–6% below 50-DMA,508.55,-4.4,8.6,-1.8,2026-12-14
+GOODLUCK.NS,Ferrous Metals,Small (₹5k–30k cr),5204.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",508.55,-4.4,8.6,-1.8,2026-12-14
+GOODLUCK.NS,Ferrous Metals,Small (₹5k–30k cr),5204.0,support_100dma_test,100-DMA Institutional Support Test,508.55,-4.4,8.6,-1.8,2026-12-14
+GOODLUCK.NS,Ferrous Metals,Small (₹5k–30k cr),5204.0,dryup_pullback,Quiet pullback (volume dry-up),508.55,-4.4,8.6,-1.8,2026-12-14
+GOPAL.NS,Food Products,Micro (<₹5k cr),3374.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),267.75,4.0,-1.8,2.8,2026-12-14
+GPIL.NS,Ferrous Metals,Small (₹5k–30k cr),14051.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),210.5,0.5,-15.7,-16.5,2026-12-14
+GPPL.NS,Transport Services,Small (₹5k–30k cr),8361.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),165.49,-1.9,3.6,2.0,2026-12-14
+GPTHEALTH.NS,Healthcare Services,Micro (<₹5k cr),1152.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),136.25,-1.6,-5.1,-15.5,2026-12-14
+GPTINFRA.NS,Construction,Micro (<₹5k cr),1441.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),114.03,-1.7,-1.6,0.5,2026-12-14
+GRANULES.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),22463.0,squeeze,Volatility squeeze in uptrend,841.5,2.6,8.5,-6.4,2026-12-14
+GRANULES.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),22463.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,841.5,2.6,8.5,-6.4,2026-12-14
+GRAPHITE.NS,Electrical Equipment,Small (₹5k–30k cr),15897.0,squeeze,Volatility squeeze in uptrend,796.2,1.8,11.4,-3.5,2026-12-14
+GRAPHITE.NS,Electrical Equipment,Small (₹5k–30k cr),15897.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),796.2,1.8,11.4,-3.5,2026-12-14
+GRAVITA.NS,Industrial Products,Small (₹5k–30k cr),11135.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1500.3,2.7,-6.1,-11.7,2026-12-14
+GREAVESCOT.NS,Industrial Manufacturing,Small (₹5k–30k cr),8278.0,parabolic_climax_warning,Parabolic Climax / Squat Warning,358.95,44.0,77.7,85.4,2026-12-14
+GREAVESCOT.NS,Industrial Manufacturing,Small (₹5k–30k cr),8278.0,extended50,Stretched ≥25% above 50-DMA,358.95,44.0,77.7,85.4,2026-12-14
+GREENPLY.NS,"Paper, Forest & Jute Products",Micro (<₹5k cr),3332.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,246.1,-12.1,-8.5,-17.1,2026-12-14
+GRINDWELL.NS,Other Construction Materials,Small (₹5k–30k cr),19700.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1721.2,-7.9,-7.3,-9.8,2026-12-14
+GROWW.NS,Capital Markets,Large (>₹1L cr),141844.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),233.9,11.0,19.8,19.4,2026-12-14
+GRSE.NS,Aerospace & Defense,Small (₹5k–30k cr),25536.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),2200.1,4.5,-10.5,-9.7,2026-12-14
+GRWRHITECH.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),17604.0,pause50_3_6,Pause 3–6% below 50-DMA,7057.5,-3.5,15.0,2.2,2026-12-14
+GRWRHITECH.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),17604.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",7057.5,-3.5,15.0,2.2,2026-12-14
+GRWRHITECH.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),17604.0,support_100dma_test,100-DMA Institutional Support Test,7057.5,-3.5,15.0,2.2,2026-12-14
+GRWRHITECH.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),17604.0,dryup_pullback,Quiet pullback (volume dry-up),7057.5,-3.5,15.0,2.2,2026-12-14
+GRWRHITECH.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),17604.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,7057.5,-3.5,15.0,2.2,2026-12-14
+GSFC.NS,Fertilizers & Agrochemicals,Small (₹5k–30k cr),5505.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),135.34,-3.8,-13.6,-15.6,2026-12-14
+GTLINFRA.NS,Telecom - Equipment & Accessories,Micro (<₹5k cr),1319.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1.0,-3.6,-15.9,-13.8,2026-12-14
+GUJALKALI.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),4490.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),565.9,-2.9,-9.4,-21.3,2026-12-14
+GUJTHEM.NS,Pharmaceuticals & Biotechnology,Micro (<₹5k cr),4480.0,confirmed_3d_below_200dma,3-Day Confirmed Break Below 200-DMA,343.8,-5.1,-4.7,-20.1,2026-12-14
+GUJTHEM.NS,Pharmaceuticals & Biotechnology,Micro (<₹5k cr),4480.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),343.8,-5.1,-4.7,-20.1,2026-12-14
+GULFOILLUB.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),5654.0,support_100dma_test,100-DMA Institutional Support Test,1114.2,1.6,7.0,3.8,2026-12-14
+GULFOILLUB.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),5654.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1114.2,1.6,7.0,3.8,2026-12-14
+HARIOMPIPE.NS,Ferrous Metals,Micro (<₹5k cr),1021.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,309.5,-7.2,-12.0,-14.5,2026-12-14
+HARSHA.NS,Industrial Products,Micro (<₹5k cr),3971.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",424.25,-3.5,2.7,-5.1,2026-12-14
+HARSHA.NS,Industrial Products,Micro (<₹5k cr),3971.0,squeeze,Volatility squeeze in uptrend,424.25,-3.5,2.7,-5.1,2026-12-14
+HARSHA.NS,Industrial Products,Micro (<₹5k cr),3971.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),424.25,-3.5,2.7,-5.1,2026-12-14
+HATHWAY.NS,Entertainment,Micro (<₹5k cr),1618.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),9.11,-2.8,-11.7,-10.4,2026-12-14
+HATSUN.NS,Food Products,Small (₹5k–30k cr),24507.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1109.3,2.5,11.2,-7.1,2026-12-14
+HBLENGINE.NS,Electrical Equipment,Small (₹5k–30k cr),20866.0,healthy_50dma_dip_lowvol,Healthy Low-Vol 50-DMA Dip (above 100-DMA),746.45,-3.3,-0.2,3.5,2026-12-14
+HBLENGINE.NS,Electrical Equipment,Small (₹5k–30k cr),20866.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),746.45,-3.3,-0.2,3.5,2026-12-14
+HBLENGINE.NS,Electrical Equipment,Small (₹5k–30k cr),20866.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,746.45,-3.3,-0.2,3.5,2026-12-14
+HCG.NS,Healthcare Services,Small (₹5k–30k cr),9500.0,confirmed_3d_below_200dma,3-Day Confirmed Break Below 200-DMA,620.15,2.2,-1.0,-11.5,2026-12-14
+HCG.NS,Healthcare Services,Small (₹5k–30k cr),9500.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),620.15,2.2,-1.0,-11.5,2026-12-14
+HCLTECH.NS,IT - Services,Large (>₹1L cr),389058.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1521.0,9.5,17.3,26.0,2026-12-14
+HDFCAMC.NS,Capital Markets,Large (>₹1L cr),113367.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,2758.0,9.9,7.7,13.3,2026-12-14
+HDFCBANK.NS,Banks,Large (>₹1L cr),1340124.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,875.0,12.8,13.1,26.1,2026-12-14
+HDFCLIFE.NS,Insurance,Large (>₹1L cr),128777.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,602.2,7.2,3.9,14.5,2026-12-14
+HEMIPROP.NS,Realty,Micro (<₹5k cr),3210.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),106.1,-2.8,-17.0,-12.3,2026-12-14
+HERITGFOOD.NS,Food Products,Micro (<₹5k cr),3433.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",362.9,-3.5,3.0,-8.8,2026-12-14
+HERITGFOOD.NS,Food Products,Micro (<₹5k cr),3433.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),362.9,-3.5,3.0,-8.8,2026-12-14
+HEROMOTOCO.NS,Automobiles,Large (>₹1L cr),109088.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),5257.5,-1.0,0.2,-0.4,2026-12-14
+HEXT.NS,IT - Services,Small (₹5k–30k cr),29663.0,confirmed_3d_below_200dma,3-Day Confirmed Break Below 200-DMA,491.7,-4.7,-3.3,-2.2,2026-12-14
+HEXT.NS,IT - Services,Small (₹5k–30k cr),29663.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),491.7,-4.7,-3.3,-2.2,2026-12-14
+HFCL.NS,Telecom - Equipment & Accessories,Small (₹5k–30k cr),27338.0,pullback200,Pullback to 200-DMA in uptrend,178.08,-17.8,0.3,-23.7,2026-12-14
+HIKAL.NS,Pharmaceuticals & Biotechnology,Micro (<₹5k cr),2785.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,248.89,13.1,19.8,6.0,2026-12-14
+HINDALCO.NS,Non - Ferrous Metals,Large (>₹1L cr),204565.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),924.7,1.1,-5.5,-8.8,2026-12-14
+HINDCOPPER.NS,Non - Ferrous Metals,Mid (₹30k–1L cr),40199.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),393.0,-8.0,-21.3,-25.5,2026-12-14
+HINDOILEXP.NS,Oil,Micro (<₹5k cr),3006.0,dryup_pullback,Quiet pullback (volume dry-up),215.19,14.9,30.0,14.7,2026-12-14
+HINDPETRO.NS,Petroleum Products,Mid (₹30k–1L cr),81687.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,389.95,6.4,3.8,10.6,2026-12-14
+HINDUNILVR.NS,Personal Products,Large (>₹1L cr),511319.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),2184.8,9.7,4.1,12.5,2026-12-14
+HINDUNILVR.NS,Personal Products,Large (>₹1L cr),511319.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,2184.8,9.7,4.1,12.5,2026-12-14
+HINDZINC.NS,Minerals & Mining,Large (>₹1L cr),229900.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,531.0,-1.5,-6.3,-10.5,2026-12-14
+HIRECT.NS,Electrical Equipment,Micro (<₹5k cr),3146.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,746.75,-21.5,-26.8,-40.2,2026-12-14
+HIRECT.NS,Electrical Equipment,Micro (<₹5k cr),3146.0,capitulation,Capitulation day in deep drawdown,746.75,-21.5,-26.8,-40.2,2026-12-14
+HITECH.NS,Ferrous Metals,Micro (<₹5k cr),1687.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),77.19,3.4,-5.3,-0.3,2026-12-14
+HLEGLAS.NS,Industrial Manufacturing,Micro (<₹5k cr),2855.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,431.8,4.6,17.1,17.5,2026-12-14
+HMAAGRO.NS,Food Products,Micro (<₹5k cr),2053.0,parabolic_climax_warning,Parabolic Climax / Squat Warning,38.09,25.0,53.1,90.6,2026-12-14
+HMAAGRO.NS,Food Products,Micro (<₹5k cr),2053.0,extended50,Stretched ≥25% above 50-DMA,38.09,25.0,53.1,90.6,2026-12-14
+HMAAGRO.NS,Food Products,Micro (<₹5k cr),2053.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),38.09,25.0,53.1,90.6,2026-12-14
+HMAAGRO.NS,Food Products,Micro (<₹5k cr),2053.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,38.09,25.0,53.1,90.6,2026-12-14
+HNDFDS.NS,Diversified,Small (₹5k–30k cr),6953.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,557.55,-0.3,1.3,-10.1,2026-12-14
+HOMEFIRST.NS,Finance,Small (₹5k–30k cr),10209.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),917.85,-11.8,-17.3,-24.1,2026-12-14
+HONAUT.NS,Electrical Equipment,Small (₹5k–30k cr),26202.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),28700.0,-6.3,-13.4,-16.0,2026-12-14
+HSCL.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),27542.0,confirmed_3d_below_200dma,3-Day Confirmed Break Below 200-DMA,600.55,3.7,-1.3,-9.5,2026-12-14
+HSCL.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),27542.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),600.55,3.7,-1.3,-9.5,2026-12-14
+HUHTAMAKI.NS,Industrial Products,Micro (<₹5k cr),1718.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),225.92,0.9,5.7,-13.8,2026-12-14
+HYUNDAI.NS,Automobiles,Large (>₹1L cr),160883.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1964.2,-2.0,-1.9,-10.9,2026-12-14
+ICICIGI.NS,Insurance,Mid (₹30k–1L cr),86509.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1674.0,0.8,-2.0,14.3,2026-12-14
+ICIL.NS,Textiles & Apparels,Small (₹5k–30k cr),13167.0,parabolic_climax_warning,Parabolic Climax / Squat Warning,694.75,31.2,75.8,58.1,2026-12-14
+ICIL.NS,Textiles & Apparels,Small (₹5k–30k cr),13167.0,extended50,Stretched ≥25% above 50-DMA,694.75,31.2,75.8,58.1,2026-12-14
+ICRA.NS,Capital Markets,Micro (<₹5k cr),4305.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,4574.0,2.6,-8.2,-3.2,2026-12-14
+IDBI.NS,Banks,Mid (₹30k–1L cr),82202.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),75.06,-5.9,-8.1,-8.0,2026-12-14
+IDEA.NS,Telecom - Services,Large (>₹1L cr),127617.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),11.34,-7.3,-9.2,-23.9,2026-12-14
+IDFCFIRSTB.NS,Banks,Mid (₹30k–1L cr),75855.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),83.44,3.9,8.6,-3.9,2026-12-14
+IEX.NS,Capital Markets,Small (₹5k–30k cr),9860.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),109.32,0.5,-8.6,-6.3,2026-12-14
+IFBIND.NS,Consumer Durables,Micro (<₹5k cr),4517.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1209.4,7.5,1.6,-5.8,2026-12-14
+IFCI.NS,Finance,Small (₹5k–30k cr),15414.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),54.24,-10.7,-19.9,-36.3,2026-12-14
+IGIL.NS,Commercial Services & Supplies,Small (₹5k–30k cr),20336.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),462.45,14.5,29.2,48.6,2026-12-14
+IGL.NS,Gas,Small (₹5k–30k cr),21257.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),149.82,3.3,-2.7,-2.4,2026-12-14
+IIFL.NS,Finance,Small (₹5k–30k cr),24386.0,dryup_pullback,Quiet pullback (volume dry-up),532.35,-9.2,-2.2,-12.4,2026-12-14
+IIFL.NS,Finance,Small (₹5k–30k cr),24386.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),532.35,-9.2,-2.2,-12.4,2026-12-14
+IIFLCAPS.NS,Capital Markets,Small (₹5k–30k cr),10937.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),326.8,-4.7,-0.9,-3.1,2026-12-14
+IKS.NS,IT - Services,Small (₹5k–30k cr),27483.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1586.1,-4.8,-4.2,-11.1,2026-12-14
+IKS.NS,IT - Services,Small (₹5k–30k cr),27483.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1586.1,-4.8,-4.2,-11.1,2026-12-14
+IMFA.NS,Diversified Metals,Small (₹5k–30k cr),5430.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,950.0,-12.3,-26.7,-25.7,2026-12-14
+INDGN.NS,IT - Services,Small (₹5k–30k cr),16108.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),700.25,11.0,27.8,21.3,2026-12-14
+INDHOTEL.NS,Leisure Services,Large (>₹1L cr),130641.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,918.7,9.7,27.1,28.4,2026-12-14
+INDIAGLYCO.NS,Diversified Metals,Micro (<₹5k cr),1854.0,pause50_10p,Break >10% below 50-DMA,266.05,-12.1,13.2,-14.3,2026-12-14
+INDIAGLYCO.NS,Diversified Metals,Micro (<₹5k cr),1854.0,dryup_pullback,Quiet pullback (volume dry-up),266.05,-12.1,13.2,-14.3,2026-12-14
+INDIANB.NS,Banks,Large (>₹1L cr),124877.0,squeeze,Volatility squeeze in uptrend,913.05,3.0,4.7,6.6,2026-12-14
+INDIANB.NS,Banks,Large (>₹1L cr),124877.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),913.05,3.0,4.7,6.6,2026-12-14
+INDIANB.NS,Banks,Large (>₹1L cr),124877.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,913.05,3.0,4.7,6.6,2026-12-14
+INDIASHLTR.NS,Finance,Small (₹5k–30k cr),6907.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),598.05,-4.5,-16.0,-11.0,2026-12-14
+INDIGO.NS,Transport Services,Large (>₹1L cr),218219.0,squeeze,Volatility squeeze in uptrend,5742.0,9.9,17.2,16.1,2026-12-14
+INDIGO.NS,Transport Services,Large (>₹1L cr),218219.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),5742.0,9.9,17.2,16.1,2026-12-14
+INDIGO.NS,Transport Services,Large (>₹1L cr),218219.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,5742.0,9.9,17.2,16.1,2026-12-14
+INDUSINDBK.NS,Banks,Mid (₹30k–1L cr),74911.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),986.0,9.0,6.5,-0.7,2026-12-14
+INDUSINDBK.NS,Banks,Mid (₹30k–1L cr),74911.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,986.0,9.0,6.5,-0.7,2026-12-14
+INDUSTOWER.NS,Telecom - Services,Large (>₹1L cr),101857.0,confirmed_5d_below_100dma,5-Day Confirmed Break Below 100-DMA,377.4,-1.3,-5.9,1.5,2026-12-14
+INDUSTOWER.NS,Telecom - Services,Large (>₹1L cr),101857.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,377.4,-1.3,-5.9,1.5,2026-12-14
+INFY.NS,IT - Software,Large (>₹1L cr),477664.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1189.2,4.7,3.0,14.7,2026-12-14
+INGERRAND.NS,Industrial Manufacturing,Small (₹5k–30k cr),12363.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,3958.8,-0.3,-5.3,-14.0,2026-12-14
+INNOVACAP.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),5607.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",959.05,-7.2,2.2,-17.8,2026-12-14
+INNOVACAP.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),5607.0,pullback200,Pullback to 200-DMA in uptrend,959.05,-7.2,2.2,-17.8,2026-12-14
+INNOVACAP.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),5607.0,dryup_pullback,Quiet pullback (volume dry-up),959.05,-7.2,2.2,-17.8,2026-12-14
+INNOVACAP.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),5607.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),959.05,-7.2,2.2,-17.8,2026-12-14
+INOXGREEN.NS,Power,Micro (<₹5k cr),4630.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),110.97,-5.5,-31.0,-37.7,2026-12-14
+IOC.NS,Petroleum Products,Large (>₹1L cr),203062.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),145.98,5.3,2.7,8.2,2026-12-14
+IOC.NS,Petroleum Products,Large (>₹1L cr),203062.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,145.98,5.3,2.7,8.2,2026-12-14
+IPCALAB.NS,Pharmaceuticals & Biotechnology,Mid (₹30k–1L cr),43992.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",1767.7,-6.1,2.0,-10.3,2026-12-14
+IPCALAB.NS,Pharmaceuticals & Biotechnology,Mid (₹30k–1L cr),43992.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1767.7,-6.1,2.0,-10.3,2026-12-14
+IRCON.NS,Construction,Small (₹5k–30k cr),10358.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),106.47,0.3,-15.2,-7.6,2026-12-14
+IRCTC.NS,Leisure Services,Mid (₹30k–1L cr),36576.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),438.9,-3.0,-12.3,-6.2,2026-12-14
+IREDA.NS,Finance,Mid (₹30k–1L cr),35452.0,reclaim200,Reclaim 200-DMA after long downtrend,121.3,6.5,1.3,7.0,2026-12-14
+IREDA.NS,Finance,Mid (₹30k–1L cr),35452.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),121.3,6.5,1.3,7.0,2026-12-14
+IRFC.NS,Finance,Large (>₹1L cr),107488.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),78.5,-0.9,-12.6,-3.2,2026-12-14
+ISGEC.NS,Industrial Manufacturing,Small (₹5k–30k cr),7411.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1019.9,6.9,11.1,25.9,2026-12-14
+ISGEC.NS,Industrial Manufacturing,Small (₹5k–30k cr),7411.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1019.9,6.9,11.1,25.9,2026-12-14
+ITC.NS,Diversified FMCG,Large (>₹1L cr),385940.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),300.6,6.8,4.6,15.9,2026-12-14
+ITCHOTELS.NS,Leisure Services,Mid (₹30k–1L cr),41803.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,202.83,15.6,22.5,31.6,2026-12-14
+IXIGO.NS,Consumer Durables,Small (₹5k–30k cr),7273.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),155.6,-1.0,-8.9,-3.9,2026-12-14
+J&KBANK.NS,Banks,Small (₹5k–30k cr),16909.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),142.24,3.4,0.1,-2.4,2026-12-14
+JAIBALAJI.NS,Ferrous Metals,Small (₹5k–30k cr),5590.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),58.36,-9.6,-12.7,-13.6,2026-12-14
+JAMNAAUTO.NS,Auto Components,Small (₹5k–30k cr),5089.0,dryup_pullback,Quiet pullback (volume dry-up),123.02,-7.8,-4.5,-6.7,2026-12-14
+JAMNAAUTO.NS,Auto Components,Small (₹5k–30k cr),5089.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,123.02,-7.8,-4.5,-6.7,2026-12-14
+JINDALSAW.NS,Ferrous Metals,Small (₹5k–30k cr),15298.0,dryup_pullback,Quiet pullback (volume dry-up),232.12,-8.6,-6.1,-26.9,2026-12-14
+JINDALSAW.NS,Ferrous Metals,Small (₹5k–30k cr),15298.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),232.12,-8.6,-6.1,-26.9,2026-12-14
+JINDALSTEL.NS,Ferrous Metals,Large (>₹1L cr),116647.0,confirmed_3d_below_200dma,3-Day Confirmed Break Below 200-DMA,1100.4,0.3,-3.4,-3.2,2026-12-14
+JINDALSTEL.NS,Ferrous Metals,Large (>₹1L cr),116647.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1100.4,0.3,-3.4,-3.2,2026-12-14
+JISLJALEQS.NS,Industrial Products,Micro (<₹5k cr),1857.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),25.63,-3.0,-14.7,-14.6,2026-12-14
+JKCEMENT.NS,Cement & Cement Products,Mid (₹30k–1L cr),42430.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,5100.0,-0.3,-3.2,3.8,2026-12-14
+JKIL.NS,Construction,Micro (<₹5k cr),3347.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),420.45,-2.7,-12.0,-13.0,2026-12-14
+JKLAKSHMI.NS,Cement & Cement Products,Small (₹5k–30k cr),6646.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,542.95,9.4,-4.5,7.3,2026-12-14
+JKPAPER.NS,"Paper, Forest & Jute Products",Small (₹5k–30k cr),6319.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,357.3,-3.0,-3.4,-13.9,2026-12-14
+JKTYRE.NS,Auto Components,Small (₹5k–30k cr),10788.0,reclaim200,Reclaim 200-DMA after long downtrend,387.75,11.1,0.4,8.4,2026-12-14
+JKTYRE.NS,Auto Components,Small (₹5k–30k cr),10788.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),387.75,11.1,0.4,8.4,2026-12-14
+JKTYRE.NS,Auto Components,Small (₹5k–30k cr),10788.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,387.75,11.1,0.4,8.4,2026-12-14
+JMFINANCIL.NS,Diversified,Small (₹5k–30k cr),10552.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),110.2,-2.8,-11.2,-13.4,2026-12-14
+JPPOWER.NS,Power,Small (₹5k–30k cr),9081.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,12.24,-10.6,-24.8,-24.6,2026-12-14
+JSL.NS,Ferrous Metals,Mid (₹30k–1L cr),60529.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),691.0,-2.8,-5.0,-9.3,2026-12-14
+JSWCEMENT.NS,Diversified Metals,Small (₹5k–30k cr),17446.0,confirmed_3d_below_200dma,3-Day Confirmed Break Below 200-DMA,123.84,2.5,-0.8,2.5,2026-12-14
+JSWCEMENT.NS,Diversified Metals,Small (₹5k–30k cr),17446.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),123.84,2.5,-0.8,2.5,2026-12-14
+JSWCEMENT.NS,Diversified Metals,Small (₹5k–30k cr),17446.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,123.84,2.5,-0.8,2.5,2026-12-14
+JSWENERGY.NS,Power,Mid (₹30k–1L cr),92637.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),494.45,0.3,-6.1,-6.8,2026-12-14
+JSWINFRA.NS,Transport Infrastructure,Mid (₹30k–1L cr),82157.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",324.3,-4.4,4.7,-5.3,2026-12-14
+JSWINFRA.NS,Transport Infrastructure,Mid (₹30k–1L cr),82157.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),324.3,-4.4,4.7,-5.3,2026-12-14
+JSWSTEEL.NS,Ferrous Metals,Large (>₹1L cr),326126.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1309.2,1.8,3.7,0.4,2026-12-14
+JSWSTEEL.NS,Ferrous Metals,Large (>₹1L cr),326126.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1309.2,1.8,3.7,0.4,2026-12-14
+JUBLFOOD.NS,Leisure Services,Small (₹5k–30k cr),28264.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),409.55,-3.8,-9.4,-13.6,2026-12-14
+JUBLPHARMA.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),15149.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1134.25,18.1,19.9,10.6,2026-12-14
+JUBLPHARMA.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),15149.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1134.25,18.1,19.9,10.6,2026-12-14
+JUSTDIAL.NS,IT - Services,Small (₹5k–30k cr),6125.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),722.45,5.7,16.7,8.0,2026-12-14
+JYOTHYLAB.NS,Household Products,Small (₹5k–30k cr),7337.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,203.38,6.2,-2.2,4.0,2026-12-14
+JYOTICNC.NS,Industrial Products,Small (₹5k–30k cr),25752.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1178.0,13.3,36.1,17.3,2026-12-14
+KAJARIACER.NS,Other Construction Materials,Small (₹5k–30k cr),19243.0,confirmed_3d_below_200dma,3-Day Confirmed Break Below 200-DMA,1110.7,-6.4,-3.0,-10.7,2026-12-14
+KAJARIACER.NS,Other Construction Materials,Small (₹5k–30k cr),19243.0,dryup_pullback,Quiet pullback (volume dry-up),1110.7,-6.4,-3.0,-10.7,2026-12-14
+KAJARIACER.NS,Other Construction Materials,Small (₹5k–30k cr),19243.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1110.7,-6.4,-3.0,-10.7,2026-12-14
+KANSAINER.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),15822.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,188.95,-0.3,-4.0,-1.1,2026-12-14
+KARURVYSYA.NS,Banks,Mid (₹30k–1L cr),34206.0,confirmed_5d_below_100dma,5-Day Confirmed Break Below 100-DMA,316.5,-10.5,-1.0,-5.6,2026-12-14
+KARURVYSYA.NS,Banks,Mid (₹30k–1L cr),34206.0,pullback200,Pullback to 200-DMA in uptrend,316.5,-10.5,-1.0,-5.6,2026-12-14
+KARURVYSYA.NS,Banks,Mid (₹30k–1L cr),34206.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),316.5,-10.5,-1.0,-5.6,2026-12-14
+KEI.NS,Electrical Equipment,Mid (₹30k–1L cr),35919.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),3769.0,-6.5,-20.7,-18.8,2026-12-14
+KEI.NS,Electrical Equipment,Mid (₹30k–1L cr),35919.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,3769.0,-6.5,-20.7,-18.8,2026-12-14
+KFINTECH.NS,Capital Markets,Small (₹5k–30k cr),16835.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1016.0,11.4,11.9,13.0,2026-12-14
+KIMS.NS,Healthcare Services,Mid (₹30k–1L cr),32893.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),764.45,4.4,2.7,-1.1,2026-12-14
+KIRLPNU.NS,Industrial Manufacturing,Small (₹5k–30k cr),8313.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,680.4,8.5,-3.5,-5.5,2026-12-14
+KITEX.NS,Textiles & Apparels,Micro (<₹5k cr),3268.0,extended50,Stretched ≥25% above 50-DMA,175.19,31.4,19.2,39.4,2026-12-14
+KITEX.NS,Textiles & Apparels,Micro (<₹5k cr),3268.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,175.19,31.4,19.2,39.4,2026-12-14
+KPIGREEN.NS,Power,Small (₹5k–30k cr),6181.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,296.95,-4.4,-18.7,3.3,2026-12-14
+KPIL.NS,Construction,Small (₹5k–30k cr),22864.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",1300.3,-3.3,0.1,-9.2,2026-12-14
+KPIL.NS,Construction,Small (₹5k–30k cr),22864.0,squeeze,Volatility squeeze in uptrend,1300.3,-3.3,0.1,-9.2,2026-12-14
+KPIL.NS,Construction,Small (₹5k–30k cr),22864.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1300.3,-3.3,0.1,-9.2,2026-12-14
+KPITTECH.NS,IT - Software,Small (₹5k–30k cr),14500.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,543.2,2.8,-13.6,-1.4,2026-12-14
+KPRMILL.NS,Textiles & Apparels,Mid (₹30k–1L cr),41322.0,squeeze,Volatility squeeze in uptrend,1249.0,9.0,18.9,10.8,2026-12-14
+KPRMILL.NS,Textiles & Apparels,Mid (₹30k–1L cr),41322.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1249.0,9.0,18.9,10.8,2026-12-14
+KRBL.NS,Diversified FMCG,Small (₹5k–30k cr),9363.0,dryup_pullback,Quiet pullback (volume dry-up),384.15,-2.9,3.6,-9.2,2026-12-14
+KRBL.NS,Diversified FMCG,Small (₹5k–30k cr),9363.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),384.15,-2.9,3.6,-9.2,2026-12-14
+KRN.NS,Industrial Products,Small (₹5k–30k cr),6291.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1025.95,-6.9,-13.4,-35.3,2026-12-14
+KSB.NS,Industrial Manufacturing,Small (₹5k–30k cr),11160.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),629.0,-8.3,-21.8,-21.8,2026-12-14
+KSL.NS,Diversified Metals,Micro (<₹5k cr),3677.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),804.25,-7.7,-3.9,-16.9,2026-12-14
+KTKBANK.NS,Banks,Small (₹5k–30k cr),12414.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",308.55,-5.6,8.0,-7.2,2026-12-14
+KTKBANK.NS,Banks,Small (₹5k–30k cr),12414.0,dryup_pullback,Quiet pullback (volume dry-up),308.55,-5.6,8.0,-7.2,2026-12-14
+KTKBANK.NS,Banks,Small (₹5k–30k cr),12414.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,308.55,-5.6,8.0,-7.2,2026-12-14
+LALPATHLAB.NS,Healthcare Services,Mid (₹30k–1L cr),33561.0,squeeze,Volatility squeeze in uptrend,1999.6,2.0,15.9,4.3,2026-12-14
+LALPATHLAB.NS,Healthcare Services,Mid (₹30k–1L cr),33561.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1999.6,2.0,15.9,4.3,2026-12-14
+LEMONTREE.NS,Leisure Services,Small (₹5k–30k cr),10095.0,squeeze,Volatility squeeze in uptrend,124.05,5.7,9.9,17.4,2026-12-14
+LEMONTREE.NS,Leisure Services,Small (₹5k–30k cr),10095.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,124.05,5.7,9.9,17.4,2026-12-14
+LICHSGFIN.NS,Finance,Mid (₹30k–1L cr),33570.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),568.05,2.3,5.0,2.9,2026-12-14
+LICI.NS,Insurance,Large (>₹1L cr),520428.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,412.0,3.4,1.2,1.6,2026-12-14
+LINDEINDIA.NS,Chemicals & Petrochemicals,Mid (₹30k–1L cr),58204.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),6375.5,0.3,-6.1,2.4,2026-12-14
+LINDEINDIA.NS,Chemicals & Petrochemicals,Mid (₹30k–1L cr),58204.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,6375.5,0.3,-6.1,2.4,2026-12-14
+LLOYDSENGG.NS,Industrial Manufacturing,Small (₹5k–30k cr),12704.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",78.76,-9.1,3.9,-2.2,2026-12-14
+LLOYDSENGG.NS,Industrial Manufacturing,Small (₹5k–30k cr),12704.0,dryup_pullback,Quiet pullback (volume dry-up),78.76,-9.1,3.9,-2.2,2026-12-14
+LLOYDSENGG.NS,Industrial Manufacturing,Small (₹5k–30k cr),12704.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),78.76,-9.1,3.9,-2.2,2026-12-14
+LLOYDSME.NS,Ferrous Metals,Mid (₹30k–1L cr),84773.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1575.3,-8.8,-7.5,-13.2,2026-12-14
+LODHA.NS,Realty,Large (>₹1L cr),127011.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1259.2,10.4,20.6,8.2,2026-12-14
+LT.NS,Construction,Large (>₹1L cr),568653.0,squeeze,Volatility squeeze in uptrend,4175.5,5.6,5.7,5.6,2026-12-14
+LT.NS,Construction,Large (>₹1L cr),568653.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,4175.5,5.6,5.7,5.6,2026-12-14
+LTF.NS,Finance,Mid (₹30k–1L cr),69127.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),269.0,1.6,-5.7,-13.6,2026-12-14
+LTFOODS.NS,Agricultural Food & other Products,Small (₹5k–30k cr),14231.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,414.6,1.0,2.2,-6.1,2026-12-14
+LTTS.NS,IT - Services,Mid (₹30k–1L cr),46721.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),4393.4,8.7,23.2,30.1,2026-12-14
+LTTS.NS,IT - Services,Mid (₹30k–1L cr),46721.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,4393.4,8.7,23.2,30.1,2026-12-14
+LUMAXTECH.NS,Consumer Durables,Small (₹5k–30k cr),16556.0,squeeze,Volatility squeeze in uptrend,2429.3,13.1,33.7,25.1,2026-12-14
+LUPIN.NS,Pharmaceuticals & Biotechnology,Mid (₹30k–1L cr),98423.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,2115.0,5.1,-4.8,1.8,2026-12-14
+LUXIND.NS,Consumer Durables,Micro (<₹5k cr),3404.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1181.1,3.2,-1.5,6.5,2026-12-14
+LXCHEM.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),4207.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),150.06,-7.2,-4.2,-12.1,2026-12-14
+M&M.NS,Automobiles,Large (>₹1L cr),425535.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,3525.0,11.8,11.1,12.8,2026-12-14
+M&MFIN.NS,Finance,Mid (₹30k–1L cr),40274.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),275.0,-4.8,-15.0,-23.5,2026-12-14
+MAHLIFE.NS,Realty,Small (₹5k–30k cr),6510.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),290.65,-9.0,-15.8,-19.2,2026-12-14
+MANAPPURAM.NS,Finance,Small (₹5k–30k cr),24938.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),260.0,-12.0,-15.7,-21.4,2026-12-14
+MANAPPURAM.NS,Finance,Small (₹5k–30k cr),24938.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,260.0,-12.0,-15.7,-21.4,2026-12-14
+MANORAMA.NS,Diversified FMCG,Small (₹5k–30k cr),11773.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",1774.1,-5.7,7.8,-14.9,2026-12-14
+MANORAMA.NS,Diversified FMCG,Small (₹5k–30k cr),11773.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1774.1,-5.7,7.8,-14.9,2026-12-14
+MANYAVAR.NS,Retailing,Small (₹5k–30k cr),11733.0,support_100dma_test,100-DMA Institutional Support Test,490.7,0.6,8.1,-14.9,2026-12-14
+MANYAVAR.NS,Retailing,Small (₹5k–30k cr),11733.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),490.7,0.6,8.1,-14.9,2026-12-14
+MARKSANS.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),12604.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",288.2,-4.0,11.8,-12.8,2026-12-14
+MARKSANS.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),12604.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),288.2,-4.0,11.8,-12.8,2026-12-14
+MARUTI.NS,Automobiles,Large (>₹1L cr),427587.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),13655.0,9.3,3.9,8.5,2026-12-14
+MARUTI.NS,Automobiles,Large (>₹1L cr),427587.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,13655.0,9.3,3.9,8.5,2026-12-14
+MASTEK.NS,IT - Services,Micro (<₹5k cr),4562.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1579.2,1.5,-2.8,-1.9,2026-12-14
+MAXHEALTH.NS,Healthcare Services,Large (>₹1L cr),100749.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1094.3,14.5,7.9,5.4,2026-12-14
+MAZDOCK.NS,Transport Services,Mid (₹30k–1L cr),78244.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1902.3,-0.6,-17.4,-20.2,2026-12-14
+MEDANTA.NS,Healthcare Services,Mid (₹30k–1L cr),38750.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1540.4,11.7,19.1,5.5,2026-12-14
+MEDANTA.NS,Healthcare Services,Mid (₹30k–1L cr),38750.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1540.4,11.7,19.1,5.5,2026-12-14
+MEDPLUS.NS,Healthcare Services,Small (₹5k–30k cr),7380.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,674.05,9.8,-10.1,2.4,2026-12-14
+METROPOLIS.NS,Healthcare Services,Small (₹5k–30k cr),12577.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),617.4,8.9,14.9,3.7,2026-12-14
+MGL.NS,Gas,Small (₹5k–30k cr),10722.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1117.7,4.1,2.6,1.5,2026-12-14
+MIDHANI.NS,Aerospace & Defense,Small (₹5k–30k cr),7184.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),382.75,-3.5,-3.1,-17.4,2026-12-14
+MINDACORP.NS,Auto Components,Small (₹5k–30k cr),17794.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,780.6,14.4,22.8,11.0,2026-12-14
+MMTC.NS,Metals & Minerals Trading,Small (₹5k–30k cr),7860.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),51.66,-2.9,-14.7,-17.0,2026-12-14
+MOIL.NS,Diversified Metals,Micro (<₹5k cr),4483.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,232.92,4.2,-13.2,-6.9,2026-12-14
+MOTHERSON.NS,Auto Components,Large (>₹1L cr),176605.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,167.75,3.7,14.6,2.8,2026-12-14
+MPHASIS.NS,IT - Software,Mid (₹30k–1L cr),47184.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),2420.0,-1.2,3.7,5.6,2026-12-14
+MRF.NS,Auto Components,Mid (₹30k–1L cr),56384.0,reclaim200,Reclaim 200-DMA after long downtrend,130095.0,4.1,0.4,1.4,2026-12-14
+MRF.NS,Auto Components,Mid (₹30k–1L cr),56384.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,130095.0,4.1,0.4,1.4,2026-12-14
+MRPL.NS,Petroleum Products,Small (₹5k–30k cr),28721.0,dryup_pullback,Quiet pullback (volume dry-up),152.55,-11.2,-10.4,-15.9,2026-12-14
+MRPL.NS,Petroleum Products,Small (₹5k–30k cr),28721.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),152.55,-11.2,-10.4,-15.9,2026-12-14
+MSTCLTD.NS,Commercial Services & Supplies,Micro (<₹5k cr),4734.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",617.9,-3.6,6.4,-16.2,2026-12-14
+MSTCLTD.NS,Commercial Services & Supplies,Micro (<₹5k cr),4734.0,dryup_pullback,Quiet pullback (volume dry-up),617.9,-3.6,6.4,-16.2,2026-12-14
+MSTCLTD.NS,Commercial Services & Supplies,Micro (<₹5k cr),4734.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),617.9,-3.6,6.4,-16.2,2026-12-14
+MSUMI.NS,Auto Components,Small (₹5k–30k cr),27329.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),42.56,12.0,9.6,17.1,2026-12-14
+MSUMI.NS,Auto Components,Small (₹5k–30k cr),27329.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,42.56,12.0,9.6,17.1,2026-12-14
+MUTHOOTFIN.NS,Finance,Large (>₹1L cr),100950.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),2476.6,-5.0,-18.0,-12.8,2026-12-14
+NAM-INDIA.NS,Capital Markets,Mid (₹30k–1L cr),63040.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1061.2,3.8,-0.2,-10.4,2026-12-14
+NATCOPHARM.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),15810.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,845.9,5.2,-8.4,3.3,2026-12-14
+NAUKRI.NS,IT - Services,Mid (₹30k–1L cr),79094.0,support_100dma_test,100-DMA Institutional Support Test,1268.1,4.9,12.2,0.2,2026-12-14
+NAUKRI.NS,IT - Services,Mid (₹30k–1L cr),79094.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1268.1,4.9,12.2,0.2,2026-12-14
+NAVA.NS,Power,Small (₹5k–30k cr),14913.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,536.1,-0.1,-7.3,-4.0,2026-12-14
+NEOGEN.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),8578.0,dryup_pullback,Quiet pullback (volume dry-up),2762.2,6.0,35.3,15.6,2026-12-14
+NESCO.NS,Realty,Small (₹5k–30k cr),7755.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1124.0,6.9,2.6,3.0,2026-12-14
+NESTLEIND.NS,Food Products,Large (>₹1L cr),251182.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1287.3,0.7,-5.3,-7.1,2026-12-14
+NETWEB.NS,IT - Services,Small (₹5k–30k cr),25004.0,pullback200,Pullback to 200-DMA in uptrend,4388.1,0.9,2.3,-12.5,2026-12-14
+NETWEB.NS,IT - Services,Small (₹5k–30k cr),25004.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,4388.1,0.9,2.3,-12.5,2026-12-14
+NETWORK18.NS,Media,Micro (<₹5k cr),3839.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),23.67,-6.4,-20.0,-11.8,2026-12-14
+NEWGEN.NS,IT - Software,Small (₹5k–30k cr),5942.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),410.4,-7.1,-14.4,-19.2,2026-12-14
+NFL.NS,Fertilizers & Agrochemicals,Micro (<₹5k cr),3178.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),62.41,-0.2,-11.4,-10.1,2026-12-14
+NH.NS,Healthcare Services,Mid (₹30k–1L cr),40537.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,2086.5,12.3,12.3,9.3,2026-12-14
+NHPC.NS,Power,Mid (₹30k–1L cr),80464.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),76.77,1.2,-0.4,0.6,2026-12-14
+NIACL.NS,Insurance,Small (₹5k–30k cr),24527.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),143.41,-9.5,-13.0,-27.3,2026-12-14
+NIVABUPA.NS,Insurance,Small (₹5k–30k cr),13723.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),71.79,-4.1,-9.2,-9.6,2026-12-14
+NLCINDIA.NS,Power,Mid (₹30k–1L cr),32399.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),226.04,-4.7,-19.1,-16.4,2026-12-14
+NMDC.NS,Diversified Metals,Mid (₹30k–1L cr),60057.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),66.18,-4.5,-18.3,-21.8,2026-12-14
+NSLNISP.NS,Ferrous Metals,Small (₹5k–30k cr),11374.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),36.13,-7.4,-13.3,-17.6,2026-12-14
+NTPC.NS,Power,Large (>₹1L cr),317172.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,319.0,0.5,-9.1,-4.8,2026-12-14
+NUVOCO.NS,Cement & Cement Products,Small (₹5k–30k cr),12952.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),352.3,2.9,8.1,6.3,2026-12-14
+OBEROIRLTY.NS,Realty,Mid (₹30k–1L cr),71165.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1905.2,7.5,10.4,6.3,2026-12-14
+OFSS.NS,IT - Software,Mid (₹30k–1L cr),84543.0,confirmed_3d_below_200dma,3-Day Confirmed Break Below 200-DMA,9499.5,-4.5,-3.1,-19.0,2026-12-14
+OFSS.NS,IT - Software,Mid (₹30k–1L cr),84543.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),9499.5,-4.5,-3.1,-19.0,2026-12-14
+OIL.NS,Oil,Mid (₹30k–1L cr),71905.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),426.0,-3.7,-7.4,-14.9,2026-12-14
+OLAELEC.NS,Automobiles,Small (₹5k–30k cr),15255.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),30.99,-7.9,-13.3,-20.8,2026-12-14
+OLECTRA.NS,Automobiles,Small (₹5k–30k cr),8092.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),993.3,-2.6,-16.0,-17.7,2026-12-14
+OPTIEMUS.NS,Telecom - Equipment & Accessories,Small (₹5k–30k cr),6777.0,healthy_50dma_dip_lowvol,Healthy Low-Vol 50-DMA Dip (above 100-DMA),738.85,-4.6,32.5,32.5,2026-12-14
+OPTIEMUS.NS,Telecom - Equipment & Accessories,Small (₹5k–30k cr),6777.0,pause50_3_6,Pause 3–6% below 50-DMA,738.85,-4.6,32.5,32.5,2026-12-14
+OPTIEMUS.NS,Telecom - Equipment & Accessories,Small (₹5k–30k cr),6777.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",738.85,-4.6,32.5,32.5,2026-12-14
+OPTIEMUS.NS,Telecom - Equipment & Accessories,Small (₹5k–30k cr),6777.0,dryup_pullback,Quiet pullback (volume dry-up),738.85,-4.6,32.5,32.5,2026-12-14
+ORCHPHARMA.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),6024.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1120.95,17.5,31.3,10.3,2026-12-14
+PAGEIND.NS,Textiles & Apparels,Mid (₹30k–1L cr),35659.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,31650.0,-6.5,-12.4,-11.5,2026-12-14
+PARADEEP.NS,Fertilizers & Agrochemicals,Small (₹5k–30k cr),14297.0,support_100dma_test,100-DMA Institutional Support Test,148.45,5.0,9.2,-5.5,2026-12-14
+PARADEEP.NS,Fertilizers & Agrochemicals,Small (₹5k–30k cr),14297.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,148.45,5.0,9.2,-5.5,2026-12-14
+PARKHOTELS.NS,Leisure Services,Micro (<₹5k cr),2190.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),100.73,-1.6,-11.7,-9.8,2026-12-14
+PATANJALI.NS,Food Products,Mid (₹30k–1L cr),43551.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),353.95,-7.8,-13.8,4.2,2026-12-14
+PATELENG.NS,Industrial Manufacturing,Micro (<₹5k cr),2508.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),26.24,6.7,-3.0,-2.3,2026-12-14
+PAYTM.NS,Financial Technology (Fintech),Large (>₹1L cr),116649.0,pause50_3_6,Pause 3–6% below 50-DMA,1653.5,-4.6,18.6,-4.9,2026-12-14
+PAYTM.NS,Financial Technology (Fintech),Large (>₹1L cr),116649.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",1653.5,-4.6,18.6,-4.9,2026-12-14
+PAYTM.NS,Financial Technology (Fintech),Large (>₹1L cr),116649.0,support_100dma_test,100-DMA Institutional Support Test,1653.5,-4.6,18.6,-4.9,2026-12-14
+PAYTM.NS,Financial Technology (Fintech),Large (>₹1L cr),116649.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1653.5,-4.6,18.6,-4.9,2026-12-14
+PCBL.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),10701.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),264.0,-7.4,-11.3,-21.1,2026-12-14
+PCJEWELLER.NS,Consumer Durables,Small (₹5k–30k cr),13859.0,pause50_10p,Break >10% below 50-DMA,13.35,-11.5,20.1,-3.5,2026-12-14
+PCJEWELLER.NS,Consumer Durables,Small (₹5k–30k cr),13859.0,support_100dma_test,100-DMA Institutional Support Test,13.35,-11.5,20.1,-3.5,2026-12-14
+PCJEWELLER.NS,Consumer Durables,Small (₹5k–30k cr),13859.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,13.35,-11.5,20.1,-3.5,2026-12-14
+PERSISTENT.NS,IT - Software,Large (>₹1L cr),104309.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,6375.0,6.4,19.3,15.7,2026-12-14
+PETRONET.NS,Gas,Mid (₹30k–1L cr),49914.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,347.95,10.9,20.7,20.5,2026-12-14
+PFC.NS,Finance,Large (>₹1L cr),109002.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),315.8,-3.4,-18.6,-10.5,2026-12-14
+PFIZER.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),17282.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),3804.9,0.0,-14.3,-7.1,2026-12-14
+PGEL.NS,Consumer Durables,Small (₹5k–30k cr),16503.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),546.0,1.1,0.3,0.7,2026-12-14
+PGHH.NS,Personal Products,Small (₹5k–30k cr),23200.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),6859.5,-1.8,-20.5,-9.5,2026-12-14
+PIDILITIND.NS,Chemicals & Petrochemicals,Large (>₹1L cr),162956.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1644.7,7.2,8.5,4.8,2026-12-14
+PNBHOUSING.NS,Finance,Mid (₹30k–1L cr),30784.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1118.2,-1.4,6.9,-5.2,2026-12-14
+PNBHOUSING.NS,Finance,Mid (₹30k–1L cr),30784.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1118.2,-1.4,6.9,-5.2,2026-12-14
+PNGJL.NS,Consumer Durables,Small (₹5k–30k cr),8537.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,573.25,-2.0,-3.2,-6.2,2026-12-14
+POLYCAB.NS,Electrical Equipment,Large (>₹1L cr),114223.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,7425.0,-4.6,-12.3,-11.2,2026-12-14
+POLYMED.NS,Healthcare Equipment & Supplies,Small (₹5k–30k cr),16083.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1609.9,1.6,3.0,-7.9,2026-12-14
+POLYPLEX.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),3253.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,978.1,0.0,-0.5,-13.1,2026-12-14
+POONAWALLA.NS,Finance,Mid (₹30k–1L cr),45857.0,squeeze,Volatility squeeze in uptrend,517.6,9.5,15.9,15.2,2026-12-14
+POONAWALLA.NS,Finance,Mid (₹30k–1L cr),45857.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,517.6,9.5,15.9,15.2,2026-12-14
+POWERGRID.NS,Electrical Equipment,Large (>₹1L cr),252746.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,268.25,3.4,-4.6,-1.3,2026-12-14
+POWERMECH.NS,Industrial Manufacturing,Small (₹5k–30k cr),7794.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,2479.9,4.5,3.1,4.2,2026-12-14
+PREMIERENE.NS,Electrical Equipment,Mid (₹30k–1L cr),37700.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),797.1,-7.5,-15.9,-17.6,2026-12-14
+PRESTIGE.NS,Realty,Mid (₹30k–1L cr),78108.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1795.0,12.3,19.7,16.3,2026-12-14
+PRICOLLTD.NS,Auto Components,Small (₹5k–30k cr),7462.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,633.2,-3.3,-1.0,-14.4,2026-12-14
+PRINCEPIPE.NS,Industrial Manufacturing,Micro (<₹5k cr),3184.0,confirmed_5d_below_100dma,5-Day Confirmed Break Below 100-DMA,262.6,-5.5,-1.7,-6.2,2026-12-14
+PRINCEPIPE.NS,Industrial Manufacturing,Micro (<₹5k cr),3184.0,dryup_pullback,Quiet pullback (volume dry-up),262.6,-5.5,-1.7,-6.2,2026-12-14
+PRINCEPIPE.NS,Industrial Manufacturing,Micro (<₹5k cr),3184.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),262.6,-5.5,-1.7,-6.2,2026-12-14
+PRUDENT.NS,Capital Markets,Small (₹5k–30k cr),11710.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,2908.0,-1.2,0.6,-12.4,2026-12-14
+PTCIL.NS,Industrial Products,Mid (₹30k–1L cr),41536.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,24980.0,1.6,25.8,11.6,2026-12-14
+PURVA.NS,Realty,Micro (<₹5k cr),4897.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),198.38,-1.3,-4.7,-7.4,2026-12-14
+PVRINOX.NS,Entertainment,Small (₹5k–30k cr),16213.0,squeeze,Volatility squeeze in uptrend,1689.6,9.8,43.2,38.3,2026-12-14
+RADICO.NS,Beverages,Mid (₹30k–1L cr),61603.0,support_100dma_test,100-DMA Institutional Support Test,4605.0,2.5,18.1,3.3,2026-12-14
+RADICO.NS,Beverages,Mid (₹30k–1L cr),61603.0,squeeze,Volatility squeeze in uptrend,4605.0,2.5,18.1,3.3,2026-12-14
+RADICO.NS,Beverages,Mid (₹30k–1L cr),61603.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,4605.0,2.5,18.1,3.3,2026-12-14
+RAILTEL.NS,Telecom - Services,Small (₹5k–30k cr),7903.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,241.93,-0.9,-14.7,-7.9,2026-12-14
+RAIN.NS,Diversified Metals,Small (₹5k–30k cr),5511.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),154.89,-16.3,-13.1,-28.7,2026-12-14
+RAINBOW.NS,Healthcare Services,Small (₹5k–30k cr),12696.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1336.5,6.1,0.3,-8.5,2026-12-14
+RATEGAIN.NS,IT - Services,Small (₹5k–30k cr),7758.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),655.15,-11.7,-12.4,-24.4,2026-12-14
+RATNAMANI.NS,Ferrous Metals,Small (₹5k–30k cr),15829.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,2205.1,-7.8,-11.7,-21.9,2026-12-14
+RBLBANK.NS,Banks,Mid (₹30k–1L cr),61198.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,415.1,7.4,14.6,1.0,2026-12-14
+RECLTD.NS,Finance,Mid (₹30k–1L cr),79036.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),285.95,-3.7,-13.7,-8.9,2026-12-14
+REDINGTON.NS,Commercial Services & Supplies,Small (₹5k–30k cr),24965.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),314.55,-10.2,6.3,-19.8,2026-12-14
+RELIANCE.NS,Petroleum Products,Large (>₹1L cr),1852203.0,confirmed_3d_below_200dma,3-Day Confirmed Break Below 200-DMA,1283.7,0.5,-2.4,0.8,2026-12-14
+RELIANCE.NS,Petroleum Products,Large (>₹1L cr),1852203.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1283.7,0.5,-2.4,0.8,2026-12-14
+RELIGARE.NS,Finance,Small (₹5k–30k cr),8079.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),220.24,-1.0,-5.6,-14.9,2026-12-14
+RENUKA.NS,Diversified FMCG,Micro (<₹5k cr),4019.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,20.37,4.5,-11.5,-17.9,2026-12-14
+RITES.NS,Construction,Small (₹5k–30k cr),9000.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),179.96,-6.9,-13.0,-14.6,2026-12-14
+RKFORGE.NS,Auto Components,Small (₹5k–30k cr),15023.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,854.5,16.8,33.9,17.5,2026-12-14
+RRKABEL.NS,Electrical Equipment,Small (₹5k–30k cr),19859.0,death_cross,Death cross (50 below 200-DMA),1609.9,-22.6,-23.1,-33.9,2026-12-14
+RRKABEL.NS,Electrical Equipment,Small (₹5k–30k cr),19859.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1609.9,-22.6,-23.1,-33.9,2026-12-14
+RVNL.NS,Construction,Mid (₹30k–1L cr),40159.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),185.34,-3.0,-21.2,-9.9,2026-12-14
+SAFARI.NS,Consumer Durables,Small (₹5k–30k cr),7600.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1591.2,16.2,5.4,6.0,2026-12-14
+SAGILITY.NS,IT - Services,Small (₹5k–30k cr),21015.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),44.21,-0.7,3.6,-0.5,2026-12-14
+SAIL.NS,Ferrous Metals,Mid (₹30k–1L cr),66295.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,155.95,-6.7,-9.8,-15.1,2026-12-14
+SAMMAANCAP.NS,Finance,Small (₹5k–30k cr),14986.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,130.74,3.3,-11.7,-12.7,2026-12-14
+SANDUMA.NS,Diversified Metals,Small (₹5k–30k cr),7929.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),157.59,-7.3,-19.5,-19.9,2026-12-14
+SAPPHIRE.NS,Leisure Services,Small (₹5k–30k cr),6728.0,support_100dma_test,100-DMA Institutional Support Test,209.19,2.7,6.8,-6.7,2026-12-14
+SAPPHIRE.NS,Leisure Services,Small (₹5k–30k cr),6728.0,squeeze,Volatility squeeze in uptrend,209.19,2.7,6.8,-6.7,2026-12-14
+SARDAEN.NS,Ferrous Metals,Small (₹5k–30k cr),16731.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,450.9,-2.5,-11.7,-16.1,2026-12-14
+SAREGAMA.NS,Entertainment,Small (₹5k–30k cr),11749.0,dryup_pullback,Quiet pullback (volume dry-up),577.45,0.5,23.6,14.3,2026-12-14
+SAREGAMA.NS,Entertainment,Small (₹5k–30k cr),11749.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),577.45,0.5,23.6,14.3,2026-12-14
+SBFC.NS,Finance,Small (₹5k–30k cr),9326.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),78.71,-7.3,-13.2,-20.1,2026-12-14
+SBICARD.NS,Financial Technology (Fintech),Mid (₹30k–1L cr),54629.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),560.5,-0.7,-10.7,-15.9,2026-12-14
+SBILIFE.NS,Insurance,Large (>₹1L cr),189143.0,confirmed_3d_below_200dma,3-Day Confirmed Break Below 200-DMA,1774.0,1.5,-2.2,4.3,2026-12-14
+SBILIFE.NS,Insurance,Large (>₹1L cr),189143.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1774.0,1.5,-2.2,4.3,2026-12-14
+SBIN.NS,Banks,Large (>₹1L cr),1048245.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1127.1,8.3,8.3,11.6,2026-12-14
+SBIN.NS,Banks,Large (>₹1L cr),1048245.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1127.1,8.3,8.3,11.6,2026-12-14
+SCHAEFFLER.NS,Auto Components,Mid (₹30k–1L cr),60755.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,3779.2,3.8,-4.7,-4.1,2026-12-14
+SCI.NS,Transport Services,Small (₹5k–30k cr),11866.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),240.66,-7.8,-13.6,-15.6,2026-12-14
+SENCO.NS,Consumer Durables,Micro (<₹5k cr),4945.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,289.9,-7.8,-12.9,-17.1,2026-12-14
+SHAILY.NS,Industrial Products,Small (₹5k–30k cr),15814.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,3518.0,11.2,23.9,4.0,2026-12-14
+SHARDAMOTR.NS,Auto Components,Small (₹5k–30k cr),6548.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1165.9,23.2,31.7,23.2,2026-12-14
+SHAREINDIA.NS,Finance,Micro (<₹5k cr),3996.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",172.75,-5.0,6.5,-12.0,2026-12-14
+SHAREINDIA.NS,Finance,Micro (<₹5k cr),3996.0,squeeze,Volatility squeeze in uptrend,172.75,-5.0,6.5,-12.0,2026-12-14
+SHAREINDIA.NS,Finance,Micro (<₹5k cr),3996.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,172.75,-5.0,6.5,-12.0,2026-12-14
+SHILPAMED.NS,Healthcare Services,Small (₹5k–30k cr),17568.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,956.1,2.9,41.8,1.7,2026-12-14
+SHREECEM.NS,Cement & Cement Products,Mid (₹30k–1L cr),91861.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),23885.0,0.3,-2.6,4.8,2026-12-14
+SHRIPISTON.NS,Consumer Durables,Small (₹5k–30k cr),20230.0,support_100dma_test,100-DMA Institutional Support Test,4381.4,1.3,11.1,-1.5,2026-12-14
+SHRIPISTON.NS,Consumer Durables,Small (₹5k–30k cr),20230.0,squeeze,Volatility squeeze in uptrend,4381.4,1.3,11.1,-1.5,2026-12-14
+SHRIPISTON.NS,Consumer Durables,Small (₹5k–30k cr),20230.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,4381.4,1.3,11.1,-1.5,2026-12-14
+SHRIRAMFIN.NS,Finance,Large (>₹1L cr),216513.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),898.0,-3.3,-9.4,-13.5,2026-12-14
+SHRIRAMFIN.NS,Finance,Large (>₹1L cr),216513.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,898.0,-3.3,-9.4,-13.5,2026-12-14
+SIEMENS.NS,Electrical Equipment,Large (>₹1L cr),132071.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,3696.5,2.9,1.9,-6.5,2026-12-14
+SIGNATURE.NS,Realty,Small (₹5k–30k cr),12122.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,857.7,10.5,6.7,11.1,2026-12-14
+SKIPPER.NS,Electrical Equipment,Small (₹5k–30k cr),6157.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,497.05,-2.9,0.6,-14.7,2026-12-14
+SOBHA.NS,Realty,Small (₹5k–30k cr),14605.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1287.9,4.0,-2.3,4.2,2026-12-14
+SOLARINDS.NS,Chemicals & Petrochemicals,Large (>₹1L cr),183378.0,support_100dma_test,100-DMA Institutional Support Test,19875.0,2.3,11.5,-11.2,2026-12-14
+SOUTHBANK.NS,Banks,Small (₹5k–30k cr),15176.0,pause50_0_3,Pause 0–3% below 50-DMA,55.27,-0.0,19.8,19.9,2026-12-14
+SPARC.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),6012.0,dryup_pullback,Quiet pullback (volume dry-up),174.24,-6.9,-6.3,-11.5,2026-12-14
+SRF.NS,Chemicals & Petrochemicals,Mid (₹30k–1L cr),76709.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),2636.0,5.7,2.0,4.6,2026-12-14
+STLTECH.NS,Telecom - Equipment & Accessories,Mid (₹30k–1L cr),33040.0,pullback200,Pullback to 200-DMA in uptrend,555.7,-27.2,-0.4,-35.0,2026-12-14
+STYRENIX.NS,Chemicals & Petrochemicals,Micro (<₹5k cr),3097.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1758.2,-6.2,-15.9,-18.0,2026-12-14
+SUBROS.NS,Consumer Durables,Micro (<₹5k cr),4283.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),637.3,0.2,-11.7,-10.6,2026-12-14
+SUDARSCHEM.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),8665.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1100.7,-1.4,8.6,-13.4,2026-12-14
+SUNDARMFIN.NS,Finance,Mid (₹30k–1L cr),47346.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),4260.4,1.7,-6.2,-9.4,2026-12-14
+SUNDARMFIN.NS,Finance,Mid (₹30k–1L cr),47346.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,4260.4,1.7,-6.2,-9.4,2026-12-14
+SUNDRMFAST.NS,Auto Components,Small (₹5k–30k cr),21365.0,support_100dma_test,100-DMA Institutional Support Test,1076.6,0.9,9.6,-14.3,2026-12-14
+SUNDRMFAST.NS,Auto Components,Small (₹5k–30k cr),21365.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1076.6,0.9,9.6,-14.3,2026-12-14
+SUNFLAG.NS,Diversified Metals,Small (₹5k–30k cr),6770.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,388.85,-2.6,12.9,12.6,2026-12-14
+SUNPHARMA.NS,Pharmaceuticals & Biotechnology,Large (>₹1L cr),459065.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1991.0,8.3,8.2,7.0,2026-12-14
+SUNTECK.NS,Realty,Micro (<₹5k cr),4966.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,343.6,14.8,10.6,18.6,2026-12-14
+SUNTV.NS,Media,Small (₹5k–30k cr),25647.0,healthy_50dma_dip_lowvol,Healthy Low-Vol 50-DMA Dip (above 100-DMA),589.85,-6.6,5.9,29.5,2026-12-14
+SUNTV.NS,Media,Small (₹5k–30k cr),25647.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",589.85,-6.6,5.9,29.5,2026-12-14
+SUNTV.NS,Media,Small (₹5k–30k cr),25647.0,dryup_pullback,Quiet pullback (volume dry-up),589.85,-6.6,5.9,29.5,2026-12-14
+SUNTV.NS,Media,Small (₹5k–30k cr),25647.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),589.85,-6.6,5.9,29.5,2026-12-14
+SUPREMEIND.NS,Industrial Products,Mid (₹30k–1L cr),41915.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,3032.4,-8.2,-13.7,-13.6,2026-12-14
+SUPRIYA.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),5340.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,700.9,-7.1,-10.3,-23.6,2026-12-14
+SURYAROSNI.NS,Electrical Equipment,Micro (<₹5k cr),4568.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),201.61,-3.8,-11.4,-6.7,2026-12-14
+SWIGGY.NS,Retailing,Mid (₹30k–1L cr),53101.0,capitulation,Capitulation day in deep drawdown,204.21,2.9,-19.5,-26.8,2026-12-14
+SYNGENE.NS,Healthcare Services,Small (₹5k–30k cr),18369.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,456.2,9.9,8.9,18.8,2026-12-14
+TANLA.NS,IT - Services,Small (₹5k–30k cr),8725.0,pause50_0_3,Pause 0–3% below 50-DMA,611.55,-0.7,13.3,21.4,2026-12-14
+TANLA.NS,IT - Services,Small (₹5k–30k cr),8725.0,dryup_pullback,Quiet pullback (volume dry-up),611.55,-0.7,13.3,21.4,2026-12-14
+TANLA.NS,IT - Services,Small (₹5k–30k cr),8725.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),611.55,-0.7,13.3,21.4,2026-12-14
+TANLA.NS,IT - Services,Small (₹5k–30k cr),8725.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,611.55,-0.7,13.3,21.4,2026-12-14
+TARC.NS,Realty,Micro (<₹5k cr),3882.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,123.77,1.5,-2.8,-3.7,2026-12-14
+TARIL.NS,Electrical Equipment,Small (₹5k–30k cr),8981.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),287.65,-5.3,-5.7,-0.8,2026-12-14
+TATACHEM.NS,Chemicals & Petrochemicals,Small (₹5k–30k cr),17754.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,704.95,11.1,3.7,15.5,2026-12-14
+TATACOMM.NS,Telecom - Services,Mid (₹30k–1L cr),49038.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1884.3,9.3,10.1,6.8,2026-12-14
+TATACONSUM.NS,Agricultural Food & other Products,Large (>₹1L cr),112174.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1143.9,7.9,5.1,14.4,2026-12-14
+TATAELXSI.NS,IT - Software,Small (₹5k–30k cr),24114.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,3796.0,2.1,-2.6,11.4,2026-12-14
+TATAPOWER.NS,Power,Large (>₹1L cr),105495.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,328.5,-3.9,-13.2,-10.5,2026-12-14
+TATASTEEL.NS,Ferrous Metals,Large (>₹1L cr),203432.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),161.0,-6.9,-15.5,-13.8,2026-12-14
+TATATECH.NS,IT - Services,Small (₹5k–30k cr),28862.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),704.0,1.9,2.3,-9.6,2026-12-14
+TBOTEK.NS,IT - Services,Small (₹5k–30k cr),17079.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",1512.5,-3.9,4.9,-9.5,2026-12-14
+TCS.NS,IT - Software,Large (>₹1L cr),949969.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,2614.5,7.0,11.1,18.6,2026-12-14
+TDPOWERSYS.NS,Electrical Equipment,Small (₹5k–30k cr),21759.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",630.5,-8.2,2.2,-17.3,2026-12-14
+TDPOWERSYS.NS,Electrical Equipment,Small (₹5k–30k cr),21759.0,pullback200,Pullback to 200-DMA in uptrend,630.5,-8.2,2.2,-17.3,2026-12-14
+TDPOWERSYS.NS,Electrical Equipment,Small (₹5k–30k cr),21759.0,dryup_pullback,Quiet pullback (volume dry-up),630.5,-8.2,2.2,-17.3,2026-12-14
+TECHM.NS,IT - Software,Mid (₹30k–1L cr),90652.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),949.0,7.9,22.2,24.4,2026-12-14
+TECHNOE.NS,Construction,Small (₹5k–30k cr),10498.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,953.6,2.9,-8.6,-2.5,2026-12-14
+TEGA.NS,Industrial Manufacturing,Small (₹5k–30k cr),12235.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),1545.7,-10.6,-9.6,-10.2,2026-12-14
+TEJASNET.NS,Telecom - Equipment & Accessories,Small (₹5k–30k cr),8033.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),405.65,-4.7,-15.7,-26.2,2026-12-14
+TEXRAIL.NS,Transport Infrastructure,Small (₹5k–30k cr),5130.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),119.16,6.2,9.7,1.2,2026-12-14
+THANGAMAYL.NS,Consumer Durables,Small (₹5k–30k cr),11957.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),3539.6,-17.8,-24.6,-30.3,2026-12-14
+THELEELA.NS,Leisure Services,Small (₹5k–30k cr),23808.0,tight_spring_coil,Tight Spring Coil + 6M RS New High,750.45,14.8,46.0,35.4,2026-12-14
+THERMAX.NS,Electrical Equipment,Mid (₹30k–1L cr),32365.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,2677.4,-9.7,-29.1,-26.6,2026-12-14
+THOMASCOOK.NS,Leisure Services,Small (₹5k–30k cr),6137.0,dryup_pullback,Quiet pullback (volume dry-up),134.29,22.6,29.3,23.9,2026-12-14
+THOMASCOOK.NS,Leisure Services,Small (₹5k–30k cr),6137.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,134.29,22.6,29.3,23.9,2026-12-14
+THYROCARE.NS,Healthcare Services,Small (₹5k–30k cr),8271.0,squeeze,Volatility squeeze in uptrend,503.1,0.1,1.0,-9.8,2026-12-14
+THYROCARE.NS,Healthcare Services,Small (₹5k–30k cr),8271.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),503.1,0.1,1.0,-9.8,2026-12-14
+TI.NS,Diversified FMCG,Small (₹5k–30k cr),13530.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),573.65,8.5,17.9,7.1,2026-12-14
+TIMETECHNO.NS,Industrial Products,Small (₹5k–30k cr),10432.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),202.11,9.4,10.1,9.3,2026-12-14
+TIMKEN.NS,Industrial Products,Small (₹5k–30k cr),23387.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),3018.6,0.6,-7.6,-8.4,2026-12-14
+TIMKEN.NS,Industrial Products,Small (₹5k–30k cr),23387.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,3018.6,0.6,-7.6,-8.4,2026-12-14
+TITAGARH.NS,Transport Infrastructure,Small (₹5k–30k cr),10234.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),718.35,-1.4,-7.6,-16.4,2026-12-14
+TORNTPHARM.NS,Pharmaceuticals & Biotechnology,Large (>₹1L cr),192846.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,5093.0,7.0,9.9,3.3,2026-12-14
+TORNTPOWER.NS,Power,Mid (₹30k–1L cr),59557.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1193.6,-0.8,-12.8,-7.9,2026-12-14
+TRANSRAILL.NS,Electrical Equipment,Small (₹5k–30k cr),5795.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),405.2,-8.2,-16.5,-3.3,2026-12-14
+TRENT.NS,Retailing,Large (>₹1L cr),177300.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),3164.0,2.9,10.4,12.3,2026-12-14
+TRIDENT.NS,Textiles & Apparels,Small (₹5k–30k cr),12245.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),26.4,14.3,8.6,11.9,2026-12-14
+TRITURBINE.NS,Electrical Equipment,Small (₹5k–30k cr),14721.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),470.25,-2.7,-15.2,-16.2,2026-12-14
+TTML.NS,Telecom - Services,Small (₹5k–30k cr),6434.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),32.03,-8.8,-17.8,-10.8,2026-12-14
+TVSMOTOR.NS,Automobiles,Large (>₹1L cr),207683.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),4390.0,2.5,12.5,6.5,2026-12-14
+UBL.NS,Beverages,Mid (₹30k–1L cr),33945.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1304.5,6.9,-4.1,3.8,2026-12-14
+UCOBANK.NS,Banks,Mid (₹30k–1L cr),30972.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),23.89,0.6,-5.6,-0.2,2026-12-14
+UJJIVANSFB.NS,Finance,Small (₹5k–30k cr),10996.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),52.04,-11.8,-13.9,-21.8,2026-12-14
+ULTRACEMCO.NS,Cement & Cement Products,Large (>₹1L cr),371472.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),12220.0,4.1,5.5,11.3,2026-12-14
+UNITDSPR.NS,Beverages,Large (>₹1L cr),106572.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1430.0,2.5,3.8,2.1,2026-12-14
+UNOMINDA.NS,Auto Components,Mid (₹30k–1L cr),79379.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1417.4,13.1,20.8,15.7,2026-12-14
+USHAMART.NS,Ferrous Metals,Small (₹5k–30k cr),13946.0,death_cross,Death cross (50 below 200-DMA),435.65,-7.6,-7.8,-12.1,2026-12-14
+USHAMART.NS,Ferrous Metals,Small (₹5k–30k cr),13946.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),435.65,-7.6,-7.8,-12.1,2026-12-14
+VARROC.NS,Auto Components,Small (₹5k–30k cr),12347.0,support_100dma_test,100-DMA Institutional Support Test,814.4,0.8,19.4,-7.9,2026-12-14
+VARROC.NS,Auto Components,Small (₹5k–30k cr),12347.0,squeeze,Volatility squeeze in uptrend,814.4,0.8,19.4,-7.9,2026-12-14
+VBL.NS,Beverages,Large (>₹1L cr),146126.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),421.55,-1.1,-6.9,2.7,2026-12-14
+VESUVIUS.NS,Industrial Manufacturing,Small (₹5k–30k cr),7681.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),360.35,-4.9,-18.4,-13.4,2026-12-14
+VGUARD.NS,Consumer Durables,Small (₹5k–30k cr),13383.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),296.35,1.3,-4.7,-9.9,2026-12-14
+VIJAYA.NS,Healthcare Services,Small (₹5k–30k cr),15951.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1632.3,9.8,24.2,8.9,2026-12-14
+VIYASH.NS,Pharmaceuticals & Biotechnology,Small (₹5k–30k cr),10060.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,233.63,1.5,-1.7,-10.3,2026-12-14
+VMART.NS,Retailing,Small (₹5k–30k cr),6273.0,squeeze,Volatility squeeze in uptrend,797.85,2.4,11.1,-2.4,2026-12-14
+VMART.NS,Retailing,Small (₹5k–30k cr),6273.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,797.85,2.4,11.1,-2.4,2026-12-14
+VOLTAS.NS,Consumer Durables,Mid (₹30k–1L cr),39173.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1236.3,11.6,-1.7,6.7,2026-12-14
+WAAREEENER.NS,Electrical Equipment,Mid (₹30k–1L cr),68749.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),2376.0,-1.0,-14.2,-6.8,2026-12-14
+WABAG.NS,Construction,Small (₹5k–30k cr),11362.0,squeeze,Volatility squeeze in uptrend,1830.4,-2.8,4.6,-17.2,2026-12-14
+WELCORP.NS,Ferrous Metals,Mid (₹30k–1L cr),62299.0,below50_above200,"3–10% below 50-DMA, above 200-DMA (any trend)",2159.2,-9.5,23.3,-22.2,2026-12-14
+WELCORP.NS,Ferrous Metals,Mid (₹30k–1L cr),62299.0,dryup_pullback,Quiet pullback (volume dry-up),2159.2,-9.5,23.3,-22.2,2026-12-14
+WELENT.NS,Industrial Manufacturing,Small (₹5k–30k cr),9869.0,support_100dma_test,100-DMA Institutional Support Test,669.85,-3.0,11.7,-16.1,2026-12-14
+WELENT.NS,Industrial Manufacturing,Small (₹5k–30k cr),9869.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),669.85,-3.0,11.7,-16.1,2026-12-14
+WESTLIFE.NS,Leisure Services,Small (₹5k–30k cr),9589.0,dryup_pullback,Quiet pullback (volume dry-up),624.3,1.2,18.1,11.1,2026-12-14
+WESTLIFE.NS,Leisure Services,Small (₹5k–30k cr),9589.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),624.3,1.2,18.1,11.1,2026-12-14
+WHIRLPOOL.NS,Consumer Durables,Small (₹5k–30k cr),10286.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,828.2,0.7,-0.1,4.1,2026-12-14
+WIPRO.NS,IT - Software,Large (>₹1L cr),193940.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,196.2,4.7,4.9,18.0,2026-12-14
+YATHARTH.NS,Healthcare Services,Small (₹5k–30k cr),10694.0,squeeze,Volatility squeeze in uptrend,1094.2,5.8,24.2,12.0,2026-12-14
+YESBANK.NS,Banks,Mid (₹30k–1L cr),55657.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,17.97,1.1,-13.8,-19.4,2026-12-14
+ZEEL.NS,Media,Small (₹5k–30k cr),6505.0,sr_support_below200,Testing Multi-Touch Support Floor (Below 200-DMA),68.41,-1.2,-21.0,-15.5,2026-12-14
+ZENSARTECH.NS,IT - Software,Small (₹5k–30k cr),12327.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,575.55,9.6,13.4,34.7,2026-12-14
+ZENTEC.NS,Aerospace & Defense,Small (₹5k–30k cr),17241.0,sr_support_above200,Testing Multi-Touch Support Floor (Above 200-DMA),1914.6,11.3,14.2,9.4,2026-12-14
+ZYDUSLIFE.NS,Pharmaceuticals & Biotechnology,Large (>₹1L cr),119231.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,1254.6,6.1,16.2,12.2,2026-12-14
+ZYDUSWELL.NS,Diversified FMCG,Small (₹5k–30k cr),14389.0,sr_resistance_test,Testing Multi-Touch Overhead Ceiling,427.55,-9.4,-14.0,-24.5,2026-12-14

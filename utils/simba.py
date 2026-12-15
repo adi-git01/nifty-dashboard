@@ -169,7 +169,7 @@ def chart_signals(df: pd.DataFrame, bench: Optional[pd.Series] = None) -> Dict[s
     t_hi, t_lo = h.rolling(TIGHT_LEN).max().shift(1), l.rolling(TIGHT_LEN).min().shift(1)
     base_range = (t_hi - t_lo) / t_lo * 100
     rng = h - l
-    clv = ((c - l) / rng).where(rng > 0, 0.0)
+    clv = ((c - l) / rng).where(rng > 0, np.where(c >= c.shift(1).fillna(c), 1.0, 0.0))
     vavg_prev = vol_avg.shift(1)
     m = {
         1: c > pivot,

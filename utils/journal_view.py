@@ -115,7 +115,14 @@ def render(df: pd.DataFrame):
                            "usually luck — treat it as a question to watch, not a rule to trade.")
         st.caption("'not recorded' = bought before the journal existed, so that day's readings were never captured.")
 
+    with st.expander("🏷️ 15 Fixed Workflow-v3 Reason Codes (Tag Cheat Sheet)", expanded=False):
+        st.caption("Use these exact codes in the **Tag** column below so `Journal` and MCP `get_journal_insights` track which rules make vs. leak money.")
+        rc_df = pd.DataFrame([{"Reason Code": k, "Plain-English Meaning": v} for k, v in tj.REASON_CODES.items()])
+        st.dataframe(rc_df, hide_index=True, use_container_width=True)
+
     # ------------------------------------------------------------------ closed
+    _existing_tags = sorted({str(x).strip() for x in T["tags"].dropna().tolist() if str(x).strip()}) if "tags" in T.columns else []
+    _tag_opts = [""] + list(tj.REASON_CODES.keys()) + [x for x in _existing_tags if x not in tj.REASON_CODES]
     edits = []
     if len(C):
         st.markdown("#### ✅ Closed trades")
@@ -132,7 +139,7 @@ def render(df: pd.DataFrame):
             "≈": st.column_config.TextColumn("≈", help="Sale price is the day's close, not your fill", width="small"),
             "Return %": st.column_config.NumberColumn(format="%+.1f%%"), "P&L": st.column_config.NumberColumn(format="₹%.0f"),
             "Stages at entry": st.column_config.NumberColumn(format="%d / 4"),
-            "Tag": st.column_config.TextColumn("Tag", help="Your own label, e.g. breakout, results, tip, averaging down")})
+            "Tag": st.column_config.SelectboxColumn("Tag", options=_tag_opts, help="Pick 1 of the 15 fixed Workflow-v3 Reason Codes (zero typos!)")})
         for i in range(len(C)):
             a, b, r = Ce.iloc[i], Cd.iloc[i], C.iloc[i]
             if pd.notna(a["Sold at"]) and (pd.isna(b["Sold at"]) or abs(a["Sold at"] - b["Sold at"]) > 1e-6) and r.exit_event:
@@ -155,7 +162,8 @@ def render(df: pd.DataFrame):
         Oe = st.data_editor(Od, key=f"journal_o_{ver}", hide_index=True, use_container_width=True,
                             disabled=[c for c in Od.columns if c not in ("Why I bought", "Tag")], column_config={
             "Entry": st.column_config.NumberColumn(format="₹%.2f"), "Now %": st.column_config.NumberColumn(format="%+.1f%%"),
-            "Stages at entry": st.column_config.NumberColumn(format="%d / 4")})
+            "Stages at entry": st.column_config.NumberColumn(format="%d / 4"),
+            "Tag": st.column_config.SelectboxColumn("Tag", options=_tag_opts, help="Pick 1 of the 15 fixed Workflow-v3 Reason Codes")})
         for i in range(len(O)):
             a, b = Oe.iloc[i], Od.iloc[i]
             f = {k: str(a[c] or "") for c, k in (("Why I bought", "notes"), ("Tag", "tags")) if str(a[c] or "") != str(b[c] or "")}

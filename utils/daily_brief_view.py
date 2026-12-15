@@ -541,6 +541,43 @@ def render(df: pd.DataFrame, screen_df: pd.DataFrame | None = None):
         T_scr = T
     R = funnel.run(T_scr)
     _system_pulse(df, B, R)
+    # 1-line My Book Climax / Exit Watch alert banner powered by unified Setup Scanners Bucket 5
+    try:
+        from utils import positions as _pos_db, setup_scanners as _ss_db
+        _mine = [str(p.get("ticker", "")).replace(".NS", "").replace(".BO", "").upper()
+                 for p in _pos_db.get_all_positions() if p.get("status") in ("active", "watching") and p.get("ticker")]
+        if _mine:
+            _warn_df = _ss_db.build_setup_buckets(df, my_tickers=_mine, warnings_only_mine=True).get("warnings_exits")
+            if _warn_df is not None and not _warn_df.empty:
+                _items = [f"**{r['_sym']}** ({r['Setup Signal']})" for _, r in _warn_df.head(6).iterrows()]
+                st.warning(f"🚨 **My Book / Watchlist Exit & Climax Watch ({len(_warn_df)}):** " + " · ".join(_items)
+                           + " — open **🔬 Technical & Valuation Cockpit → 🎯 Technical Setup Radar** to review.")
+    except Exception:
+        pass
+    with st.expander("📘 Playbook Quick-Flow Cheat Sheet (Daily · Weekly · Single Stock — Zero Jargon)", expanded=False):
+        c1, c2, c3 = st.columns(3)
+        with c1:
+            st.markdown(
+                "**1. Single Stock (Buy / Add / Hold / Sell)**\n"
+                "1. Open **🔬 Technical & Valuation Cockpit** (1 screen!): check **Unified Decision Card**, **3-Pane Chart** (S/R Floors, Delivery %, Regime RSI), **4-Month Story**, **Position Sizer**, and the **5-Metric Valuation v5 Snapshot** (1-click → **💰 Valuation Lab** for full Monte Carlo).\n"
+                "2. Check **📋 Stock Report** for concalls & business levers.\n"
+                "3. **Rule:** Add ONLY in profit; never average down."
+            )
+        with c2:
+            st.markdown(
+                "**2. Weekend Idea Hunt (3 Paths)**\n"
+                "- **Path A (Core Leaders):** `🏆 TF-MaxAlpha` (`G4c`) & `⚡ V3-Lean`.\n"
+                "- **Path B (Chart × Value & Setups):** `🔬 Technical & Valuation Cockpit` → **🤝 Techno-Funda Sweet Spot**, **🎯 Technical Setup Radar**, & **💎 Valuation Radar**.\n"
+                "- **Path C (Funnel & Early Radar):** `🧭 Investment Funnel` + `🎯 Winner Radar`."
+            )
+        with c3:
+            st.markdown(
+                "**3. Daily 8-Min Evening Routine**\n"
+                "- Check Market Weather & Telegram Brief.\n"
+                "- Open **Return Tracker → My Book**: scan the **Playbook** column (`🟢 HOLD` / `🟡 TRIM` / `🔴 EXIT WATCH`).\n"
+                "- Protect discretionary buys with **🛡️ Disaster-Only GTT (-12% / 200-DMA)** in **Orders**.\n"
+                "- Tag trades in **📓 Journal** dropdown (15 codes) & audit monthly in **🧪 Signal Lab**."
+            )
     _market(df)
     _industries(B)
     _funnel(df, B, R=R)
