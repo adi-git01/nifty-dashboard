@@ -348,10 +348,11 @@ def cockpit_chart(
             )
         ce = sr_piv.get("nearest_resistance")
         if ce and ce.get("zone_low") and ce.get("zone_high"):
+            _ce_lbl = f"Prior Peak ₹{ce['level']:,.1f}" if ce.get("prior_peak") else f"Ceiling ₹{ce['level']:,.1f} ({ce['touches']}×)"
             fig.add_hrect(
                 y0=ce["zone_low"], y1=ce["zone_high"], row=1, col=1, line_width=0,
                 fillcolor="rgba(227,73,72,0.12)",
-                annotation_text=f"Ceiling ₹{ce['level']:,.1f} ({ce['touches']}×)",
+                annotation_text=_ce_lbl,
                 annotation_position="top left",
                 annotation_font=dict(size=10, color="#a82424"),
                 annotation_bgcolor="rgba(255,255,255,0.82)",

@@ -211,9 +211,10 @@ def _analog_chart(res):
         )
     if sr.get("nearest_resistance"):
         rs = sr["nearest_resistance"]
+        _rs_lbl = f"Prior Peak ₹{rs['level']:,.1f}" if rs.get("prior_peak") else f"Ceiling ₹{rs['level']:,.1f} ({rs['touches']}x)"
         fig.add_hline(
             y=rs["level"], line_dash="dash", line_color="#ef4444", line_width=1.2,
-            annotation_text=f"Ceiling ₹{rs['level']:,.1f} ({rs['touches']}x)",
+            annotation_text=_rs_lbl,
             annotation_position="top right",
         )
     fig.update_layout(
@@ -394,9 +395,10 @@ def _tab_analogs():
                     st.markdown("- **Nearest Floor:** None confirmed within lookback (open air below).")
                 if res_s:
                     tag = " · 🔴 **TESTING CEILING NOW**" if sr.get("at_resistance_now") else ""
+                    _t_lbl = "prior 52W peak" if res_s.get("prior_peak") else f"{res_s['touches']} touches · {res_s['label']}"
                     st.markdown(
                         f"- **Nearest Ceiling:** **₹{res_s['level']:,.2f}** _(zone ₹{res_s['zone_low']:,.1f}–₹{res_s['zone_high']:,.1f}; "
-                        f"{res_s['dist_pct']:+.1f}% overhead · {res_s['touches']} touches · {res_s['label']})_ {tag}\n"
+                        f"{res_s['dist_pct']:+.1f}% overhead · {_t_lbl})_ {tag}\n"
                         f"  - *Prior touches:* {', '.join(res_s['touch_dates'][-4:])}"
                     )
                 else:
@@ -799,7 +801,8 @@ def render_situation_flags(ticker: str):
                 if sup:
                     sr_parts.append(f"Floor ₹{sup['level']:,.1f} ({sup['touches']}x, {sup['dist_pct']:+.1f}%)")
                 if res_s:
-                    sr_parts.append(f"Ceiling ₹{res_s['level']:,.1f} ({res_s['touches']}x, {res_s['dist_pct']:+.1f}%)")
+                    _ce_t = "prior peak" if res_s.get("prior_peak") else f"{res_s['touches']}x"
+                    sr_parts.append(f"Ceiling ₹{res_s['level']:,.1f} ({_ce_t}, {res_s['dist_pct']:+.1f}%)")
                 lines.append(f"**Key S/R Shelves:** {' · '.join(sr_parts)}")
             if lines:
                 st.markdown(" · ".join(lines))
