@@ -3884,772 +3884,826 @@ signal_date,ticker,name,sector,signal_price,current_price,jump_pct,vol_mult,pead
 2026-11-20,UNIONBANK.NS,Union Bank of India,Banking,218.9,213.34,4.2,3.3,🟡 Neutral (Priced-In),-2.54,-3.56,-2.54,25,CLOSED
 2026-11-20,PERSISTENT.NS,Persistent Systems Limited,IT & Technology,6124.0,6361.0,4.1,3.3,🟡 Neutral (Priced-In),3.87,3.2,3.87,25,CLOSED
 2026-11-20,VIJAYA.NS,Vijaya Diagnostic Centre Limited,Pharma & Healthcare,1572.3,1611.6,4.1,3.0,🟡 Neutral (Priced-In),2.5,-1.26,2.5,25,CLOSED
-2026-11-25,JWL.NS,Jupiter Wagons Limited,Infrastructure,222.5,200.25,20.0,3.3,🟡 Neutral (Priced-In),-10.0,-7.43,,20,ACTIVE
-2026-11-25,THOMASCOOK.NS,Thomas Cook  (India)  Limited,Hospitality,149.6,134.29,15.6,3.0,🟡 Neutral (Priced-In),-10.23,-11.5,,20,ACTIVE
-2026-11-25,GREAVESCOT.NS,Greaves Cotton Limited,Capital Goods,309.4,358.95,15.0,3.3,🟢 Buy (Drifter),16.01,11.93,,20,ACTIVE
-2026-11-25,ARIS.NS,Arisinfra Solutions Limited,Infrastructure,190.3,212.6,14.1,3.0,🟡 Neutral (Priced-In),11.72,8.04,,20,ACTIVE
-2026-11-25,BALKRISHNA.NS,Balkrishna Paper Mills Limited,Capital Goods,17.1,20.21,13.9,2.7,🟢 Buy (Drifter),18.19,31.17,,20,ACTIVE
-2026-11-25,FISCHER.NS,Fischer Medical Ventures Limited,Pharma & Healthcare,23.3,22.33,12.1,2.7,🟡 Neutral (Priced-In),-4.16,5.32,,20,ACTIVE
-2026-11-25,INOXGREEN.NS,Inox Green Energy Services Limited,Power & Utilities,118.7,110.97,9.5,3.0,🟢 Buy (Drifter),-6.51,-7.52,,20,ACTIVE
-2026-11-25,HMAAGRO.NS,HMA Agro Industries Limited,Consumer Goods,43.4,38.09,8.3,3.0,🟡 Neutral (Priced-In),-12.24,-3.64,,20,ACTIVE
-2026-11-25,BAJAJHCARE.NS,Bajaj Healthcare Limited,Pharma & Healthcare,344.7,382.45,7.8,3.0,🟡 Neutral (Priced-In),10.95,3.15,,20,ACTIVE
-2026-11-25,DABUR.NS,Dabur India Limited,Consumer Goods,430.0,400.0,7.8,3.0,🟡 Neutral (Priced-In),-6.98,-4.42,,20,ACTIVE
-2026-11-25,JISLJALEQS.NS,Jain Irrigation Systems Limited,Capital Goods,26.7,25.63,7.0,3.0,🟢 Buy (Drifter),-4.01,-3.93,,20,ACTIVE
-2026-11-25,CANHLIFE.NS,Canara HSBC Life Insurance Company Limited,Insurance,133.0,125.91,6.8,3.0,🟡 Neutral (Priced-In),-5.33,-0.37,,20,ACTIVE
-2026-11-25,HINDUNILVR.NS,Hindustan Unilever Limited,Consumer Goods,2141.8,2184.8,6.1,3.3,🟡 Neutral (Priced-In),2.01,0.4,,20,ACTIVE
-2026-11-25,J&KBANK.NS,The Jammu & Kashmir Bank Limited,Banking,155.3,142.24,5.9,3.0,🟡 Neutral (Priced-In),-8.41,-4.37,,20,ACTIVE
-2026-11-25,GODREJCP.NS,Godrej Consumer Products Limited,Consumer Goods,963.0,895.3,5.6,2.7,🟡 Neutral (Priced-In),-7.03,-3.01,,20,ACTIVE
-2026-11-25,DMART.NS,Avenue Supermarts Limited,Retail,3592.0,3519.8,5.5,3.3,🟡 Neutral (Priced-In),-2.01,-1.03,,20,ACTIVE
-2026-11-25,IXIGO.NS,Le Travenues Technology Limited,Consumer Durables,175.9,155.6,5.3,3.0,🟡 Neutral (Priced-In),-11.54,-6.16,,20,ACTIVE
-2026-11-25,SAPPHIRE.NS,Sapphire Foods India Limited,Hospitality,203.7,209.19,5.3,2.7,🟡 Neutral (Priced-In),2.7,2.72,,20,ACTIVE
-2026-11-25,BALAJITELE.NS,Balaji Telefilms Limited,Media,98.3,93.6,5.2,2.7,🟡 Neutral (Priced-In),-4.78,1.77,,20,ACTIVE
-2026-11-25,BRITANNIA.NS,Britannia Industries Limited,Consumer Goods,5076.2,4898.0,5.1,3.0,🟡 Neutral (Priced-In),-3.51,-4.06,,20,ACTIVE
-2026-11-25,DEVYANI.NS,Devyani International Limited,Hospitality,125.6,127.26,4.9,2.7,🟡 Neutral (Priced-In),1.32,0.68,,20,ACTIVE
-2026-11-25,EIMCOELECO.NS,Eimco Elecon (India) Limited,Auto,2527.4,2864.8,4.9,3.0,🟡 Neutral (Priced-In),13.35,9.16,,20,ACTIVE
-2026-11-25,KANSAINER.NS,Kansai Nerolac Paints Limited,Chemicals,202.5,188.95,4.8,3.0,🟡 Neutral (Priced-In),-6.69,-4.49,,20,ACTIVE
-2026-11-25,TATACONSUM.NS,TATA CONSUMER PRODUCTS LIMITED,Consumer Goods,1185.8,1143.9,4.7,3.3,🟡 Neutral (Priced-In),-3.53,-6.22,,20,ACTIVE
-2026-11-25,AGARWALEYE.NS,Dr. Agarwal's Health Care Limited,Pharma & Healthcare,576.2,560.3,4.6,3.0,🟡 Neutral (Priced-In),-2.76,-4.55,,20,ACTIVE
-2026-11-25,DIVISLAB.NS,Divi's Laboratories Limited,Pharma & Healthcare,11716.5,12895.0,4.6,3.0,🟡 Neutral (Priced-In),10.06,6.26,,20,ACTIVE
-2026-11-25,HDFCLIFE.NS,HDFC Life Insurance Company Limited,Insurance,601.3,602.2,4.6,3.3,🟡 Neutral (Priced-In),0.15,-2.64,,20,ACTIVE
-2026-11-25,HMVL.NS,Hindustan Media Ventures Limited,Media,99.8,96.25,4.6,3.0,🟡 Neutral (Priced-In),-3.56,-1.94,,20,ACTIVE
-2026-11-25,SARDAEN.NS,Sarda Energy & Minerals Limited,Metals & Mining,476.8,450.9,4.6,2.3,🟡 Neutral (Priced-In),-5.43,-0.44,,20,ACTIVE
-2026-11-25,ARMANFIN.NS,Arman Financial Services Limited,Financial Services,1602.4,1557.7,4.4,3.0,🟡 Neutral (Priced-In),-2.79,-1.85,,20,ACTIVE
-2026-11-25,SWSOLAR.NS,Sterling and Wilson Renewable Energy Limited,Power & Utilities,168.5,155.13,4.4,3.0,🟢 Buy (Drifter),-7.93,1.55,,20,ACTIVE
-2026-11-25,DOMS.NS,DOMS Industries Limited,Capital Goods,2217.3,2386.8,4.0,3.0,🟢 Buy (Drifter),7.64,-0.03,,20,ACTIVE
-2026-11-25,NESTLEIND.NS,Nestle India Limited,Consumer Goods,1358.5,1287.3,4.0,3.3,🟡 Neutral (Priced-In),-5.24,-5.29,,20,ACTIVE
-2026-11-26,BALKRISHNA.NS,Balkrishna Paper Mills Limited,Capital Goods,20.5,20.21,19.8,3.0,🟢 Buy (Drifter),-1.41,12.59,,19,ACTIVE
-2026-11-26,SHAILY.NS,Shaily Engineering Plastics Limited,Capital Goods,3379.6,3518.0,16.3,3.0,🟢 Buy (Drifter),4.1,2.3,,19,ACTIVE
-2026-11-26,DHAMPURSUG.NS,Dhampur Sugar Mills Limited,Consumer Goods,180.0,191.84,13.2,3.0,🟡 Neutral (Priced-In),6.58,7.96,,19,ACTIVE
-2026-11-26,RENUKA.NS,Shree Renuka Sugars Limited,Consumer Goods,18.6,20.37,10.3,3.0,🟡 Neutral (Priced-In),9.52,4.78,,19,ACTIVE
-2026-11-26,DWARKESH.NS,Dwarikesh Sugar Industries Limited,Consumer Goods,45.8,48.62,9.9,3.0,🟡 Neutral (Priced-In),6.16,7.53,,19,ACTIVE
-2026-11-26,ACE.NS,Action Construction Equipment Limited,Auto,1295.0,1336.4,8.8,3.0,🟡 Neutral (Priced-In),3.2,2.1,,19,ACTIVE
-2026-11-26,PRESTIGE.NS,Prestige Estates Projects Limited,Real Estate,1832.1,1795.0,8.7,3.3,🟢 Buy (Drifter),-2.02,-3.12,,19,ACTIVE
-2026-11-26,HEG.NS,HEG,Capital Goods,281.0,353.7,8.6,2.7,🟢 Buy (Drifter),25.87,27.99,,19,ACTIVE
-2026-11-26,MCX.NS,Multi Commodity Exchange of India Limited,Financial Services,3835.0,4127.0,7.6,3.0,🟡 Neutral (Priced-In),7.61,6.13,,19,ACTIVE
-2026-11-26,WOCKPHARMA.NS,Wockhardt Limited,Pharma & Healthcare,2233.7,2311.1,7.5,3.0,🟡 Neutral (Priced-In),3.47,6.61,,19,ACTIVE
-2026-11-26,JWL.NS,Jupiter Wagons Limited,Infrastructure,238.7,200.25,7.3,3.0,🟡 Neutral (Priced-In),-16.11,-14.64,,19,ACTIVE
-2026-11-26,BRIGADE.NS,Brigade Enterprises Limited,Real Estate,628.5,596.05,6.6,2.7,🟢 Buy (Drifter),-5.16,-2.59,,19,ACTIVE
-2026-11-26,FISCHER.NS,Fischer Medical Ventures Limited,Pharma & Healthcare,24.9,22.33,6.6,2.7,🟡 Neutral (Priced-In),-10.32,-4.54,,19,ACTIVE
-2026-11-26,KFINTECH.NS,Kfin Technologies Limited,Financial Services,995.0,1016.0,6.5,3.0,🟡 Neutral (Priced-In),2.11,-3.92,,19,ACTIVE
-2026-11-26,HMAAGRO.NS,HMA Agro Industries Limited,Consumer Goods,46.1,38.09,6.4,3.0,🟡 Neutral (Priced-In),-17.38,-4.45,,19,ACTIVE
-2026-11-26,BALRAMCHIN.NS,Balrampur Chini Mills Limited,Consumer Goods,649.9,694.8,6.2,3.0,🟡 Neutral (Priced-In),6.91,3.75,,19,ACTIVE
-2026-11-26,BSE.NS,BSE Limited,Financial Services,3990.4,4119.0,5.7,3.0,🟡 Neutral (Priced-In),3.22,2.21,,19,ACTIVE
-2026-11-26,SUNTV.NS,Sun TV Network Limited,Media,651.1,589.85,5.7,2.7,🟡 Neutral (Priced-In),-9.41,-0.7,,19,ACTIVE
-2026-11-26,RKFORGE.NS,Ramkrishna Forgings Limited,Auto,787.9,854.5,5.6,3.0,🟡 Neutral (Priced-In),8.45,3.79,,19,ACTIVE
-2026-11-26,FACT.NS,Fertilizers and Chemicals Travancore Limited,Chemicals,783.8,794.0,5.4,3.0,🟡 Neutral (Priced-In),1.3,-0.54,,19,ACTIVE
-2026-11-26,GREAVESCOT.NS,Greaves Cotton Limited,Capital Goods,325.8,358.95,5.3,3.3,🟢 Buy (Drifter),10.17,6.75,,19,ACTIVE
-2026-11-26,CINELINE.NS,Cineline India Limited,Media,95.4,88.59,5.0,3.0,🟡 Neutral (Priced-In),-7.14,-3.19,,19,ACTIVE
-2026-11-26,HPIL.NS,Hindprakash Industries Limited,Chemicals,116.9,113.5,4.9,2.3,🟡 Neutral (Priced-In),-2.91,-2.48,,19,ACTIVE
-2026-11-26,LODHA.NS,Lodha Developers Limited,Real Estate,1261.2,1259.2,4.9,3.0,🟢 Buy (Drifter),-0.16,-1.28,,19,ACTIVE
-2026-11-26,TCS.NS,Tata Consultancy Services Limited,IT & Technology,2640.3,2614.5,4.9,2.3,🟡 Neutral (Priced-In),-0.98,-5.31,,19,ACTIVE
-2026-11-26,TEXRAIL.NS,Texmaco Rail & Engineering Limited,Infrastructure,118.0,119.16,4.9,2.3,🟡 Neutral (Priced-In),0.98,4.06,,19,ACTIVE
-2026-11-26,J&KBANK.NS,The Jammu & Kashmir Bank Limited,Banking,162.8,142.24,4.8,3.0,🟡 Neutral (Priced-In),-12.63,-10.55,,19,ACTIVE
-2026-11-26,INFY.NS,Infosys Limited,IT & Technology,1183.0,1189.2,4.7,2.7,🟡 Neutral (Priced-In),0.52,-2.64,,19,ACTIVE
-2026-11-26,BALUFORGE.NS,Balu Forge Industries Limited,Capital Goods,528.9,526.7,4.5,2.7,🟢 Buy (Drifter),-0.42,-1.27,,19,ACTIVE
-2026-11-26,BAJAJHLDNG.NS,Bajaj Holdings & Investment Limited,Financial Services,11933.0,12090.0,4.4,3.3,🟡 Neutral (Priced-In),1.32,1.03,,19,ACTIVE
-2026-11-26,FUSION.NS,Fusion Finance Limited,Financial Services,159.0,149.69,4.4,2.7,🟡 Neutral (Priced-In),-5.86,-3.2,,19,ACTIVE
-2026-11-26,GODREJPROP.NS,Godrej Properties Limited,Real Estate,2004.3,1911.0,4.4,3.0,🟢 Buy (Drifter),-4.65,-7.43,,19,ACTIVE
-2026-11-26,CPEDU.NS,Career Point Edutech Limited,Hospitality,180.1,179.27,4.3,2.7,🟡 Neutral (Priced-In),-0.46,5.49,,19,ACTIVE
-2026-11-26,EASEMYTRIP.NS,Easy Trip Planners Limited,Hospitality,6.3,5.94,4.3,3.0,🟡 Neutral (Priced-In),-5.71,-5.08,,19,ACTIVE
-2026-11-26,BALAJEE.NS,Shree Tirupati Balajee Agro Trading Company Limited,Capital Goods,21.4,20.27,4.1,2.3,🟢 Buy (Drifter),-5.28,3.22,,19,ACTIVE
-2026-11-26,POLICYBZR.NS,PB Fintech Limited,Financial Services,1170.0,1236.6,4.1,2.3,🟡 Neutral (Priced-In),5.69,2.99,,19,ACTIVE
-2026-11-26,ZENSARTECH.NS,Zensar Technologies Limited,IT & Technology,554.5,575.55,4.0,2.3,🟡 Neutral (Priced-In),3.8,-0.56,,19,ACTIVE
-2026-11-27,WAAREERTL.NS,Waaree Renewable Technologies Limited,Power & Utilities,825.7,718.7,20.0,3.0,🟢 Buy (Drifter),-12.96,-11.69,,18,ACTIVE
-2026-11-27,SOLARWORLD.NS,Solarworld Energy Solutions Limited,Infrastructure,121.6,107.09,20.0,3.0,🟡 Neutral (Priced-In),-11.93,-10.84,,18,ACTIVE
-2026-11-27,BALKRISHNA.NS,Balkrishna Paper Mills Limited,Capital Goods,24.2,20.21,17.7,3.0,🟢 Buy (Drifter),-16.49,-7.19,,18,ACTIVE
-2026-11-27,JLHL.NS,Jupiter Life Line Hospitals Limited,Pharma & Healthcare,345.3,310.95,15.9,3.0,🟡 Neutral (Priced-In),-9.95,-6.1,,18,ACTIVE
-2026-11-27,BEML.NS,BEML Limited,Diversified,2346.1,2289.1,15.0,3.0,🟡 Neutral (Priced-In),-2.43,0.4,,18,ACTIVE
-2026-11-27,PRAJIND.NS,Praj Industries Limited,Capital Goods,255.6,240.0,13.4,3.0,🟢 Buy (Drifter),-6.1,0.27,,18,ACTIVE
-2026-11-27,GEOJITFSL.NS,Geojit Financial Services Limited,Financial Services,78.3,79.07,13.3,3.0,🟡 Neutral (Priced-In),0.98,4.25,,18,ACTIVE
-2026-11-27,ELIN.NS,Elin Electronics Limited,Capital Goods,86.8,84.85,10.0,3.0,🟢 Buy (Drifter),-2.25,2.35,,18,ACTIVE
-2026-11-27,CONFIPET.NS,Confidence Petroleum India Limited,Oil & Gas,69.3,60.32,9.0,2.7,🟡 Neutral (Priced-In),-12.96,-5.93,,18,ACTIVE
-2026-11-27,CEINSYS.NS,Ceinsys Tech Limited,Infrastructure,672.1,607.35,8.7,3.0,🟡 Neutral (Priced-In),-9.63,-6.15,,18,ACTIVE
-2026-11-27,DHAMPURSUG.NS,Dhampur Sugar Mills Limited,Consumer Goods,195.5,191.84,8.6,3.0,🟡 Neutral (Priced-In),-1.87,0.9,,18,ACTIVE
-2026-11-27,ONEPOINT.NS,One Point One Solutions Limited,Capital Goods,74.6,94.26,8.5,3.0,🟢 Buy (Drifter),26.35,6.33,,18,ACTIVE
-2026-11-27,PATELENG.NS,Patel Engineering Limited,Capital Goods,25.9,26.24,8.2,2.3,🟢 Buy (Drifter),1.31,-5.33,,18,ACTIVE
+2026-11-25,JWL.NS,Jupiter Wagons Limited,Infrastructure,222.5,198.99,20.0,3.3,🟡 Neutral (Priced-In),-10.57,-7.43,,20,ACTIVE
+2026-11-25,THOMASCOOK.NS,Thomas Cook  (India)  Limited,Hospitality,149.6,137.2,15.6,3.0,🟡 Neutral (Priced-In),-8.29,-11.5,,20,ACTIVE
+2026-11-25,GREAVESCOT.NS,Greaves Cotton Limited,Capital Goods,309.4,349.6,15.0,3.3,🟢 Buy (Drifter),12.99,11.93,,20,ACTIVE
+2026-11-25,ARIS.NS,Arisinfra Solutions Limited,Infrastructure,190.3,208.53,14.1,3.0,🟡 Neutral (Priced-In),9.58,8.04,,20,ACTIVE
+2026-11-25,BALKRISHNA.NS,Balkrishna Paper Mills Limited,Capital Goods,17.1,19.21,13.9,2.7,🟢 Buy (Drifter),12.34,31.17,,20,ACTIVE
+2026-11-25,FISCHER.NS,Fischer Medical Ventures Limited,Pharma & Healthcare,23.3,21.82,12.1,2.7,🟡 Neutral (Priced-In),-6.35,5.32,,20,ACTIVE
+2026-11-25,INOXGREEN.NS,Inox Green Energy Services Limited,Power & Utilities,118.7,111.75,9.5,3.0,🟢 Buy (Drifter),-5.86,-7.52,,20,ACTIVE
+2026-11-25,HMAAGRO.NS,HMA Agro Industries Limited,Consumer Goods,43.4,36.55,8.3,3.0,🟡 Neutral (Priced-In),-15.78,-3.64,,20,ACTIVE
+2026-11-25,BAJAJHCARE.NS,Bajaj Healthcare Limited,Pharma & Healthcare,344.7,414.05,7.8,3.0,🟡 Neutral (Priced-In),20.12,3.15,,20,ACTIVE
+2026-11-25,DABUR.NS,Dabur India Limited,Consumer Goods,430.0,396.35,7.8,3.0,🟡 Neutral (Priced-In),-7.83,-4.42,,20,ACTIVE
+2026-11-25,JISLJALEQS.NS,Jain Irrigation Systems Limited,Capital Goods,26.7,26.3,7.0,3.0,🟢 Buy (Drifter),-1.5,-3.93,,20,ACTIVE
+2026-11-25,CANHLIFE.NS,Canara HSBC Life Insurance Company Limited,Insurance,133.0,127.59,6.8,3.0,🟡 Neutral (Priced-In),-4.07,-0.37,,20,ACTIVE
+2026-11-25,HINDUNILVR.NS,Hindustan Unilever Limited,Consumer Goods,2141.8,2180.0,6.1,3.3,🟡 Neutral (Priced-In),1.78,0.4,,20,ACTIVE
+2026-11-25,J&KBANK.NS,The Jammu & Kashmir Bank Limited,Banking,155.3,142.56,5.9,3.0,🟡 Neutral (Priced-In),-8.2,-4.37,,20,ACTIVE
+2026-11-25,GODREJCP.NS,Godrej Consumer Products Limited,Consumer Goods,963.0,902.65,5.6,2.7,🟡 Neutral (Priced-In),-6.27,-3.01,,20,ACTIVE
+2026-11-25,DMART.NS,Avenue Supermarts Limited,Retail,3592.0,3477.4,5.5,3.3,🟡 Neutral (Priced-In),-3.19,-1.03,,20,ACTIVE
+2026-11-25,IXIGO.NS,Le Travenues Technology Limited,Consumer Durables,175.9,171.6,5.3,3.0,🟡 Neutral (Priced-In),-2.44,-6.16,,20,ACTIVE
+2026-11-25,SAPPHIRE.NS,Sapphire Foods India Limited,Hospitality,203.7,211.22,5.3,2.7,🟡 Neutral (Priced-In),3.69,2.72,,20,ACTIVE
+2026-11-25,BALAJITELE.NS,Balaji Telefilms Limited,Media,98.3,93.0,5.2,2.7,🟡 Neutral (Priced-In),-5.39,1.77,,20,ACTIVE
+2026-11-25,BRITANNIA.NS,Britannia Industries Limited,Consumer Goods,5076.2,4858.8,5.1,3.0,🟡 Neutral (Priced-In),-4.28,-4.06,,20,ACTIVE
+2026-11-25,DEVYANI.NS,Devyani International Limited,Hospitality,125.6,128.43,4.9,2.7,🟡 Neutral (Priced-In),2.25,0.68,,20,ACTIVE
+2026-11-25,EIMCOELECO.NS,Eimco Elecon (India) Limited,Auto,2527.4,2861.7,4.9,3.0,🟡 Neutral (Priced-In),13.23,9.16,,20,ACTIVE
+2026-11-25,KANSAINER.NS,Kansai Nerolac Paints Limited,Chemicals,202.5,193.23,4.8,3.0,🟡 Neutral (Priced-In),-4.58,-4.49,,20,ACTIVE
+2026-11-25,TATACONSUM.NS,TATA CONSUMER PRODUCTS LIMITED,Consumer Goods,1185.8,1144.4,4.7,3.3,🟡 Neutral (Priced-In),-3.49,-6.22,,20,ACTIVE
+2026-11-25,AGARWALEYE.NS,Dr. Agarwal's Health Care Limited,Pharma & Healthcare,576.2,582.35,4.6,3.0,🟡 Neutral (Priced-In),1.07,-4.55,,20,ACTIVE
+2026-11-25,DIVISLAB.NS,Divi's Laboratories Limited,Pharma & Healthcare,11716.5,12920.0,4.6,3.0,🟡 Neutral (Priced-In),10.27,6.26,,20,ACTIVE
+2026-11-25,HDFCLIFE.NS,HDFC Life Insurance Company Limited,Insurance,601.3,609.3,4.6,3.3,🟡 Neutral (Priced-In),1.33,-2.64,,20,ACTIVE
+2026-11-25,HMVL.NS,Hindustan Media Ventures Limited,Media,99.8,98.62,4.6,3.0,🟡 Neutral (Priced-In),-1.18,-1.94,,20,ACTIVE
+2026-11-25,SARDAEN.NS,Sarda Energy & Minerals Limited,Metals & Mining,476.8,449.9,4.6,2.3,🟡 Neutral (Priced-In),-5.64,-0.44,,20,ACTIVE
+2026-11-25,ARMANFIN.NS,Arman Financial Services Limited,Financial Services,1602.4,1587.6,4.4,3.0,🟡 Neutral (Priced-In),-0.92,-1.85,,20,ACTIVE
+2026-11-25,SWSOLAR.NS,Sterling and Wilson Renewable Energy Limited,Power & Utilities,168.5,153.31,4.4,3.0,🟢 Buy (Drifter),-9.01,1.55,,20,ACTIVE
+2026-11-25,DOMS.NS,DOMS Industries Limited,Capital Goods,2217.3,2365.4,4.0,3.0,🟢 Buy (Drifter),6.68,-0.03,,20,ACTIVE
+2026-11-25,NESTLEIND.NS,Nestle India Limited,Consumer Goods,1358.5,1288.8,4.0,3.3,🟡 Neutral (Priced-In),-5.13,-5.29,,20,ACTIVE
+2026-11-26,BALKRISHNA.NS,Balkrishna Paper Mills Limited,Capital Goods,20.5,19.21,19.8,3.0,🟢 Buy (Drifter),-6.29,12.59,,19,ACTIVE
+2026-11-26,SHAILY.NS,Shaily Engineering Plastics Limited,Capital Goods,3379.6,3538.6,16.3,3.0,🟢 Buy (Drifter),4.7,2.3,,19,ACTIVE
+2026-11-26,DHAMPURSUG.NS,Dhampur Sugar Mills Limited,Consumer Goods,180.0,184.44,13.2,3.0,🟡 Neutral (Priced-In),2.47,7.96,,19,ACTIVE
+2026-11-26,RENUKA.NS,Shree Renuka Sugars Limited,Consumer Goods,18.6,20.46,10.3,3.0,🟡 Neutral (Priced-In),10.0,4.78,,19,ACTIVE
+2026-11-26,DWARKESH.NS,Dwarikesh Sugar Industries Limited,Consumer Goods,45.8,47.83,9.9,3.0,🟡 Neutral (Priced-In),4.43,7.53,,19,ACTIVE
+2026-11-26,ACE.NS,Action Construction Equipment Limited,Auto,1295.0,1329.2,8.8,3.0,🟡 Neutral (Priced-In),2.64,2.1,,19,ACTIVE
+2026-11-26,PRESTIGE.NS,Prestige Estates Projects Limited,Real Estate,1832.1,1739.4,8.7,3.3,🟢 Buy (Drifter),-5.06,-3.12,,19,ACTIVE
+2026-11-26,HEG.NS,HEG,Capital Goods,281.0,336.6,8.6,2.7,🟢 Buy (Drifter),19.79,27.99,,19,ACTIVE
+2026-11-26,MCX.NS,Multi Commodity Exchange of India Limited,Financial Services,3835.0,3963.0,7.6,3.0,🟡 Neutral (Priced-In),3.34,6.13,,19,ACTIVE
+2026-11-26,WOCKPHARMA.NS,Wockhardt Limited,Pharma & Healthcare,2233.7,2339.2,7.5,3.0,🟡 Neutral (Priced-In),4.72,6.61,,19,ACTIVE
+2026-11-26,JWL.NS,Jupiter Wagons Limited,Infrastructure,238.7,198.99,7.3,3.0,🟡 Neutral (Priced-In),-16.64,-14.64,,19,ACTIVE
+2026-11-26,BRIGADE.NS,Brigade Enterprises Limited,Real Estate,628.5,593.75,6.6,2.7,🟢 Buy (Drifter),-5.53,-2.59,,19,ACTIVE
+2026-11-26,FISCHER.NS,Fischer Medical Ventures Limited,Pharma & Healthcare,24.9,21.82,6.6,2.7,🟡 Neutral (Priced-In),-12.37,-4.54,,19,ACTIVE
+2026-11-26,KFINTECH.NS,Kfin Technologies Limited,Financial Services,995.0,984.1,6.5,3.0,🟡 Neutral (Priced-In),-1.1,-3.92,,19,ACTIVE
+2026-11-26,HMAAGRO.NS,HMA Agro Industries Limited,Consumer Goods,46.1,36.55,6.4,3.0,🟡 Neutral (Priced-In),-20.72,-4.45,,19,ACTIVE
+2026-11-26,BALRAMCHIN.NS,Balrampur Chini Mills Limited,Consumer Goods,649.9,661.15,6.2,3.0,🟡 Neutral (Priced-In),1.73,3.75,,19,ACTIVE
+2026-11-26,BSE.NS,BSE Limited,Financial Services,3990.4,4060.0,5.7,3.0,🟡 Neutral (Priced-In),1.74,2.21,,19,ACTIVE
+2026-11-26,SUNTV.NS,Sun TV Network Limited,Media,651.1,581.35,5.7,2.7,🟡 Neutral (Priced-In),-10.71,-0.7,,19,ACTIVE
+2026-11-26,RKFORGE.NS,Ramkrishna Forgings Limited,Auto,787.9,913.7,5.6,3.0,🟡 Neutral (Priced-In),15.97,3.79,,19,ACTIVE
+2026-11-26,FACT.NS,Fertilizers and Chemicals Travancore Limited,Chemicals,783.8,803.65,5.4,3.0,🟡 Neutral (Priced-In),2.53,-0.54,,19,ACTIVE
+2026-11-26,GREAVESCOT.NS,Greaves Cotton Limited,Capital Goods,325.8,349.6,5.3,3.3,🟢 Buy (Drifter),7.31,6.75,,19,ACTIVE
+2026-11-26,CINELINE.NS,Cineline India Limited,Media,95.4,88.25,5.0,3.0,🟡 Neutral (Priced-In),-7.49,-3.19,,19,ACTIVE
+2026-11-26,HPIL.NS,Hindprakash Industries Limited,Chemicals,116.9,115.0,4.9,2.3,🟡 Neutral (Priced-In),-1.63,-2.48,,19,ACTIVE
+2026-11-26,LODHA.NS,Lodha Developers Limited,Real Estate,1261.2,1248.0,4.9,3.0,🟢 Buy (Drifter),-1.05,-1.28,,19,ACTIVE
+2026-11-26,TCS.NS,Tata Consultancy Services Limited,IT & Technology,2640.3,2630.0,4.9,2.3,🟡 Neutral (Priced-In),-0.39,-5.31,,19,ACTIVE
+2026-11-26,TEXRAIL.NS,Texmaco Rail & Engineering Limited,Infrastructure,118.0,117.02,4.9,2.3,🟡 Neutral (Priced-In),-0.83,4.06,,19,ACTIVE
+2026-11-26,J&KBANK.NS,The Jammu & Kashmir Bank Limited,Banking,162.8,142.56,4.8,3.0,🟡 Neutral (Priced-In),-12.43,-10.55,,19,ACTIVE
+2026-11-26,INFY.NS,Infosys Limited,IT & Technology,1183.0,1164.1,4.7,2.7,🟡 Neutral (Priced-In),-1.6,-2.64,,19,ACTIVE
+2026-11-26,BALUFORGE.NS,Balu Forge Industries Limited,Capital Goods,528.9,518.9,4.5,2.7,🟢 Buy (Drifter),-1.89,-1.27,,19,ACTIVE
+2026-11-26,BAJAJHLDNG.NS,Bajaj Holdings & Investment Limited,Financial Services,11933.0,11972.0,4.4,3.3,🟡 Neutral (Priced-In),0.33,1.03,,19,ACTIVE
+2026-11-26,FUSION.NS,Fusion Finance Limited,Financial Services,159.0,146.36,4.4,2.7,🟡 Neutral (Priced-In),-7.95,-3.2,,19,ACTIVE
+2026-11-26,GODREJPROP.NS,Godrej Properties Limited,Real Estate,2004.3,1908.1,4.4,3.0,🟢 Buy (Drifter),-4.8,-7.43,,19,ACTIVE
+2026-11-26,CPEDU.NS,Career Point Edutech Limited,Hospitality,180.1,180.07,4.3,2.7,🟡 Neutral (Priced-In),-0.02,5.49,,19,ACTIVE
+2026-11-26,EASEMYTRIP.NS,Easy Trip Planners Limited,Hospitality,6.3,5.83,4.3,3.0,🟡 Neutral (Priced-In),-7.46,-5.08,,19,ACTIVE
+2026-11-26,BALAJEE.NS,Shree Tirupati Balajee Agro Trading Company Limited,Capital Goods,21.4,19.47,4.1,2.3,🟢 Buy (Drifter),-9.02,3.22,,19,ACTIVE
+2026-11-26,POLICYBZR.NS,PB Fintech Limited,Financial Services,1170.0,1206.4,4.1,2.3,🟡 Neutral (Priced-In),3.11,2.99,,19,ACTIVE
+2026-11-26,ZENSARTECH.NS,Zensar Technologies Limited,IT & Technology,554.5,571.25,4.0,2.3,🟡 Neutral (Priced-In),3.02,-0.56,,19,ACTIVE
+2026-11-27,WAAREERTL.NS,Waaree Renewable Technologies Limited,Power & Utilities,825.7,708.1,20.0,3.0,🟢 Buy (Drifter),-14.24,-11.69,,18,ACTIVE
+2026-11-27,SOLARWORLD.NS,Solarworld Energy Solutions Limited,Infrastructure,121.6,105.78,20.0,3.0,🟡 Neutral (Priced-In),-13.01,-10.84,,18,ACTIVE
+2026-11-27,BALKRISHNA.NS,Balkrishna Paper Mills Limited,Capital Goods,24.2,19.21,17.7,3.0,🟢 Buy (Drifter),-20.62,-7.19,,18,ACTIVE
+2026-11-27,JLHL.NS,Jupiter Life Line Hospitals Limited,Pharma & Healthcare,345.3,309.6,15.9,3.0,🟡 Neutral (Priced-In),-10.34,-6.1,,18,ACTIVE
+2026-11-27,BEML.NS,BEML Limited,Diversified,2346.1,2370.8,15.0,3.0,🟡 Neutral (Priced-In),1.05,0.4,,18,ACTIVE
+2026-11-27,PRAJIND.NS,Praj Industries Limited,Capital Goods,255.6,240.49,13.4,3.0,🟢 Buy (Drifter),-5.91,0.27,,18,ACTIVE
+2026-11-27,GEOJITFSL.NS,Geojit Financial Services Limited,Financial Services,78.3,78.23,13.3,3.0,🟡 Neutral (Priced-In),-0.09,4.25,,18,ACTIVE
+2026-11-27,ELIN.NS,Elin Electronics Limited,Capital Goods,86.8,82.79,10.0,3.0,🟢 Buy (Drifter),-4.62,2.35,,18,ACTIVE
+2026-11-27,CONFIPET.NS,Confidence Petroleum India Limited,Oil & Gas,69.3,58.41,9.0,2.7,🟡 Neutral (Priced-In),-15.71,-5.93,,18,ACTIVE
+2026-11-27,CEINSYS.NS,Ceinsys Tech Limited,Infrastructure,672.1,599.55,8.7,3.0,🟡 Neutral (Priced-In),-10.79,-6.15,,18,ACTIVE
+2026-11-27,DHAMPURSUG.NS,Dhampur Sugar Mills Limited,Consumer Goods,195.5,184.44,8.6,3.0,🟡 Neutral (Priced-In),-5.66,0.9,,18,ACTIVE
+2026-11-27,ONEPOINT.NS,One Point One Solutions Limited,Capital Goods,74.6,94.46,8.5,3.0,🟢 Buy (Drifter),26.62,6.33,,18,ACTIVE
+2026-11-27,PATELENG.NS,Patel Engineering Limited,Capital Goods,25.9,26.49,8.2,2.3,🟢 Buy (Drifter),2.28,-5.33,,18,ACTIVE
 2026-11-27,RAYMOND.NS,Raymond Limited,Capital Goods,1278.6,1403.7,8.1,3.0,🟢 Buy (Drifter),9.78,1.56,,18,ACTIVE
 2026-11-27,BTML.NS,Bodhi Tree Multimedia Limited,Media,6.3,6.22,7.9,2.7,🟡 Neutral (Priced-In),-1.27,2.54,,18,ACTIVE
-2026-11-27,DWARKESH.NS,Dwarikesh Sugar Industries Limited,Consumer Goods,49.4,48.62,7.9,3.0,🟡 Neutral (Priced-In),-1.58,1.48,,18,ACTIVE
-2026-11-27,IDEAFORGE.NS,Ideaforge Technology Limited,Aerospace & Defense,789.2,850.55,7.9,3.0,🟢 Buy (Drifter),7.77,13.15,,18,ACTIVE
-2026-11-27,SPORTKING.NS,Sportking India Limited,Textiles,249.0,249.6,7.9,2.7,🟡 Neutral (Priced-In),0.24,4.06,,18,ACTIVE
-2026-11-27,DALMIASUG.NS,Dalmia Bharat Sugar and Industries Limited,Consumer Goods,486.1,540.5,7.7,3.0,🟡 Neutral (Priced-In),11.19,7.83,,18,ACTIVE
-2026-11-27,GOKEX.NS,Gokaldas Exports Limited,Textiles,793.6,918.35,7.7,3.3,🟡 Neutral (Priced-In),15.72,-1.97,,18,ACTIVE
-2026-11-27,AEGISLOG.NS,Aegis Logistics Limited,Oil & Gas,1297.9,1364.6,7.2,3.0,🟡 Neutral (Priced-In),5.14,7.83,,18,ACTIVE
-2026-11-27,KRISHNADEF.NS,Krishna Defence And Allied Industries Limited,Aerospace & Defense,1284.6,1446.7,7.2,2.7,🟢 Buy (Drifter),12.62,18.75,,18,ACTIVE
-2026-11-27,ANUP.NS,The Anup Engineering Limited,Capital Goods,1721.7,1720.9,6.8,3.0,🟢 Buy (Drifter),-0.05,0.06,,18,ACTIVE
-2026-11-27,FISCHER.NS,Fischer Medical Ventures Limited,Pharma & Healthcare,26.6,22.33,6.8,3.0,🟡 Neutral (Priced-In),-16.05,-9.81,,18,ACTIVE
-2026-11-27,ARKADE.NS,Arkade Developers Limited,Real Estate,117.5,121.97,6.6,2.7,🟢 Buy (Drifter),3.8,-3.49,,18,ACTIVE
-2026-11-27,DODLA.NS,Dodla Dairy Limited,Consumer Goods,1033.8,1057.4,6.6,2.3,🟡 Neutral (Priced-In),2.28,1.91,,18,ACTIVE
-2026-11-27,GAJA.NS,Gaja Alternative Asset Management Limited,Financial Services,131.0,124.05,6.5,3.0,🟡 Neutral (Priced-In),-5.31,-3.78,,18,ACTIVE
-2026-11-27,JSLL.NS,Jeena Sikho Lifecare Limited,Hospitality,326.6,301.1,6.3,2.7,🟡 Neutral (Priced-In),-7.81,7.32,,18,ACTIVE
-2026-11-27,DHANBANK.NS,Dhanlaxmi Bank Limited,Banking,38.9,40.75,5.9,3.0,🟡 Neutral (Priced-In),4.76,8.87,,18,ACTIVE
-2026-11-27,FOODSIN.NS,Foods & Inns Limited,Consumer Goods,43.4,48.9,5.8,2.3,🟡 Neutral (Priced-In),12.67,14.06,,18,ACTIVE
-2026-11-27,TEXRAIL.NS,Texmaco Rail & Engineering Limited,Infrastructure,124.8,119.16,5.8,3.0,🟡 Neutral (Priced-In),-4.52,-4.33,,18,ACTIVE
-2026-11-27,JUSTDIAL.NS,Just Dial Limited,IT & Technology,688.0,722.45,5.7,3.0,🟡 Neutral (Priced-In),5.01,0.98,,18,ACTIVE
-2026-11-27,HALEOSLABS.NS,HALEOS LABS LIMITED,Pharma & Healthcare,1657.0,1835.7,5.5,3.0,🟡 Neutral (Priced-In),10.78,32.21,,18,ACTIVE
-2026-11-27,TRIVENIPT.NS,Triveni Power Transmission Limited,Power & Utilities,516.0,476.2,5.4,3.0,🟢 Buy (Drifter),-7.71,2.67,,18,ACTIVE
-2026-11-27,HIMATSEIDE.NS,Himatsingka Seide Limited,Textiles,56.4,68.48,5.3,2.3,🟡 Neutral (Priced-In),21.42,6.29,,18,ACTIVE
-2026-11-27,RAYMONDREL.NS,Raymond Realty Limited,Real Estate,651.6,597.55,5.3,3.0,🟢 Buy (Drifter),-8.29,-2.95,,18,ACTIVE
-2026-11-27,ROUTE.NS,ROUTE MOBILE LIMITED,IT & Technology,434.0,432.8,5.1,2.3,🟡 Neutral (Priced-In),-0.28,0.54,,18,ACTIVE
-2026-11-27,UNIMECH.NS,Unimech Aerospace and Manufacturing Limited,Aerospace & Defense,1848.9,1810.0,5.1,2.7,🟢 Buy (Drifter),-2.1,2.91,,18,ACTIVE
-2026-11-27,ANGELONE.NS,Angel One Limited,Financial Services,376.0,406.0,5.0,2.7,🟡 Neutral (Priced-In),7.98,3.58,,18,ACTIVE
-2026-11-27,CUPID.NS,Cupid Limited,Consumer Goods,389.5,437.75,5.0,3.0,🟡 Neutral (Priced-In),12.39,12.94,,18,ACTIVE
-2026-11-27,DCMSRIND.NS,DCM Shriram Industries Limited,Consumer Goods,60.0,71.59,5.0,2.7,🟡 Neutral (Priced-In),19.32,10.62,,18,ACTIVE
-2026-11-27,PARAS.NS,Paras Defence and Space Technologies Limited,Aerospace & Defense,1302.6,1493.1,5.0,2.3,🟢 Buy (Drifter),14.62,17.73,,18,ACTIVE
-2026-11-27,TTML.NS,Tata Teleservices (Maharashtra) Limited,Telecom,33.8,32.03,5.0,3.0,🟡 Neutral (Priced-In),-5.24,-4.05,,18,ACTIVE
+2026-11-27,DWARKESH.NS,Dwarikesh Sugar Industries Limited,Consumer Goods,49.4,47.83,7.9,3.0,🟡 Neutral (Priced-In),-3.18,1.48,,18,ACTIVE
+2026-11-27,IDEAFORGE.NS,Ideaforge Technology Limited,Aerospace & Defense,789.2,829.05,7.9,3.0,🟢 Buy (Drifter),5.05,13.15,,18,ACTIVE
+2026-11-27,SPORTKING.NS,Sportking India Limited,Textiles,249.0,245.65,7.9,2.7,🟡 Neutral (Priced-In),-1.35,4.06,,18,ACTIVE
+2026-11-27,DALMIASUG.NS,Dalmia Bharat Sugar and Industries Limited,Consumer Goods,486.1,550.4,7.7,3.0,🟡 Neutral (Priced-In),13.23,7.83,,18,ACTIVE
+2026-11-27,GOKEX.NS,Gokaldas Exports Limited,Textiles,793.6,927.9,7.7,3.3,🟡 Neutral (Priced-In),16.92,-1.97,,18,ACTIVE
+2026-11-27,AEGISLOG.NS,Aegis Logistics Limited,Oil & Gas,1297.9,1379.8,7.2,3.0,🟡 Neutral (Priced-In),6.31,7.83,,18,ACTIVE
+2026-11-27,KRISHNADEF.NS,Krishna Defence And Allied Industries Limited,Aerospace & Defense,1284.6,1432.1,7.2,2.7,🟢 Buy (Drifter),11.48,18.75,,18,ACTIVE
+2026-11-27,ANUP.NS,The Anup Engineering Limited,Capital Goods,1721.7,1738.0,6.8,3.0,🟢 Buy (Drifter),0.95,0.06,,18,ACTIVE
+2026-11-27,FISCHER.NS,Fischer Medical Ventures Limited,Pharma & Healthcare,26.6,21.82,6.8,3.0,🟡 Neutral (Priced-In),-17.97,-9.81,,18,ACTIVE
+2026-11-27,ARKADE.NS,Arkade Developers Limited,Real Estate,117.5,122.77,6.6,2.7,🟢 Buy (Drifter),4.49,-3.49,,18,ACTIVE
+2026-11-27,DODLA.NS,Dodla Dairy Limited,Consumer Goods,1033.8,1024.2,6.6,2.3,🟡 Neutral (Priced-In),-0.93,1.91,,18,ACTIVE
+2026-11-27,GAJA.NS,Gaja Alternative Asset Management Limited,Financial Services,131.0,122.55,6.5,3.0,🟡 Neutral (Priced-In),-6.45,-3.78,,18,ACTIVE
+2026-11-27,JSLL.NS,Jeena Sikho Lifecare Limited,Hospitality,326.6,305.95,6.3,2.7,🟡 Neutral (Priced-In),-6.32,7.32,,18,ACTIVE
+2026-11-27,DHANBANK.NS,Dhanlaxmi Bank Limited,Banking,38.9,41.17,5.9,3.0,🟡 Neutral (Priced-In),5.84,8.87,,18,ACTIVE
+2026-11-27,FOODSIN.NS,Foods & Inns Limited,Consumer Goods,43.4,48.11,5.8,2.3,🟡 Neutral (Priced-In),10.85,14.06,,18,ACTIVE
+2026-11-27,TEXRAIL.NS,Texmaco Rail & Engineering Limited,Infrastructure,124.8,117.02,5.8,3.0,🟡 Neutral (Priced-In),-6.23,-4.33,,18,ACTIVE
+2026-11-27,JUSTDIAL.NS,Just Dial Limited,IT & Technology,688.0,718.4,5.7,3.0,🟡 Neutral (Priced-In),4.42,0.98,,18,ACTIVE
+2026-11-27,HALEOSLABS.NS,HALEOS LABS LIMITED,Pharma & Healthcare,1657.0,1825.9,5.5,3.0,🟡 Neutral (Priced-In),10.19,32.21,,18,ACTIVE
+2026-11-27,TRIVENIPT.NS,Triveni Power Transmission Limited,Power & Utilities,516.0,467.6,5.4,3.0,🟢 Buy (Drifter),-9.38,2.67,,18,ACTIVE
+2026-11-27,HIMATSEIDE.NS,Himatsingka Seide Limited,Textiles,56.4,68.98,5.3,2.3,🟡 Neutral (Priced-In),22.3,6.29,,18,ACTIVE
+2026-11-27,RAYMONDREL.NS,Raymond Realty Limited,Real Estate,651.6,609.15,5.3,3.0,🟢 Buy (Drifter),-6.51,-2.95,,18,ACTIVE
+2026-11-27,ROUTE.NS,ROUTE MOBILE LIMITED,IT & Technology,434.0,444.65,5.1,2.3,🟡 Neutral (Priced-In),2.45,0.54,,18,ACTIVE
+2026-11-27,UNIMECH.NS,Unimech Aerospace and Manufacturing Limited,Aerospace & Defense,1848.9,1832.4,5.1,2.7,🟢 Buy (Drifter),-0.89,2.91,,18,ACTIVE
+2026-11-27,ANGELONE.NS,Angel One Limited,Financial Services,376.0,402.0,5.0,2.7,🟡 Neutral (Priced-In),6.91,3.58,,18,ACTIVE
+2026-11-27,CUPID.NS,Cupid Limited,Consumer Goods,389.5,442.25,5.0,3.0,🟡 Neutral (Priced-In),13.54,12.94,,18,ACTIVE
+2026-11-27,DCMSRIND.NS,DCM Shriram Industries Limited,Consumer Goods,60.0,72.0,5.0,2.7,🟡 Neutral (Priced-In),20.0,10.62,,18,ACTIVE
+2026-11-27,PARAS.NS,Paras Defence and Space Technologies Limited,Aerospace & Defense,1302.6,1442.8,5.0,2.3,🟢 Buy (Drifter),10.76,17.73,,18,ACTIVE
+2026-11-27,TTML.NS,Tata Teleservices (Maharashtra) Limited,Telecom,33.8,31.95,5.0,3.0,🟡 Neutral (Priced-In),-5.47,-4.05,,18,ACTIVE
 2026-11-27,PASHUPATI.NS,Pashupati Cotspin Limited,Textiles,33.0,20.76,5.0,3.3,🟡 Neutral (Priced-In),-37.09,-14.58,,18,ACTIVE
-2026-11-27,DYNAMATECH.NS,Dynamatic Technologies Limited,Auto,13877.0,14607.0,4.9,3.3,🟡 Neutral (Priced-In),5.26,5.98,,18,ACTIVE
-2026-11-27,ELECTHERM.NS,Electrotherm (India) Limited,Metals & Mining,643.0,598.25,4.9,2.3,🟡 Neutral (Priced-In),-6.96,0.06,,18,ACTIVE
-2026-11-27,MMFL.NS,MM Forgings Limited,Auto,631.6,724.9,4.9,3.0,🟡 Neutral (Priced-In),14.77,6.69,,18,ACTIVE
-2026-11-27,HMVL.NS,Hindustan Media Ventures Limited,Media,103.0,96.25,4.8,3.0,🟡 Neutral (Priced-In),-6.55,-8.22,,18,ACTIVE
-2026-11-27,MSTCLTD.NS,Mstc Limited,Capital Goods,658.2,617.9,4.8,3.0,🟢 Buy (Drifter),-6.12,-1.82,,18,ACTIVE
-2026-11-27,TSFINV.NS,TSF INVESTMENTS LIMITED,Financial Services,449.3,450.2,4.7,3.0,🟡 Neutral (Priced-In),0.2,0.38,,18,ACTIVE
-2026-11-27,XPROINDIA.NS,Xpro India Limited,Capital Goods,1239.3,1190.6,4.6,3.0,🟢 Buy (Drifter),-3.93,-7.58,,18,ACTIVE
-2026-11-27,BLUESTONE.NS,BlueStone Jewellery and Lifestyle Limited,Consumer Durables,689.9,697.3,4.5,2.3,🟡 Neutral (Priced-In),1.07,-1.44,,18,ACTIVE
-2026-11-27,DTIL.NS,Dhunseri Tea & Industries Limited,Consumer Goods,161.7,153.25,4.5,3.0,🟡 Neutral (Priced-In),-5.23,-1.05,,18,ACTIVE
-2026-11-27,GRSE.NS,Garden Reach Shipbuilders & Engineers Limited,Aerospace & Defense,2144.0,2200.1,4.5,3.0,🟢 Buy (Drifter),2.62,3.74,,18,ACTIVE
-2026-11-27,BEARDSELL.NS,Beardsell Limited,Cement & Materials,27.9,30.14,4.4,3.0,🟡 Neutral (Priced-In),8.03,-4.87,,18,ACTIVE
-2026-11-27,DATAPATTNS.NS,Data Patterns (India) Limited,Aerospace & Defense,4336.9,4660.0,4.4,3.0,🟢 Buy (Drifter),7.45,1.68,,18,ACTIVE
-2026-11-27,GATEWAY.NS,Gateway Distriparks Limited,Infrastructure,51.7,55.93,4.4,2.7,🟡 Neutral (Priced-In),8.18,10.39,,18,ACTIVE
-2026-11-27,NEOGEN.NS,Neogen Chemicals Limited,Chemicals,2870.9,2762.2,4.4,2.7,🟡 Neutral (Priced-In),-3.79,1.39,,18,ACTIVE
-2026-11-27,STEAMHOUSE.NS,Steamhouse India Limited,Other,174.4,153.83,4.4,3.0,Unknown,-11.79,-0.77,,18,ACTIVE
-2026-11-27,ACI.NS,Archean Chemical Industries Limited,Chemicals,449.1,554.6,4.2,3.0,🟡 Neutral (Priced-In),23.49,6.91,,18,ACTIVE
-2026-11-27,KITEX.NS,Kitex Garments Limited,Textiles,128.0,175.19,4.2,3.0,🟡 Neutral (Priced-In),36.87,44.62,,18,ACTIVE
-2026-11-27,DCXINDIA.NS,DCX Systems Limited,Aerospace & Defense,146.1,154.74,4.1,3.0,🟢 Buy (Drifter),5.91,4.02,,18,ACTIVE
-2026-11-27,POLYPLEX.NS,Polyplex Corporation Limited,Chemicals,1048.7,978.1,4.1,2.7,🟡 Neutral (Priced-In),-6.73,-4.0,,18,ACTIVE
-2026-11-27,AEROPLANE.NS,Amir Chand Jagdish Kumar (Exports) Limited,Consumer Goods,243.3,267.43,4.1,3.0,🟡 Neutral (Priced-In),9.92,6.06,,18,ACTIVE
-2026-11-27,MAZDOCK.NS,Mazagon Dock Shipbuilders Limited,Infrastructure,1890.0,1902.3,4.0,2.7,🟡 Neutral (Priced-In),0.65,2.38,,18,ACTIVE
-2026-11-27,TRIDENT.NS,Trident Limited,Textiles,23.7,26.4,4.0,2.3,🟡 Neutral (Priced-In),11.39,1.35,,18,ACTIVE
-2026-11-30,DELTACORP.NS,Delta Corp Limited,Hospitality,85.6,77.47,20.0,3.0,🟡 Neutral (Priced-In),-9.5,0.07,,15,ACTIVE
-2026-11-30,KITEX.NS,Kitex Garments Limited,Textiles,153.6,175.19,20.0,3.3,🟡 Neutral (Priced-In),14.06,9.22,,15,ACTIVE
-2026-11-30,INDOBORAX.NS,Indo Borax & Chemicals Limited,Chemicals,398.8,394.75,19.6,3.0,🟡 Neutral (Priced-In),-1.02,-5.96,,15,ACTIVE
-2026-11-30,HALEOSLABS.NS,HALEOS LABS LIMITED,Pharma & Healthcare,1962.1,1835.7,18.4,3.0,🟡 Neutral (Priced-In),-6.44,13.42,,15,ACTIVE
-2026-11-30,PDSL.NS,PDS Limited,Textiles,478.0,469.2,13.8,3.0,🟡 Neutral (Priced-In),-1.84,2.31,,15,ACTIVE
-2026-11-30,HIMATSEIDE.NS,Himatsingka Seide Limited,Textiles,63.7,68.48,13.1,3.0,🟡 Neutral (Priced-In),7.5,-5.32,,15,ACTIVE
-2026-11-30,CENTENKA.NS,Century Enka Limited,Textiles,505.4,466.4,12.3,3.0,🟡 Neutral (Priced-In),-7.72,-6.84,,15,ACTIVE
-2026-11-30,FCL.NS,Fineotex Chemical Limited,Chemicals,47.9,46.36,12.2,2.7,🟡 Neutral (Priced-In),-3.22,-5.39,,15,ACTIVE
-2026-11-30,MOMSBELIEF.NS,Rays of Belief Limited,Other,315.0,296.05,12.1,3.0,Unknown,-6.02,-3.11,,15,ACTIVE
-2026-11-30,MENONBE.NS,Menon Bearings Limited,Auto,334.7,354.1,10.5,2.7,🟡 Neutral (Priced-In),5.8,2.85,,15,ACTIVE
-2026-11-30,RPGLIFE.NS,RPG Life Sciences Limited,Pharma & Healthcare,2783.9,2550.3,10.1,3.0,🟡 Neutral (Priced-In),-8.39,-5.55,,15,ACTIVE
-2026-11-30,JINDRILL.NS,Jindal Drilling And Industries Limited,Oil & Gas,544.1,495.55,10.0,2.7,🟡 Neutral (Priced-In),-8.92,-6.13,,15,ACTIVE
-2026-11-30,IZMO.NS,IZMO Limited,IT & Technology,803.1,804.9,10.0,3.0,🟡 Neutral (Priced-In),0.22,-5.33,,15,ACTIVE
-2026-11-30,IGIL.NS,International Gemological Institute Limited,Capital Goods,470.9,462.45,9.6,2.7,🟢 Buy (Drifter),-1.79,3.24,,15,ACTIVE
-2026-11-30,ADL.NS,Archidply Decor Limited,Consumer Durables,74.0,67.56,9.3,3.0,🟡 Neutral (Priced-In),-8.7,-6.14,,15,ACTIVE
-2026-11-30,EIMCOELECO.NS,Eimco Elecon (India) Limited,Auto,2893.6,2864.8,9.3,3.3,🟡 Neutral (Priced-In),-1.0,0.59,,15,ACTIVE
-2026-11-30,ELIN.NS,Elin Electronics Limited,Capital Goods,94.4,84.85,8.8,3.0,🟢 Buy (Drifter),-10.12,-6.01,,15,ACTIVE
-2026-11-30,DOLPHIN.NS,Dolphin Offshore Enterprises (India) Limited,Oil & Gas,658.5,546.45,8.5,2.3,🟡 Neutral (Priced-In),-17.02,-3.64,,15,ACTIVE
-2026-11-30,ICIL.NS,Indo Count Industries Limited,Textiles,641.6,694.75,8.5,3.3,🟡 Neutral (Priced-In),8.28,7.28,,15,ACTIVE
-2026-11-30,VIKRAN.NS,Vikran Engineering Limited,Infrastructure,53.9,51.13,8.2,3.0,🟡 Neutral (Priced-In),-5.14,-5.44,,15,ACTIVE
-2026-11-30,MACPOWER.NS,Macpower CNC Machines Limited,Capital Goods,2251.2,2480.4,8.1,3.0,🟢 Buy (Drifter),10.18,16.66,,15,ACTIVE
-2026-11-30,BOSCHLTD.NS,Bosch Limited,Auto,53100.0,57700.0,8.0,3.0,🟡 Neutral (Priced-In),8.66,6.03,,15,ACTIVE
-2026-11-30,CUPID.NS,Cupid Limited,Consumer Goods,419.9,437.75,7.8,3.0,🟡 Neutral (Priced-In),4.25,8.06,,15,ACTIVE
-2026-11-30,PARAS.NS,Paras Defence and Space Technologies Limited,Aerospace & Defense,1399.9,1493.1,7.5,3.0,🟢 Buy (Drifter),6.66,5.59,,15,ACTIVE
-2026-11-30,VADILALIND.NS,Vadilal Industries Limited,Consumer Goods,7457.0,7300.5,7.5,2.3,🟡 Neutral (Priced-In),-2.1,-2.9,,15,ACTIVE
-2026-11-30,ENRIN.NS,Siemens Energy India Limited,Power & Utilities,3332.1,3390.0,7.4,2.7,🟢 Buy (Drifter),1.74,-1.41,,15,ACTIVE
-2026-11-30,GODFRYPHLP.NS,Godfrey Phillips India Limited,Consumer Goods,1930.0,1713.9,7.4,2.7,🟡 Neutral (Priced-In),-11.2,-8.19,,15,ACTIVE
-2026-11-30,LUMAXTECH.NS,Lumax Auto Technologies Limited,Consumer Durables,2499.3,2429.3,7.4,3.0,🟡 Neutral (Priced-In),-2.8,-8.01,,15,ACTIVE
-2026-11-30,URBANCO.NS,Urban Company Limited,Retail,187.9,193.96,7.4,2.7,🟡 Neutral (Priced-In),3.23,0.72,,15,ACTIVE
-2026-11-30,BAJAJHLDNG.NS,Bajaj Holdings & Investment Limited,Financial Services,12558.0,12090.0,7.3,3.0,🟡 Neutral (Priced-In),-3.73,-7.6,,15,ACTIVE
-2026-11-30,SYRMA.NS,Syrma SGS Technology Limited,Capital Goods,1610.9,1660.0,7.3,2.3,🟢 Buy (Drifter),3.05,3.05,,15,ACTIVE
-2026-11-30,HINDOILEXP.NS,Hindustan Oil Exploration Company Limited,Oil & Gas,233.9,215.19,7.2,3.0,🟡 Neutral (Priced-In),-8.0,-6.01,,15,ACTIVE
-2026-11-30,MOTHERSON.NS,Samvardhana Motherson International Limited,Auto,172.9,167.75,7.1,3.0,🟡 Neutral (Priced-In),-2.98,-3.41,,15,ACTIVE
-2026-11-30,CPEDU.NS,Career Point Edutech Limited,Hospitality,187.3,179.27,7.0,3.0,🟡 Neutral (Priced-In),-4.29,-0.46,,15,ACTIVE
-2026-11-30,SUVEN.NS,Suven Life Sciences Limited,Pharma & Healthcare,282.2,286.2,6.8,2.3,🟡 Neutral (Priced-In),1.42,5.01,,15,ACTIVE
-2026-11-30,DYNAMATECH.NS,Dynamatic Technologies Limited,Auto,14759.0,14607.0,6.4,3.3,🟡 Neutral (Priced-In),-1.03,-2.07,,15,ACTIVE
-2026-11-30,YASHO.NS,Yasho Industries Limited,Chemicals,3602.4,3499.7,6.4,2.7,🟡 Neutral (Priced-In),-2.85,-0.49,,15,ACTIVE
-2026-11-30,KDDL.NS,KDDL Limited,Consumer Durables,4808.1,4368.1,6.4,3.0,🟡 Neutral (Priced-In),-9.15,-6.22,,15,ACTIVE
-2026-11-30,JSWHL.NS,JSW Holdings Limited,Financial Services,11269.0,10784.0,6.4,2.7,🟡 Neutral (Priced-In),-4.3,-2.23,,15,ACTIVE
-2026-11-30,DHUNINV.NS,Dhunseri Investments Limited,Financial Services,957.4,985.6,6.3,2.3,🟡 Neutral (Priced-In),2.95,3.43,,15,ACTIVE
-2026-11-30,ITCHOTELS.NS,ITC Hotels Limited,Hospitality,196.2,202.83,6.3,2.3,🟡 Neutral (Priced-In),3.38,0.4,,15,ACTIVE
-2026-11-30,PARACABLES.NS,Paramount Communications Limited,Capital Goods,60.7,57.46,6.3,2.7,🟢 Buy (Drifter),-5.34,-2.52,,15,ACTIVE
-2026-11-30,SPORTKING.NS,Sportking India Limited,Textiles,264.1,249.6,6.0,3.0,🟡 Neutral (Priced-In),-5.49,-3.82,,15,ACTIVE
-2026-11-30,TALBROAUTO.NS,Talbros Automotive Components Limited,Auto,402.0,424.7,6.0,2.3,🟡 Neutral (Priced-In),5.65,2.48,,15,ACTIVE
-2026-11-30,SHK.NS,S H Kelkar and Company Limited,Chemicals,134.9,132.33,6.0,2.3,🟡 Neutral (Priced-In),-1.91,4.5,,15,ACTIVE
-2026-11-30,JSWCEMENT.NS,JSW Cement Limited,Metals & Mining,131.2,123.84,5.9,3.0,🟡 Neutral (Priced-In),-5.61,-3.74,,15,ACTIVE
-2026-11-30,PGIL.NS,Pearl Global Industries Limited,Consumer Durables,1525.8,1549.9,5.9,3.0,🟡 Neutral (Priced-In),1.58,1.26,,15,ACTIVE
-2026-11-30,ICICIBANK.NS,ICICI Bank Limited,Banking,1685.1,1678.4,5.8,3.0,🟡 Neutral (Priced-In),-0.4,-1.95,,15,ACTIVE
-2026-11-30,SUBEXLTD.NS,Subex Limited,IT & Technology,20.2,22.01,5.7,2.7,🟡 Neutral (Priced-In),8.96,-0.89,,15,ACTIVE
-2026-11-30,GANGESSECU.NS,Ganges Securities Limited,Consumer Goods,118.6,117.25,5.5,2.7,🟡 Neutral (Priced-In),-1.14,-1.87,,15,ACTIVE
-2026-11-30,SOBHA.NS,Sobha Limited,Real Estate,1357.0,1287.9,5.5,3.3,🟢 Buy (Drifter),-5.09,-3.96,,15,ACTIVE
-2026-11-30,AVL.NS,Aditya Vision Limited,Retail,560.4,500.1,5.4,2.3,🟡 Neutral (Priced-In),-10.76,-3.67,,15,ACTIVE
-2026-11-30,SHARDAMOTR.NS,Sharda Motor Industries Limited,Auto,1055.2,1165.9,5.4,2.3,🟡 Neutral (Priced-In),10.49,4.75,,15,ACTIVE
-2026-11-30,RPEL.NS,Raghav Productivity Enhancers Limited,Capital Goods,2005.7,2151.2,5.4,3.0,🟢 Buy (Drifter),7.25,6.08,,15,ACTIVE
-2026-11-30,FIRSTCRY.NS,Brainbees Solutions Limited,Retail,168.7,162.72,5.3,3.0,🟡 Neutral (Priced-In),-3.54,-2.58,,15,ACTIVE
-2026-11-30,PRESTIGE.NS,Prestige Estates Projects Limited,Real Estate,1891.9,1795.0,5.3,3.3,🟢 Buy (Drifter),-5.12,-7.35,,15,ACTIVE
-2026-11-30,AGARWALEYE.NS,Dr. Agarwal's Health Care Limited,Pharma & Healthcare,611.5,560.3,5.2,3.0,🟡 Neutral (Priced-In),-8.37,-8.31,,15,ACTIVE
-2026-11-30,CIEINDIA.NS,CIE Automotive India Limited,Auto,392.6,395.3,5.2,3.0,🟡 Neutral (Priced-In),0.69,-1.03,,15,ACTIVE
-2026-11-30,DIVISLAB.NS,Divi's Laboratories Limited,Pharma & Healthcare,12158.5,12895.0,5.2,3.3,🟡 Neutral (Priced-In),6.06,5.89,,15,ACTIVE
-2026-11-30,ETERNAL.NS,ETERNAL LIMITED,Retail,381.8,405.3,5.2,3.3,🟡 Neutral (Priced-In),6.16,-0.73,,15,ACTIVE
-2026-11-30,FOODSIN.NS,Foods & Inns Limited,Consumer Goods,45.6,48.9,5.2,3.0,🟡 Neutral (Priced-In),7.24,11.71,,15,ACTIVE
-2026-11-30,ICICIPRULI.NS,ICICIPRULI,Insurance,492.4,464.0,5.2,3.0,🟡 Neutral (Priced-In),-5.77,-4.14,,15,ACTIVE
-2026-11-30,ICICILIFE.NS,ICICI Life Insurance Limited,Insurance,492.4,464.0,5.2,3.0,🟡 Neutral (Priced-In),-5.77,-4.14,,15,ACTIVE
-2026-11-30,WHEELS.NS,Wheels India Limited,Auto,2265.8,2206.6,5.2,2.3,🟡 Neutral (Priced-In),-2.61,-2.11,,15,ACTIVE
-2026-11-30,SPAL.NS,S. P. Apparels Limited,Textiles,969.6,209.6,5.2,2.3,🟡 Neutral (Priced-In),8.09,2.74,,15,ACTIVE
-2026-11-30,ALKYLAMINE.NS,Alkyl Amines Chemicals Limited,Chemicals,1581.0,1470.5,5.1,2.3,🟡 Neutral (Priced-In),-6.99,-5.43,,15,ACTIVE
-2026-11-30,MCX.NS,Multi Commodity Exchange of India Limited,Financial Services,4100.7,4127.0,5.1,3.3,🟡 Neutral (Priced-In),0.64,-0.7,,15,ACTIVE
-2026-11-30,OBEROIRLTY.NS,Oberoi Realty Limited,Real Estate,1985.9,1905.2,5.1,3.3,🟢 Buy (Drifter),-4.06,-3.82,,15,ACTIVE
-2026-11-30,NHPC.NS,NHPC Limited,Power & Utilities,79.5,76.77,5.0,2.7,🟢 Buy (Drifter),-3.43,-0.64,,15,ACTIVE
-2026-11-30,PWL.NS,Physicswallah Limited,Hospitality,137.9,145.43,5.0,2.3,🟡 Neutral (Priced-In),5.46,0.28,,15,ACTIVE
-2026-11-30,E2E.NS,E2E Networks Limited,IT & Technology,523.6,438.9,5.0,2.3,🟡 Neutral (Priced-In),-16.18,-5.95,,15,ACTIVE
-2026-11-30,FEDERALBNK.NS,The Federal Bank  Limited,Banking,377.6,350.35,4.9,3.0,🟡 Neutral (Priced-In),-7.22,-5.06,,15,ACTIVE
+2026-11-27,DYNAMATECH.NS,Dynamatic Technologies Limited,Auto,13877.0,14715.0,4.9,3.3,🟡 Neutral (Priced-In),6.04,5.98,,18,ACTIVE
+2026-11-27,ELECTHERM.NS,Electrotherm (India) Limited,Metals & Mining,643.0,576.95,4.9,2.3,🟡 Neutral (Priced-In),-10.27,0.06,,18,ACTIVE
+2026-11-27,MMFL.NS,MM Forgings Limited,Auto,631.6,738.65,4.9,3.0,🟡 Neutral (Priced-In),16.95,6.69,,18,ACTIVE
+2026-11-27,HMVL.NS,Hindustan Media Ventures Limited,Media,103.0,98.62,4.8,3.0,🟡 Neutral (Priced-In),-4.25,-8.22,,18,ACTIVE
+2026-11-27,MSTCLTD.NS,Mstc Limited,Capital Goods,658.2,611.55,4.8,3.0,🟢 Buy (Drifter),-7.09,-1.82,,18,ACTIVE
+2026-11-27,TSFINV.NS,TSF INVESTMENTS LIMITED,Financial Services,449.3,450.65,4.7,3.0,🟡 Neutral (Priced-In),0.3,0.38,,18,ACTIVE
+2026-11-27,XPROINDIA.NS,Xpro India Limited,Capital Goods,1239.3,1159.1,4.6,3.0,🟢 Buy (Drifter),-6.47,-7.58,,18,ACTIVE
+2026-11-27,BLUESTONE.NS,BlueStone Jewellery and Lifestyle Limited,Consumer Durables,689.9,743.4,4.5,2.3,🟡 Neutral (Priced-In),7.75,-1.44,,18,ACTIVE
+2026-11-27,DTIL.NS,Dhunseri Tea & Industries Limited,Consumer Goods,161.7,155.73,4.5,3.0,🟡 Neutral (Priced-In),-3.69,-1.05,,18,ACTIVE
+2026-11-27,GRSE.NS,Garden Reach Shipbuilders & Engineers Limited,Aerospace & Defense,2144.0,2157.0,4.5,3.0,🟢 Buy (Drifter),0.61,3.74,,18,ACTIVE
+2026-11-27,BEARDSELL.NS,Beardsell Limited,Cement & Materials,27.9,29.82,4.4,3.0,🟡 Neutral (Priced-In),6.88,-4.87,,18,ACTIVE
+2026-11-27,DATAPATTNS.NS,Data Patterns (India) Limited,Aerospace & Defense,4336.9,4645.0,4.4,3.0,🟢 Buy (Drifter),7.1,1.68,,18,ACTIVE
+2026-11-27,GATEWAY.NS,Gateway Distriparks Limited,Infrastructure,51.7,54.92,4.4,2.7,🟡 Neutral (Priced-In),6.23,10.39,,18,ACTIVE
+2026-11-27,NEOGEN.NS,Neogen Chemicals Limited,Chemicals,2870.9,2705.1,4.4,2.7,🟡 Neutral (Priced-In),-5.78,1.39,,18,ACTIVE
+2026-11-27,STEAMHOUSE.NS,Steamhouse India Limited,Other,174.4,154.13,4.4,3.0,Unknown,-11.62,-0.77,,18,ACTIVE
+2026-11-27,ACI.NS,Archean Chemical Industries Limited,Chemicals,449.1,556.0,4.2,3.0,🟡 Neutral (Priced-In),23.8,6.91,,18,ACTIVE
+2026-11-27,KITEX.NS,Kitex Garments Limited,Textiles,128.0,183.67,4.2,3.0,🟡 Neutral (Priced-In),43.49,44.62,,18,ACTIVE
+2026-11-27,DCXINDIA.NS,DCX Systems Limited,Aerospace & Defense,146.1,156.15,4.1,3.0,🟢 Buy (Drifter),6.88,4.02,,18,ACTIVE
+2026-11-27,POLYPLEX.NS,Polyplex Corporation Limited,Chemicals,1048.7,964.8,4.1,2.7,🟡 Neutral (Priced-In),-8.0,-4.0,,18,ACTIVE
+2026-11-27,AEROPLANE.NS,Amir Chand Jagdish Kumar (Exports) Limited,Consumer Goods,243.3,273.86,4.1,3.0,🟡 Neutral (Priced-In),12.56,6.06,,18,ACTIVE
+2026-11-27,MAZDOCK.NS,Mazagon Dock Shipbuilders Limited,Infrastructure,1890.0,1902.8,4.0,2.7,🟡 Neutral (Priced-In),0.68,2.38,,18,ACTIVE
+2026-11-27,TRIDENT.NS,Trident Limited,Textiles,23.7,26.2,4.0,2.3,🟡 Neutral (Priced-In),10.55,1.35,,18,ACTIVE
+2026-11-30,DELTACORP.NS,Delta Corp Limited,Hospitality,85.6,75.73,20.0,3.0,🟡 Neutral (Priced-In),-11.53,0.07,,15,ACTIVE
+2026-11-30,KITEX.NS,Kitex Garments Limited,Textiles,153.6,183.67,20.0,3.3,🟡 Neutral (Priced-In),19.58,9.22,,15,ACTIVE
+2026-11-30,INDOBORAX.NS,Indo Borax & Chemicals Limited,Chemicals,398.8,384.2,19.6,3.0,🟡 Neutral (Priced-In),-3.66,-5.96,,15,ACTIVE
+2026-11-30,HALEOSLABS.NS,HALEOS LABS LIMITED,Pharma & Healthcare,1962.1,1825.9,18.4,3.0,🟡 Neutral (Priced-In),-6.94,13.42,,15,ACTIVE
+2026-11-30,PDSL.NS,PDS Limited,Textiles,478.0,460.05,13.8,3.0,🟡 Neutral (Priced-In),-3.76,2.31,,15,ACTIVE
+2026-11-30,HIMATSEIDE.NS,Himatsingka Seide Limited,Textiles,63.7,68.98,13.1,3.0,🟡 Neutral (Priced-In),8.29,-5.32,,15,ACTIVE
+2026-11-30,CENTENKA.NS,Century Enka Limited,Textiles,505.4,466.7,12.3,3.0,🟡 Neutral (Priced-In),-7.66,-6.84,,15,ACTIVE
+2026-11-30,FCL.NS,Fineotex Chemical Limited,Chemicals,47.9,45.28,12.2,2.7,🟡 Neutral (Priced-In),-5.47,-5.39,,15,ACTIVE
+2026-11-30,MOMSBELIEF.NS,Rays of Belief Limited,Other,315.0,302.3,12.1,3.0,Unknown,-4.03,-3.11,,15,ACTIVE
+2026-11-30,MENONBE.NS,Menon Bearings Limited,Auto,334.7,384.75,10.5,2.7,🟡 Neutral (Priced-In),14.95,2.85,,15,ACTIVE
+2026-11-30,RPGLIFE.NS,RPG Life Sciences Limited,Pharma & Healthcare,2783.9,2576.3,10.1,3.0,🟡 Neutral (Priced-In),-7.46,-5.55,,15,ACTIVE
+2026-11-30,JINDRILL.NS,Jindal Drilling And Industries Limited,Oil & Gas,544.1,498.85,10.0,2.7,🟡 Neutral (Priced-In),-8.32,-6.13,,15,ACTIVE
+2026-11-30,IZMO.NS,IZMO Limited,IT & Technology,803.1,788.85,10.0,3.0,🟡 Neutral (Priced-In),-1.77,-5.33,,15,ACTIVE
+2026-11-30,IGIL.NS,International Gemological Institute Limited,Capital Goods,470.9,467.65,9.6,2.7,🟢 Buy (Drifter),-0.69,3.24,,15,ACTIVE
+2026-11-30,ADL.NS,Archidply Decor Limited,Consumer Durables,74.0,68.01,9.3,3.0,🟡 Neutral (Priced-In),-8.09,-6.14,,15,ACTIVE
+2026-11-30,EIMCOELECO.NS,Eimco Elecon (India) Limited,Auto,2893.6,2861.7,9.3,3.3,🟡 Neutral (Priced-In),-1.1,0.59,,15,ACTIVE
+2026-11-30,ELIN.NS,Elin Electronics Limited,Capital Goods,94.4,82.79,8.8,3.0,🟢 Buy (Drifter),-12.3,-6.01,,15,ACTIVE
+2026-11-30,DOLPHIN.NS,Dolphin Offshore Enterprises (India) Limited,Oil & Gas,658.5,534.85,8.5,2.3,🟡 Neutral (Priced-In),-18.78,-3.64,,15,ACTIVE
+2026-11-30,ICIL.NS,Indo Count Industries Limited,Textiles,641.6,683.0,8.5,3.3,🟡 Neutral (Priced-In),6.45,7.28,,15,ACTIVE
+2026-11-30,VIKRAN.NS,Vikran Engineering Limited,Infrastructure,53.9,51.12,8.2,3.0,🟡 Neutral (Priced-In),-5.16,-5.44,,15,ACTIVE
+2026-11-30,MACPOWER.NS,Macpower CNC Machines Limited,Capital Goods,2251.2,2582.5,8.1,3.0,🟢 Buy (Drifter),14.72,16.66,,15,ACTIVE
+2026-11-30,BOSCHLTD.NS,Bosch Limited,Auto,53100.0,58000.0,8.0,3.0,🟡 Neutral (Priced-In),9.23,6.03,,15,ACTIVE
+2026-11-30,CUPID.NS,Cupid Limited,Consumer Goods,419.9,442.25,7.8,3.0,🟡 Neutral (Priced-In),5.32,8.06,,15,ACTIVE
+2026-11-30,PARAS.NS,Paras Defence and Space Technologies Limited,Aerospace & Defense,1399.9,1442.8,7.5,3.0,🟢 Buy (Drifter),3.06,5.59,,15,ACTIVE
+2026-11-30,VADILALIND.NS,Vadilal Industries Limited,Consumer Goods,7457.0,7340.0,7.5,2.3,🟡 Neutral (Priced-In),-1.57,-2.9,,15,ACTIVE
+2026-11-30,ENRIN.NS,Siemens Energy India Limited,Power & Utilities,3332.1,3410.0,7.4,2.7,🟢 Buy (Drifter),2.34,-1.41,,15,ACTIVE
+2026-11-30,GODFRYPHLP.NS,Godfrey Phillips India Limited,Consumer Goods,1930.0,1717.0,7.4,2.7,🟡 Neutral (Priced-In),-11.04,-8.19,,15,ACTIVE
+2026-11-30,LUMAXTECH.NS,Lumax Auto Technologies Limited,Consumer Durables,2499.3,2487.3,7.4,3.0,🟡 Neutral (Priced-In),-0.48,-8.01,,15,ACTIVE
+2026-11-30,URBANCO.NS,Urban Company Limited,Retail,187.9,193.82,7.4,2.7,🟡 Neutral (Priced-In),3.15,0.72,,15,ACTIVE
+2026-11-30,BAJAJHLDNG.NS,Bajaj Holdings & Investment Limited,Financial Services,12558.0,11972.0,7.3,3.0,🟡 Neutral (Priced-In),-4.67,-7.6,,15,ACTIVE
+2026-11-30,SYRMA.NS,Syrma SGS Technology Limited,Capital Goods,1610.9,1608.8,7.3,2.3,🟢 Buy (Drifter),-0.13,3.05,,15,ACTIVE
+2026-11-30,HINDOILEXP.NS,Hindustan Oil Exploration Company Limited,Oil & Gas,233.9,205.41,7.2,3.0,🟡 Neutral (Priced-In),-12.18,-6.01,,15,ACTIVE
+2026-11-30,MOTHERSON.NS,Samvardhana Motherson International Limited,Auto,172.9,169.0,7.1,3.0,🟡 Neutral (Priced-In),-2.26,-3.41,,15,ACTIVE
+2026-11-30,CPEDU.NS,Career Point Edutech Limited,Hospitality,187.3,180.07,7.0,3.0,🟡 Neutral (Priced-In),-3.86,-0.46,,15,ACTIVE
+2026-11-30,SUVEN.NS,Suven Life Sciences Limited,Pharma & Healthcare,282.2,280.1,6.8,2.3,🟡 Neutral (Priced-In),-0.74,5.01,,15,ACTIVE
+2026-11-30,DYNAMATECH.NS,Dynamatic Technologies Limited,Auto,14759.0,14715.0,6.4,3.3,🟡 Neutral (Priced-In),-0.3,-2.07,,15,ACTIVE
+2026-11-30,YASHO.NS,Yasho Industries Limited,Chemicals,3602.4,3449.7,6.4,2.7,🟡 Neutral (Priced-In),-4.24,-0.49,,15,ACTIVE
+2026-11-30,KDDL.NS,KDDL Limited,Consumer Durables,4808.1,4456.0,6.4,3.0,🟡 Neutral (Priced-In),-7.32,-6.22,,15,ACTIVE
+2026-11-30,JSWHL.NS,JSW Holdings Limited,Financial Services,11269.0,10699.0,6.4,2.7,🟡 Neutral (Priced-In),-5.06,-2.23,,15,ACTIVE
+2026-11-30,DHUNINV.NS,Dhunseri Investments Limited,Financial Services,957.4,962.35,6.3,2.3,🟡 Neutral (Priced-In),0.52,3.43,,15,ACTIVE
+2026-11-30,ITCHOTELS.NS,ITC Hotels Limited,Hospitality,196.2,201.17,6.3,2.3,🟡 Neutral (Priced-In),2.53,0.4,,15,ACTIVE
+2026-11-30,PARACABLES.NS,Paramount Communications Limited,Capital Goods,60.7,59.58,6.3,2.7,🟢 Buy (Drifter),-1.85,-2.52,,15,ACTIVE
+2026-11-30,SPORTKING.NS,Sportking India Limited,Textiles,264.1,245.65,6.0,3.0,🟡 Neutral (Priced-In),-6.99,-3.82,,15,ACTIVE
+2026-11-30,TALBROAUTO.NS,Talbros Automotive Components Limited,Auto,402.0,419.0,6.0,2.3,🟡 Neutral (Priced-In),4.23,2.48,,15,ACTIVE
+2026-11-30,SHK.NS,S H Kelkar and Company Limited,Chemicals,134.9,132.94,6.0,2.3,🟡 Neutral (Priced-In),-1.45,4.5,,15,ACTIVE
+2026-11-30,JSWCEMENT.NS,JSW Cement Limited,Metals & Mining,131.2,122.86,5.9,3.0,🟡 Neutral (Priced-In),-6.36,-3.74,,15,ACTIVE
+2026-11-30,PGIL.NS,Pearl Global Industries Limited,Consumer Durables,1525.8,1545.1,5.9,3.0,🟡 Neutral (Priced-In),1.26,1.26,,15,ACTIVE
+2026-11-30,ICICIBANK.NS,ICICI Bank Limited,Banking,1685.1,1667.5,5.8,3.0,🟡 Neutral (Priced-In),-1.04,-1.95,,15,ACTIVE
+2026-11-30,SUBEXLTD.NS,Subex Limited,IT & Technology,20.2,21.65,5.7,2.7,🟡 Neutral (Priced-In),7.18,-0.89,,15,ACTIVE
+2026-11-30,GANGESSECU.NS,Ganges Securities Limited,Consumer Goods,118.6,114.19,5.5,2.7,🟡 Neutral (Priced-In),-3.72,-1.87,,15,ACTIVE
+2026-11-30,SOBHA.NS,Sobha Limited,Real Estate,1357.0,1274.6,5.5,3.3,🟢 Buy (Drifter),-6.07,-3.96,,15,ACTIVE
+2026-11-30,AVL.NS,Aditya Vision Limited,Retail,560.4,487.45,5.4,2.3,🟡 Neutral (Priced-In),-13.02,-3.67,,15,ACTIVE
+2026-11-30,SHARDAMOTR.NS,Sharda Motor Industries Limited,Auto,1055.2,1175.0,5.4,2.3,🟡 Neutral (Priced-In),11.35,4.75,,15,ACTIVE
+2026-11-30,RPEL.NS,Raghav Productivity Enhancers Limited,Capital Goods,2005.7,2096.6,5.4,3.0,🟢 Buy (Drifter),4.53,6.08,,15,ACTIVE
+2026-11-30,FIRSTCRY.NS,Brainbees Solutions Limited,Retail,168.7,160.81,5.3,3.0,🟡 Neutral (Priced-In),-4.68,-2.58,,15,ACTIVE
+2026-11-30,PRESTIGE.NS,Prestige Estates Projects Limited,Real Estate,1891.9,1739.4,5.3,3.3,🟢 Buy (Drifter),-8.06,-7.35,,15,ACTIVE
+2026-11-30,AGARWALEYE.NS,Dr. Agarwal's Health Care Limited,Pharma & Healthcare,611.5,582.35,5.2,3.0,🟡 Neutral (Priced-In),-4.77,-8.31,,15,ACTIVE
+2026-11-30,CIEINDIA.NS,CIE Automotive India Limited,Auto,392.6,391.9,5.2,3.0,🟡 Neutral (Priced-In),-0.18,-1.03,,15,ACTIVE
+2026-11-30,DIVISLAB.NS,Divi's Laboratories Limited,Pharma & Healthcare,12158.5,12920.0,5.2,3.3,🟡 Neutral (Priced-In),6.26,5.89,,15,ACTIVE
+2026-11-30,ETERNAL.NS,ETERNAL LIMITED,Retail,381.8,408.6,5.2,3.3,🟡 Neutral (Priced-In),7.02,-0.73,,15,ACTIVE
+2026-11-30,FOODSIN.NS,Foods & Inns Limited,Consumer Goods,45.6,48.11,5.2,3.0,🟡 Neutral (Priced-In),5.5,11.71,,15,ACTIVE
+2026-11-30,ICICIPRULI.NS,ICICIPRULI,Insurance,492.4,463.5,5.2,3.0,🟡 Neutral (Priced-In),-5.87,-4.14,,15,ACTIVE
+2026-11-30,ICICILIFE.NS,ICICI Life Insurance Limited,Insurance,492.4,463.5,5.2,3.0,🟡 Neutral (Priced-In),-5.87,-4.14,,15,ACTIVE
+2026-11-30,WHEELS.NS,Wheels India Limited,Auto,2265.8,2208.8,5.2,2.3,🟡 Neutral (Priced-In),-2.52,-2.11,,15,ACTIVE
+2026-11-30,SPAL.NS,S. P. Apparels Limited,Textiles,969.6,216.75,5.2,2.3,🟡 Neutral (Priced-In),11.77,2.74,,15,ACTIVE
+2026-11-30,ALKYLAMINE.NS,Alkyl Amines Chemicals Limited,Chemicals,1581.0,1447.1,5.1,2.3,🟡 Neutral (Priced-In),-8.47,-5.43,,15,ACTIVE
+2026-11-30,MCX.NS,Multi Commodity Exchange of India Limited,Financial Services,4100.7,3963.0,5.1,3.3,🟡 Neutral (Priced-In),-3.36,-0.7,,15,ACTIVE
+2026-11-30,OBEROIRLTY.NS,Oberoi Realty Limited,Real Estate,1985.9,1865.0,5.1,3.3,🟢 Buy (Drifter),-6.09,-3.82,,15,ACTIVE
+2026-11-30,NHPC.NS,NHPC Limited,Power & Utilities,79.5,76.21,5.0,2.7,🟢 Buy (Drifter),-4.14,-0.64,,15,ACTIVE
+2026-11-30,PWL.NS,Physicswallah Limited,Hospitality,137.9,145.32,5.0,2.3,🟡 Neutral (Priced-In),5.38,0.28,,15,ACTIVE
+2026-11-30,E2E.NS,E2E Networks Limited,IT & Technology,523.6,449.6,5.0,2.3,🟡 Neutral (Priced-In),-14.13,-5.95,,15,ACTIVE
+2026-11-30,FEDERALBNK.NS,The Federal Bank  Limited,Banking,377.6,350.25,4.9,3.0,🟡 Neutral (Priced-In),-7.24,-5.06,,15,ACTIVE
 2026-11-30,NTPC.NS,NTPC Limited,Power & Utilities,335.4,319.0,4.9,3.0,🟢 Buy (Drifter),-4.89,-1.98,,15,ACTIVE
-2026-11-30,IDEAFORGE.NS,Ideaforge Technology Limited,Aerospace & Defense,827.6,850.55,4.9,3.0,🟢 Buy (Drifter),2.77,8.7,,15,ACTIVE
-2026-11-30,SPECTRUM.NS,Spectrum Electrical Industries Limited,Other,3866.1,3545.3,4.9,2.7,Unknown,-8.3,3.49,,15,ACTIVE
+2026-11-30,IDEAFORGE.NS,Ideaforge Technology Limited,Aerospace & Defense,827.6,829.05,4.9,3.0,🟢 Buy (Drifter),0.18,8.7,,15,ACTIVE
+2026-11-30,SPECTRUM.NS,Spectrum Electrical Industries Limited,Other,3866.1,3482.9,4.9,2.7,Unknown,-9.91,3.49,,15,ACTIVE
 2026-11-30,PASHUPATI.NS,Pashupati Cotspin Limited,Textiles,34.6,20.76,4.9,2.7,🟡 Neutral (Priced-In),-40.0,-22.57,,15,ACTIVE
-2026-11-30,EUROPRATIK.NS,Euro Pratik Sales Limited,Cement & Materials,181.6,202.91,4.8,3.0,🟡 Neutral (Priced-In),11.73,6.08,,15,ACTIVE
-2026-11-30,TARC.NS,TARC Limited,Real Estate,127.8,123.77,4.8,3.0,🟢 Buy (Drifter),-3.15,-0.05,,15,ACTIVE
-2026-11-30,TECHM.NS,Tech Mahindra Limited,IT & Technology,950.5,949.0,4.8,2.3,🟡 Neutral (Priced-In),-0.16,1.32,,15,ACTIVE
-2026-11-30,FORCEMOT.NS,FORCE MOTORS LTD,Auto,21137.0,25650.0,4.7,3.0,🟡 Neutral (Priced-In),21.35,7.49,,15,ACTIVE
-2026-11-30,LUPIN.NS,Lupin Limited,Pharma & Healthcare,2111.0,2115.0,4.7,3.0,🟡 Neutral (Priced-In),0.19,-0.52,,15,ACTIVE
-2026-11-30,PHOENIXLTD.NS,The Phoenix Mills Limited,Real Estate,2331.6,2321.2,4.6,3.3,🟢 Buy (Drifter),-0.45,-5.64,,15,ACTIVE
-2026-11-30,SUPREMEIND.NS,Supreme Industries Limited,Capital Goods,3348.3,3032.4,4.6,2.3,🟢 Buy (Drifter),-9.43,-5.62,,15,ACTIVE
-2026-11-30,TONBO.NS,Tonbo Imaging India Limited,Aerospace & Defense,1416.3,1487.3,4.6,2.3,🟢 Buy (Drifter),5.01,5.73,,15,ACTIVE
-2026-11-30,KAPSTON.NS,Kapston Services Limited,Capital Goods,555.6,146.2,4.6,2.7,🟢 Buy (Drifter),31.57,25.37,,15,ACTIVE
-2026-11-30,ASTRAMICRO.NS,Astra Microwave Products Limited,Telecom,1742.3,1770.4,4.5,3.0,🟡 Neutral (Priced-In),1.61,-3.54,,15,ACTIVE
-2026-11-30,CYIENT.NS,Cyient Limited,Diversified,1208.8,1477.6,4.5,2.3,🟡 Neutral (Priced-In),22.24,14.56,,15,ACTIVE
-2026-11-30,LTTS.NS,L&T Technology Services Limited,IT & Technology,4418.8,4393.4,4.5,2.3,🟡 Neutral (Priced-In),-0.57,1.93,,15,ACTIVE
-2026-11-30,SONACOMS.NS,Sona BLW Precision Forgings Limited,Auto,918.9,980.0,4.5,2.7,🟡 Neutral (Priced-In),6.65,6.54,,15,ACTIVE
-2026-11-30,DONEAR.NS,Donear Industries Limited,Textiles,90.3,86.32,4.4,2.7,🟡 Neutral (Priced-In),-4.41,-3.73,,15,ACTIVE
-2026-11-30,TIMETECHNO.NS,Time Technoplast Limited,Capital Goods,208.9,202.11,4.4,2.7,🟢 Buy (Drifter),-3.25,-3.34,,15,ACTIVE
+2026-11-30,EUROPRATIK.NS,Euro Pratik Sales Limited,Cement & Materials,181.6,196.69,4.8,3.0,🟡 Neutral (Priced-In),8.31,6.08,,15,ACTIVE
+2026-11-30,TARC.NS,TARC Limited,Real Estate,127.8,122.43,4.8,3.0,🟢 Buy (Drifter),-4.2,-0.05,,15,ACTIVE
+2026-11-30,TECHM.NS,Tech Mahindra Limited,IT & Technology,950.5,958.35,4.8,2.3,🟡 Neutral (Priced-In),0.83,1.32,,15,ACTIVE
+2026-11-30,FORCEMOT.NS,FORCE MOTORS LTD,Auto,21137.0,25745.0,4.7,3.0,🟡 Neutral (Priced-In),21.8,7.49,,15,ACTIVE
+2026-11-30,LUPIN.NS,Lupin Limited,Pharma & Healthcare,2111.0,2100.1,4.7,3.0,🟡 Neutral (Priced-In),-0.52,-0.52,,15,ACTIVE
+2026-11-30,PHOENIXLTD.NS,The Phoenix Mills Limited,Real Estate,2331.6,2304.9,4.6,3.3,🟢 Buy (Drifter),-1.15,-5.64,,15,ACTIVE
+2026-11-30,SUPREMEIND.NS,Supreme Industries Limited,Capital Goods,3348.3,2995.0,4.6,2.3,🟢 Buy (Drifter),-10.55,-5.62,,15,ACTIVE
+2026-11-30,TONBO.NS,Tonbo Imaging India Limited,Aerospace & Defense,1416.3,1531.4,4.6,2.3,🟢 Buy (Drifter),8.13,5.73,,15,ACTIVE
+2026-11-30,KAPSTON.NS,Kapston Services Limited,Capital Goods,555.6,138.9,4.6,2.7,🟢 Buy (Drifter),25.0,25.37,,15,ACTIVE
+2026-11-30,ASTRAMICRO.NS,Astra Microwave Products Limited,Telecom,1742.3,1713.6,4.5,3.0,🟡 Neutral (Priced-In),-1.65,-3.54,,15,ACTIVE
+2026-11-30,CYIENT.NS,Cyient Limited,Diversified,1208.8,1410.4,4.5,2.3,🟡 Neutral (Priced-In),16.68,14.56,,15,ACTIVE
+2026-11-30,LTTS.NS,L&T Technology Services Limited,IT & Technology,4418.8,4476.1,4.5,2.3,🟡 Neutral (Priced-In),1.3,1.93,,15,ACTIVE
+2026-11-30,SONACOMS.NS,Sona BLW Precision Forgings Limited,Auto,918.9,999.0,4.5,2.7,🟡 Neutral (Priced-In),8.72,6.54,,15,ACTIVE
+2026-11-30,DONEAR.NS,Donear Industries Limited,Textiles,90.3,88.39,4.4,2.7,🟡 Neutral (Priced-In),-2.12,-3.73,,15,ACTIVE
+2026-11-30,TIMETECHNO.NS,Time Technoplast Limited,Capital Goods,208.9,196.19,4.4,2.7,🟢 Buy (Drifter),-6.08,-3.34,,15,ACTIVE
 2026-11-30,BTML.NS,Bodhi Tree Multimedia Limited,Media,6.5,6.22,4.3,3.0,🟡 Neutral (Priced-In),-4.31,-2.62,,15,ACTIVE
-2026-11-30,POWERGRID.NS,Power Grid Corporation of India Limited,Capital Goods,279.8,268.25,4.3,2.7,🟢 Buy (Drifter),-4.13,-5.18,,15,ACTIVE
-2026-11-30,INDOMIM.NS,INDO-MIM Limited,Capital Goods,1400.2,1429.6,4.3,2.7,🟢 Buy (Drifter),2.1,2.27,,15,ACTIVE
-2026-11-30,CLEANMAX.NS,Clean Max Enviro Energy Solutions Limited,Power & Utilities,1304.8,1276.4,4.3,3.0,🟢 Buy (Drifter),-2.18,-1.19,,15,ACTIVE
-2026-11-30,ABCAPITAL.NS,Aditya Birla Capital Limited,Financial Services,427.1,413.4,4.1,3.0,🟡 Neutral (Priced-In),-3.21,-3.07,,15,ACTIVE
-2026-11-30,SHREECEM.NS,SHREE CEMENT LIMITED,Cement & Materials,26185.0,23885.0,4.1,3.3,🟡 Neutral (Priced-In),-8.78,-8.34,,15,ACTIVE
-2026-11-30,SHRIPISTON.NS,SPR Auto Technologies Limited,Consumer Durables,4232.2,4381.4,4.1,2.3,🟡 Neutral (Priced-In),3.53,-0.91,,15,ACTIVE
-2026-11-30,MONEYVIEW.NS,Moneyview Limited,Financial Services,56.1,48.27,4.1,3.0,🟡 Neutral (Priced-In),-13.96,-4.97,,15,ACTIVE
-2026-11-30,EVEREADY.NS,Eveready Industries India Limited,Capital Goods,323.6,307.2,4.0,2.7,🟢 Buy (Drifter),-5.07,-3.11,,15,ACTIVE
-2026-11-30,VMM.NS,Vishal Mega Mart Limited,Retail,100.0,83.18,4.0,3.3,🟡 Neutral (Priced-In),-16.82,-12.08,,15,ACTIVE
-2026-11-30,ROLEXRINGS.NS,Rolex Rings Limited,Auto,196.5,199.9,4.0,3.0,🟡 Neutral (Priced-In),1.73,-5.29,,15,ACTIVE
-2026-12-01,MTARTECH.NS,Mtar Technologies Limited,Capital Goods,7047.5,7038.0,20.0,2.7,🟢 Buy (Drifter),-0.13,-0.29,,14,ACTIVE
-2026-12-01,HEG.NS,HEG,Capital Goods,331.8,353.7,19.6,3.0,🟢 Buy (Drifter),6.6,12.21,,14,ACTIVE
-2026-12-01,HEGAM.NS,HEG Advanced Materials Limited,Capital Goods,331.8,353.7,19.6,3.0,🟢 Buy (Drifter),6.6,12.21,,14,ACTIVE
-2026-12-01,RATNAVEER.NS,Ratnaveer Precision Engineering Limited,Capital Goods,444.8,513.6,14.6,2.7,🟢 Buy (Drifter),15.47,6.87,,14,ACTIVE
-2026-12-01,SYNCOMF.NS,Syncom Formulations (India) Limited,Pharma & Healthcare,27.6,28.1,13.7,3.0,🟡 Neutral (Priced-In),1.81,5.65,,14,ACTIVE
-2026-12-01,AFCONS.NS,Afcons Infrastructure Limited,Infrastructure,245.3,206.29,13.6,3.0,🟡 Neutral (Priced-In),-15.9,-6.76,,14,ACTIVE
-2026-12-01,DHANBANK.NS,Dhanlaxmi Bank Limited,Banking,43.4,40.75,13.6,3.0,🟡 Neutral (Priced-In),-6.11,-0.71,,14,ACTIVE
-2026-12-01,TEJASNET.NS,Tejas Networks Limited,Telecom,450.4,405.65,12.4,3.0,🟡 Neutral (Priced-In),-9.94,-9.04,,14,ACTIVE
-2026-12-01,DENTA.NS,Denta Water and Infra Solutions Limited,Infrastructure,249.8,223.76,12.2,3.0,🟡 Neutral (Priced-In),-10.42,-9.55,,14,ACTIVE
-2026-12-01,GMMPFAUDLR.NS,GMM Pfaudler Limited,Capital Goods,1424.0,1571.0,11.7,2.3,🟢 Buy (Drifter),10.32,4.9,,14,ACTIVE
-2026-12-01,APEX.NS,Apex Frozen Foods Limited,Consumer Goods,311.1,339.25,11.4,3.0,🟡 Neutral (Priced-In),9.05,1.93,,14,ACTIVE
-2026-12-01,TEMPSENS.NS,Tempsens Instruments (India) Limited,Capital Goods,532.5,539.8,10.7,2.7,🟢 Buy (Drifter),1.37,3.93,,14,ACTIVE
-2026-12-01,ARVSMART.NS,Arvind SmartSpaces Limited,Real Estate,687.2,659.35,10.3,3.3,🟢 Buy (Drifter),-4.05,-2.15,,14,ACTIVE
-2026-12-01,DWARKESH.NS,Dwarikesh Sugar Industries Limited,Consumer Goods,52.0,48.62,10.2,3.0,🟡 Neutral (Priced-In),-6.5,-1.83,,14,ACTIVE
-2026-12-01,RESPONIND.NS,Responsive Industries Limited,Consumer Durables,146.9,135.31,9.9,2.7,🟡 Neutral (Priced-In),-7.89,-7.32,,14,ACTIVE
-2026-12-01,DREDGECORP.NS,Dredging Corporation of India Limited,Infrastructure,845.1,781.7,9.5,2.3,🟡 Neutral (Priced-In),-7.5,-4.34,,14,ACTIVE
-2026-12-01,AARON.NS,Aaron Industries Limited,Capital Goods,143.7,135.52,9.4,3.0,🟢 Buy (Drifter),-5.69,-5.09,,14,ACTIVE
-2026-12-01,TATAINVEST.NS,Tata Investment Corporation Limited,Financial Services,649.6,617.5,9.3,2.3,🟡 Neutral (Priced-In),-4.94,-2.45,,14,ACTIVE
-2026-12-01,ELGIRUBCO.NS,Elgi Rubber Company Limited,Auto,55.8,49.86,8.8,2.3,🟡 Neutral (Priced-In),-10.65,-8.92,,14,ACTIVE
-2026-12-01,SHARDAMOTR.NS,Sharda Motor Industries Limited,Auto,1140.7,1165.9,8.1,2.3,🟡 Neutral (Priced-In),2.21,2.25,,14,ACTIVE
-2026-12-01,BALAJEE.NS,Shree Tirupati Balajee Agro Trading Company Limited,Capital Goods,23.2,20.27,7.7,3.0,🟢 Buy (Drifter),-12.63,-9.87,,14,ACTIVE
-2026-12-01,GUJALKALI.NS,Gujarat Alkalies and Chemicals Limited,Chemicals,611.7,565.9,7.7,2.3,🟡 Neutral (Priced-In),-7.49,-4.75,,14,ACTIVE
-2026-12-01,SWIGGY.NS,Swiggy Limited,Retail,192.4,204.21,7.7,2.7,🟡 Neutral (Priced-In),6.14,-9.2,,14,ACTIVE
-2026-12-01,KRISHNADEF.NS,Krishna Defence And Allied Industries Limited,Aerospace & Defense,1426.4,1446.7,7.6,2.7,🟢 Buy (Drifter),1.42,7.53,,14,ACTIVE
-2026-12-01,SUVEN.NS,Suven Life Sciences Limited,Pharma & Healthcare,303.1,286.2,7.4,3.0,🟡 Neutral (Priced-In),-5.58,-3.2,,14,ACTIVE
-2026-12-01,KOPRAN.NS,Kopran Limited,Pharma & Healthcare,285.9,282.4,7.0,3.0,🟡 Neutral (Priced-In),-1.22,2.1,,14,ACTIVE
-2026-12-01,RGL.NS,Renaissance Global Limited,Consumer Durables,150.9,138.3,6.9,2.7,🟡 Neutral (Priced-In),-8.35,-4.88,,14,ACTIVE
-2026-12-01,MTNL.NS,Mahanagar Telephone Nigam Limited,Telecom,25.5,24.41,6.8,3.0,🟡 Neutral (Priced-In),-4.27,-1.37,,14,ACTIVE
-2026-12-01,KITEX.NS,Kitex Garments Limited,Textiles,163.8,175.19,6.7,3.0,🟡 Neutral (Priced-In),6.95,0.25,,14,ACTIVE
-2026-12-01,TANLA.NS,Tanla Platforms Limited,IT & Technology,657.8,611.55,6.7,2.7,🟡 Neutral (Priced-In),-7.03,1.25,,14,ACTIVE
-2026-12-01,KALYANKJIL.NS,Kalyan Jewellers India Limited,Consumer Durables,704.0,689.0,6.6,3.0,🟡 Neutral (Priced-In),-2.13,0.27,,14,ACTIVE
-2026-12-01,ESCORTS.NS,Escorts Kubota Limited,Auto,2771.7,2516.4,6.5,3.0,🟡 Neutral (Priced-In),-9.21,-7.37,,14,ACTIVE
-2026-12-01,LUMINO.NS,Lumino Industries Limited,Capital Goods,91.6,86.83,6.5,2.3,🟢 Buy (Drifter),-5.21,-1.11,,14,ACTIVE
-2026-12-01,BBOX.NS,Black Box Limited,IT & Technology,935.2,1065.45,6.4,2.7,🟡 Neutral (Priced-In),13.93,14.82,,14,ACTIVE
-2026-12-01,GREAVESCOT.NS,Greaves Cotton Limited,Capital Goods,355.7,358.95,6.4,3.0,🟢 Buy (Drifter),0.91,-2.94,,14,ACTIVE
-2026-12-01,CAMPUS.NS,Campus Activewear Limited,Consumer Durables,202.8,212.01,6.3,3.0,🟡 Neutral (Priced-In),4.54,2.35,,14,ACTIVE
-2026-12-01,JUSTDIAL.NS,Just Dial Limited,IT & Technology,720.1,722.45,6.3,3.0,🟡 Neutral (Priced-In),0.33,-2.13,,14,ACTIVE
-2026-12-01,SCHAEFFLER.NS,Schaeffler India Limited,Auto,3887.1,3779.2,6.2,3.0,🟡 Neutral (Priced-In),-2.78,-5.14,,14,ACTIVE
-2026-12-01,MMFL.NS,MM Forgings Limited,Auto,665.5,724.9,6.2,3.0,🟡 Neutral (Priced-In),8.93,0.77,,14,ACTIVE
-2026-12-01,VRLLOG.NS,VRL Logistics Limited,Infrastructure,334.1,316.5,6.2,3.0,🟡 Neutral (Priced-In),-5.27,-3.67,,14,ACTIVE
-2026-12-01,GNA.NS,GNA Axles Limited,Auto,547.6,519.2,6.1,3.0,🟡 Neutral (Priced-In),-5.19,-2.95,,14,ACTIVE
-2026-12-01,WOCKPHARMA.NS,Wockhardt Limited,Pharma & Healthcare,2445.2,2311.1,6.1,3.3,🟡 Neutral (Priced-In),-5.48,-1.92,,14,ACTIVE
-2026-12-01,PARAGMILK.NS,Parag Milk Foods Limited,Consumer Goods,339.4,365.35,6.1,3.0,🟡 Neutral (Priced-In),7.65,8.75,,14,ACTIVE
-2026-12-01,EUREKAFORB.NS,Eureka Forbes Limited,Consumer Durables,401.9,400.85,6.0,3.3,🟡 Neutral (Priced-In),-0.26,-1.46,,14,ACTIVE
-2026-12-01,INDIGOPNTS.NS,Indigo Paints Limited,Chemicals,1042.7,1100.85,6.0,3.0,🟡 Neutral (Priced-In),5.58,5.9,,14,ACTIVE
-2026-12-01,ZENTEC.NS,Zen Technologies Limited,Aerospace & Defense,1909.3,1914.6,6.0,3.0,🟢 Buy (Drifter),0.28,-0.69,,14,ACTIVE
-2026-12-01,ARIS.NS,Arisinfra Solutions Limited,Infrastructure,200.5,212.6,5.9,3.0,🟡 Neutral (Priced-In),6.03,-2.53,,14,ACTIVE
-2026-12-01,UTTAMSUGAR.NS,Uttam Sugar Mills Limited,Consumer Goods,398.7,393.3,5.8,3.0,🟡 Neutral (Priced-In),-1.35,4.44,,14,ACTIVE
-2026-12-01,JSWENERGY.NS,JSW Energy Limited,Power & Utilities,505.2,494.45,5.7,2.3,🟢 Buy (Drifter),-2.13,-2.76,,14,ACTIVE
-2026-12-01,VADILALIND.NS,Vadilal Industries Limited,Consumer Goods,7879.5,7300.5,5.7,2.7,🟡 Neutral (Priced-In),-7.35,-7.97,,14,ACTIVE
-2026-12-01,RAMCOSYS.NS,Ramco Systems Limited,IT & Technology,598.9,612.55,5.7,2.7,🟡 Neutral (Priced-In),2.28,-4.17,,14,ACTIVE
-2026-12-01,FILATEX.NS,Filatex India Limited,Textiles,119.0,110.98,5.6,2.3,🟡 Neutral (Priced-In),-6.74,-3.18,,14,ACTIVE
-2026-12-01,LEAPIND.NS,LEAP India Limited,Capital Goods,137.1,149.49,5.6,3.3,🟢 Buy (Drifter),9.04,9.25,,14,ACTIVE
-2026-12-01,TRIVENI.NS,Triveni Engineering & Industries Limited,Consumer Goods,246.4,263.39,5.5,2.3,🟡 Neutral (Priced-In),6.9,10.22,,14,ACTIVE
-2026-12-01,SHYAMMETL.NS,Shyam Metalics and Energy Limited,Metals & Mining,1390.2,1319.9,5.4,3.0,🟡 Neutral (Priced-In),-5.06,-1.36,,14,ACTIVE
-2026-12-01,ORCHPHARMA.NS,Orchid Pharma Limited,Pharma & Healthcare,1005.5,1120.95,5.3,2.3,🟡 Neutral (Priced-In),11.48,13.72,,14,ACTIVE
-2026-12-01,THOMASCOOK.NS,Thomas Cook  (India)  Limited,Hospitality,131.0,134.29,5.3,3.0,🟡 Neutral (Priced-In),2.51,5.56,,14,ACTIVE
-2026-12-01,AVANTEL.NS,Avantel Limited,Telecom,157.9,147.58,5.2,3.0,🟡 Neutral (Priced-In),-6.54,-1.73,,14,ACTIVE
-2026-12-01,AEGISVOPAK.NS,Aegis Vopak Terminals Limited,Oil & Gas,301.1,310.75,5.1,3.0,🟡 Neutral (Priced-In),3.2,1.63,,14,ACTIVE
-2026-12-01,HEMIPROP.NS,Hemisphere Properties India Limited,Real Estate,112.7,106.1,5.1,2.3,🟢 Buy (Drifter),-5.86,-3.04,,14,ACTIVE
-2026-12-01,AHCL.NS,Anlon Healthcare Limited,Pharma & Healthcare,26.2,26.04,5.0,2.3,🟡 Neutral (Priced-In),-0.61,5.38,,14,ACTIVE
-2026-12-01,CUBEXTUB.NS,Cubex Tubings Limited,Metals & Mining,228.2,201.06,5.0,2.7,🟡 Neutral (Priced-In),-11.89,-3.54,,14,ACTIVE
-2026-12-01,DHAMPURSUG.NS,Dhampur Sugar Mills Limited,Consumer Goods,202.2,191.84,5.0,3.0,🟡 Neutral (Priced-In),-5.12,-2.03,,14,ACTIVE
-2026-12-01,TONBO.NS,Tonbo Imaging India Limited,Aerospace & Defense,1487.6,1487.3,5.0,2.7,🟢 Buy (Drifter),-0.02,0.36,,14,ACTIVE
-2026-12-01,GLENMARK.NS,Glenmark Pharmaceuticals Limited,Pharma & Healthcare,2915.0,2953.9,4.9,3.3,🟡 Neutral (Priced-In),1.33,2.4,,14,ACTIVE
-2026-12-01,RPOWER.NS,Reliance Power Limited,Power & Utilities,17.9,16.1,4.9,2.3,🟢 Buy (Drifter),-10.06,-4.3,,14,ACTIVE
-2026-12-01,ADVANIHOTR.NS,Advani Hotels & Resorts (India) Limited,Hospitality,49.0,48.06,4.8,2.7,🟡 Neutral (Priced-In),-1.92,-1.29,,14,ACTIVE
-2026-12-01,BORORENEW.NS,BOROSIL RENEWABLES LIMITED,Power & Utilities,387.9,392.45,4.8,2.7,🟢 Buy (Drifter),1.17,6.47,,14,ACTIVE
-2026-12-01,EUROPRATIK.NS,Euro Pratik Sales Limited,Cement & Materials,190.3,202.91,4.8,3.0,🟡 Neutral (Priced-In),6.63,4.99,,14,ACTIVE
-2026-12-01,SHAKTIPUMP.NS,Shakti Pumps (India) Limited,Capital Goods,362.6,350.15,4.8,3.0,🟢 Buy (Drifter),-3.43,1.21,,14,ACTIVE
-2026-12-01,ELEVATE.NS,Elevate Campuses Limited,Capital Goods,321.7,301.1,4.8,2.7,🟢 Buy (Drifter),-6.4,-4.91,,14,ACTIVE
-2026-12-01,DBOL.NS,Dhampur Bio Organics Limited,Consumer Goods,161.1,153.39,4.7,3.0,🟡 Neutral (Priced-In),-4.79,0.24,,14,ACTIVE
-2026-12-01,TATVA.NS,Tatva Chintan Pharma Chem Limited,Chemicals,1663.2,1620.5,4.6,2.7,🟡 Neutral (Priced-In),-2.57,6.78,,14,ACTIVE
-2026-12-01,DALMIASUG.NS,Dalmia Bharat Sugar and Industries Limited,Consumer Goods,507.9,540.5,4.4,3.3,🟡 Neutral (Priced-In),6.42,7.04,,14,ACTIVE
-2026-12-01,FOSECOIND.NS,Foseco India Limited,Chemicals,6238.5,6000.5,4.4,2.3,🟡 Neutral (Priced-In),-3.82,-3.19,,14,ACTIVE
-2026-12-01,NESCO.NS,Nesco Limited,Real Estate,1100.8,1124.0,4.4,2.7,🟢 Buy (Drifter),2.11,0.54,,14,ACTIVE
-2026-12-01,RUBICON.NS,Rubicon Research Limited,Other,1948.7,1999.2,4.4,2.3,Unknown,2.59,0.11,,14,ACTIVE
-2026-12-01,JSWDULUX.NS,JSW Dulux Limited,Consumer Durables,280.3,263.45,4.4,2.3,🟡 Neutral (Priced-In),-6.01,-5.12,,14,ACTIVE
-2026-12-01,TASTYBITE.NS,Tasty Bite Eatables Limited,Consumer Goods,10634.0,9890.0,4.4,3.0,🟡 Neutral (Priced-In),-7.0,-5.16,,14,ACTIVE
-2026-12-01,AHLADA.NS,Ahlada Engineers Limited,Cement & Materials,39.2,39.64,4.3,2.7,🟡 Neutral (Priced-In),1.12,3.83,,14,ACTIVE
-2026-12-01,EMSLIMITED.NS,EMS Limited,Infrastructure,306.1,289.25,4.3,2.3,🟡 Neutral (Priced-In),-5.5,-4.18,,14,ACTIVE
-2026-12-01,AVADHSUGAR.NS,Avadh Sugar & Energy Limited,Consumer Goods,911.9,916.05,4.3,3.0,🟡 Neutral (Priced-In),0.46,7.12,,14,ACTIVE
-2026-12-01,ARVINDFASN.NS,Arvind Fashions Limited,Retail,370.2,336.65,4.2,2.7,🟡 Neutral (Priced-In),-9.06,-5.04,,14,ACTIVE
-2026-12-01,ASHAPURMIN.NS,Ashapura Minechem Limited,Metals & Mining,435.4,387.05,4.2,2.3,🟡 Neutral (Priced-In),-11.1,-6.07,,14,ACTIVE
-2026-12-01,ORIENTHOT.NS,Oriental Hotels Limited,Hospitality,184.1,181.97,4.2,2.7,🟡 Neutral (Priced-In),-1.16,-2.51,,14,ACTIVE
-2026-12-01,BOROLTD.NS,Borosil Limited,Consumer Durables,317.9,318.65,4.1,3.0,🟡 Neutral (Priced-In),0.24,4.26,,14,ACTIVE
-2026-12-01,CORALFINAC.NS,Coral India Finance & Housing Limited,Real Estate,29.4,25.73,4.1,2.7,🟢 Buy (Drifter),-12.48,-3.37,,14,ACTIVE
-2026-12-01,HIMATSEIDE.NS,Himatsingka Seide Limited,Textiles,66.3,68.48,4.1,3.0,🟡 Neutral (Priced-In),3.29,-8.01,,14,ACTIVE
-2026-12-01,KSCL.NS,Kaveri Seed Company Limited,Chemicals,723.0,709.75,4.1,2.7,🟡 Neutral (Priced-In),-1.83,0.46,,14,ACTIVE
-2026-12-01,TIMEX.NS,Timex Group India Limited,Consumer Durables,789.8,745.95,4.1,3.0,🟡 Neutral (Priced-In),-5.55,0.01,,14,ACTIVE
-2026-12-02,DREAMFOLKS.NS,Dreamfolks Services Limited,Infrastructure,67.8,58.08,15.5,3.0,🟡 Neutral (Priced-In),-14.34,-9.78,,13,ACTIVE
-2026-12-02,HEG.NS,HEG,Capital Goods,376.9,353.7,13.6,3.0,🟢 Buy (Drifter),-6.16,-1.98,,13,ACTIVE
-2026-12-02,HEGAM.NS,HEG Advanced Materials Limited,Capital Goods,376.9,353.7,13.6,3.0,🟢 Buy (Drifter),-6.16,-1.98,,13,ACTIVE
-2026-12-02,INDNIPPON.NS,India Nippon Electricals Limited,Auto,1292.8,1160.6,11.9,3.0,🟡 Neutral (Priced-In),-10.23,-7.59,,13,ACTIVE
-2026-12-02,AONESTEELS.NS,A-One Steels India Limited,Capital Goods,518.6,550.9,11.0,3.0,🟢 Buy (Drifter),6.23,7.45,,13,ACTIVE
-2026-12-02,MACPOWER.NS,Macpower CNC Machines Limited,Capital Goods,2555.8,2480.4,11.0,3.0,🟢 Buy (Drifter),-2.95,3.17,,13,ACTIVE
-2026-12-02,HALEOSLABS.NS,HALEOS LABS LIMITED,Pharma & Healthcare,2221.0,1835.7,10.6,3.0,🟡 Neutral (Priced-In),-17.35,-9.03,,13,ACTIVE
-2026-12-02,ANDHRSUGAR.NS,The Andhra Sugars Limited,Chemicals,86.9,79.52,10.5,3.0,🟡 Neutral (Priced-In),-8.49,-3.68,,13,ACTIVE
-2026-12-02,CORDELIA.NS,Waterways Leisure Tourism Limited,Hospitality,89.5,91.06,9.8,2.7,🟡 Neutral (Priced-In),1.74,2.42,,13,ACTIVE
-2026-12-02,MOSCHIP.NS,Moschip Technologies Limited,IT & Technology,177.5,160.94,9.7,3.0,🟡 Neutral (Priced-In),-9.33,-7.44,,13,ACTIVE
-2026-12-02,HUBTOWN.NS,Hubtown Limited,Real Estate,238.9,238.81,9.5,3.0,🟢 Buy (Drifter),-0.04,-2.52,,13,ACTIVE
-2026-12-02,TECHNOE.NS,Techno Electric & Engineering Company Limited,Infrastructure,978.7,953.6,8.4,3.0,🟡 Neutral (Priced-In),-2.56,-4.63,,13,ACTIVE
-2026-12-02,FOCUS.NS,Focus Lighting and Fixtures Limited,Consumer Durables,56.5,65.32,6.7,2.7,🟡 Neutral (Priced-In),15.61,13.19,,13,ACTIVE
-2026-12-02,GMMPFAUDLR.NS,GMM Pfaudler Limited,Capital Goods,1513.2,1571.0,6.3,2.7,🟢 Buy (Drifter),3.82,0.48,,13,ACTIVE
-2026-12-02,NIBE.NS,NIBE Limited,Aerospace & Defense,1204.8,1134.1,6.1,2.3,🟢 Buy (Drifter),-5.87,-2.65,,13,ACTIVE
-2026-12-02,ORCHPHARMA.NS,Orchid Pharma Limited,Pharma & Healthcare,1063.2,1120.95,5.7,2.7,🟡 Neutral (Priced-In),5.43,7.7,,13,ACTIVE
-2026-12-02,STEAMHOUSE.NS,Steamhouse India Limited,Other,180.4,153.83,5.7,3.0,Unknown,-14.73,-10.25,,13,ACTIVE
-2026-12-02,AMRUTANJAN.NS,Amrutanjan Health Care Limited,Pharma & Healthcare,550.6,533.55,5.5,3.0,🟡 Neutral (Priced-In),-3.1,-2.15,,13,ACTIVE
-2026-12-02,DHUNINV.NS,Dhunseri Investments Limited,Financial Services,1012.1,985.6,5.4,2.3,🟡 Neutral (Priced-In),-2.62,-6.14,,13,ACTIVE
-2026-12-02,AEQUS.NS,Aequs Limited,Aerospace & Defense,236.7,218.78,5.2,2.7,🟢 Buy (Drifter),-7.57,-1.55,,13,ACTIVE
-2026-12-02,FORCEMOT.NS,FORCE MOTORS LTD,Auto,22725.0,25650.0,5.2,3.0,🟡 Neutral (Priced-In),12.87,5.92,,13,ACTIVE
-2026-12-02,GLASSWALL.NS,Glass Wall Systems (India) Limited,Cement & Materials,266.9,258.55,5.2,2.7,🟡 Neutral (Priced-In),-3.13,-3.92,,13,ACTIVE
-2026-12-02,AEGISLOG.NS,Aegis Logistics Limited,Oil & Gas,1344.8,1364.6,5.0,2.7,🟡 Neutral (Priced-In),1.47,3.1,,13,ACTIVE
-2026-12-02,CUBEXTUB.NS,Cubex Tubings Limited,Metals & Mining,239.6,201.06,5.0,3.0,🟡 Neutral (Priced-In),-16.09,-8.88,,13,ACTIVE
-2026-12-02,MKJEWELS.NS,M. K. Sons Fine Jewels Limited,Other,158.4,153.23,5.0,2.3,Unknown,-3.26,-1.86,,13,ACTIVE
-2026-12-02,BORORENEW.NS,BOROSIL RENEWABLES LIMITED,Power & Utilities,406.7,392.45,4.9,3.0,🟢 Buy (Drifter),-3.5,-1.0,,13,ACTIVE
-2026-12-02,IGIL.NS,International Gemological Institute Limited,Capital Goods,493.8,462.45,4.8,2.7,🟢 Buy (Drifter),-6.35,-1.31,,13,ACTIVE
-2026-12-02,NEOGEN.NS,Neogen Chemicals Limited,Chemicals,2993.2,2762.2,4.8,3.0,🟡 Neutral (Priced-In),-7.72,1.72,,13,ACTIVE
-2026-12-02,AETHER.NS,Aether Industries Limited,Chemicals,1917.6,1913.9,4.6,3.0,🟡 Neutral (Priced-In),-0.19,2.27,,13,ACTIVE
-2026-12-02,EMUDHRA.NS,eMudhra Limited,IT & Technology,372.2,585.8,4.5,3.0,🟡 Neutral (Priced-In),57.39,37.64,,13,ACTIVE
-2026-12-02,INDIAGLYCO.NS,India Glycols Limited,Metals & Mining,288.4,266.05,4.4,2.7,🟡 Neutral (Priced-In),-7.75,-5.67,,13,ACTIVE
-2026-12-02,ARFIN.NS,Arfin India Limited,Metals & Mining,101.2,121.84,4.3,2.7,🟡 Neutral (Priced-In),20.4,15.54,,13,ACTIVE
-2026-12-02,GREENLAM.NS,Greenlam Industries Limited,Consumer Durables,231.2,238.19,4.2,3.0,🟡 Neutral (Priced-In),3.02,0.02,,13,ACTIVE
-2026-12-02,HUHTAMAKI.NS,Huhtamaki India Limited,Capital Goods,237.6,225.92,4.2,2.3,🟢 Buy (Drifter),-4.92,-4.74,,13,ACTIVE
-2026-12-02,KOPRAN.NS,Kopran Limited,Pharma & Healthcare,297.8,282.4,4.1,3.0,🟡 Neutral (Priced-In),-5.17,0.37,,13,ACTIVE
-2026-12-02,SWSOLAR.NS,Sterling and Wilson Renewable Energy Limited,Power & Utilities,171.1,155.13,4.0,2.3,🟢 Buy (Drifter),-9.33,-3.55,,13,ACTIVE
-2026-12-03,KITEX.NS,Kitex Garments Limited,Textiles,183.9,175.19,14.8,3.0,🟡 Neutral (Priced-In),-4.74,-6.07,,12,ACTIVE
-2026-12-03,MARSONS.NS,Marsons Limited,Capital Goods,173.4,190.09,14.4,2.7,🟢 Buy (Drifter),9.63,-0.06,,12,ACTIVE
-2026-12-03,SKMEGGPROD.NS,SKM Egg Products Export (India) Limited,Consumer Goods,244.7,250.6,13.7,3.0,🟡 Neutral (Priced-In),2.41,0.07,,12,ACTIVE
-2026-12-03,EXICOM.NS,Exicom Tele-Systems Limited,Capital Goods,140.8,144.69,13.5,3.0,🟢 Buy (Drifter),2.76,0.89,,12,ACTIVE
-2026-12-03,SHIPROCKET.NS,Shiprocket Limited,Other,124.3,117.51,10.2,2.3,Unknown,-5.46,-4.19,,12,ACTIVE
-2026-12-03,HAPPSTMNDS.NS,Happiest Minds Technologies Limited,IT & Technology,308.6,298.45,10.0,3.0,🟡 Neutral (Priced-In),-3.29,-2.43,,12,ACTIVE
-2026-12-03,MOMSBELIEF.NS,Rays of Belief Limited,Other,318.4,296.05,9.6,3.0,Unknown,-7.02,-1.55,,12,ACTIVE
-2026-12-03,FOODSIN.NS,Foods & Inns Limited,Consumer Goods,50.7,48.9,9.1,3.0,🟡 Neutral (Priced-In),-3.55,-4.77,,12,ACTIVE
-2026-12-03,SHAKTIPUMP.NS,Shakti Pumps (India) Limited,Capital Goods,382.8,350.15,8.7,2.3,🟢 Buy (Drifter),-8.53,-4.23,,12,ACTIVE
-2026-12-03,HALEOSLABS.NS,HALEOS LABS LIMITED,Pharma & Healthcare,2412.4,1835.7,8.6,3.0,🟡 Neutral (Priced-In),-23.91,-20.33,,12,ACTIVE
-2026-12-03,FORTIS.NS,Fortis Healthcare Limited,Pharma & Healthcare,872.8,892.8,8.3,2.7,🟡 Neutral (Priced-In),2.29,0.48,,12,ACTIVE
-2026-12-03,EMUDHRA.NS,eMudhra Limited,IT & Technology,402.4,585.8,8.1,2.7,🟡 Neutral (Priced-In),45.58,33.67,,12,ACTIVE
-2026-12-03,ARFIN.NS,Arfin India Limited,Metals & Mining,109.0,121.84,7.7,3.0,🟡 Neutral (Priced-In),11.78,8.3,,12,ACTIVE
-2026-12-03,CYIENT.NS,Cyient Limited,Diversified,1320.4,1477.6,7.7,3.0,🟡 Neutral (Priced-In),11.91,6.76,,12,ACTIVE
-2026-12-03,ARVSMART.NS,Arvind SmartSpaces Limited,Real Estate,700.0,659.35,7.4,3.0,🟢 Buy (Drifter),-5.81,-4.56,,12,ACTIVE
-2026-12-03,COHANCE.NS,Cohance Lifesciences Limited,Pharma & Healthcare,520.5,543.15,7.1,3.0,🟡 Neutral (Priced-In),4.35,9.6,,12,ACTIVE
-2026-12-03,NETWEB.NS,Netweb Technologies India Limited,IT & Technology,4478.4,4388.1,6.7,2.3,🟡 Neutral (Priced-In),-2.02,-1.99,,12,ACTIVE
-2026-12-03,SUDEEPPHRM.NS,Sudeep Pharma Limited,Other,1441.3,1524.1,6.7,3.0,Unknown,5.74,7.44,,12,ACTIVE
-2026-12-03,DBSTOCKBRO.NS,DB (International) Stock Brokers Limited,Financial Services,35.1,28.57,6.4,2.3,🟡 Neutral (Priced-In),-18.6,-14.59,,12,ACTIVE
-2026-12-03,ZETWERK.NS,Zetwerk Manufacturing Businesses Limited,Capital Goods,200.9,226.72,6.3,3.0,🟢 Buy (Drifter),12.85,1.05,,12,ACTIVE
-2026-12-03,KARAMTARA.NS,Karamtara Engineering Limited,Capital Goods,416.1,366.55,6.3,2.7,🟢 Buy (Drifter),-11.91,-10.0,,12,ACTIVE
-2026-12-03,MANIPALHOS.NS,Manipal Health Enterprises Limited,Pharma & Healthcare,757.5,783.4,6.2,3.0,🟡 Neutral (Priced-In),3.42,6.5,,12,ACTIVE
-2026-12-03,PRANAV.NS,Pranav Constructions Limited,Other,88.2,84.53,6.2,2.3,Unknown,-4.16,-6.92,,12,ACTIVE
-2026-12-03,FOCUS.NS,Focus Lighting and Fixtures Limited,Consumer Durables,60.0,65.32,6.1,2.7,🟡 Neutral (Priced-In),8.87,5.95,,12,ACTIVE
-2026-12-03,QPOWER.NS,Quality Power Electrical Equipments Limited,Capital Goods,1741.3,1642.7,6.0,2.7,🟢 Buy (Drifter),-5.66,-4.47,,12,ACTIVE
-2026-12-03,MAXHEALTH.NS,Max Healthcare Institute Limited,Pharma & Healthcare,1110.0,1094.3,5.9,3.0,🟡 Neutral (Priced-In),-1.41,-4.14,,12,ACTIVE
-2026-12-03,URBANCO.NS,Urban Company Limited,Retail,195.9,193.96,5.9,3.0,🟡 Neutral (Priced-In),-0.99,-4.54,,12,ACTIVE
-2026-12-03,FIRSTCRY.NS,Brainbees Solutions Limited,Retail,174.6,162.72,5.7,3.0,🟡 Neutral (Priced-In),-6.8,-7.45,,12,ACTIVE
-2026-12-03,FSL.NS,Firstsource Solutions Limited,IT & Technology,287.6,294.15,5.6,2.3,🟡 Neutral (Priced-In),2.28,2.35,,12,ACTIVE
-2026-12-03,BLSPOLY.NS,BLS Polymers Limited,Chemicals,293.7,307.0,5.5,2.7,🟡 Neutral (Priced-In),4.53,4.95,,12,ACTIVE
-2026-12-03,IDEAFORGE.NS,Ideaforge Technology Limited,Aerospace & Defense,880.1,850.55,5.4,3.0,🟢 Buy (Drifter),-3.36,0.23,,12,ACTIVE
-2026-12-03,ARMEE.NS,ArMee Infotech Limited,Other,299.1,307.5,5.4,3.0,Unknown,2.81,3.74,,12,ACTIVE
-2026-12-03,RAMCOSYS.NS,Ramco Systems Limited,IT & Technology,613.9,612.55,5.4,2.3,🟡 Neutral (Priced-In),-0.22,-2.77,,12,ACTIVE
-2026-12-03,HMAAGRO.NS,HMA Agro Industries Limited,Consumer Goods,44.0,38.09,5.3,3.0,🟡 Neutral (Priced-In),-13.43,-10.25,,12,ACTIVE
-2026-12-03,QUESS.NS,Quess Corp Limited,Capital Goods,337.6,322.55,5.3,3.0,🟢 Buy (Drifter),-4.46,2.0,,12,ACTIVE
-2026-12-03,NELCAST.NS,Nelcast Limited,Capital Goods,160.2,200.28,5.2,2.3,🟢 Buy (Drifter),25.02,20.26,,12,ACTIVE
-2026-12-03,A2ZINFRA.NS,A2Z Infra Engineering Limited,Infrastructure,14.6,13.21,5.0,2.3,🟡 Neutral (Priced-In),-9.52,-7.26,,12,ACTIVE
-2026-12-03,DIGJAMLMTD.NS,Digjam Limited,Textiles,53.0,54.33,5.0,3.0,🟡 Neutral (Priced-In),2.51,0.92,,12,ACTIVE
-2026-12-03,KRN.NS,KRN Heat Exchanger and Refrigeration Limited,Capital Goods,1059.3,1025.95,5.0,2.7,🟢 Buy (Drifter),-3.15,-4.9,,12,ACTIVE
-2026-12-03,CMPDI.NS,Central Mine Planning & Design Institute Limited,Infrastructure,207.0,192.19,5.0,2.3,🟡 Neutral (Priced-In),-7.15,-3.95,,12,ACTIVE
-2026-12-03,ACI.NS,Archean Chemical Industries Limited,Chemicals,462.9,554.6,4.8,3.0,🟡 Neutral (Priced-In),19.81,16.92,,12,ACTIVE
-2026-12-03,GOLDTECH.NS,AION-TECH SOLUTIONS LIMITED,IT & Technology,40.5,49.32,4.8,2.3,🟡 Neutral (Priced-In),21.78,29.75,,12,ACTIVE
-2026-12-03,YATHARTH.NS,Yatharth Hospital & Trauma Care Services Limited,Pharma & Healthcare,1146.0,1094.2,4.8,2.7,🟡 Neutral (Priced-In),-4.52,-5.65,,12,ACTIVE
-2026-12-03,MKJEWELS.NS,M. K. Sons Fine Jewels Limited,Other,166.0,153.23,4.8,2.7,Unknown,-7.69,-7.25,,12,ACTIVE
-2026-12-03,STLNETWORK.NS,STL Networks Limited,Telecom,44.4,44.02,4.7,2.7,🟡 Neutral (Priced-In),-0.86,6.26,,12,ACTIVE
-2026-12-03,JSLL.NS,Jeena Sikho Lifecare Limited,Hospitality,353.8,301.1,4.7,2.7,🟡 Neutral (Priced-In),-14.9,-11.56,,12,ACTIVE
-2026-12-03,AMDIND.NS,AMD Industries Limited,Capital Goods,47.5,47.85,4.5,2.3,🟢 Buy (Drifter),0.74,6.06,,12,ACTIVE
-2026-12-03,RENUKA.NS,Shree Renuka Sugars Limited,Consumer Goods,19.5,20.37,4.5,3.0,🟡 Neutral (Priced-In),4.46,1.18,,12,ACTIVE
-2026-12-03,ASTERDM.NS,Aster DM Quality Care Limited,Pharma & Healthcare,773.0,825.75,4.4,3.0,🟡 Neutral (Priced-In),6.82,0.27,,12,ACTIVE
-2026-12-03,FINEORG.NS,Fine Organic Industries Limited,Chemicals,5989.5,6482.0,4.4,3.0,🟡 Neutral (Priced-In),8.22,10.15,,12,ACTIVE
-2026-12-03,GPIL.NS,Godawari Power And Ispat limited,Metals & Mining,215.5,210.5,4.4,3.0,🟡 Neutral (Priced-In),-2.32,-1.25,,12,ACTIVE
-2026-12-03,RUNWALENTR.NS,Runwal Enterprises Limited,Other,261.5,279.98,4.4,3.0,Unknown,7.07,3.54,,12,ACTIVE
+2026-11-30,POWERGRID.NS,Power Grid Corporation of India Limited,Capital Goods,279.8,263.5,4.3,2.7,🟢 Buy (Drifter),-5.83,-5.18,,15,ACTIVE
+2026-11-30,INDOMIM.NS,INDO-MIM Limited,Capital Goods,1400.2,1450.6,4.3,2.7,🟢 Buy (Drifter),3.6,2.27,,15,ACTIVE
+2026-11-30,CLEANMAX.NS,Clean Max Enviro Energy Solutions Limited,Power & Utilities,1304.8,1270.9,4.3,3.0,🟢 Buy (Drifter),-2.6,-1.19,,15,ACTIVE
+2026-11-30,ABCAPITAL.NS,Aditya Birla Capital Limited,Financial Services,427.1,411.35,4.1,3.0,🟡 Neutral (Priced-In),-3.69,-3.07,,15,ACTIVE
+2026-11-30,SHREECEM.NS,SHREE CEMENT LIMITED,Cement & Materials,26185.0,23735.0,4.1,3.3,🟡 Neutral (Priced-In),-9.36,-8.34,,15,ACTIVE
+2026-11-30,SHRIPISTON.NS,SPR Auto Technologies Limited,Consumer Durables,4232.2,4737.9,4.1,2.3,🟡 Neutral (Priced-In),11.95,-0.91,,15,ACTIVE
+2026-11-30,MONEYVIEW.NS,Moneyview Limited,Financial Services,56.1,51.13,4.1,3.0,🟡 Neutral (Priced-In),-8.86,-4.97,,15,ACTIVE
+2026-11-30,EVEREADY.NS,Eveready Industries India Limited,Capital Goods,323.6,308.2,4.0,2.7,🟢 Buy (Drifter),-4.76,-3.11,,15,ACTIVE
+2026-11-30,VMM.NS,Vishal Mega Mart Limited,Retail,100.0,79.25,4.0,3.3,🟡 Neutral (Priced-In),-20.75,-12.08,,15,ACTIVE
+2026-11-30,ROLEXRINGS.NS,Rolex Rings Limited,Auto,196.5,204.61,4.0,3.0,🟡 Neutral (Priced-In),4.13,-5.29,,15,ACTIVE
+2026-12-01,MTARTECH.NS,Mtar Technologies Limited,Capital Goods,7047.5,6946.5,20.0,2.7,🟢 Buy (Drifter),-1.43,-0.29,,14,ACTIVE
+2026-12-01,HEG.NS,HEG,Capital Goods,331.8,336.6,19.6,3.0,🟢 Buy (Drifter),1.45,12.21,,14,ACTIVE
+2026-12-01,HEGAM.NS,HEG Advanced Materials Limited,Capital Goods,331.8,336.6,19.6,3.0,🟢 Buy (Drifter),1.45,12.21,,14,ACTIVE
+2026-12-01,RATNAVEER.NS,Ratnaveer Precision Engineering Limited,Capital Goods,444.8,513.65,14.6,2.7,🟢 Buy (Drifter),15.48,6.87,,14,ACTIVE
+2026-12-01,SYNCOMF.NS,Syncom Formulations (India) Limited,Pharma & Healthcare,27.6,29.52,13.7,3.0,🟡 Neutral (Priced-In),6.96,5.65,,14,ACTIVE
+2026-12-01,AFCONS.NS,Afcons Infrastructure Limited,Infrastructure,245.3,197.57,13.6,3.0,🟡 Neutral (Priced-In),-19.46,-6.76,,14,ACTIVE
+2026-12-01,DHANBANK.NS,Dhanlaxmi Bank Limited,Banking,43.4,41.17,13.6,3.0,🟡 Neutral (Priced-In),-5.14,-0.71,,14,ACTIVE
+2026-12-01,TEJASNET.NS,Tejas Networks Limited,Telecom,450.4,401.95,12.4,3.0,🟡 Neutral (Priced-In),-10.76,-9.04,,14,ACTIVE
+2026-12-01,DENTA.NS,Denta Water and Infra Solutions Limited,Infrastructure,249.8,229.96,12.2,3.0,🟡 Neutral (Priced-In),-7.94,-9.55,,14,ACTIVE
+2026-12-01,GMMPFAUDLR.NS,GMM Pfaudler Limited,Capital Goods,1424.0,1601.5,11.7,2.3,🟢 Buy (Drifter),12.46,4.9,,14,ACTIVE
+2026-12-01,APEX.NS,Apex Frozen Foods Limited,Consumer Goods,311.1,373.6,11.4,3.0,🟡 Neutral (Priced-In),20.09,1.93,,14,ACTIVE
+2026-12-01,TEMPSENS.NS,Tempsens Instruments (India) Limited,Capital Goods,532.5,539.7,10.7,2.7,🟢 Buy (Drifter),1.35,3.93,,14,ACTIVE
+2026-12-01,ARVSMART.NS,Arvind SmartSpaces Limited,Real Estate,687.2,674.75,10.3,3.3,🟢 Buy (Drifter),-1.81,-2.15,,14,ACTIVE
+2026-12-01,DWARKESH.NS,Dwarikesh Sugar Industries Limited,Consumer Goods,52.0,47.83,10.2,3.0,🟡 Neutral (Priced-In),-8.02,-1.83,,14,ACTIVE
+2026-12-01,RESPONIND.NS,Responsive Industries Limited,Consumer Durables,146.9,132.46,9.9,2.7,🟡 Neutral (Priced-In),-9.83,-7.32,,14,ACTIVE
+2026-12-01,DREDGECORP.NS,Dredging Corporation of India Limited,Infrastructure,845.1,741.5,9.5,2.3,🟡 Neutral (Priced-In),-12.26,-4.34,,14,ACTIVE
+2026-12-01,AARON.NS,Aaron Industries Limited,Capital Goods,143.7,134.13,9.4,3.0,🟢 Buy (Drifter),-6.66,-5.09,,14,ACTIVE
+2026-12-01,TATAINVEST.NS,Tata Investment Corporation Limited,Financial Services,649.6,603.05,9.3,2.3,🟡 Neutral (Priced-In),-7.17,-2.45,,14,ACTIVE
+2026-12-01,ELGIRUBCO.NS,Elgi Rubber Company Limited,Auto,55.8,54.16,8.8,2.3,🟡 Neutral (Priced-In),-2.94,-8.92,,14,ACTIVE
+2026-12-01,SHARDAMOTR.NS,Sharda Motor Industries Limited,Auto,1140.7,1175.0,8.1,2.3,🟡 Neutral (Priced-In),3.01,2.25,,14,ACTIVE
+2026-12-01,BALAJEE.NS,Shree Tirupati Balajee Agro Trading Company Limited,Capital Goods,23.2,19.47,7.7,3.0,🟢 Buy (Drifter),-16.08,-9.87,,14,ACTIVE
+2026-12-01,GUJALKALI.NS,Gujarat Alkalies and Chemicals Limited,Chemicals,611.7,561.15,7.7,2.3,🟡 Neutral (Priced-In),-8.26,-4.75,,14,ACTIVE
+2026-12-01,SWIGGY.NS,Swiggy Limited,Retail,192.4,216.02,7.7,2.7,🟡 Neutral (Priced-In),12.28,-9.2,,14,ACTIVE
+2026-12-01,KRISHNADEF.NS,Krishna Defence And Allied Industries Limited,Aerospace & Defense,1426.4,1432.1,7.6,2.7,🟢 Buy (Drifter),0.4,7.53,,14,ACTIVE
+2026-12-01,SUVEN.NS,Suven Life Sciences Limited,Pharma & Healthcare,303.1,280.1,7.4,3.0,🟡 Neutral (Priced-In),-7.59,-3.2,,14,ACTIVE
+2026-12-01,KOPRAN.NS,Kopran Limited,Pharma & Healthcare,285.9,299.55,7.0,3.0,🟡 Neutral (Priced-In),4.77,2.1,,14,ACTIVE
+2026-12-01,RGL.NS,Renaissance Global Limited,Consumer Durables,150.9,142.38,6.9,2.7,🟡 Neutral (Priced-In),-5.65,-4.88,,14,ACTIVE
+2026-12-01,MTNL.NS,Mahanagar Telephone Nigam Limited,Telecom,25.5,24.71,6.8,3.0,🟡 Neutral (Priced-In),-3.1,-1.37,,14,ACTIVE
+2026-12-01,KITEX.NS,Kitex Garments Limited,Textiles,163.8,183.67,6.7,3.0,🟡 Neutral (Priced-In),12.13,0.25,,14,ACTIVE
+2026-12-01,TANLA.NS,Tanla Platforms Limited,IT & Technology,657.8,588.65,6.7,2.7,🟡 Neutral (Priced-In),-10.51,1.25,,14,ACTIVE
+2026-12-01,KALYANKJIL.NS,Kalyan Jewellers India Limited,Consumer Durables,704.0,706.5,6.6,3.0,🟡 Neutral (Priced-In),0.36,0.27,,14,ACTIVE
+2026-12-01,ESCORTS.NS,Escorts Kubota Limited,Auto,2771.7,2470.4,6.5,3.0,🟡 Neutral (Priced-In),-10.87,-7.37,,14,ACTIVE
+2026-12-01,LUMINO.NS,Lumino Industries Limited,Capital Goods,91.6,86.43,6.5,2.3,🟢 Buy (Drifter),-5.64,-1.11,,14,ACTIVE
+2026-12-01,BBOX.NS,Black Box Limited,IT & Technology,935.2,1021.35,6.4,2.7,🟡 Neutral (Priced-In),9.21,14.82,,14,ACTIVE
+2026-12-01,GREAVESCOT.NS,Greaves Cotton Limited,Capital Goods,355.7,349.6,6.4,3.0,🟢 Buy (Drifter),-1.71,-2.94,,14,ACTIVE
+2026-12-01,CAMPUS.NS,Campus Activewear Limited,Consumer Durables,202.8,205.18,6.3,3.0,🟡 Neutral (Priced-In),1.17,2.35,,14,ACTIVE
+2026-12-01,JUSTDIAL.NS,Just Dial Limited,IT & Technology,720.1,718.4,6.3,3.0,🟡 Neutral (Priced-In),-0.24,-2.13,,14,ACTIVE
+2026-12-01,SCHAEFFLER.NS,Schaeffler India Limited,Auto,3887.1,3774.6,6.2,3.0,🟡 Neutral (Priced-In),-2.89,-5.14,,14,ACTIVE
+2026-12-01,MMFL.NS,MM Forgings Limited,Auto,665.5,738.65,6.2,3.0,🟡 Neutral (Priced-In),10.99,0.77,,14,ACTIVE
+2026-12-01,VRLLOG.NS,VRL Logistics Limited,Infrastructure,334.1,319.8,6.2,3.0,🟡 Neutral (Priced-In),-4.28,-3.67,,14,ACTIVE
+2026-12-01,GNA.NS,GNA Axles Limited,Auto,547.6,514.7,6.1,3.0,🟡 Neutral (Priced-In),-6.01,-2.95,,14,ACTIVE
+2026-12-01,WOCKPHARMA.NS,Wockhardt Limited,Pharma & Healthcare,2445.2,2339.2,6.1,3.3,🟡 Neutral (Priced-In),-4.34,-1.92,,14,ACTIVE
+2026-12-01,PARAGMILK.NS,Parag Milk Foods Limited,Consumer Goods,339.4,373.9,6.1,3.0,🟡 Neutral (Priced-In),10.16,8.75,,14,ACTIVE
+2026-12-01,EUREKAFORB.NS,Eureka Forbes Limited,Consumer Durables,401.9,402.15,6.0,3.3,🟡 Neutral (Priced-In),0.06,-1.46,,14,ACTIVE
+2026-12-01,INDIGOPNTS.NS,Indigo Paints Limited,Chemicals,1042.7,1094.2,6.0,3.0,🟡 Neutral (Priced-In),4.94,5.9,,14,ACTIVE
+2026-12-01,ZENTEC.NS,Zen Technologies Limited,Aerospace & Defense,1909.3,1851.6,6.0,3.0,🟢 Buy (Drifter),-3.02,-0.69,,14,ACTIVE
+2026-12-01,ARIS.NS,Arisinfra Solutions Limited,Infrastructure,200.5,208.53,5.9,3.0,🟡 Neutral (Priced-In),4.0,-2.53,,14,ACTIVE
+2026-12-01,UTTAMSUGAR.NS,Uttam Sugar Mills Limited,Consumer Goods,398.7,389.45,5.8,3.0,🟡 Neutral (Priced-In),-2.32,4.44,,14,ACTIVE
+2026-12-01,JSWENERGY.NS,JSW Energy Limited,Power & Utilities,505.2,495.5,5.7,2.3,🟢 Buy (Drifter),-1.92,-2.76,,14,ACTIVE
+2026-12-01,VADILALIND.NS,Vadilal Industries Limited,Consumer Goods,7879.5,7340.0,5.7,2.7,🟡 Neutral (Priced-In),-6.85,-7.97,,14,ACTIVE
+2026-12-01,RAMCOSYS.NS,Ramco Systems Limited,IT & Technology,598.9,598.75,5.7,2.7,🟡 Neutral (Priced-In),-0.03,-4.17,,14,ACTIVE
+2026-12-01,FILATEX.NS,Filatex India Limited,Textiles,119.0,112.74,5.6,2.3,🟡 Neutral (Priced-In),-5.26,-3.18,,14,ACTIVE
+2026-12-01,LEAPIND.NS,LEAP India Limited,Capital Goods,137.1,148.98,5.6,3.3,🟢 Buy (Drifter),8.67,9.25,,14,ACTIVE
+2026-12-01,TRIVENI.NS,Triveni Engineering & Industries Limited,Consumer Goods,246.4,259.95,5.5,2.3,🟡 Neutral (Priced-In),5.5,10.22,,14,ACTIVE
+2026-12-01,SHYAMMETL.NS,Shyam Metalics and Energy Limited,Metals & Mining,1390.2,1288.0,5.4,3.0,🟡 Neutral (Priced-In),-7.35,-1.36,,14,ACTIVE
+2026-12-01,ORCHPHARMA.NS,Orchid Pharma Limited,Pharma & Healthcare,1005.5,1116.95,5.3,2.3,🟡 Neutral (Priced-In),11.08,13.72,,14,ACTIVE
+2026-12-01,THOMASCOOK.NS,Thomas Cook  (India)  Limited,Hospitality,131.0,137.2,5.3,3.0,🟡 Neutral (Priced-In),4.73,5.56,,14,ACTIVE
+2026-12-01,AVANTEL.NS,Avantel Limited,Telecom,157.9,146.54,5.2,3.0,🟡 Neutral (Priced-In),-7.19,-1.73,,14,ACTIVE
+2026-12-01,AEGISVOPAK.NS,Aegis Vopak Terminals Limited,Oil & Gas,301.1,313.4,5.1,3.0,🟡 Neutral (Priced-In),4.09,1.63,,14,ACTIVE
+2026-12-01,HEMIPROP.NS,Hemisphere Properties India Limited,Real Estate,112.7,105.14,5.1,2.3,🟢 Buy (Drifter),-6.71,-3.04,,14,ACTIVE
+2026-12-01,AHCL.NS,Anlon Healthcare Limited,Pharma & Healthcare,26.2,26.68,5.0,2.3,🟡 Neutral (Priced-In),1.83,5.38,,14,ACTIVE
+2026-12-01,CUBEXTUB.NS,Cubex Tubings Limited,Metals & Mining,228.2,211.11,5.0,2.7,🟡 Neutral (Priced-In),-7.49,-3.54,,14,ACTIVE
+2026-12-01,DHAMPURSUG.NS,Dhampur Sugar Mills Limited,Consumer Goods,202.2,184.44,5.0,3.0,🟡 Neutral (Priced-In),-8.78,-2.03,,14,ACTIVE
+2026-12-01,TONBO.NS,Tonbo Imaging India Limited,Aerospace & Defense,1487.6,1531.4,5.0,2.7,🟢 Buy (Drifter),2.94,0.36,,14,ACTIVE
+2026-12-01,GLENMARK.NS,Glenmark Pharmaceuticals Limited,Pharma & Healthcare,2915.0,3083.1,4.9,3.3,🟡 Neutral (Priced-In),5.77,2.4,,14,ACTIVE
+2026-12-01,RPOWER.NS,Reliance Power Limited,Power & Utilities,17.9,16.14,4.9,2.3,🟢 Buy (Drifter),-9.83,-4.3,,14,ACTIVE
+2026-12-01,ADVANIHOTR.NS,Advani Hotels & Resorts (India) Limited,Hospitality,49.0,47.89,4.8,2.7,🟡 Neutral (Priced-In),-2.27,-1.29,,14,ACTIVE
+2026-12-01,BORORENEW.NS,BOROSIL RENEWABLES LIMITED,Power & Utilities,387.9,395.95,4.8,2.7,🟢 Buy (Drifter),2.08,6.47,,14,ACTIVE
+2026-12-01,EUROPRATIK.NS,Euro Pratik Sales Limited,Cement & Materials,190.3,196.69,4.8,3.0,🟡 Neutral (Priced-In),3.36,4.99,,14,ACTIVE
+2026-12-01,SHAKTIPUMP.NS,Shakti Pumps (India) Limited,Capital Goods,362.6,354.9,4.8,3.0,🟢 Buy (Drifter),-2.12,1.21,,14,ACTIVE
+2026-12-01,ELEVATE.NS,Elevate Campuses Limited,Capital Goods,321.7,297.35,4.8,2.7,🟢 Buy (Drifter),-7.57,-4.91,,14,ACTIVE
+2026-12-01,DBOL.NS,Dhampur Bio Organics Limited,Consumer Goods,161.1,157.81,4.7,3.0,🟡 Neutral (Priced-In),-2.04,0.24,,14,ACTIVE
+2026-12-01,TATVA.NS,Tatva Chintan Pharma Chem Limited,Chemicals,1663.2,1612.6,4.6,2.7,🟡 Neutral (Priced-In),-3.04,6.78,,14,ACTIVE
+2026-12-01,DALMIASUG.NS,Dalmia Bharat Sugar and Industries Limited,Consumer Goods,507.9,550.4,4.4,3.3,🟡 Neutral (Priced-In),8.37,7.04,,14,ACTIVE
+2026-12-01,FOSECOIND.NS,Foseco India Limited,Chemicals,6238.5,6028.5,4.4,2.3,🟡 Neutral (Priced-In),-3.37,-3.19,,14,ACTIVE
+2026-12-01,NESCO.NS,Nesco Limited,Real Estate,1100.8,1116.6,4.4,2.7,🟢 Buy (Drifter),1.44,0.54,,14,ACTIVE
+2026-12-01,RUBICON.NS,Rubicon Research Limited,Other,1948.7,2051.2,4.4,2.3,Unknown,5.26,0.11,,14,ACTIVE
+2026-12-01,JSWDULUX.NS,JSW Dulux Limited,Consumer Durables,280.3,257.6,4.4,2.3,🟡 Neutral (Priced-In),-8.1,-5.12,,14,ACTIVE
+2026-12-01,TASTYBITE.NS,Tasty Bite Eatables Limited,Consumer Goods,10634.0,9741.0,4.4,3.0,🟡 Neutral (Priced-In),-8.4,-5.16,,14,ACTIVE
+2026-12-01,AHLADA.NS,Ahlada Engineers Limited,Cement & Materials,39.2,37.81,4.3,2.7,🟡 Neutral (Priced-In),-3.55,3.83,,14,ACTIVE
+2026-12-01,EMSLIMITED.NS,EMS Limited,Infrastructure,306.1,287.55,4.3,2.3,🟡 Neutral (Priced-In),-6.06,-4.18,,14,ACTIVE
+2026-12-01,AVADHSUGAR.NS,Avadh Sugar & Energy Limited,Consumer Goods,911.9,880.3,4.3,3.0,🟡 Neutral (Priced-In),-3.47,7.12,,14,ACTIVE
+2026-12-01,ARVINDFASN.NS,Arvind Fashions Limited,Retail,370.2,343.15,4.2,2.7,🟡 Neutral (Priced-In),-7.31,-5.04,,14,ACTIVE
+2026-12-01,ASHAPURMIN.NS,Ashapura Minechem Limited,Metals & Mining,435.4,380.7,4.2,2.3,🟡 Neutral (Priced-In),-12.56,-6.07,,14,ACTIVE
+2026-12-01,ORIENTHOT.NS,Oriental Hotels Limited,Hospitality,184.1,181.11,4.2,2.7,🟡 Neutral (Priced-In),-1.62,-2.51,,14,ACTIVE
+2026-12-01,BOROLTD.NS,Borosil Limited,Consumer Durables,317.9,318.35,4.1,3.0,🟡 Neutral (Priced-In),0.14,4.26,,14,ACTIVE
+2026-12-01,CORALFINAC.NS,Coral India Finance & Housing Limited,Real Estate,29.4,25.82,4.1,2.7,🟢 Buy (Drifter),-12.18,-3.37,,14,ACTIVE
+2026-12-01,HIMATSEIDE.NS,Himatsingka Seide Limited,Textiles,66.3,68.98,4.1,3.0,🟡 Neutral (Priced-In),4.04,-8.01,,14,ACTIVE
+2026-12-01,KSCL.NS,Kaveri Seed Company Limited,Chemicals,723.0,707.7,4.1,2.7,🟡 Neutral (Priced-In),-2.12,0.46,,14,ACTIVE
+2026-12-01,TIMEX.NS,Timex Group India Limited,Consumer Durables,789.8,713.65,4.1,3.0,🟡 Neutral (Priced-In),-9.64,0.01,,14,ACTIVE
+2026-12-02,DREAMFOLKS.NS,Dreamfolks Services Limited,Infrastructure,67.8,58.31,15.5,3.0,🟡 Neutral (Priced-In),-14.0,-9.78,,13,ACTIVE
+2026-12-02,HEG.NS,HEG,Capital Goods,376.9,336.6,13.6,3.0,🟢 Buy (Drifter),-10.69,-1.98,,13,ACTIVE
+2026-12-02,HEGAM.NS,HEG Advanced Materials Limited,Capital Goods,376.9,336.6,13.6,3.0,🟢 Buy (Drifter),-10.69,-1.98,,13,ACTIVE
+2026-12-02,INDNIPPON.NS,India Nippon Electricals Limited,Auto,1292.8,1151.6,11.9,3.0,🟡 Neutral (Priced-In),-10.92,-7.59,,13,ACTIVE
+2026-12-02,AONESTEELS.NS,A-One Steels India Limited,Capital Goods,518.6,560.15,11.0,3.0,🟢 Buy (Drifter),8.01,7.45,,13,ACTIVE
+2026-12-02,MACPOWER.NS,Macpower CNC Machines Limited,Capital Goods,2555.8,2582.5,11.0,3.0,🟢 Buy (Drifter),1.04,3.17,,13,ACTIVE
+2026-12-02,HALEOSLABS.NS,HALEOS LABS LIMITED,Pharma & Healthcare,2221.0,1825.9,10.6,3.0,🟡 Neutral (Priced-In),-17.79,-9.03,,13,ACTIVE
+2026-12-02,ANDHRSUGAR.NS,The Andhra Sugars Limited,Chemicals,86.9,78.73,10.5,3.0,🟡 Neutral (Priced-In),-9.4,-3.68,,13,ACTIVE
+2026-12-02,CORDELIA.NS,Waterways Leisure Tourism Limited,Hospitality,89.5,91.81,9.8,2.7,🟡 Neutral (Priced-In),2.58,2.42,,13,ACTIVE
+2026-12-02,MOSCHIP.NS,Moschip Technologies Limited,IT & Technology,177.5,160.49,9.7,3.0,🟡 Neutral (Priced-In),-9.58,-7.44,,13,ACTIVE
+2026-12-02,HUBTOWN.NS,Hubtown Limited,Real Estate,238.9,240.39,9.5,3.0,🟢 Buy (Drifter),0.62,-2.52,,13,ACTIVE
+2026-12-02,TECHNOE.NS,Techno Electric & Engineering Company Limited,Infrastructure,978.7,946.35,8.4,3.0,🟡 Neutral (Priced-In),-3.31,-4.63,,13,ACTIVE
+2026-12-02,FOCUS.NS,Focus Lighting and Fixtures Limited,Consumer Durables,56.5,64.78,6.7,2.7,🟡 Neutral (Priced-In),14.65,13.19,,13,ACTIVE
+2026-12-02,GMMPFAUDLR.NS,GMM Pfaudler Limited,Capital Goods,1513.2,1601.5,6.3,2.7,🟢 Buy (Drifter),5.84,0.48,,13,ACTIVE
+2026-12-02,NIBE.NS,NIBE Limited,Aerospace & Defense,1204.8,1111.7,6.1,2.3,🟢 Buy (Drifter),-7.73,-2.65,,13,ACTIVE
+2026-12-02,ORCHPHARMA.NS,Orchid Pharma Limited,Pharma & Healthcare,1063.2,1116.95,5.7,2.7,🟡 Neutral (Priced-In),5.06,7.7,,13,ACTIVE
+2026-12-02,STEAMHOUSE.NS,Steamhouse India Limited,Other,180.4,154.13,5.7,3.0,Unknown,-14.56,-10.25,,13,ACTIVE
+2026-12-02,AMRUTANJAN.NS,Amrutanjan Health Care Limited,Pharma & Healthcare,550.6,525.35,5.5,3.0,🟡 Neutral (Priced-In),-4.59,-2.15,,13,ACTIVE
+2026-12-02,DHUNINV.NS,Dhunseri Investments Limited,Financial Services,1012.1,962.35,5.4,2.3,🟡 Neutral (Priced-In),-4.92,-6.14,,13,ACTIVE
+2026-12-02,AEQUS.NS,Aequs Limited,Aerospace & Defense,236.7,222.79,5.2,2.7,🟢 Buy (Drifter),-5.88,-1.55,,13,ACTIVE
+2026-12-02,FORCEMOT.NS,FORCE MOTORS LTD,Auto,22725.0,25745.0,5.2,3.0,🟡 Neutral (Priced-In),13.29,5.92,,13,ACTIVE
+2026-12-02,GLASSWALL.NS,Glass Wall Systems (India) Limited,Cement & Materials,266.9,252.45,5.2,2.7,🟡 Neutral (Priced-In),-5.41,-3.92,,13,ACTIVE
+2026-12-02,AEGISLOG.NS,Aegis Logistics Limited,Oil & Gas,1344.8,1379.8,5.0,2.7,🟡 Neutral (Priced-In),2.6,3.1,,13,ACTIVE
+2026-12-02,CUBEXTUB.NS,Cubex Tubings Limited,Metals & Mining,239.6,211.11,5.0,3.0,🟡 Neutral (Priced-In),-11.89,-8.88,,13,ACTIVE
+2026-12-02,MKJEWELS.NS,M. K. Sons Fine Jewels Limited,Other,158.4,152.98,5.0,2.3,Unknown,-3.42,-1.86,,13,ACTIVE
+2026-12-02,BORORENEW.NS,BOROSIL RENEWABLES LIMITED,Power & Utilities,406.7,395.95,4.9,3.0,🟢 Buy (Drifter),-2.64,-1.0,,13,ACTIVE
+2026-12-02,IGIL.NS,International Gemological Institute Limited,Capital Goods,493.8,467.65,4.8,2.7,🟢 Buy (Drifter),-5.3,-1.31,,13,ACTIVE
+2026-12-02,NEOGEN.NS,Neogen Chemicals Limited,Chemicals,2993.2,2705.1,4.8,3.0,🟡 Neutral (Priced-In),-9.63,1.72,,13,ACTIVE
+2026-12-02,AETHER.NS,Aether Industries Limited,Chemicals,1917.6,1889.7,4.6,3.0,🟡 Neutral (Priced-In),-1.45,2.27,,13,ACTIVE
+2026-12-02,EMUDHRA.NS,eMudhra Limited,IT & Technology,372.2,615.05,4.5,3.0,🟡 Neutral (Priced-In),65.25,37.64,,13,ACTIVE
+2026-12-02,INDIAGLYCO.NS,India Glycols Limited,Metals & Mining,288.4,265.35,4.4,2.7,🟡 Neutral (Priced-In),-7.99,-5.67,,13,ACTIVE
+2026-12-02,ARFIN.NS,Arfin India Limited,Metals & Mining,101.2,122.04,4.3,2.7,🟡 Neutral (Priced-In),20.59,15.54,,13,ACTIVE
+2026-12-02,GREENLAM.NS,Greenlam Industries Limited,Consumer Durables,231.2,235.35,4.2,3.0,🟡 Neutral (Priced-In),1.79,0.02,,13,ACTIVE
+2026-12-02,HUHTAMAKI.NS,Huhtamaki India Limited,Capital Goods,237.6,226.15,4.2,2.3,🟢 Buy (Drifter),-4.82,-4.74,,13,ACTIVE
+2026-12-02,KOPRAN.NS,Kopran Limited,Pharma & Healthcare,297.8,299.55,4.1,3.0,🟡 Neutral (Priced-In),0.59,0.37,,13,ACTIVE
+2026-12-02,SWSOLAR.NS,Sterling and Wilson Renewable Energy Limited,Power & Utilities,171.1,153.31,4.0,2.3,🟢 Buy (Drifter),-10.4,-3.55,,13,ACTIVE
+2026-12-03,KITEX.NS,Kitex Garments Limited,Textiles,183.9,183.67,14.8,3.0,🟡 Neutral (Priced-In),-0.13,-6.07,,12,ACTIVE
+2026-12-03,MARSONS.NS,Marsons Limited,Capital Goods,173.4,200.74,14.4,2.7,🟢 Buy (Drifter),15.77,-0.06,,12,ACTIVE
+2026-12-03,SKMEGGPROD.NS,SKM Egg Products Export (India) Limited,Consumer Goods,244.7,245.12,13.7,3.0,🟡 Neutral (Priced-In),0.17,0.07,,12,ACTIVE
+2026-12-03,EXICOM.NS,Exicom Tele-Systems Limited,Capital Goods,140.8,149.66,13.5,3.0,🟢 Buy (Drifter),6.29,0.89,,12,ACTIVE
+2026-12-03,SHIPROCKET.NS,Shiprocket Limited,Other,124.3,115.13,10.2,2.3,Unknown,-7.38,-4.19,,12,ACTIVE
+2026-12-03,HAPPSTMNDS.NS,Happiest Minds Technologies Limited,IT & Technology,308.6,295.8,10.0,3.0,🟡 Neutral (Priced-In),-4.15,-2.43,,12,ACTIVE
+2026-12-03,MOMSBELIEF.NS,Rays of Belief Limited,Other,318.4,302.3,9.6,3.0,Unknown,-5.06,-1.55,,12,ACTIVE
+2026-12-03,FOODSIN.NS,Foods & Inns Limited,Consumer Goods,50.7,48.11,9.1,3.0,🟡 Neutral (Priced-In),-5.11,-4.77,,12,ACTIVE
+2026-12-03,SHAKTIPUMP.NS,Shakti Pumps (India) Limited,Capital Goods,382.8,354.9,8.7,2.3,🟢 Buy (Drifter),-7.29,-4.23,,12,ACTIVE
+2026-12-03,HALEOSLABS.NS,HALEOS LABS LIMITED,Pharma & Healthcare,2412.4,1825.9,8.6,3.0,🟡 Neutral (Priced-In),-24.31,-20.33,,12,ACTIVE
+2026-12-03,FORTIS.NS,Fortis Healthcare Limited,Pharma & Healthcare,872.8,882.0,8.3,2.7,🟡 Neutral (Priced-In),1.05,0.48,,12,ACTIVE
+2026-12-03,EMUDHRA.NS,eMudhra Limited,IT & Technology,402.4,615.05,8.1,2.7,🟡 Neutral (Priced-In),52.85,33.67,,12,ACTIVE
+2026-12-03,ARFIN.NS,Arfin India Limited,Metals & Mining,109.0,122.04,7.7,3.0,🟡 Neutral (Priced-In),11.96,8.3,,12,ACTIVE
+2026-12-03,CYIENT.NS,Cyient Limited,Diversified,1320.4,1410.4,7.7,3.0,🟡 Neutral (Priced-In),6.82,6.76,,12,ACTIVE
+2026-12-03,ARVSMART.NS,Arvind SmartSpaces Limited,Real Estate,700.0,674.75,7.4,3.0,🟢 Buy (Drifter),-3.61,-4.56,,12,ACTIVE
+2026-12-03,COHANCE.NS,Cohance Lifesciences Limited,Pharma & Healthcare,520.5,545.75,7.1,3.0,🟡 Neutral (Priced-In),4.85,9.6,,12,ACTIVE
+2026-12-03,NETWEB.NS,Netweb Technologies India Limited,IT & Technology,4478.4,4410.7,6.7,2.3,🟡 Neutral (Priced-In),-1.51,-1.99,,12,ACTIVE
+2026-12-03,SUDEEPPHRM.NS,Sudeep Pharma Limited,Other,1441.3,1476.8,6.7,3.0,Unknown,2.46,7.44,,12,ACTIVE
+2026-12-03,DBSTOCKBRO.NS,DB (International) Stock Brokers Limited,Financial Services,35.1,28.69,6.4,2.3,🟡 Neutral (Priced-In),-18.26,-14.59,,12,ACTIVE
+2026-12-03,ZETWERK.NS,Zetwerk Manufacturing Businesses Limited,Capital Goods,200.9,224.45,6.3,3.0,🟢 Buy (Drifter),11.72,1.05,,12,ACTIVE
+2026-12-03,KARAMTARA.NS,Karamtara Engineering Limited,Capital Goods,416.1,360.7,6.3,2.7,🟢 Buy (Drifter),-13.31,-10.0,,12,ACTIVE
+2026-12-03,MANIPALHOS.NS,Manipal Health Enterprises Limited,Pharma & Healthcare,757.5,774.95,6.2,3.0,🟡 Neutral (Priced-In),2.3,6.5,,12,ACTIVE
+2026-12-03,PRANAV.NS,Pranav Constructions Limited,Other,88.2,80.97,6.2,2.3,Unknown,-8.2,-6.92,,12,ACTIVE
+2026-12-03,FOCUS.NS,Focus Lighting and Fixtures Limited,Consumer Durables,60.0,64.78,6.1,2.7,🟡 Neutral (Priced-In),7.97,5.95,,12,ACTIVE
+2026-12-03,QPOWER.NS,Quality Power Electrical Equipments Limited,Capital Goods,1741.3,1639.0,6.0,2.7,🟢 Buy (Drifter),-5.87,-4.47,,12,ACTIVE
+2026-12-03,MAXHEALTH.NS,Max Healthcare Institute Limited,Pharma & Healthcare,1110.0,1096.4,5.9,3.0,🟡 Neutral (Priced-In),-1.23,-4.14,,12,ACTIVE
+2026-12-03,URBANCO.NS,Urban Company Limited,Retail,195.9,193.82,5.9,3.0,🟡 Neutral (Priced-In),-1.06,-4.54,,12,ACTIVE
+2026-12-03,FIRSTCRY.NS,Brainbees Solutions Limited,Retail,174.6,160.81,5.7,3.0,🟡 Neutral (Priced-In),-7.9,-7.45,,12,ACTIVE
+2026-12-03,FSL.NS,Firstsource Solutions Limited,IT & Technology,287.6,290.65,5.6,2.3,🟡 Neutral (Priced-In),1.06,2.35,,12,ACTIVE
+2026-12-03,BLSPOLY.NS,BLS Polymers Limited,Chemicals,293.7,316.9,5.5,2.7,🟡 Neutral (Priced-In),7.9,4.95,,12,ACTIVE
+2026-12-03,IDEAFORGE.NS,Ideaforge Technology Limited,Aerospace & Defense,880.1,829.05,5.4,3.0,🟢 Buy (Drifter),-5.8,0.23,,12,ACTIVE
+2026-12-03,ARMEE.NS,ArMee Infotech Limited,Other,299.1,305.95,5.4,3.0,Unknown,2.29,3.74,,12,ACTIVE
+2026-12-03,RAMCOSYS.NS,Ramco Systems Limited,IT & Technology,613.9,598.75,5.4,2.3,🟡 Neutral (Priced-In),-2.47,-2.77,,12,ACTIVE
+2026-12-03,HMAAGRO.NS,HMA Agro Industries Limited,Consumer Goods,44.0,36.55,5.3,3.0,🟡 Neutral (Priced-In),-16.93,-10.25,,12,ACTIVE
+2026-12-03,QUESS.NS,Quess Corp Limited,Capital Goods,337.6,319.85,5.3,3.0,🟢 Buy (Drifter),-5.26,2.0,,12,ACTIVE
+2026-12-03,NELCAST.NS,Nelcast Limited,Capital Goods,160.2,203.29,5.2,2.3,🟢 Buy (Drifter),26.9,20.26,,12,ACTIVE
+2026-12-03,A2ZINFRA.NS,A2Z Infra Engineering Limited,Infrastructure,14.6,13.49,5.0,2.3,🟡 Neutral (Priced-In),-7.6,-7.26,,12,ACTIVE
+2026-12-03,DIGJAMLMTD.NS,Digjam Limited,Textiles,53.0,57.04,5.0,3.0,🟡 Neutral (Priced-In),7.62,0.92,,12,ACTIVE
+2026-12-03,KRN.NS,KRN Heat Exchanger and Refrigeration Limited,Capital Goods,1059.3,1037.7,5.0,2.7,🟢 Buy (Drifter),-2.04,-4.9,,12,ACTIVE
+2026-12-03,CMPDI.NS,Central Mine Planning & Design Institute Limited,Infrastructure,207.0,208.23,5.0,2.3,🟡 Neutral (Priced-In),0.59,-3.95,,12,ACTIVE
+2026-12-03,ACI.NS,Archean Chemical Industries Limited,Chemicals,462.9,556.0,4.8,3.0,🟡 Neutral (Priced-In),20.11,16.92,,12,ACTIVE
+2026-12-03,GOLDTECH.NS,AION-TECH SOLUTIONS LIMITED,IT & Technology,40.5,49.77,4.8,2.3,🟡 Neutral (Priced-In),22.89,29.75,,12,ACTIVE
+2026-12-03,YATHARTH.NS,Yatharth Hospital & Trauma Care Services Limited,Pharma & Healthcare,1146.0,1084.0,4.8,2.7,🟡 Neutral (Priced-In),-5.41,-5.65,,12,ACTIVE
+2026-12-03,MKJEWELS.NS,M. K. Sons Fine Jewels Limited,Other,166.0,152.98,4.8,2.7,Unknown,-7.84,-7.25,,12,ACTIVE
+2026-12-03,STLNETWORK.NS,STL Networks Limited,Telecom,44.4,41.82,4.7,2.7,🟡 Neutral (Priced-In),-5.81,6.26,,12,ACTIVE
+2026-12-03,JSLL.NS,Jeena Sikho Lifecare Limited,Hospitality,353.8,305.95,4.7,2.7,🟡 Neutral (Priced-In),-13.52,-11.56,,12,ACTIVE
+2026-12-03,AMDIND.NS,AMD Industries Limited,Capital Goods,47.5,47.91,4.5,2.3,🟢 Buy (Drifter),0.86,6.06,,12,ACTIVE
+2026-12-03,RENUKA.NS,Shree Renuka Sugars Limited,Consumer Goods,19.5,20.46,4.5,3.0,🟡 Neutral (Priced-In),4.92,1.18,,12,ACTIVE
+2026-12-03,ASTERDM.NS,Aster DM Quality Care Limited,Pharma & Healthcare,773.0,856.1,4.4,3.0,🟡 Neutral (Priced-In),10.75,0.27,,12,ACTIVE
+2026-12-03,FINEORG.NS,Fine Organic Industries Limited,Chemicals,5989.5,6511.5,4.4,3.0,🟡 Neutral (Priced-In),8.72,10.15,,12,ACTIVE
+2026-12-03,GPIL.NS,Godawari Power And Ispat limited,Metals & Mining,215.5,211.26,4.4,3.0,🟡 Neutral (Priced-In),-1.97,-1.25,,12,ACTIVE
+2026-12-03,RUNWALENTR.NS,Runwal Enterprises Limited,Other,261.5,279.25,4.4,3.0,Unknown,6.79,3.54,,12,ACTIVE
 2026-12-03,BTML.NS,Bodhi Tree Multimedia Limited,Media,6.5,6.22,4.3,3.0,🟡 Neutral (Priced-In),-4.31,-3.23,,12,ACTIVE
-2026-12-03,SANOFICONR.NS,Sanofi Consumer Healthcare India Limited,Consumer Goods,3692.2,3639.2,4.3,2.7,🟡 Neutral (Priced-In),-1.44,-2.72,,12,ACTIVE
-2026-12-03,BANSWRAS.NS,Banswara Syntex Limited,Textiles,106.5,109.24,4.2,2.7,🟡 Neutral (Priced-In),2.57,0.3,,12,ACTIVE
-2026-12-03,IFBIND.NS,IFB Industries Limited,Consumer Durables,1148.1,1209.4,4.2,2.7,🟡 Neutral (Priced-In),5.34,2.6,,12,ACTIVE
-2026-12-03,SKFINDUS.NS,SKF India (Industrial) Limited,Other,2753.1,2768.6,4.2,3.0,Unknown,0.56,-0.53,,12,ACTIVE
-2026-12-03,CORDELIA.NS,Waterways Leisure Tourism Limited,Hospitality,93.1,91.06,4.0,3.0,🟡 Neutral (Priced-In),-2.19,-2.84,,12,ACTIVE
-2026-12-04,SAKSOFT.NS,Saksoft Limited,IT & Technology,141.3,166.93,20.0,3.0,🟡 Neutral (Priced-In),18.14,16.97,,11,ACTIVE
-2026-12-04,OLAELEC.NS,Ola Electric Mobility Limited,Auto,34.1,30.99,18.3,3.0,🟡 Neutral (Priced-In),-9.12,-2.11,,11,ACTIVE
-2026-12-04,SYNCOMF.NS,Syncom Formulations (India) Limited,Pharma & Healthcare,29.9,28.1,11.9,3.0,🟡 Neutral (Priced-In),-6.02,-8.03,,11,ACTIVE
-2026-12-04,CARRARO.NS,Carraro India Limited,Auto,572.9,633.35,10.3,3.0,🟡 Neutral (Priced-In),10.55,10.19,,11,ACTIVE
-2026-12-04,EMUDHRA.NS,eMudhra Limited,IT & Technology,442.6,585.8,10.0,3.0,🟡 Neutral (Priced-In),32.35,26.06,,11,ACTIVE
-2026-12-04,MOL.NS,Meghmani Organics Limited,Chemicals,55.6,52.01,9.9,3.0,🟡 Neutral (Priced-In),-6.46,-5.54,,11,ACTIVE
-2026-12-04,TRIVENI.NS,Triveni Engineering & Industries Limited,Consumer Goods,265.8,263.39,9.0,3.0,🟡 Neutral (Priced-In),-0.91,0.38,,11,ACTIVE
-2026-12-04,EPACKPEB.NS,EPack Prefab Technologies Limited,Infrastructure,213.3,204.44,8.2,2.3,🟡 Neutral (Priced-In),-4.15,-1.13,,11,ACTIVE
-2026-12-04,INDIGOPNTS.NS,Indigo Paints Limited,Chemicals,1123.6,1100.85,8.0,3.0,🟡 Neutral (Priced-In),-2.02,-2.15,,11,ACTIVE
-2026-12-04,TATACHEM.NS,Tata Chemicals Limited,Chemicals,709.1,704.95,8.0,2.3,🟡 Neutral (Priced-In),-0.59,-0.45,,11,ACTIVE
-2026-12-04,PRECWIRE.NS,Precision Wires India Limited,Capital Goods,416.8,385.8,7.9,3.0,🟢 Buy (Drifter),-7.44,-5.73,,11,ACTIVE
-2026-12-04,PARAS.NS,Paras Defence and Space Technologies Limited,Aerospace & Defense,1533.5,1493.1,7.1,2.3,🟢 Buy (Drifter),-2.63,-0.19,,11,ACTIVE
-2026-12-04,TCPLPACK.NS,TCPL Packaging Limited,Capital Goods,4537.3,4284.0,6.7,2.7,🟢 Buy (Drifter),-5.58,-4.09,,11,ACTIVE
-2026-12-04,RENUKA.NS,Shree Renuka Sugars Limited,Consumer Goods,20.8,20.37,6.6,3.0,🟡 Neutral (Priced-In),-2.07,-4.18,,11,ACTIVE
-2026-12-04,INDOCO.NS,Indoco Remedies Limited,Pharma & Healthcare,245.0,234.43,6.6,3.0,🟡 Neutral (Priced-In),-4.31,-3.08,,11,ACTIVE
-2026-12-04,KRISHNADEF.NS,Krishna Defence And Allied Industries Limited,Aerospace & Defense,1525.4,1446.7,6.5,3.0,🟢 Buy (Drifter),-5.16,-2.45,,11,ACTIVE
-2026-12-04,SPMLINFRA.NS,SPML Infra Limited,Infrastructure,140.8,140.75,6.4,3.0,🟡 Neutral (Priced-In),-0.04,-0.89,,11,ACTIVE
-2026-12-04,BAJAJHIND.NS,Bajaj Hindusthan Sugar Limited,Consumer Goods,18.4,17.27,5.9,2.3,🟡 Neutral (Priced-In),-6.14,-3.75,,11,ACTIVE
-2026-12-04,SWANCORP.NS,SWAN CORP LIMITED,Diversified,239.7,275.09,5.9,2.3,🟡 Neutral (Priced-In),14.76,12.23,,11,ACTIVE
-2026-12-04,RATNAVEER.NS,Ratnaveer Precision Engineering Limited,Capital Goods,480.1,513.6,5.9,3.0,🟢 Buy (Drifter),6.98,-1.02,,11,ACTIVE
-2026-12-04,SHK.NS,S H Kelkar and Company Limited,Chemicals,140.0,132.33,5.7,3.0,🟡 Neutral (Priced-In),-5.48,-3.11,,11,ACTIVE
-2026-12-04,PARAGMILK.NS,Parag Milk Foods Limited,Consumer Goods,357.3,365.35,5.6,2.7,🟡 Neutral (Priced-In),2.25,5.15,,11,ACTIVE
-2026-12-04,IVALUE.NS,Ivalue Infosolutions Limited,IT & Technology,239.7,323.42,5.3,2.3,🟡 Neutral (Priced-In),34.93,19.33,,11,ACTIVE
-2026-12-04,SBCL.NS,Shivalik Bimetal Controls Limited,Capital Goods,1181.2,1219.0,5.2,2.7,🟢 Buy (Drifter),3.2,6.94,,11,ACTIVE
-2026-12-04,INOXGREEN.NS,Inox Green Energy Services Limited,Power & Utilities,111.9,110.97,5.1,2.7,🟢 Buy (Drifter),-0.83,-1.07,,11,ACTIVE
-2026-12-04,SKYWAYS.NS,Skyways Air Services Limited,Other,121.3,113.8,5.1,2.7,Unknown,-6.18,-7.49,,11,ACTIVE
-2026-12-04,ADROITINFO.NS,Adroit Infotech Limited,IT & Technology,17.7,19.09,5.0,3.0,🟡 Neutral (Priced-In),7.85,3.56,,11,ACTIVE
-2026-12-04,GROWW.NS,Billionbrains Garage Ventures Limited,Financial Services,241.1,233.9,5.0,2.3,🟡 Neutral (Priced-In),-2.99,-2.07,,11,ACTIVE
-2026-12-04,UTLSOLAR.NS,Fujiyama Power Systems Limited,Capital Goods,326.4,299.3,5.0,2.3,🟢 Buy (Drifter),-8.3,-7.09,,11,ACTIVE
-2026-12-04,KAPSTON.NS,Kapston Services Limited,Capital Goods,632.9,146.2,5.0,3.0,🟢 Buy (Drifter),15.51,,,11,ACTIVE
-2026-12-04,A2ZINFRA.NS,A2Z Infra Engineering Limited,Infrastructure,15.3,13.21,4.9,2.3,🟡 Neutral (Priced-In),-13.66,-13.79,,11,ACTIVE
-2026-12-04,AEROPLANE.NS,Amir Chand Jagdish Kumar (Exports) Limited,Consumer Goods,258.1,267.43,4.9,3.0,🟡 Neutral (Priced-In),3.61,6.97,,11,ACTIVE
-2026-12-04,RBLBANK.NS,RBL Bank Limited,Banking,408.9,415.1,4.8,3.0,🟡 Neutral (Priced-In),1.52,1.74,,11,ACTIVE
-2026-12-04,BANKINDIA.NS,Bank of India,Banking,168.6,173.11,4.7,3.0,🟡 Neutral (Priced-In),2.67,6.23,,11,ACTIVE
-2026-12-04,DCMSRIND.NS,DCM Shriram Industries Limited,Consumer Goods,66.4,71.59,4.7,3.0,🟡 Neutral (Priced-In),7.82,7.14,,11,ACTIVE
-2026-12-04,AARTIPHARM.NS,Aarti Pharmalabs Limited,Pharma & Healthcare,1119.5,1219.4,4.6,2.7,🟡 Neutral (Priced-In),8.92,5.83,,11,ACTIVE
-2026-12-04,ARFIN.NS,Arfin India Limited,Metals & Mining,113.8,121.84,4.4,3.0,🟡 Neutral (Priced-In),7.07,4.42,,11,ACTIVE
-2026-12-04,BANKBARODA.NS,Bank of Baroda,Banking,289.0,294.5,4.4,3.0,🟡 Neutral (Priced-In),1.9,4.07,,11,ACTIVE
-2026-12-04,CHEMPLASTS.NS,Chemplast Sanmar Limited,Chemicals,272.8,348.35,4.4,3.3,🟡 Neutral (Priced-In),27.69,20.86,,11,ACTIVE
-2026-12-04,HCLTECH.NS,HCL Technologies Limited,IT & Technology,1438.8,1521.0,4.4,2.3,🟡 Neutral (Priced-In),5.71,6.76,,11,ACTIVE
-2026-12-04,TATAINVEST.NS,Tata Investment Corporation Limited,Financial Services,640.7,617.5,4.4,2.7,🟡 Neutral (Priced-In),-3.62,-2.0,,11,ACTIVE
-2026-12-04,VARMORA.NS,Varmora Granito Limited,Consumer Durables,132.8,139.79,4.2,2.3,🟡 Neutral (Priced-In),5.26,-0.55,,11,ACTIVE
-2026-12-04,CNL.NS,Creative Newtech Limited,IT & Technology,1369.7,1294.2,4.0,2.3,🟡 Neutral (Priced-In),-5.51,-5.61,,11,ACTIVE
-2026-12-07,BBOX.NS,Black Box Limited,IT & Technology,1046.7,1065.45,15.0,3.0,🟡 Neutral (Priced-In),1.79,1.79,,8,ACTIVE
-2026-12-07,CARRARO.NS,Carraro India Limited,Auto,647.2,633.35,13.0,3.0,🟡 Neutral (Priced-In),-2.14,-2.14,,8,ACTIVE
-2026-12-07,REGAAL.NS,Regaal Resources Limited,Consumer Goods,105.7,102.03,11.3,3.0,🟡 Neutral (Priced-In),-3.47,-3.47,,8,ACTIVE
-2026-12-07,INTELLECT.NS,Intellect Design Arena Limited,IT & Technology,589.7,535.0,11.2,3.0,🟡 Neutral (Priced-In),-9.28,-9.28,,8,ACTIVE
-2026-12-07,NACLIND.NS,NACL Industries Limited,Chemicals,126.9,121.85,11.1,3.0,🟡 Neutral (Priced-In),-3.98,-3.98,,8,ACTIVE
-2026-12-07,RACLGEAR.NS,RACL Geartech Limited,Auto,1967.5,1991.0,11.0,3.0,🟡 Neutral (Priced-In),1.19,1.19,,8,ACTIVE
-2026-12-07,DELTACORP.NS,Delta Corp Limited,Hospitality,85.7,77.47,10.9,3.0,🟡 Neutral (Priced-In),-9.6,-9.6,,8,ACTIVE
-2026-12-07,KAPSTON.NS,Kapston Services Limited,Capital Goods,696.5,146.2,10.1,3.0,🟢 Buy (Drifter),4.95,,,8,ACTIVE
-2026-12-07,CHEMPLASTS.NS,Chemplast Sanmar Limited,Chemicals,299.6,348.35,9.8,3.3,🟡 Neutral (Priced-In),16.27,16.27,,8,ACTIVE
-2026-12-07,ZAGGLE.NS,Zaggle Prepaid Ocean Services Limited,Financial Services,173.7,163.33,9.7,2.7,🟡 Neutral (Priced-In),-5.97,-5.97,,8,ACTIVE
-2026-12-07,SASKEN.NS,Sasken Technologies Limited,IT & Technology,2096.0,2132.3,9.6,3.0,🟡 Neutral (Priced-In),1.73,1.73,,8,ACTIVE
-2026-12-07,SAKSOFT.NS,Saksoft Limited,IT & Technology,154.3,166.93,9.2,3.0,🟡 Neutral (Priced-In),8.19,8.19,,8,ACTIVE
-2026-12-07,MANAKCOAT.NS,Manaksia Coated Metals & Industries Limited,Capital Goods,171.4,192.71,9.1,2.3,🟢 Buy (Drifter),12.43,12.43,,8,ACTIVE
-2026-12-07,YATRA.NS,Yatra Online Limited,Hospitality,90.7,98.61,8.4,3.0,🟡 Neutral (Priced-In),8.72,8.72,,8,ACTIVE
-2026-12-07,COCKERILL.NS,John Cockerill India Limited,Capital Goods,7980.5,7887.5,8.2,3.0,🟢 Buy (Drifter),-1.17,-1.17,,8,ACTIVE
-2026-12-07,APEX.NS,Apex Frozen Foods Limited,Consumer Goods,323.9,339.25,8.0,3.0,🟡 Neutral (Priced-In),4.74,4.74,,8,ACTIVE
-2026-12-07,IVALUE.NS,Ivalue Infosolutions Limited,IT & Technology,257.9,323.42,7.6,2.3,🟡 Neutral (Priced-In),25.41,25.41,,8,ACTIVE
-2026-12-07,APCOTEXIND.NS,Apcotex Industries Limited,Chemicals,522.2,515.9,7.4,3.0,🟡 Neutral (Priced-In),-1.21,-1.21,,8,ACTIVE
-2026-12-07,SUNSHINE.NS,Sunshine Pictures Limited,Other,593.5,596.65,7.3,3.3,Unknown,0.53,0.53,,8,ACTIVE
-2026-12-07,AWHCL.NS,Antony Waste Handling Cell Limited,Power & Utilities,323.1,304.35,7.2,3.0,🟢 Buy (Drifter),-5.8,-5.8,,8,ACTIVE
-2026-12-07,KPITTECH.NS,KPIT Technologies Limited,IT & Technology,547.9,543.2,7.1,2.7,🟡 Neutral (Priced-In),-0.86,-0.86,,8,ACTIVE
-2026-12-07,AGIIL.NS,Agi Infra Limited,Real Estate,344.9,350.4,6.9,2.7,🟢 Buy (Drifter),1.59,1.59,,8,ACTIVE
-2026-12-07,TATAELXSI.NS,Tata Elxsi Limited,IT & Technology,4071.0,3796.0,6.9,3.0,🟡 Neutral (Priced-In),-6.76,-6.76,,8,ACTIVE
-2026-12-07,GFLLIMITED.NS,GFL Limited,Financial Services,68.1,71.03,6.8,3.3,🟡 Neutral (Priced-In),4.3,4.3,,8,ACTIVE
-2026-12-07,SWANCORP.NS,SWAN CORP LIMITED,Diversified,256.1,275.09,6.8,2.7,🟡 Neutral (Priced-In),7.42,7.42,,8,ACTIVE
-2026-12-07,SANATHAN.NS,Sanathan Textiles Limited,Textiles,600.2,614.95,6.8,3.0,🟡 Neutral (Priced-In),2.46,2.46,,8,ACTIVE
-2026-12-07,JUBLPHARMA.NS,Jubilant Pharmova Limited,Pharma & Healthcare,1015.5,1134.25,6.7,2.3,🟡 Neutral (Priced-In),11.69,11.69,,8,ACTIVE
-2026-12-07,DODLA.NS,Dodla Dairy Limited,Consumer Goods,1123.5,1057.4,6.6,3.0,🟡 Neutral (Priced-In),-5.88,-5.88,,8,ACTIVE
-2026-12-07,COHANCE.NS,Cohance Lifesciences Limited,Pharma & Healthcare,549.4,543.15,6.5,3.0,🟡 Neutral (Priced-In),-1.14,-1.14,,8,ACTIVE
+2026-12-03,SANOFICONR.NS,Sanofi Consumer Healthcare India Limited,Consumer Goods,3692.2,3675.8,4.3,2.7,🟡 Neutral (Priced-In),-0.44,-2.72,,12,ACTIVE
+2026-12-03,BANSWRAS.NS,Banswara Syntex Limited,Textiles,106.5,112.48,4.2,2.7,🟡 Neutral (Priced-In),5.62,0.3,,12,ACTIVE
+2026-12-03,IFBIND.NS,IFB Industries Limited,Consumer Durables,1148.1,1208.6,4.2,2.7,🟡 Neutral (Priced-In),5.27,2.6,,12,ACTIVE
+2026-12-03,SKFINDUS.NS,SKF India (Industrial) Limited,Other,2753.1,2718.2,4.2,3.0,Unknown,-1.27,-0.53,,12,ACTIVE
+2026-12-03,CORDELIA.NS,Waterways Leisure Tourism Limited,Hospitality,93.1,91.81,4.0,3.0,🟡 Neutral (Priced-In),-1.39,-2.84,,12,ACTIVE
+2026-12-04,SAKSOFT.NS,Saksoft Limited,IT & Technology,141.3,165.08,20.0,3.0,🟡 Neutral (Priced-In),16.83,16.97,,11,ACTIVE
+2026-12-04,OLAELEC.NS,Ola Electric Mobility Limited,Auto,34.1,30.54,18.3,3.0,🟡 Neutral (Priced-In),-10.44,-2.11,,11,ACTIVE
+2026-12-04,SYNCOMF.NS,Syncom Formulations (India) Limited,Pharma & Healthcare,29.9,29.52,11.9,3.0,🟡 Neutral (Priced-In),-1.27,-8.03,,11,ACTIVE
+2026-12-04,CARRARO.NS,Carraro India Limited,Auto,572.9,620.8,10.3,3.0,🟡 Neutral (Priced-In),8.36,10.19,,11,ACTIVE
+2026-12-04,EMUDHRA.NS,eMudhra Limited,IT & Technology,442.6,615.05,10.0,3.0,🟡 Neutral (Priced-In),38.96,26.06,,11,ACTIVE
+2026-12-04,MOL.NS,Meghmani Organics Limited,Chemicals,55.6,51.51,9.9,3.0,🟡 Neutral (Priced-In),-7.36,-5.54,,11,ACTIVE
+2026-12-04,TRIVENI.NS,Triveni Engineering & Industries Limited,Consumer Goods,265.8,259.95,9.0,3.0,🟡 Neutral (Priced-In),-2.2,0.38,,11,ACTIVE
+2026-12-04,EPACKPEB.NS,EPack Prefab Technologies Limited,Infrastructure,213.3,202.97,8.2,2.3,🟡 Neutral (Priced-In),-4.84,-1.13,,11,ACTIVE
+2026-12-04,INDIGOPNTS.NS,Indigo Paints Limited,Chemicals,1123.6,1094.2,8.0,3.0,🟡 Neutral (Priced-In),-2.62,-2.15,,11,ACTIVE
+2026-12-04,TATACHEM.NS,Tata Chemicals Limited,Chemicals,709.1,672.1,8.0,2.3,🟡 Neutral (Priced-In),-5.22,-0.45,,11,ACTIVE
+2026-12-04,PRECWIRE.NS,Precision Wires India Limited,Capital Goods,416.8,386.65,7.9,3.0,🟢 Buy (Drifter),-7.23,-5.73,,11,ACTIVE
+2026-12-04,PARAS.NS,Paras Defence and Space Technologies Limited,Aerospace & Defense,1533.5,1442.8,7.1,2.3,🟢 Buy (Drifter),-5.91,-0.19,,11,ACTIVE
+2026-12-04,TCPLPACK.NS,TCPL Packaging Limited,Capital Goods,4537.3,4274.9,6.7,2.7,🟢 Buy (Drifter),-5.78,-4.09,,11,ACTIVE
+2026-12-04,RENUKA.NS,Shree Renuka Sugars Limited,Consumer Goods,20.8,20.46,6.6,3.0,🟡 Neutral (Priced-In),-1.63,-4.18,,11,ACTIVE
+2026-12-04,INDOCO.NS,Indoco Remedies Limited,Pharma & Healthcare,245.0,235.26,6.6,3.0,🟡 Neutral (Priced-In),-3.98,-3.08,,11,ACTIVE
+2026-12-04,KRISHNADEF.NS,Krishna Defence And Allied Industries Limited,Aerospace & Defense,1525.4,1432.1,6.5,3.0,🟢 Buy (Drifter),-6.12,-2.45,,11,ACTIVE
+2026-12-04,SPMLINFRA.NS,SPML Infra Limited,Infrastructure,140.8,140.18,6.4,3.0,🟡 Neutral (Priced-In),-0.44,-0.89,,11,ACTIVE
+2026-12-04,BAJAJHIND.NS,Bajaj Hindusthan Sugar Limited,Consumer Goods,18.4,17.06,5.9,2.3,🟡 Neutral (Priced-In),-7.28,-3.75,,11,ACTIVE
+2026-12-04,SWANCORP.NS,SWAN CORP LIMITED,Diversified,239.7,273.91,5.9,2.3,🟡 Neutral (Priced-In),14.27,12.23,,11,ACTIVE
+2026-12-04,RATNAVEER.NS,Ratnaveer Precision Engineering Limited,Capital Goods,480.1,513.65,5.9,3.0,🟢 Buy (Drifter),6.99,-1.02,,11,ACTIVE
+2026-12-04,SHK.NS,S H Kelkar and Company Limited,Chemicals,140.0,132.94,5.7,3.0,🟡 Neutral (Priced-In),-5.04,-3.11,,11,ACTIVE
+2026-12-04,PARAGMILK.NS,Parag Milk Foods Limited,Consumer Goods,357.3,373.9,5.6,2.7,🟡 Neutral (Priced-In),4.65,5.15,,11,ACTIVE
+2026-12-04,IVALUE.NS,Ivalue Infosolutions Limited,IT & Technology,239.7,298.71,5.3,2.3,🟡 Neutral (Priced-In),24.62,19.33,,11,ACTIVE
+2026-12-04,SBCL.NS,Shivalik Bimetal Controls Limited,Capital Goods,1181.2,1170.6,5.2,2.7,🟢 Buy (Drifter),-0.9,6.94,,11,ACTIVE
+2026-12-04,INOXGREEN.NS,Inox Green Energy Services Limited,Power & Utilities,111.9,111.75,5.1,2.7,🟢 Buy (Drifter),-0.13,-1.07,,11,ACTIVE
+2026-12-04,SKYWAYS.NS,Skyways Air Services Limited,Other,121.3,115.72,5.1,2.7,Unknown,-4.6,-7.49,,11,ACTIVE
+2026-12-04,ADROITINFO.NS,Adroit Infotech Limited,IT & Technology,17.7,20.04,5.0,3.0,🟡 Neutral (Priced-In),13.22,3.56,,11,ACTIVE
+2026-12-04,GROWW.NS,Billionbrains Garage Ventures Limited,Financial Services,241.1,234.18,5.0,2.3,🟡 Neutral (Priced-In),-2.87,-2.07,,11,ACTIVE
+2026-12-04,UTLSOLAR.NS,Fujiyama Power Systems Limited,Capital Goods,326.4,305.85,5.0,2.3,🟢 Buy (Drifter),-6.3,-7.09,,11,ACTIVE
+2026-12-04,KAPSTON.NS,Kapston Services Limited,Capital Goods,632.9,138.9,5.0,3.0,🟢 Buy (Drifter),9.74,,,11,ACTIVE
+2026-12-04,A2ZINFRA.NS,A2Z Infra Engineering Limited,Infrastructure,15.3,13.49,4.9,2.3,🟡 Neutral (Priced-In),-11.83,-13.79,,11,ACTIVE
+2026-12-04,AEROPLANE.NS,Amir Chand Jagdish Kumar (Exports) Limited,Consumer Goods,258.1,273.86,4.9,3.0,🟡 Neutral (Priced-In),6.11,6.97,,11,ACTIVE
+2026-12-04,RBLBANK.NS,RBL Bank Limited,Banking,408.9,416.5,4.8,3.0,🟡 Neutral (Priced-In),1.86,1.74,,11,ACTIVE
+2026-12-04,BANKINDIA.NS,Bank of India,Banking,168.6,174.39,4.7,3.0,🟡 Neutral (Priced-In),3.43,6.23,,11,ACTIVE
+2026-12-04,DCMSRIND.NS,DCM Shriram Industries Limited,Consumer Goods,66.4,72.0,4.7,3.0,🟡 Neutral (Priced-In),8.43,7.14,,11,ACTIVE
+2026-12-04,AARTIPHARM.NS,Aarti Pharmalabs Limited,Pharma & Healthcare,1119.5,1186.3,4.6,2.7,🟡 Neutral (Priced-In),5.97,5.83,,11,ACTIVE
+2026-12-04,ARFIN.NS,Arfin India Limited,Metals & Mining,113.8,122.04,4.4,3.0,🟡 Neutral (Priced-In),7.24,4.42,,11,ACTIVE
+2026-12-04,BANKBARODA.NS,Bank of Baroda,Banking,289.0,296.45,4.4,3.0,🟡 Neutral (Priced-In),2.58,4.07,,11,ACTIVE
+2026-12-04,CHEMPLASTS.NS,Chemplast Sanmar Limited,Chemicals,272.8,334.9,4.4,3.3,🟡 Neutral (Priced-In),22.76,20.86,,11,ACTIVE
+2026-12-04,HCLTECH.NS,HCL Technologies Limited,IT & Technology,1438.8,1528.8,4.4,2.3,🟡 Neutral (Priced-In),6.26,6.76,,11,ACTIVE
+2026-12-04,TATAINVEST.NS,Tata Investment Corporation Limited,Financial Services,640.7,603.05,4.4,2.7,🟡 Neutral (Priced-In),-5.88,-2.0,,11,ACTIVE
+2026-12-04,VARMORA.NS,Varmora Granito Limited,Consumer Durables,132.8,140.33,4.2,2.3,🟡 Neutral (Priced-In),5.67,-0.55,,11,ACTIVE
+2026-12-04,CNL.NS,Creative Newtech Limited,IT & Technology,1369.7,1272.7,4.0,2.3,🟡 Neutral (Priced-In),-7.08,-5.61,,11,ACTIVE
+2026-12-07,BBOX.NS,Black Box Limited,IT & Technology,1046.7,1021.35,15.0,3.0,🟡 Neutral (Priced-In),-2.42,1.79,,8,ACTIVE
+2026-12-07,CARRARO.NS,Carraro India Limited,Auto,647.2,620.8,13.0,3.0,🟡 Neutral (Priced-In),-4.08,-2.14,,8,ACTIVE
+2026-12-07,REGAAL.NS,Regaal Resources Limited,Consumer Goods,105.7,102.86,11.3,3.0,🟡 Neutral (Priced-In),-2.69,-3.47,,8,ACTIVE
+2026-12-07,INTELLECT.NS,Intellect Design Arena Limited,IT & Technology,589.7,532.65,11.2,3.0,🟡 Neutral (Priced-In),-9.67,-9.28,,8,ACTIVE
+2026-12-07,NACLIND.NS,NACL Industries Limited,Chemicals,126.9,119.07,11.1,3.0,🟡 Neutral (Priced-In),-6.17,-3.98,,8,ACTIVE
+2026-12-07,RACLGEAR.NS,RACL Geartech Limited,Auto,1967.5,1893.1,11.0,3.0,🟡 Neutral (Priced-In),-3.78,1.19,,8,ACTIVE
+2026-12-07,DELTACORP.NS,Delta Corp Limited,Hospitality,85.7,75.73,10.9,3.0,🟡 Neutral (Priced-In),-11.63,-9.6,,8,ACTIVE
+2026-12-07,KAPSTON.NS,Kapston Services Limited,Capital Goods,696.5,138.9,10.1,3.0,🟢 Buy (Drifter),-0.29,,,8,ACTIVE
+2026-12-07,CHEMPLASTS.NS,Chemplast Sanmar Limited,Chemicals,299.6,334.9,9.8,3.3,🟡 Neutral (Priced-In),11.78,16.27,,8,ACTIVE
+2026-12-07,ZAGGLE.NS,Zaggle Prepaid Ocean Services Limited,Financial Services,173.7,160.98,9.7,2.7,🟡 Neutral (Priced-In),-7.32,-5.97,,8,ACTIVE
+2026-12-07,SASKEN.NS,Sasken Technologies Limited,IT & Technology,2096.0,2111.1,9.6,3.0,🟡 Neutral (Priced-In),0.72,1.73,,8,ACTIVE
+2026-12-07,SAKSOFT.NS,Saksoft Limited,IT & Technology,154.3,165.08,9.2,3.0,🟡 Neutral (Priced-In),6.99,8.19,,8,ACTIVE
+2026-12-07,MANAKCOAT.NS,Manaksia Coated Metals & Industries Limited,Capital Goods,171.4,200.6,9.1,2.3,🟢 Buy (Drifter),17.04,12.43,,8,ACTIVE
+2026-12-07,YATRA.NS,Yatra Online Limited,Hospitality,90.7,102.07,8.4,3.0,🟡 Neutral (Priced-In),12.54,8.72,,8,ACTIVE
+2026-12-07,COCKERILL.NS,John Cockerill India Limited,Capital Goods,7980.5,7857.5,8.2,3.0,🟢 Buy (Drifter),-1.54,-1.17,,8,ACTIVE
+2026-12-07,APEX.NS,Apex Frozen Foods Limited,Consumer Goods,323.9,373.6,8.0,3.0,🟡 Neutral (Priced-In),15.34,4.74,,8,ACTIVE
+2026-12-07,IVALUE.NS,Ivalue Infosolutions Limited,IT & Technology,257.9,298.71,7.6,2.3,🟡 Neutral (Priced-In),15.82,25.41,,8,ACTIVE
+2026-12-07,APCOTEXIND.NS,Apcotex Industries Limited,Chemicals,522.2,500.9,7.4,3.0,🟡 Neutral (Priced-In),-4.08,-1.21,,8,ACTIVE
+2026-12-07,SUNSHINE.NS,Sunshine Pictures Limited,Other,593.5,604.15,7.3,3.3,Unknown,1.79,0.53,,8,ACTIVE
+2026-12-07,AWHCL.NS,Antony Waste Handling Cell Limited,Power & Utilities,323.1,302.2,7.2,3.0,🟢 Buy (Drifter),-6.47,-5.8,,8,ACTIVE
+2026-12-07,KPITTECH.NS,KPIT Technologies Limited,IT & Technology,547.9,551.45,7.1,2.7,🟡 Neutral (Priced-In),0.65,-0.86,,8,ACTIVE
+2026-12-07,AGIIL.NS,Agi Infra Limited,Real Estate,344.9,388.1,6.9,2.7,🟢 Buy (Drifter),12.53,1.59,,8,ACTIVE
+2026-12-07,TATAELXSI.NS,Tata Elxsi Limited,IT & Technology,4071.0,3779.8,6.9,3.0,🟡 Neutral (Priced-In),-7.15,-6.76,,8,ACTIVE
+2026-12-07,GFLLIMITED.NS,GFL Limited,Financial Services,68.1,70.03,6.8,3.3,🟡 Neutral (Priced-In),2.83,4.3,,8,ACTIVE
+2026-12-07,SWANCORP.NS,SWAN CORP LIMITED,Diversified,256.1,273.91,6.8,2.7,🟡 Neutral (Priced-In),6.95,7.42,,8,ACTIVE
+2026-12-07,SANATHAN.NS,Sanathan Textiles Limited,Textiles,600.2,619.2,6.8,3.0,🟡 Neutral (Priced-In),3.17,2.46,,8,ACTIVE
+2026-12-07,JUBLPHARMA.NS,Jubilant Pharmova Limited,Pharma & Healthcare,1015.5,1129.0,6.7,2.3,🟡 Neutral (Priced-In),11.18,11.69,,8,ACTIVE
+2026-12-07,DODLA.NS,Dodla Dairy Limited,Consumer Goods,1123.5,1024.2,6.6,3.0,🟡 Neutral (Priced-In),-8.84,-5.88,,8,ACTIVE
+2026-12-07,COHANCE.NS,Cohance Lifesciences Limited,Pharma & Healthcare,549.4,545.75,6.5,3.0,🟡 Neutral (Priced-In),-0.66,-1.14,,8,ACTIVE
 2026-12-07,RAYMOND.NS,Raymond Limited,Capital Goods,1383.4,1403.7,6.5,3.0,🟢 Buy (Drifter),1.47,,,8,ACTIVE
-2026-12-07,RBA.NS,Restaurant Brands Asia Limited,Hospitality,96.1,97.61,6.4,2.7,🟡 Neutral (Priced-In),1.57,1.57,,8,ACTIVE
-2026-12-07,PANACEABIO.NS,Panacea Biotec Limited,Pharma & Healthcare,371.4,333.55,6.4,2.3,🟡 Neutral (Priced-In),-10.19,-10.19,,8,ACTIVE
-2026-12-07,GMMPFAUDLR.NS,GMM Pfaudler Limited,Capital Goods,1529.9,1571.0,6.3,3.0,🟢 Buy (Drifter),2.69,2.69,,8,ACTIVE
-2026-12-07,SAILIFE.NS,Sai Life Sciences Limited,Pharma & Healthcare,1982.3,2029.5,6.3,3.0,🟡 Neutral (Priced-In),2.38,2.38,,8,ACTIVE
-2026-12-07,LAURUSLABS.NS,Laurus Labs Limited,Pharma & Healthcare,2752.0,2775.0,6.2,2.3,🟡 Neutral (Priced-In),0.84,0.84,,8,ACTIVE
-2026-12-07,STYLEBAAZA.NS,Baazar Style Retail Limited,Retail,589.7,649.5,6.2,3.3,🟡 Neutral (Priced-In),10.14,10.14,,8,ACTIVE
-2026-12-07,KALAMANDIR.NS,Sai Silks (Kalamandir) Limited,Retail,102.7,96.29,6.2,3.0,🟡 Neutral (Priced-In),-6.24,-6.24,,8,ACTIVE
+2026-12-07,RBA.NS,Restaurant Brands Asia Limited,Hospitality,96.1,95.96,6.4,2.7,🟡 Neutral (Priced-In),-0.15,1.57,,8,ACTIVE
+2026-12-07,PANACEABIO.NS,Panacea Biotec Limited,Pharma & Healthcare,371.4,340.55,6.4,2.3,🟡 Neutral (Priced-In),-8.31,-10.19,,8,ACTIVE
+2026-12-07,GMMPFAUDLR.NS,GMM Pfaudler Limited,Capital Goods,1529.9,1601.5,6.3,3.0,🟢 Buy (Drifter),4.68,2.69,,8,ACTIVE
+2026-12-07,SAILIFE.NS,Sai Life Sciences Limited,Pharma & Healthcare,1982.3,2076.3,6.3,3.0,🟡 Neutral (Priced-In),4.74,2.38,,8,ACTIVE
+2026-12-07,LAURUSLABS.NS,Laurus Labs Limited,Pharma & Healthcare,2752.0,2826.5,6.2,2.3,🟡 Neutral (Priced-In),2.71,0.84,,8,ACTIVE
+2026-12-07,STYLEBAAZA.NS,Baazar Style Retail Limited,Retail,589.7,695.2,6.2,3.3,🟡 Neutral (Priced-In),17.89,10.14,,8,ACTIVE
+2026-12-07,KALAMANDIR.NS,Sai Silks (Kalamandir) Limited,Retail,102.7,94.8,6.2,3.0,🟡 Neutral (Priced-In),-7.69,-6.24,,8,ACTIVE
 2026-12-07,COFORGE.NS,Coforge Limited,IT & Technology,2252.0,2286.5,6.1,3.0,🟡 Neutral (Priced-In),1.53,1.53,,8,ACTIVE
-2026-12-07,ORCHPHARMA.NS,Orchid Pharma Limited,Pharma & Healthcare,1151.0,1120.95,6.0,2.7,🟡 Neutral (Priced-In),-2.61,-2.61,,8,ACTIVE
-2026-12-07,WEBELSOLAR.NS,Websol Energy System Limited,Power & Utilities,72.7,68.98,5.9,2.3,🟢 Buy (Drifter),-5.12,-5.12,,8,ACTIVE
-2026-12-07,MANGLMCEM.NS,Mangalam Cement Limited,Cement & Materials,957.0,942.95,5.8,2.3,🟡 Neutral (Priced-In),-1.47,-1.47,,8,ACTIVE
-2026-12-07,ANTHEM.NS,Anthem Biosciences Limited,Pharma & Healthcare,1101.6,1023.6,5.7,3.0,🟡 Neutral (Priced-In),-7.08,-7.08,,8,ACTIVE
-2026-12-07,JYOTICNC.NS,Jyoti CNC Automation Limited,Capital Goods,1183.5,1178.0,5.7,3.0,🟢 Buy (Drifter),-0.46,-0.46,,8,ACTIVE
-2026-12-07,PCBL.NS,PCBL Chemical Limited,Chemicals,274.6,264.0,5.7,2.3,🟡 Neutral (Priced-In),-3.86,-3.86,,8,ACTIVE
-2026-12-07,SONATSOFTW.NS,Sonata Software Limited,IT & Technology,234.2,222.09,5.5,2.3,🟡 Neutral (Priced-In),-5.17,-5.17,,8,ACTIVE
-2026-12-07,DIXON.NS,Dixon Technologies (India) Limited,Consumer Durables,13477.0,12570.0,5.4,3.0,🟡 Neutral (Priced-In),-6.73,-6.73,,8,ACTIVE
-2026-12-07,TECHM.NS,Tech Mahindra Limited,IT & Technology,963.0,949.0,5.4,2.7,🟡 Neutral (Priced-In),-1.45,-1.45,,8,ACTIVE
-2026-12-07,PARAGMILK.NS,Parag Milk Foods Limited,Consumer Goods,376.4,365.35,5.3,2.7,🟡 Neutral (Priced-In),-2.94,-2.94,,8,ACTIVE
-2026-12-07,SBCL.NS,Shivalik Bimetal Controls Limited,Capital Goods,1242.8,1219.0,5.2,2.7,🟢 Buy (Drifter),-1.92,-1.92,,8,ACTIVE
-2026-12-07,HCLTECH.NS,HCL Technologies Limited,IT & Technology,1512.0,1521.0,5.1,2.7,🟡 Neutral (Priced-In),0.6,0.6,,8,ACTIVE
-2026-12-07,PENIND.NS,Pennar Industries Limited,Capital Goods,174.5,177.72,5.1,2.3,🟢 Buy (Drifter),1.85,1.85,,8,ACTIVE
-2026-12-07,PDSL.NS,PDS Limited,Textiles,489.1,469.2,5.1,3.0,🟡 Neutral (Priced-In),-4.07,-4.07,,8,ACTIVE
-2026-12-07,ADROITINFO.NS,Adroit Infotech Limited,IT & Technology,18.5,19.09,5.0,3.3,🟡 Neutral (Priced-In),3.19,3.19,,8,ACTIVE
-2026-12-07,BECTORFOOD.NS,Mrs. Bectors Food Specialities Limited,Consumer Goods,234.7,217.65,5.0,3.0,🟡 Neutral (Priced-In),-7.26,-7.26,,8,ACTIVE
-2026-12-07,DCMSRIND.NS,DCM Shriram Industries Limited,Consumer Goods,69.7,71.59,5.0,3.0,🟡 Neutral (Priced-In),2.71,2.71,,8,ACTIVE
-2026-12-07,EMUDHRA.NS,eMudhra Limited,IT & Technology,464.8,585.8,5.0,3.0,🟡 Neutral (Priced-In),26.03,26.03,,8,ACTIVE
-2026-12-07,MACPOWER.NS,Macpower CNC Machines Limited,Capital Goods,2626.2,2480.4,5.0,3.0,🟢 Buy (Drifter),-5.55,-5.55,,8,ACTIVE
-2026-12-07,CYIENTDLM.NS,Cyient DLM Limited,Aerospace & Defense,875.4,871.8,4.9,3.3,🟢 Buy (Drifter),-0.41,-0.41,,8,ACTIVE
-2026-12-07,TANLA.NS,Tanla Platforms Limited,IT & Technology,675.0,611.55,4.9,3.0,🟡 Neutral (Priced-In),-9.4,-9.4,,8,ACTIVE
-2026-12-07,LTM.NS,LTM Limited,IT & Technology,4470.5,4438.8,4.9,2.7,🟡 Neutral (Priced-In),-0.71,-0.71,,8,ACTIVE
-2026-12-07,MPHASIS.NS,MphasiS Limited,IT & Technology,2480.0,2420.0,4.7,2.3,🟡 Neutral (Priced-In),-2.42,-2.42,,8,ACTIVE
-2026-12-07,REDINGTON.NS,Redington Limited,Capital Goods,324.8,314.55,4.7,2.3,🟢 Buy (Drifter),-3.16,-3.16,,8,ACTIVE
-2026-12-07,TCS.NS,Tata Consultancy Services Limited,IT & Technology,2664.6,2614.5,4.7,2.7,🟡 Neutral (Priced-In),-1.88,-1.88,,8,ACTIVE
-2026-12-07,MASTEK.NS,Mastek Limited,IT & Technology,1517.0,1579.2,4.6,2.3,🟡 Neutral (Priced-In),4.1,4.1,,8,ACTIVE
-2026-12-07,UDS.NS,Updater Services Limited,Capital Goods,227.4,221.33,4.5,3.3,🟢 Buy (Drifter),-2.67,-2.67,,8,ACTIVE
-2026-12-07,POLYMED.NS,Poly Medicure Limited,Pharma & Healthcare,1640.2,1609.9,4.4,3.0,🟡 Neutral (Priced-In),-1.85,-1.85,,8,ACTIVE
-2026-12-07,SAGILITY.NS,SAGILITY LIMITED,IT & Technology,47.1,44.21,4.4,3.3,🟡 Neutral (Priced-In),-6.14,-6.14,,8,ACTIVE
-2026-12-07,EDELALTS.NS,EAAA India Alternatives Limited,Financial Services,2056.5,1894.7,4.4,3.0,🟡 Neutral (Priced-In),-7.87,-7.87,,8,ACTIVE
-2026-12-07,KOLTEPATIL.NS,Kolte - Patil Developers Limited,Real Estate,478.1,468.0,4.4,2.7,🟢 Buy (Drifter),-2.11,-2.11,,8,ACTIVE
+2026-12-07,ORCHPHARMA.NS,Orchid Pharma Limited,Pharma & Healthcare,1151.0,1116.95,6.0,2.7,🟡 Neutral (Priced-In),-2.96,-2.61,,8,ACTIVE
+2026-12-07,WEBELSOLAR.NS,Websol Energy System Limited,Power & Utilities,72.7,70.54,5.9,2.3,🟢 Buy (Drifter),-2.97,-5.12,,8,ACTIVE
+2026-12-07,MANGLMCEM.NS,Mangalam Cement Limited,Cement & Materials,957.0,947.65,5.8,2.3,🟡 Neutral (Priced-In),-0.98,-1.47,,8,ACTIVE
+2026-12-07,ANTHEM.NS,Anthem Biosciences Limited,Pharma & Healthcare,1101.6,1036.7,5.7,3.0,🟡 Neutral (Priced-In),-5.89,-7.08,,8,ACTIVE
+2026-12-07,JYOTICNC.NS,Jyoti CNC Automation Limited,Capital Goods,1183.5,1163.6,5.7,3.0,🟢 Buy (Drifter),-1.68,-0.46,,8,ACTIVE
+2026-12-07,PCBL.NS,PCBL Chemical Limited,Chemicals,274.6,260.9,5.7,2.3,🟡 Neutral (Priced-In),-4.99,-3.86,,8,ACTIVE
+2026-12-07,SONATSOFTW.NS,Sonata Software Limited,IT & Technology,234.2,219.48,5.5,2.3,🟡 Neutral (Priced-In),-6.29,-5.17,,8,ACTIVE
+2026-12-07,DIXON.NS,Dixon Technologies (India) Limited,Consumer Durables,13477.0,12605.0,5.4,3.0,🟡 Neutral (Priced-In),-6.47,-6.73,,8,ACTIVE
+2026-12-07,TECHM.NS,Tech Mahindra Limited,IT & Technology,963.0,958.35,5.4,2.7,🟡 Neutral (Priced-In),-0.48,-1.45,,8,ACTIVE
+2026-12-07,PARAGMILK.NS,Parag Milk Foods Limited,Consumer Goods,376.4,373.9,5.3,2.7,🟡 Neutral (Priced-In),-0.66,-2.94,,8,ACTIVE
+2026-12-07,SBCL.NS,Shivalik Bimetal Controls Limited,Capital Goods,1242.8,1170.6,5.2,2.7,🟢 Buy (Drifter),-5.81,-1.92,,8,ACTIVE
+2026-12-07,HCLTECH.NS,HCL Technologies Limited,IT & Technology,1512.0,1528.8,5.1,2.7,🟡 Neutral (Priced-In),1.11,0.6,,8,ACTIVE
+2026-12-07,PENIND.NS,Pennar Industries Limited,Capital Goods,174.5,182.08,5.1,2.3,🟢 Buy (Drifter),4.34,1.85,,8,ACTIVE
+2026-12-07,PDSL.NS,PDS Limited,Textiles,489.1,460.05,5.1,3.0,🟡 Neutral (Priced-In),-5.94,-4.07,,8,ACTIVE
+2026-12-07,ADROITINFO.NS,Adroit Infotech Limited,IT & Technology,18.5,20.04,5.0,3.3,🟡 Neutral (Priced-In),8.32,3.19,,8,ACTIVE
+2026-12-07,BECTORFOOD.NS,Mrs. Bectors Food Specialities Limited,Consumer Goods,234.7,218.75,5.0,3.0,🟡 Neutral (Priced-In),-6.8,-7.26,,8,ACTIVE
+2026-12-07,DCMSRIND.NS,DCM Shriram Industries Limited,Consumer Goods,69.7,72.0,5.0,3.0,🟡 Neutral (Priced-In),3.3,2.71,,8,ACTIVE
+2026-12-07,EMUDHRA.NS,eMudhra Limited,IT & Technology,464.8,615.05,5.0,3.0,🟡 Neutral (Priced-In),32.33,26.03,,8,ACTIVE
+2026-12-07,MACPOWER.NS,Macpower CNC Machines Limited,Capital Goods,2626.2,2582.5,5.0,3.0,🟢 Buy (Drifter),-1.66,-5.55,,8,ACTIVE
+2026-12-07,CYIENTDLM.NS,Cyient DLM Limited,Aerospace & Defense,875.4,854.25,4.9,3.3,🟢 Buy (Drifter),-2.42,-0.41,,8,ACTIVE
+2026-12-07,TANLA.NS,Tanla Platforms Limited,IT & Technology,675.0,588.65,4.9,3.0,🟡 Neutral (Priced-In),-12.79,-9.4,,8,ACTIVE
+2026-12-07,LTM.NS,LTM Limited,IT & Technology,4470.5,4477.4,4.9,2.7,🟡 Neutral (Priced-In),0.15,-0.71,,8,ACTIVE
+2026-12-07,MPHASIS.NS,MphasiS Limited,IT & Technology,2480.0,2524.8,4.7,2.3,🟡 Neutral (Priced-In),1.81,-2.42,,8,ACTIVE
+2026-12-07,REDINGTON.NS,Redington Limited,Capital Goods,324.8,307.65,4.7,2.3,🟢 Buy (Drifter),-5.28,-3.16,,8,ACTIVE
+2026-12-07,TCS.NS,Tata Consultancy Services Limited,IT & Technology,2664.6,2630.0,4.7,2.7,🟡 Neutral (Priced-In),-1.3,-1.88,,8,ACTIVE
+2026-12-07,MASTEK.NS,Mastek Limited,IT & Technology,1517.0,1595.6,4.6,2.3,🟡 Neutral (Priced-In),5.18,4.1,,8,ACTIVE
+2026-12-07,UDS.NS,Updater Services Limited,Capital Goods,227.4,225.42,4.5,3.3,🟢 Buy (Drifter),-0.87,-2.67,,8,ACTIVE
+2026-12-07,POLYMED.NS,Poly Medicure Limited,Pharma & Healthcare,1640.2,1661.6,4.4,3.0,🟡 Neutral (Priced-In),1.3,-1.85,,8,ACTIVE
+2026-12-07,SAGILITY.NS,SAGILITY LIMITED,IT & Technology,47.1,44.42,4.4,3.3,🟡 Neutral (Priced-In),-5.69,-6.14,,8,ACTIVE
+2026-12-07,EDELALTS.NS,EAAA India Alternatives Limited,Financial Services,2056.5,1832.5,4.4,3.0,🟡 Neutral (Priced-In),-10.89,-7.87,,8,ACTIVE
+2026-12-07,KOLTEPATIL.NS,Kolte - Patil Developers Limited,Real Estate,478.1,466.65,4.4,2.7,🟢 Buy (Drifter),-2.39,-2.11,,8,ACTIVE
 2026-12-07,ABINFRA.NS,A B Infrabuild Limited,Infrastructure,14.6,16.05,4.3,2.3,🟡 Neutral (Priced-In),9.93,9.93,,8,ACTIVE
-2026-12-07,BOSCHLTD.NS,Bosch Limited,Auto,56300.0,57700.0,4.3,3.0,🟡 Neutral (Priced-In),2.49,2.49,,8,ACTIVE
-2026-12-07,INFY.NS,Infosys Limited,IT & Technology,1221.9,1189.2,4.3,2.7,🟡 Neutral (Priced-In),-2.68,-2.68,,8,ACTIVE
-2026-12-07,SYNGENE.NS,Syngene International Limited,Pharma & Healthcare,467.0,456.2,4.3,3.0,🟡 Neutral (Priced-In),-2.31,-2.31,,8,ACTIVE
-2026-12-07,FLUOROCHEM.NS,Gujarat Fluorochemicals Limited,Chemicals,5397.4,5586.9,4.2,3.0,🟡 Neutral (Priced-In),3.51,3.51,,8,ACTIVE
-2026-12-07,PRIVISCL.NS,Privi Speciality Chemicals Limited,Chemicals,3894.5,3918.4,4.2,3.0,🟡 Neutral (Priced-In),0.61,0.61,,8,ACTIVE
-2026-12-07,FILATEX.NS,Filatex India Limited,Textiles,116.8,110.98,4.1,2.3,🟡 Neutral (Priced-In),-4.98,-4.98,,8,ACTIVE
-2026-12-07,WOCKPHARMA.NS,Wockhardt Limited,Pharma & Healthcare,2502.1,2311.1,4.1,3.0,🟡 Neutral (Priced-In),-7.63,-7.63,,8,ACTIVE
-2026-12-07,TINNARUBR.NS,Tinna Rubber and Infrastructure Limited,Capital Goods,950.4,935.15,4.1,3.0,🟢 Buy (Drifter),-1.6,-1.6,,8,ACTIVE
-2026-12-07,KRSNAA.NS,Krsnaa Diagnostics Limited,Pharma & Healthcare,531.4,524.85,4.1,3.0,🟡 Neutral (Priced-In),-1.23,-1.23,,8,ACTIVE
-2026-12-07,ALLDIGI.NS,Alldigi Tech Limited,Capital Goods,869.8,815.9,4.0,2.7,🟢 Buy (Drifter),-6.2,-6.2,,8,ACTIVE
-2026-12-07,DOMS.NS,DOMS Industries Limited,Capital Goods,2349.5,2386.8,4.0,3.0,🟢 Buy (Drifter),1.59,1.59,,8,ACTIVE
-2026-12-07,ONEPOINT.NS,One Point One Solutions Limited,Capital Goods,82.5,94.26,4.0,2.3,🟢 Buy (Drifter),14.25,14.25,,8,ACTIVE
+2026-12-07,BOSCHLTD.NS,Bosch Limited,Auto,56300.0,58000.0,4.3,3.0,🟡 Neutral (Priced-In),3.02,2.49,,8,ACTIVE
+2026-12-07,INFY.NS,Infosys Limited,IT & Technology,1221.9,1164.1,4.3,2.7,🟡 Neutral (Priced-In),-4.73,-2.68,,8,ACTIVE
+2026-12-07,SYNGENE.NS,Syngene International Limited,Pharma & Healthcare,467.0,453.6,4.3,3.0,🟡 Neutral (Priced-In),-2.87,-2.31,,8,ACTIVE
+2026-12-07,FLUOROCHEM.NS,Gujarat Fluorochemicals Limited,Chemicals,5397.4,5565.2,4.2,3.0,🟡 Neutral (Priced-In),3.11,3.51,,8,ACTIVE
+2026-12-07,PRIVISCL.NS,Privi Speciality Chemicals Limited,Chemicals,3894.5,3957.0,4.2,3.0,🟡 Neutral (Priced-In),1.6,0.61,,8,ACTIVE
+2026-12-07,FILATEX.NS,Filatex India Limited,Textiles,116.8,112.74,4.1,2.3,🟡 Neutral (Priced-In),-3.48,-4.98,,8,ACTIVE
+2026-12-07,WOCKPHARMA.NS,Wockhardt Limited,Pharma & Healthcare,2502.1,2339.2,4.1,3.0,🟡 Neutral (Priced-In),-6.51,-7.63,,8,ACTIVE
+2026-12-07,TINNARUBR.NS,Tinna Rubber and Infrastructure Limited,Capital Goods,950.4,942.75,4.1,3.0,🟢 Buy (Drifter),-0.8,-1.6,,8,ACTIVE
+2026-12-07,KRSNAA.NS,Krsnaa Diagnostics Limited,Pharma & Healthcare,531.4,509.0,4.1,3.0,🟡 Neutral (Priced-In),-4.22,-1.23,,8,ACTIVE
+2026-12-07,ALLDIGI.NS,Alldigi Tech Limited,Capital Goods,869.8,827.8,4.0,2.7,🟢 Buy (Drifter),-4.83,-6.2,,8,ACTIVE
+2026-12-07,DOMS.NS,DOMS Industries Limited,Capital Goods,2349.5,2365.4,4.0,3.0,🟢 Buy (Drifter),0.68,1.59,,8,ACTIVE
+2026-12-07,ONEPOINT.NS,One Point One Solutions Limited,Capital Goods,82.5,94.46,4.0,2.3,🟢 Buy (Drifter),14.5,14.25,,8,ACTIVE
 2026-12-07,BCSSL.NS,Bombay Coated and Special Steels Limited,Other,85.2,78.27,4.0,3.0,Unknown,-8.13,,,8,ACTIVE
-2026-12-08,AURIONPRO.NS,Aurionpro Solutions Limited,IT & Technology,680.1,660.7,20.0,3.0,🟡 Neutral (Priced-In),-2.85,-2.85,,7,ACTIVE
-2026-12-08,GOLDTECH.NS,AION-TECH SOLUTIONS LIMITED,IT & Technology,47.4,49.32,20.0,3.0,🟡 Neutral (Priced-In),4.05,4.05,,7,ACTIVE
-2026-12-08,ACI.NS,Archean Chemical Industries Limited,Chemicals,536.2,554.6,14.3,3.0,🟡 Neutral (Priced-In),3.43,3.43,,7,ACTIVE
-2026-12-08,VIKRAMSOLR.NS,Vikram Solar Limited,Capital Goods,166.0,159.46,14.0,3.0,🟢 Buy (Drifter),-3.94,-3.94,,7,ACTIVE
-2026-12-08,CENTUM.NS,Centum Electronics Limited,Capital Goods,4698.3,4470.9,13.3,2.7,🟢 Buy (Drifter),-4.84,-4.84,,7,ACTIVE
-2026-12-08,SOLARWORLD.NS,Solarworld Energy Solutions Limited,Infrastructure,122.0,107.09,13.3,3.0,🟡 Neutral (Priced-In),-12.22,-12.22,,7,ACTIVE
-2026-12-08,TEMBO.NS,Tembo Global Industries Limited,Capital Goods,56.3,56.64,11.0,2.7,🟢 Buy (Drifter),0.6,0.6,,7,ACTIVE
-2026-12-08,INDOBORAX.NS,Indo Borax & Chemicals Limited,Chemicals,416.0,394.75,10.9,3.0,🟡 Neutral (Priced-In),-5.11,-5.11,,7,ACTIVE
-2026-12-08,RATEGAIN.NS,Rategain Travel Technologies Limited,IT & Technology,680.0,655.15,9.8,2.7,🟡 Neutral (Priced-In),-3.65,-3.65,,7,ACTIVE
-2026-12-08,DATAPATTNS.NS,Data Patterns (India) Limited,Aerospace & Defense,4812.0,4660.0,9.6,2.7,🟢 Buy (Drifter),-3.16,-3.16,,7,ACTIVE
-2026-12-08,APCOTEXIND.NS,Apcotex Industries Limited,Chemicals,568.8,515.9,8.9,3.0,🟡 Neutral (Priced-In),-9.3,-9.3,,7,ACTIVE
-2026-12-08,HSCL.NS,Himadri Speciality Chemical Limited,Chemicals,614.1,600.55,8.9,3.0,🟡 Neutral (Priced-In),-2.21,-2.21,,7,ACTIVE
-2026-12-08,ROSSTECH.NS,Rossell Techsys Limited,Aerospace & Defense,1709.8,1693.9,8.8,3.3,🟢 Buy (Drifter),-0.93,-0.93,,7,ACTIVE
-2026-12-08,AVALON.NS,Avalon Technologies Limited,Capital Goods,2218.0,2197.3,8.4,2.7,🟢 Buy (Drifter),-0.93,-0.93,,7,ACTIVE
-2026-12-08,ROLEXRINGS.NS,Rolex Rings Limited,Auto,201.5,199.9,8.3,2.3,🟡 Neutral (Priced-In),-0.79,-0.79,,7,ACTIVE
-2026-12-08,STALLION.NS,Stallion India Fluorochemicals Limited,Chemicals,190.9,189.69,8.3,2.3,🟡 Neutral (Priced-In),-0.63,-0.63,,7,ACTIVE
-2026-12-08,MPSLTD.NS,MPS Limited,Media,2152.3,2010.6,8.0,2.3,🟡 Neutral (Priced-In),-6.58,-6.58,,7,ACTIVE
-2026-12-08,INA.NS,Insolation Energy Limited,Power & Utilities,77.6,74.63,7.6,2.7,🟢 Buy (Drifter),-3.83,-3.83,,7,ACTIVE
-2026-12-08,CPPLUS.NS,Aditya Infotech Limited,Cement & Materials,4524.6,4410.0,7.1,2.3,🟡 Neutral (Priced-In),-2.53,-2.53,,7,ACTIVE
-2026-12-08,BHARATFORG.NS,Bharat Forge Limited,Auto,1967.2,1914.9,6.8,2.7,🟡 Neutral (Priced-In),-2.66,-2.66,,7,ACTIVE
-2026-12-08,GALAPREC.NS,Gala Precision Engineering Limited,Capital Goods,1171.1,1197.0,6.7,2.7,🟢 Buy (Drifter),2.21,2.21,,7,ACTIVE
-2026-12-08,FORCEMOT.NS,FORCE MOTORS LTD,Auto,24190.0,25650.0,6.5,3.3,🟡 Neutral (Priced-In),6.04,6.04,,7,ACTIVE
-2026-12-08,SAFARI.NS,Safari Industries (India) Limited,Consumer Durables,1591.5,1591.2,6.3,3.0,🟡 Neutral (Priced-In),-0.02,-0.02,,7,ACTIVE
-2026-12-08,MENONBE.NS,Menon Bearings Limited,Auto,365.6,354.1,6.2,2.3,🟡 Neutral (Priced-In),-3.15,-3.15,,7,ACTIVE
-2026-12-08,ADVAIT.NS,Advait Energy Transitions Limited,Capital Goods,1930.5,1841.6,6.0,2.3,🟢 Buy (Drifter),-4.61,-4.61,,7,ACTIVE
-2026-12-08,WEBELSOLAR.NS,Websol Energy System Limited,Power & Utilities,77.0,68.98,5.9,2.7,🟢 Buy (Drifter),-10.42,-10.42,,7,ACTIVE
-2026-12-08,TEMPSENS.NS,Tempsens Instruments (India) Limited,Capital Goods,553.5,539.8,5.8,2.7,🟢 Buy (Drifter),-2.48,-2.48,,7,ACTIVE
-2026-12-08,CHEMPLASTS.NS,Chemplast Sanmar Limited,Chemicals,316.6,348.35,5.7,2.3,🟡 Neutral (Priced-In),10.03,10.03,,7,ACTIVE
-2026-12-08,NRBBEARING.NS,NRB Bearing Limited,Auto,518.3,516.8,5.6,3.0,🟡 Neutral (Priced-In),-0.29,-0.29,,7,ACTIVE
-2026-12-08,SHARDAMOTR.NS,Sharda Motor Industries Limited,Auto,1166.4,1165.9,5.5,2.3,🟡 Neutral (Priced-In),-0.04,-0.04,,7,ACTIVE
-2026-12-08,ASTEC.NS,Astec LifeSciences Limited,Chemicals,580.5,517.8,5.2,3.0,🟡 Neutral (Priced-In),-10.8,-10.8,,7,ACTIVE
-2026-12-08,EXICOM.NS,Exicom Tele-Systems Limited,Capital Goods,137.8,144.69,5.2,3.0,🟢 Buy (Drifter),5.0,5.0,,7,ACTIVE
-2026-12-08,GABRIEL.NS,Gabriel India Limited,Auto,1518.0,1472.6,5.2,3.0,🟡 Neutral (Priced-In),-2.99,-2.99,,7,ACTIVE
-2026-12-08,AETHER.NS,Aether Industries Limited,Chemicals,1974.7,1913.9,5.1,3.3,🟡 Neutral (Priced-In),-3.08,-3.08,,7,ACTIVE
-2026-12-08,PACEDIGITK.NS,Pace Digitek Limited,Telecom,172.7,169.77,5.1,3.0,🟡 Neutral (Priced-In),-1.7,-1.7,,7,ACTIVE
-2026-12-08,ADROITINFO.NS,Adroit Infotech Limited,IT & Technology,19.5,19.09,5.0,3.0,🟡 Neutral (Priced-In),-2.1,-2.1,,7,ACTIVE
-2026-12-08,AFCONS.NS,Afcons Infrastructure Limited,Infrastructure,228.7,206.29,5.0,3.0,🟡 Neutral (Priced-In),-9.8,-9.8,,7,ACTIVE
-2026-12-08,ATHERENERG.NS,Ather Energy Limited,Auto,2032.9,2030.0,5.0,2.7,🟡 Neutral (Priced-In),-0.14,-0.14,,7,ACTIVE
-2026-12-08,EMUDHRA.NS,eMudhra Limited,IT & Technology,487.9,585.8,5.0,3.0,🟡 Neutral (Priced-In),20.07,20.07,,7,ACTIVE
-2026-12-08,SIGNATURE.NS,Signatureglobal (India) Limited,Real Estate,902.5,857.7,5.0,3.3,🟢 Buy (Drifter),-4.96,-4.96,,7,ACTIVE
-2026-12-08,CARRARO.NS,Carraro India Limited,Auto,678.4,633.35,4.8,3.0,🟡 Neutral (Priced-In),-6.64,-6.64,,7,ACTIVE
-2026-12-08,SUBROS.NS,Subros Limited,Consumer Durables,662.0,637.3,4.8,3.0,🟡 Neutral (Priced-In),-3.73,-3.73,,7,ACTIVE
-2026-12-08,ASAHIINDIA.NS,Asahi India Glass Limited,Auto,1239.7,1208.7,4.6,3.3,🟡 Neutral (Priced-In),-2.5,-2.5,,7,ACTIVE
-2026-12-08,GODREJPROP.NS,Godrej Properties Limited,Real Estate,1873.1,1911.0,4.6,2.3,🟢 Buy (Drifter),2.02,2.02,,7,ACTIVE
-2026-12-08,HPIL.NS,Hindprakash Industries Limited,Chemicals,118.7,113.5,4.6,3.0,🟡 Neutral (Priced-In),-4.38,-4.38,,7,ACTIVE
-2026-12-08,THOMASCOOK.NS,Thomas Cook  (India)  Limited,Hospitality,138.3,134.29,4.6,3.0,🟡 Neutral (Priced-In),-2.9,-2.9,,7,ACTIVE
-2026-12-08,HUBTOWN.NS,Hubtown Limited,Real Estate,232.6,238.81,4.6,3.0,🟢 Buy (Drifter),2.67,2.67,,7,ACTIVE
-2026-12-08,AMDIND.NS,AMD Industries Limited,Capital Goods,52.3,47.85,4.5,2.7,🟢 Buy (Drifter),-8.51,-8.51,,7,ACTIVE
-2026-12-08,FOODSIN.NS,Foods & Inns Limited,Consumer Goods,53.2,48.9,4.4,3.0,🟡 Neutral (Priced-In),-8.08,-8.08,,7,ACTIVE
-2026-12-08,GINNIFILA.NS,Ginni Filaments Limited,Textiles,39.2,36.21,4.4,2.3,🟡 Neutral (Priced-In),-7.63,-7.63,,7,ACTIVE
-2026-12-08,GOKEX.NS,Gokaldas Exports Limited,Textiles,813.6,918.35,4.4,3.0,🟡 Neutral (Priced-In),12.87,12.87,,7,ACTIVE
-2026-12-08,MARINE.NS,Marine Electricals (India) Limited,Capital Goods,468.2,467.0,4.4,3.3,🟢 Buy (Drifter),-0.26,-0.26,,7,ACTIVE
-2026-12-08,SUDEEPPHRM.NS,Sudeep Pharma Limited,Other,1513.4,1524.1,4.4,3.0,Unknown,0.71,0.71,,7,ACTIVE
-2026-12-08,AONESTEELS.NS,A-One Steels India Limited,Capital Goods,565.5,550.9,4.3,3.0,🟢 Buy (Drifter),-2.58,-2.58,,7,ACTIVE
-2026-12-08,BRIGADE.NS,Brigade Enterprises Limited,Real Estate,630.6,596.05,4.2,2.3,🟢 Buy (Drifter),-5.48,-5.48,,7,ACTIVE
-2026-12-08,STARHEALTH.NS,Star Health and Allied Insurance Company Limited,Insurance,630.3,614.65,4.2,3.0,🟡 Neutral (Priced-In),-2.48,-2.48,,7,ACTIVE
-2026-12-08,SFCTECH.NS,SFC Environmental Technologies Limited,Other,472.4,449.25,4.2,3.0,Unknown,-4.9,-4.9,,7,ACTIVE
-2026-12-08,ROTO.NS,Roto Pumps Limited,Capital Goods,72.3,83.55,4.2,2.3,🟢 Buy (Drifter),15.56,15.56,,7,ACTIVE
-2026-12-08,PURVA.NS,Puravankara Limited,Real Estate,207.2,198.38,4.1,2.7,🟢 Buy (Drifter),-4.26,-4.26,,7,ACTIVE
-2026-12-08,MPIMANIPAL.NS,Manipal Payment and Identity Solutions Limited,Financial Services,315.1,302.0,4.0,2.3,🟡 Neutral (Priced-In),-4.16,-4.16,,7,ACTIVE
-2026-12-09,IVALUE.NS,Ivalue Infosolutions Limited,IT & Technology,312.1,323.42,18.2,3.0,🟡 Neutral (Priced-In),3.63,,,6,ACTIVE
-2026-12-09,GOLDTECH.NS,AION-TECH SOLUTIONS LIMITED,IT & Technology,55.6,49.32,17.2,3.3,🟡 Neutral (Priced-In),-11.29,,,6,ACTIVE
-2026-12-09,QUADFUTURE.NS,Quadrant Future Tek Limited,Capital Goods,472.1,426.4,16.8,3.0,🟢 Buy (Drifter),-9.68,,,6,ACTIVE
-2026-12-09,NELCAST.NS,Nelcast Limited,Capital Goods,195.8,200.28,14.1,3.0,🟢 Buy (Drifter),2.29,,,6,ACTIVE
-2026-12-09,ACCURACY.NS,Accuracy Shipping Limited,Infrastructure,4.9,4.47,13.7,3.0,🟡 Neutral (Priced-In),-8.78,,,6,ACTIVE
-2026-12-09,63MOONS.NS,63 moons technologies limited,IT & Technology,1003.0,952.0,13.1,3.0,🟡 Neutral (Priced-In),-5.08,,,6,ACTIVE
-2026-12-09,DSSL.NS,Dynacons Systems & Solutions Limited,IT & Technology,1260.5,1220.3,11.7,2.7,🟡 Neutral (Priced-In),-3.19,,,6,ACTIVE
-2026-12-09,RSYSTEMS.NS,R Systems International Limited,IT & Technology,277.7,280.93,10.7,3.0,🟡 Neutral (Priced-In),1.16,,,6,ACTIVE
-2026-12-09,INDSWFTLAB.NS,Ind-Swift Laboratories Limited,Pharma & Healthcare,350.6,315.4,10.6,2.3,🟡 Neutral (Priced-In),-10.04,,,6,ACTIVE
-2026-12-09,SAKSOFT.NS,Saksoft Limited,IT & Technology,164.9,166.93,10.4,3.0,🟡 Neutral (Priced-In),1.23,,,6,ACTIVE
-2026-12-09,CRIZAC.NS,Crizac Limited,Hospitality,161.7,146.64,10.0,3.0,🟡 Neutral (Priced-In),-9.31,,,6,ACTIVE
-2026-12-09,SAMMAANCAP.NS,Sammaan Capital Limited,Financial Services,129.4,130.74,8.7,2.7,🟡 Neutral (Priced-In),1.04,,,6,ACTIVE
-2026-12-09,ROSSARI.NS,Rossari Biotech Limited,Chemicals,439.9,434.6,8.6,3.0,🟡 Neutral (Priced-In),-1.2,,,6,ACTIVE
-2026-12-09,OLAELEC.NS,Ola Electric Mobility Limited,Auto,34.0,30.99,8.2,3.0,🟡 Neutral (Priced-In),-8.85,,,6,ACTIVE
-2026-12-09,INFOBEAN.NS,InfoBeans Technologies Limited,IT & Technology,164.1,152.02,8.2,2.7,🟡 Neutral (Priced-In),-7.36,,,6,ACTIVE
-2026-12-09,GOKEX.NS,Gokaldas Exports Limited,Textiles,879.1,918.35,8.1,3.0,🟡 Neutral (Priced-In),4.46,,,6,ACTIVE
-2026-12-09,MOMSBELIEF.NS,Rays of Belief Limited,Other,316.3,296.05,8.0,3.0,Unknown,-6.4,,,6,ACTIVE
-2026-12-09,MMFL.NS,MM Forgings Limited,Auto,719.8,724.9,7.3,3.0,🟡 Neutral (Priced-In),0.71,,,6,ACTIVE
-2026-12-09,MASTEK.NS,Mastek Limited,IT & Technology,1609.0,1579.2,7.1,3.0,🟡 Neutral (Priced-In),-1.85,,,6,ACTIVE
-2026-12-09,NAUKRI.NS,Info Edge (India) Limited,IT & Technology,1300.0,1268.1,6.8,2.7,🟡 Neutral (Priced-In),-2.45,,,6,ACTIVE
-2026-12-09,PWL.NS,Physicswallah Limited,Hospitality,147.2,145.43,6.7,3.0,🟡 Neutral (Priced-In),-1.2,,,6,ACTIVE
-2026-12-09,SUDEEPPHRM.NS,Sudeep Pharma Limited,Other,1614.2,1524.1,6.7,3.0,Unknown,-5.58,,,6,ACTIVE
-2026-12-09,FABTECH.NS,Fabtech Technologies Limited,Pharma & Healthcare,145.5,135.97,6.5,3.0,🟡 Neutral (Priced-In),-6.55,,,6,ACTIVE
-2026-12-09,TATAELXSI.NS,Tata Elxsi Limited,IT & Technology,4180.0,3796.0,6.4,3.0,🟡 Neutral (Priced-In),-9.19,,,6,ACTIVE
-2026-12-09,ZENTEC.NS,Zen Technologies Limited,Aerospace & Defense,2016.6,1914.6,6.3,2.7,🟢 Buy (Drifter),-5.06,,,6,ACTIVE
-2026-12-09,ETERNAL.NS,ETERNAL LIMITED,Retail,402.4,405.3,6.0,3.0,🟡 Neutral (Priced-In),0.72,,,6,ACTIVE
-2026-12-09,CUPID.NS,Cupid Limited,Consumer Goods,469.5,437.75,5.9,3.3,🟡 Neutral (Priced-In),-6.76,,,6,ACTIVE
-2026-12-09,KPITTECH.NS,KPIT Technologies Limited,IT & Technology,588.0,543.2,5.8,3.0,🟡 Neutral (Priced-In),-7.62,,,6,ACTIVE
-2026-12-09,SUBEXLTD.NS,Subex Limited,IT & Technology,21.2,22.01,5.8,2.7,🟡 Neutral (Priced-In),3.82,,,6,ACTIVE
-2026-12-09,CORONA.NS,CORONA Remedies Limited,Pharma & Healthcare,2615.4,2714.3,5.8,2.3,🟡 Neutral (Priced-In),3.78,,,6,ACTIVE
-2026-12-09,MAHABANK.NS,Bank of Maharashtra,Banking,105.7,103.98,5.6,3.3,🟡 Neutral (Priced-In),-1.63,,,6,ACTIVE
-2026-12-09,ENDURANCE.NS,Endurance Technologies Limited,Auto,2654.1,2970.4,5.1,2.7,🟡 Neutral (Priced-In),11.92,,,6,ACTIVE
-2026-12-09,BLSE.NS,BLS E-Services Limited,Capital Goods,160.2,162.88,5.0,3.0,🟢 Buy (Drifter),1.67,,,6,ACTIVE
-2026-12-09,EMUDHRA.NS,eMudhra Limited,IT & Technology,512.3,585.8,5.0,3.0,🟡 Neutral (Priced-In),14.35,,,6,ACTIVE
-2026-12-09,ELIN.NS,Elin Electronics Limited,Capital Goods,90.4,84.85,4.8,2.7,🟢 Buy (Drifter),-6.14,,,6,ACTIVE
+2026-12-08,AURIONPRO.NS,Aurionpro Solutions Limited,IT & Technology,680.1,636.55,20.0,3.0,🟡 Neutral (Priced-In),-6.4,-2.85,,7,ACTIVE
+2026-12-08,GOLDTECH.NS,AION-TECH SOLUTIONS LIMITED,IT & Technology,47.4,49.77,20.0,3.0,🟡 Neutral (Priced-In),5.0,4.05,,7,ACTIVE
+2026-12-08,ACI.NS,Archean Chemical Industries Limited,Chemicals,536.2,556.0,14.3,3.0,🟡 Neutral (Priced-In),3.69,3.43,,7,ACTIVE
+2026-12-08,VIKRAMSOLR.NS,Vikram Solar Limited,Capital Goods,166.0,166.72,14.0,3.0,🟢 Buy (Drifter),0.43,-3.94,,7,ACTIVE
+2026-12-08,CENTUM.NS,Centum Electronics Limited,Capital Goods,4698.3,4561.3,13.3,2.7,🟢 Buy (Drifter),-2.92,-4.84,,7,ACTIVE
+2026-12-08,SOLARWORLD.NS,Solarworld Energy Solutions Limited,Infrastructure,122.0,105.78,13.3,3.0,🟡 Neutral (Priced-In),-13.3,-12.22,,7,ACTIVE
+2026-12-08,TEMBO.NS,Tembo Global Industries Limited,Capital Goods,56.3,56.32,11.0,2.7,🟢 Buy (Drifter),0.04,0.6,,7,ACTIVE
+2026-12-08,INDOBORAX.NS,Indo Borax & Chemicals Limited,Chemicals,416.0,384.2,10.9,3.0,🟡 Neutral (Priced-In),-7.64,-5.11,,7,ACTIVE
+2026-12-08,RATEGAIN.NS,Rategain Travel Technologies Limited,IT & Technology,680.0,632.5,9.8,2.7,🟡 Neutral (Priced-In),-6.99,-3.65,,7,ACTIVE
+2026-12-08,DATAPATTNS.NS,Data Patterns (India) Limited,Aerospace & Defense,4812.0,4645.0,9.6,2.7,🟢 Buy (Drifter),-3.47,-3.16,,7,ACTIVE
+2026-12-08,APCOTEXIND.NS,Apcotex Industries Limited,Chemicals,568.8,500.9,8.9,3.0,🟡 Neutral (Priced-In),-11.94,-9.3,,7,ACTIVE
+2026-12-08,HSCL.NS,Himadri Speciality Chemical Limited,Chemicals,614.1,588.95,8.9,3.0,🟡 Neutral (Priced-In),-4.1,-2.21,,7,ACTIVE
+2026-12-08,ROSSTECH.NS,Rossell Techsys Limited,Aerospace & Defense,1709.8,1669.1,8.8,3.3,🟢 Buy (Drifter),-2.38,-0.93,,7,ACTIVE
+2026-12-08,AVALON.NS,Avalon Technologies Limited,Capital Goods,2218.0,2132.1,8.4,2.7,🟢 Buy (Drifter),-3.87,-0.93,,7,ACTIVE
+2026-12-08,ROLEXRINGS.NS,Rolex Rings Limited,Auto,201.5,204.61,8.3,2.3,🟡 Neutral (Priced-In),1.54,-0.79,,7,ACTIVE
+2026-12-08,STALLION.NS,Stallion India Fluorochemicals Limited,Chemicals,190.9,189.91,8.3,2.3,🟡 Neutral (Priced-In),-0.52,-0.63,,7,ACTIVE
+2026-12-08,MPSLTD.NS,MPS Limited,Media,2152.3,2023.5,8.0,2.3,🟡 Neutral (Priced-In),-5.98,-6.58,,7,ACTIVE
+2026-12-08,INA.NS,Insolation Energy Limited,Power & Utilities,77.6,73.22,7.6,2.7,🟢 Buy (Drifter),-5.64,-3.83,,7,ACTIVE
+2026-12-08,CPPLUS.NS,Aditya Infotech Limited,Cement & Materials,4524.6,4428.0,7.1,2.3,🟡 Neutral (Priced-In),-2.13,-2.53,,7,ACTIVE
+2026-12-08,BHARATFORG.NS,Bharat Forge Limited,Auto,1967.2,1975.0,6.8,2.7,🟡 Neutral (Priced-In),0.4,-2.66,,7,ACTIVE
+2026-12-08,GALAPREC.NS,Gala Precision Engineering Limited,Capital Goods,1171.1,1389.8,6.7,2.7,🟢 Buy (Drifter),18.67,2.21,,7,ACTIVE
+2026-12-08,FORCEMOT.NS,FORCE MOTORS LTD,Auto,24190.0,25745.0,6.5,3.3,🟡 Neutral (Priced-In),6.43,6.04,,7,ACTIVE
+2026-12-08,SAFARI.NS,Safari Industries (India) Limited,Consumer Durables,1591.5,1642.0,6.3,3.0,🟡 Neutral (Priced-In),3.17,-0.02,,7,ACTIVE
+2026-12-08,MENONBE.NS,Menon Bearings Limited,Auto,365.6,384.75,6.2,2.3,🟡 Neutral (Priced-In),5.24,-3.15,,7,ACTIVE
+2026-12-08,ADVAIT.NS,Advait Energy Transitions Limited,Capital Goods,1930.5,1809.1,6.0,2.3,🟢 Buy (Drifter),-6.29,-4.61,,7,ACTIVE
+2026-12-08,WEBELSOLAR.NS,Websol Energy System Limited,Power & Utilities,77.0,70.54,5.9,2.7,🟢 Buy (Drifter),-8.39,-10.42,,7,ACTIVE
+2026-12-08,TEMPSENS.NS,Tempsens Instruments (India) Limited,Capital Goods,553.5,539.7,5.8,2.7,🟢 Buy (Drifter),-2.49,-2.48,,7,ACTIVE
+2026-12-08,CHEMPLASTS.NS,Chemplast Sanmar Limited,Chemicals,316.6,334.9,5.7,2.3,🟡 Neutral (Priced-In),5.78,10.03,,7,ACTIVE
+2026-12-08,NRBBEARING.NS,NRB Bearing Limited,Auto,518.3,526.35,5.6,3.0,🟡 Neutral (Priced-In),1.55,-0.29,,7,ACTIVE
+2026-12-08,SHARDAMOTR.NS,Sharda Motor Industries Limited,Auto,1166.4,1175.0,5.5,2.3,🟡 Neutral (Priced-In),0.74,-0.04,,7,ACTIVE
+2026-12-08,ASTEC.NS,Astec LifeSciences Limited,Chemicals,580.5,523.7,5.2,3.0,🟡 Neutral (Priced-In),-9.78,-10.8,,7,ACTIVE
+2026-12-08,EXICOM.NS,Exicom Tele-Systems Limited,Capital Goods,137.8,149.66,5.2,3.0,🟢 Buy (Drifter),8.61,5.0,,7,ACTIVE
+2026-12-08,GABRIEL.NS,Gabriel India Limited,Auto,1518.0,1469.1,5.2,3.0,🟡 Neutral (Priced-In),-3.22,-2.99,,7,ACTIVE
+2026-12-08,AETHER.NS,Aether Industries Limited,Chemicals,1974.7,1889.7,5.1,3.3,🟡 Neutral (Priced-In),-4.3,-3.08,,7,ACTIVE
+2026-12-08,PACEDIGITK.NS,Pace Digitek Limited,Telecom,172.7,172.56,5.1,3.0,🟡 Neutral (Priced-In),-0.08,-1.7,,7,ACTIVE
+2026-12-08,ADROITINFO.NS,Adroit Infotech Limited,IT & Technology,19.5,20.04,5.0,3.0,🟡 Neutral (Priced-In),2.77,-2.1,,7,ACTIVE
+2026-12-08,AFCONS.NS,Afcons Infrastructure Limited,Infrastructure,228.7,197.57,5.0,3.0,🟡 Neutral (Priced-In),-13.61,-9.8,,7,ACTIVE
+2026-12-08,ATHERENERG.NS,Ather Energy Limited,Auto,2032.9,2061.0,5.0,2.7,🟡 Neutral (Priced-In),1.38,-0.14,,7,ACTIVE
+2026-12-08,EMUDHRA.NS,eMudhra Limited,IT & Technology,487.9,615.05,5.0,3.0,🟡 Neutral (Priced-In),26.06,20.07,,7,ACTIVE
+2026-12-08,SIGNATURE.NS,Signatureglobal (India) Limited,Real Estate,902.5,836.75,5.0,3.3,🟢 Buy (Drifter),-7.29,-4.96,,7,ACTIVE
+2026-12-08,CARRARO.NS,Carraro India Limited,Auto,678.4,620.8,4.8,3.0,🟡 Neutral (Priced-In),-8.49,-6.64,,7,ACTIVE
+2026-12-08,SUBROS.NS,Subros Limited,Consumer Durables,662.0,657.0,4.8,3.0,🟡 Neutral (Priced-In),-0.76,-3.73,,7,ACTIVE
+2026-12-08,ASAHIINDIA.NS,Asahi India Glass Limited,Auto,1239.7,1224.9,4.6,3.3,🟡 Neutral (Priced-In),-1.19,-2.5,,7,ACTIVE
+2026-12-08,GODREJPROP.NS,Godrej Properties Limited,Real Estate,1873.1,1908.1,4.6,2.3,🟢 Buy (Drifter),1.87,2.02,,7,ACTIVE
+2026-12-08,HPIL.NS,Hindprakash Industries Limited,Chemicals,118.7,115.0,4.6,3.0,🟡 Neutral (Priced-In),-3.12,-4.38,,7,ACTIVE
+2026-12-08,THOMASCOOK.NS,Thomas Cook  (India)  Limited,Hospitality,138.3,137.2,4.6,3.0,🟡 Neutral (Priced-In),-0.8,-2.9,,7,ACTIVE
+2026-12-08,HUBTOWN.NS,Hubtown Limited,Real Estate,232.6,240.39,4.6,3.0,🟢 Buy (Drifter),3.35,2.67,,7,ACTIVE
+2026-12-08,AMDIND.NS,AMD Industries Limited,Capital Goods,52.3,47.91,4.5,2.7,🟢 Buy (Drifter),-8.39,-8.51,,7,ACTIVE
+2026-12-08,FOODSIN.NS,Foods & Inns Limited,Consumer Goods,53.2,48.11,4.4,3.0,🟡 Neutral (Priced-In),-9.57,-8.08,,7,ACTIVE
+2026-12-08,GINNIFILA.NS,Ginni Filaments Limited,Textiles,39.2,36.48,4.4,2.3,🟡 Neutral (Priced-In),-6.94,-7.63,,7,ACTIVE
+2026-12-08,GOKEX.NS,Gokaldas Exports Limited,Textiles,813.6,927.9,4.4,3.0,🟡 Neutral (Priced-In),14.05,12.87,,7,ACTIVE
+2026-12-08,MARINE.NS,Marine Electricals (India) Limited,Capital Goods,468.2,469.45,4.4,3.3,🟢 Buy (Drifter),0.27,-0.26,,7,ACTIVE
+2026-12-08,SUDEEPPHRM.NS,Sudeep Pharma Limited,Other,1513.4,1476.8,4.4,3.0,Unknown,-2.42,0.71,,7,ACTIVE
+2026-12-08,AONESTEELS.NS,A-One Steels India Limited,Capital Goods,565.5,560.15,4.3,3.0,🟢 Buy (Drifter),-0.95,-2.58,,7,ACTIVE
+2026-12-08,BRIGADE.NS,Brigade Enterprises Limited,Real Estate,630.6,593.75,4.2,2.3,🟢 Buy (Drifter),-5.84,-5.48,,7,ACTIVE
+2026-12-08,STARHEALTH.NS,Star Health and Allied Insurance Company Limited,Insurance,630.3,614.4,4.2,3.0,🟡 Neutral (Priced-In),-2.52,-2.48,,7,ACTIVE
+2026-12-08,SFCTECH.NS,SFC Environmental Technologies Limited,Other,472.4,438.85,4.2,3.0,Unknown,-7.1,-4.9,,7,ACTIVE
+2026-12-08,ROTO.NS,Roto Pumps Limited,Capital Goods,72.3,80.2,4.2,2.3,🟢 Buy (Drifter),10.93,15.56,,7,ACTIVE
+2026-12-08,PURVA.NS,Puravankara Limited,Real Estate,207.2,197.67,4.1,2.7,🟢 Buy (Drifter),-4.6,-4.26,,7,ACTIVE
+2026-12-08,MPIMANIPAL.NS,Manipal Payment and Identity Solutions Limited,Financial Services,315.1,299.15,4.0,2.3,🟡 Neutral (Priced-In),-5.06,-4.16,,7,ACTIVE
+2026-12-09,IVALUE.NS,Ivalue Infosolutions Limited,IT & Technology,312.1,298.71,18.2,3.0,🟡 Neutral (Priced-In),-4.29,,,6,ACTIVE
+2026-12-09,GOLDTECH.NS,AION-TECH SOLUTIONS LIMITED,IT & Technology,55.6,49.77,17.2,3.3,🟡 Neutral (Priced-In),-10.49,,,6,ACTIVE
+2026-12-09,QUADFUTURE.NS,Quadrant Future Tek Limited,Capital Goods,472.1,450.4,16.8,3.0,🟢 Buy (Drifter),-4.6,,,6,ACTIVE
+2026-12-09,NELCAST.NS,Nelcast Limited,Capital Goods,195.8,203.29,14.1,3.0,🟢 Buy (Drifter),3.83,,,6,ACTIVE
+2026-12-09,ACCURACY.NS,Accuracy Shipping Limited,Infrastructure,4.9,4.37,13.7,3.0,🟡 Neutral (Priced-In),-10.82,,,6,ACTIVE
+2026-12-09,63MOONS.NS,63 moons technologies limited,IT & Technology,1003.0,921.3,13.1,3.0,🟡 Neutral (Priced-In),-8.15,,,6,ACTIVE
+2026-12-09,DSSL.NS,Dynacons Systems & Solutions Limited,IT & Technology,1260.5,1210.4,11.7,2.7,🟡 Neutral (Priced-In),-3.97,,,6,ACTIVE
+2026-12-09,RSYSTEMS.NS,R Systems International Limited,IT & Technology,277.7,277.6,10.7,3.0,🟡 Neutral (Priced-In),-0.04,,,6,ACTIVE
+2026-12-09,INDSWFTLAB.NS,Ind-Swift Laboratories Limited,Pharma & Healthcare,350.6,312.3,10.6,2.3,🟡 Neutral (Priced-In),-10.92,,,6,ACTIVE
+2026-12-09,SAKSOFT.NS,Saksoft Limited,IT & Technology,164.9,165.08,10.4,3.0,🟡 Neutral (Priced-In),0.11,,,6,ACTIVE
+2026-12-09,CRIZAC.NS,Crizac Limited,Hospitality,161.7,146.23,10.0,3.0,🟡 Neutral (Priced-In),-9.57,,,6,ACTIVE
+2026-12-09,SAMMAANCAP.NS,Sammaan Capital Limited,Financial Services,129.4,130.54,8.7,2.7,🟡 Neutral (Priced-In),0.88,,,6,ACTIVE
+2026-12-09,ROSSARI.NS,Rossari Biotech Limited,Chemicals,439.9,446.6,8.6,3.0,🟡 Neutral (Priced-In),1.52,,,6,ACTIVE
+2026-12-09,OLAELEC.NS,Ola Electric Mobility Limited,Auto,34.0,30.54,8.2,3.0,🟡 Neutral (Priced-In),-10.18,,,6,ACTIVE
+2026-12-09,INFOBEAN.NS,InfoBeans Technologies Limited,IT & Technology,164.1,149.26,8.2,2.7,🟡 Neutral (Priced-In),-9.04,,,6,ACTIVE
+2026-12-09,GOKEX.NS,Gokaldas Exports Limited,Textiles,879.1,927.9,8.1,3.0,🟡 Neutral (Priced-In),5.55,,,6,ACTIVE
+2026-12-09,MOMSBELIEF.NS,Rays of Belief Limited,Other,316.3,302.3,8.0,3.0,Unknown,-4.43,,,6,ACTIVE
+2026-12-09,MMFL.NS,MM Forgings Limited,Auto,719.8,738.65,7.3,3.0,🟡 Neutral (Priced-In),2.62,,,6,ACTIVE
+2026-12-09,MASTEK.NS,Mastek Limited,IT & Technology,1609.0,1595.6,7.1,3.0,🟡 Neutral (Priced-In),-0.83,,,6,ACTIVE
+2026-12-09,NAUKRI.NS,Info Edge (India) Limited,IT & Technology,1300.0,1300.0,6.8,2.7,🟡 Neutral (Priced-In),0.0,,,6,ACTIVE
+2026-12-09,PWL.NS,Physicswallah Limited,Hospitality,147.2,145.32,6.7,3.0,🟡 Neutral (Priced-In),-1.28,,,6,ACTIVE
+2026-12-09,SUDEEPPHRM.NS,Sudeep Pharma Limited,Other,1614.2,1476.8,6.7,3.0,Unknown,-8.51,,,6,ACTIVE
+2026-12-09,FABTECH.NS,Fabtech Technologies Limited,Pharma & Healthcare,145.5,136.3,6.5,3.0,🟡 Neutral (Priced-In),-6.32,,,6,ACTIVE
+2026-12-09,TATAELXSI.NS,Tata Elxsi Limited,IT & Technology,4180.0,3779.8,6.4,3.0,🟡 Neutral (Priced-In),-9.57,,,6,ACTIVE
+2026-12-09,ZENTEC.NS,Zen Technologies Limited,Aerospace & Defense,2016.6,1851.6,6.3,2.7,🟢 Buy (Drifter),-8.18,,,6,ACTIVE
+2026-12-09,ETERNAL.NS,ETERNAL LIMITED,Retail,402.4,408.6,6.0,3.0,🟡 Neutral (Priced-In),1.54,,,6,ACTIVE
+2026-12-09,CUPID.NS,Cupid Limited,Consumer Goods,469.5,442.25,5.9,3.3,🟡 Neutral (Priced-In),-5.8,,,6,ACTIVE
+2026-12-09,KPITTECH.NS,KPIT Technologies Limited,IT & Technology,588.0,551.45,5.8,3.0,🟡 Neutral (Priced-In),-6.22,,,6,ACTIVE
+2026-12-09,SUBEXLTD.NS,Subex Limited,IT & Technology,21.2,21.65,5.8,2.7,🟡 Neutral (Priced-In),2.12,,,6,ACTIVE
+2026-12-09,CORONA.NS,CORONA Remedies Limited,Pharma & Healthcare,2615.4,2686.7,5.8,2.3,🟡 Neutral (Priced-In),2.73,,,6,ACTIVE
+2026-12-09,MAHABANK.NS,Bank of Maharashtra,Banking,105.7,104.26,5.6,3.3,🟡 Neutral (Priced-In),-1.36,,,6,ACTIVE
+2026-12-09,ENDURANCE.NS,Endurance Technologies Limited,Auto,2654.1,3022.3,5.1,2.7,🟡 Neutral (Priced-In),13.87,,,6,ACTIVE
+2026-12-09,BLSE.NS,BLS E-Services Limited,Capital Goods,160.2,164.85,5.0,3.0,🟢 Buy (Drifter),2.9,,,6,ACTIVE
+2026-12-09,EMUDHRA.NS,eMudhra Limited,IT & Technology,512.3,615.05,5.0,3.0,🟡 Neutral (Priced-In),20.06,,,6,ACTIVE
+2026-12-09,ELIN.NS,Elin Electronics Limited,Capital Goods,90.4,82.79,4.8,2.7,🟢 Buy (Drifter),-8.42,,,6,ACTIVE
 2026-12-09,ABINFRA.NS,A B Infrabuild Limited,Infrastructure,14.9,16.05,4.7,2.7,🟡 Neutral (Priced-In),7.72,,,6,ACTIVE
-2026-12-09,STALLION.NS,Stallion India Fluorochemicals Limited,Chemicals,199.8,189.69,4.7,2.3,🟡 Neutral (Priced-In),-5.06,,,6,ACTIVE
-2026-12-09,ARVIND.NS,Arvind Limited,Textiles,529.6,539.9,4.6,2.7,🟡 Neutral (Priced-In),1.94,,,6,ACTIVE
-2026-12-09,CMSINFO.NS,CMS Info Systems Limited,Capital Goods,223.6,207.17,4.6,2.3,🟢 Buy (Drifter),-7.35,,,6,ACTIVE
-2026-12-09,FCL.NS,Fineotex Chemical Limited,Chemicals,47.0,46.36,4.6,2.3,🟡 Neutral (Priced-In),-1.36,,,6,ACTIVE
-2026-12-09,GODREJIND.NS,Godrej Industries Limited,Diversified,1071.8,1051.4,4.5,3.0,🟡 Neutral (Priced-In),-1.9,,,6,ACTIVE
-2026-12-09,MOTILALOFS.NS,Motilal Oswal Financial Services Limited,Financial Services,1279.5,1309.5,4.5,3.0,🟡 Neutral (Priced-In),2.34,,,6,ACTIVE
-2026-12-09,KMCSHIL.NS,K M C Speciality Hospitals (India) Limited,Pharma & Healthcare,193.7,176.01,4.5,3.0,🟡 Neutral (Priced-In),-9.13,,,6,ACTIVE
-2026-12-09,RUNWALENTR.NS,Runwal Enterprises Limited,Other,264.3,279.98,4.5,3.3,Unknown,5.93,,,6,ACTIVE
-2026-12-09,ALMONDZ.NS,Almondz Global Securities Limited,Financial Services,17.8,17.66,4.4,2.3,🟡 Neutral (Priced-In),-0.79,,,6,ACTIVE
-2026-12-09,ASIANHOTNR.NS,Asian Hotels (North) Limited,Hospitality,325.1,310.0,4.4,2.3,🟡 Neutral (Priced-In),-4.64,,,6,ACTIVE
-2026-12-09,SWIGGY.NS,Swiggy Limited,Retail,182.3,204.21,4.4,2.3,🟡 Neutral (Priced-In),12.02,,,6,ACTIVE
-2026-12-09,ADROITINFO.NS,Adroit Infotech Limited,IT & Technology,20.3,19.09,4.3,3.0,🟡 Neutral (Priced-In),-5.96,,,6,ACTIVE
-2026-12-09,EXIDEIND.NS,Exide Industries Limited,Auto,385.7,396.9,4.3,2.7,🟡 Neutral (Priced-In),2.9,,,6,ACTIVE
-2026-12-09,INDUSINDBK.NS,IndusInd Bank Limited,Banking,978.0,986.0,4.3,3.0,🟡 Neutral (Priced-In),0.82,,,6,ACTIVE
-2026-12-09,GESHIP.NS,The Great Eastern Shipping Company Limited,Infrastructure,1725.9,1640.0,4.2,3.0,🟡 Neutral (Priced-In),-4.98,,,6,ACTIVE
-2026-12-09,KITEX.NS,Kitex Garments Limited,Textiles,171.1,175.19,4.2,3.0,🟡 Neutral (Priced-In),2.39,,,6,ACTIVE
-2026-12-09,KPL.NS,Kwality Pharmaceuticals Limited,Pharma & Healthcare,4355.6,4145.4,4.2,2.3,🟡 Neutral (Priced-In),-4.83,,,6,ACTIVE
-2026-12-09,BBOX.NS,Black Box Limited,IT & Technology,1117.5,1065.45,4.1,3.0,🟡 Neutral (Priced-In),-4.66,,,6,ACTIVE
-2026-12-10,HPL.NS,HPL Electric & Power Limited,Capital Goods,288.4,304.8,20.0,3.0,🟢 Buy (Drifter),5.69,,,5,ACTIVE
-2026-12-10,BEARDSELL.NS,Beardsell Limited,Cement & Materials,31.8,30.14,19.1,3.0,🟡 Neutral (Priced-In),-5.22,,,5,ACTIVE
-2026-12-10,HIMATSEIDE.NS,Himatsingka Seide Limited,Textiles,70.5,68.48,15.5,3.0,🟡 Neutral (Priced-In),-2.87,,,5,ACTIVE
-2026-12-10,CHEMPLASTS.NS,Chemplast Sanmar Limited,Chemicals,351.4,348.35,13.0,2.7,🟡 Neutral (Priced-In),-0.87,,,5,ACTIVE
-2026-12-10,CMLL.NS,Caliber Mining and Logistics Limited,Oil & Gas,610.8,594.7,12.3,3.0,🟡 Neutral (Priced-In),-2.64,,,5,ACTIVE
-2026-12-10,BUILDPRO.NS,Shankara Buildpro Limited,Retail,163.5,160.63,11.2,2.7,🟡 Neutral (Priced-In),-1.76,,,5,ACTIVE
-2026-12-10,TRIDENT.NS,Trident Limited,Textiles,27.9,26.4,10.5,3.0,🟡 Neutral (Priced-In),-5.38,,,5,ACTIVE
-2026-12-10,FUSIONCX.NS,Fusion CX Limited,Capital Goods,282.2,285.05,10.0,2.7,🟢 Buy (Drifter),1.01,,,5,ACTIVE
-2026-12-10,NITCO.NS,Nitco Limited,Consumer Durables,80.7,74.47,9.2,3.0,🟡 Neutral (Priced-In),-7.72,,,5,ACTIVE
-2026-12-10,SPAL.NS,S. P. Apparels Limited,Textiles,214.1,209.6,8.8,2.3,🟡 Neutral (Priced-In),-2.1,,,5,ACTIVE
-2026-12-10,DIAMINESQ.NS,Diamines & Chemicals Limited,Chemicals,255.8,251.46,8.6,2.7,🟡 Neutral (Priced-In),-1.7,,,5,ACTIVE
-2026-12-10,KEC.NS,KEC International Limited,Infrastructure,318.2,299.45,8.4,2.3,🟡 Neutral (Priced-In),-5.89,,,5,ACTIVE
-2026-12-10,EPACKPEB.NS,EPack Prefab Technologies Limited,Infrastructure,220.3,204.44,8.2,2.7,🟡 Neutral (Priced-In),-7.2,,,5,ACTIVE
-2026-12-10,JUBLPHARMA.NS,Jubilant Pharmova Limited,Pharma & Healthcare,1070.0,1134.25,7.9,3.0,🟡 Neutral (Priced-In),6.0,,,5,ACTIVE
-2026-12-10,MEDPLUS.NS,Medplus Health Services Limited,Pharma & Healthcare,655.7,674.05,7.6,3.0,🟡 Neutral (Priced-In),2.8,,,5,ACTIVE
-2026-12-10,HINDOILEXP.NS,Hindustan Oil Exploration Company Limited,Oil & Gas,240.3,215.19,7.5,3.0,🟡 Neutral (Priced-In),-10.45,,,5,ACTIVE
-2026-12-10,GHCL.NS,GHCL Limited,Chemicals,471.6,450.6,7.4,3.0,🟡 Neutral (Priced-In),-4.45,,,5,ACTIVE
-2026-12-10,ARKADE.NS,Arkade Developers Limited,Real Estate,120.9,121.97,7.3,3.0,🟢 Buy (Drifter),0.89,,,5,ACTIVE
-2026-12-10,GLASSWALL.NS,Glass Wall Systems (India) Limited,Cement & Materials,273.9,258.55,6.8,2.3,🟡 Neutral (Priced-In),-5.6,,,5,ACTIVE
-2026-12-10,AARTIPHARM.NS,Aarti Pharmalabs Limited,Pharma & Healthcare,1165.0,1219.4,6.1,2.3,🟡 Neutral (Priced-In),4.67,,,5,ACTIVE
-2026-12-10,SWIGGY.NS,Swiggy Limited,Retail,192.8,204.21,5.8,2.7,🟡 Neutral (Priced-In),5.92,,,5,ACTIVE
-2026-12-10,CENTRALBK.NS,Central Bank of India,Banking,35.9,34.22,5.7,3.0,🟡 Neutral (Priced-In),-4.68,,,5,ACTIVE
-2026-12-10,MUFIN.NS,Mufin Green Finance Limited,Financial Services,134.2,129.91,5.3,2.7,🟡 Neutral (Priced-In),-3.2,,,5,ACTIVE
-2026-12-10,DCXINDIA.NS,DCX Systems Limited,Aerospace & Defense,161.3,154.74,5.2,2.7,🟢 Buy (Drifter),-4.07,,,5,ACTIVE
-2026-12-10,KIRLPNU.NS,Kirloskar Pneumatic Company Limited,Capital Goods,662.2,680.4,5.1,2.3,🟢 Buy (Drifter),2.75,,,5,ACTIVE
-2026-12-10,JASH.NS,Jash Engineering Limited,Capital Goods,558.0,547.7,5.1,2.7,🟢 Buy (Drifter),-1.85,,,5,ACTIVE
-2026-12-10,NACLIND.NS,NACL Industries Limited,Chemicals,124.0,121.85,5.1,3.0,🟡 Neutral (Priced-In),-1.73,,,5,ACTIVE
-2026-12-10,EMUDHRA.NS,eMudhra Limited,IT & Technology,537.9,585.8,5.0,3.0,🟡 Neutral (Priced-In),8.91,,,5,ACTIVE
-2026-12-10,ARIS.NS,Arisinfra Solutions Limited,Infrastructure,205.9,212.6,4.8,3.0,🟡 Neutral (Priced-In),3.25,,,5,ACTIVE
-2026-12-10,TEMPSENS.NS,Tempsens Instruments (India) Limited,Capital Goods,573.9,539.8,4.6,3.0,🟢 Buy (Drifter),-5.94,,,5,ACTIVE
-2026-12-10,MBEL.NS,M & B Engineering Limited,Infrastructure,301.2,276.75,4.6,3.0,🟡 Neutral (Priced-In),-8.12,,,5,ACTIVE
-2026-12-10,KOLTEPATIL.NS,Kolte - Patil Developers Limited,Real Estate,493.9,468.0,4.6,2.3,🟢 Buy (Drifter),-5.24,,,5,ACTIVE
-2026-12-10,KWIL.NS,Kwality Wall's (India) Limited,Consumer Goods,40.2,42.41,4.4,2.7,🟡 Neutral (Priced-In),5.5,,,5,ACTIVE
-2026-12-10,DCMSRIND.NS,DCM Shriram Industries Limited,Consumer Goods,72.9,71.59,4.3,3.3,🟡 Neutral (Priced-In),-1.8,,,5,ACTIVE
-2026-12-10,LOTUSDEV.NS,Sri Lotus Developers and Realty Limited,Real Estate,232.8,233.27,4.2,3.0,🟢 Buy (Drifter),0.2,,,5,ACTIVE
-2026-12-10,BLISSGVS.NS,Bliss GVS Pharma Limited,Pharma & Healthcare,686.0,711.15,4.1,3.3,🟡 Neutral (Priced-In),3.67,,,5,ACTIVE
-2026-12-10,FIEMIND.NS,Fiem Industries Limited,Auto,2135.1,2104.3,4.1,3.0,🟡 Neutral (Priced-In),-1.44,,,5,ACTIVE
-2026-12-10,PSB.NS,Punjab & Sind Bank,Banking,22.4,21.31,4.1,2.3,🟡 Neutral (Priced-In),-4.87,,,5,ACTIVE
-2026-12-11,BANCOINDIA.NS,Banco Products (I) Limited,Auto,798.1,771.5,14.7,3.0,🟡 Neutral (Priced-In),-3.33,,,4,ACTIVE
-2026-12-11,HPL.NS,HPL Electric & Power Limited,Capital Goods,329.2,304.8,14.1,3.0,🟢 Buy (Drifter),-7.41,,,4,ACTIVE
-2026-12-11,FAZE3Q.NS,Faze Three Limited,Textiles,661.0,620.4,12.9,3.0,🟡 Neutral (Priced-In),-6.14,,,4,ACTIVE
-2026-12-11,SWIGGY.NS,Swiggy Limited,Retail,217.2,204.21,12.7,3.0,🟡 Neutral (Priced-In),-5.98,,,4,ACTIVE
-2026-12-11,ZETWERK.NS,Zetwerk Manufacturing Businesses Limited,Capital Goods,226.9,226.72,11.8,3.0,🟢 Buy (Drifter),-0.08,,,4,ACTIVE
-2026-12-11,HIKAL.NS,Hikal Limited,Pharma & Healthcare,257.1,248.89,11.2,3.0,🟡 Neutral (Priced-In),-3.19,,,4,ACTIVE
-2026-12-11,DCW.NS,DCW Limited,Chemicals,53.7,51.57,10.1,3.0,🟡 Neutral (Priced-In),-3.97,,,4,ACTIVE
-2026-12-11,DBREALTY.NS,Valor Estate Limited,Real Estate,84.9,80.78,9.1,2.7,🟢 Buy (Drifter),-4.85,,,4,ACTIVE
-2026-12-11,SFCTECH.NS,SFC Environmental Technologies Limited,Other,461.4,449.25,8.9,2.7,Unknown,-2.63,,,4,ACTIVE
-2026-12-11,CRAFTSMAN.NS,Craftsman Automation Limited,Auto,13606.0,13225.0,6.8,3.3,🟡 Neutral (Priced-In),-2.8,,,4,ACTIVE
-2026-12-11,SYMBIOTEC.NS,Symbiotec Pharmalab Limited,Pharma & Healthcare,1641.8,1678.6,6.8,2.3,🟡 Neutral (Priced-In),2.24,,,4,ACTIVE
-2026-12-11,BHAGCHEM.NS,Bhagiradha Chemicals & Industries Limited,Chemicals,182.2,181.06,6.4,2.3,🟡 Neutral (Priced-In),-0.63,,,4,ACTIVE
-2026-12-11,PATELENG.NS,Patel Engineering Limited,Capital Goods,25.8,26.24,6.3,2.7,🟢 Buy (Drifter),1.71,,,4,ACTIVE
-2026-12-11,CAMLINFINE.NS,Camlin Fine Sciences Limited,Chemicals,75.2,74.03,6.0,2.3,🟡 Neutral (Priced-In),-1.56,,,4,ACTIVE
-2026-12-11,STYLEBAAZA.NS,Baazar Style Retail Limited,Retail,619.0,649.5,5.8,3.3,🟡 Neutral (Priced-In),4.93,,,4,ACTIVE
-2026-12-11,ONEPOINT.NS,One Point One Solutions Limited,Capital Goods,91.7,94.26,5.7,3.0,🟢 Buy (Drifter),2.79,,,4,ACTIVE
-2026-12-11,APOLLOTYRE.NS,Apollo Tyres Limited,Auto,456.8,462.5,4.8,3.0,🟡 Neutral (Priced-In),1.25,,,4,ACTIVE
-2026-12-11,SAPPHIRE.NS,Sapphire Foods India Limited,Hospitality,211.8,209.19,4.8,2.3,🟡 Neutral (Priced-In),-1.23,,,4,ACTIVE
-2026-12-11,ALBERTDAVD.NS,Albert David Limited,Pharma & Healthcare,827.5,842.5,4.7,2.7,🟡 Neutral (Priced-In),1.81,,,4,ACTIVE
-2026-12-11,IDEAFORGE.NS,Ideaforge Technology Limited,Aerospace & Defense,922.5,850.55,4.6,3.0,🟢 Buy (Drifter),-7.8,,,4,ACTIVE
-2026-12-11,PANORAMA.NS,Panorama Studios International Limited,Media,62.6,65.11,4.5,3.0,🟡 Neutral (Priced-In),4.01,,,4,ACTIVE
-2026-12-11,SHADOWFAX.NS,Shadowfax Technologies Limited,Other,323.1,323.65,4.4,3.0,Unknown,0.17,,,4,ACTIVE
-2026-12-11,CEATLTD.NS,CEAT Limited,Auto,3715.5,3705.9,4.1,2.7,🟡 Neutral (Priced-In),-0.26,,,4,ACTIVE
-2026-12-11,DHARMAJ.NS,Dharmaj Crop Guard Limited,Chemicals,252.1,260.13,4.1,2.7,🟡 Neutral (Priced-In),3.19,,,4,ACTIVE
-2026-12-11,KWIL.NS,Kwality Wall's (India) Limited,Consumer Goods,41.9,42.41,4.1,3.0,🟡 Neutral (Priced-In),1.22,,,4,ACTIVE
-2026-12-11,JUBLPHARMA.NS,Jubilant Pharmova Limited,Pharma & Healthcare,1113.2,1134.25,4.0,3.0,🟡 Neutral (Priced-In),1.89,,,4,ACTIVE
-2026-12-14,BIGBLOC.NS,Bigbloc Construction Limited,Cement & Materials,35.9,35.9,18.4,3.0,🟡 Neutral (Priced-In),0.0,,,1,ACTIVE
-2026-12-14,IVALUE.NS,Ivalue Infosolutions Limited,IT & Technology,323.4,323.42,13.1,3.0,🟡 Neutral (Priced-In),0.01,,,1,ACTIVE
-2026-12-14,ADFFOODS.NS,ADF Foods Limited,Consumer Goods,250.2,250.2,13.0,3.0,🟡 Neutral (Priced-In),0.0,,,1,ACTIVE
-2026-12-14,ROTO.NS,Roto Pumps Limited,Capital Goods,83.5,83.55,12.1,3.0,🟢 Buy (Drifter),0.06,,,1,ACTIVE
-2026-12-14,BAJAJHCARE.NS,Bajaj Healthcare Limited,Pharma & Healthcare,382.4,382.45,12.0,3.0,🟡 Neutral (Priced-In),0.01,,,1,ACTIVE
-2026-12-14,SUBEXLTD.NS,Subex Limited,IT & Technology,22.0,22.01,12.0,3.0,🟡 Neutral (Priced-In),0.05,,,1,ACTIVE
-2026-12-14,MANAKCOAT.NS,Manaksia Coated Metals & Industries Limited,Capital Goods,192.7,192.71,11.6,3.0,🟢 Buy (Drifter),0.01,,,1,ACTIVE
-2026-12-14,AVANTIFEED.NS,Avanti Feeds Limited,Consumer Goods,798.7,798.7,11.1,3.0,🟡 Neutral (Priced-In),0.0,,,1,ACTIVE
+2026-12-09,STALLION.NS,Stallion India Fluorochemicals Limited,Chemicals,199.8,189.91,4.7,2.3,🟡 Neutral (Priced-In),-4.95,,,6,ACTIVE
+2026-12-09,ARVIND.NS,Arvind Limited,Textiles,529.6,551.1,4.6,2.7,🟡 Neutral (Priced-In),4.06,,,6,ACTIVE
+2026-12-09,CMSINFO.NS,CMS Info Systems Limited,Capital Goods,223.6,204.46,4.6,2.3,🟢 Buy (Drifter),-8.56,,,6,ACTIVE
+2026-12-09,FCL.NS,Fineotex Chemical Limited,Chemicals,47.0,45.28,4.6,2.3,🟡 Neutral (Priced-In),-3.66,,,6,ACTIVE
+2026-12-09,GODREJIND.NS,Godrej Industries Limited,Diversified,1071.8,1098.9,4.5,3.0,🟡 Neutral (Priced-In),2.53,,,6,ACTIVE
+2026-12-09,MOTILALOFS.NS,Motilal Oswal Financial Services Limited,Financial Services,1279.5,1304.8,4.5,3.0,🟡 Neutral (Priced-In),1.98,,,6,ACTIVE
+2026-12-09,KMCSHIL.NS,K M C Speciality Hospitals (India) Limited,Pharma & Healthcare,193.7,183.35,4.5,3.0,🟡 Neutral (Priced-In),-5.34,,,6,ACTIVE
+2026-12-09,RUNWALENTR.NS,Runwal Enterprises Limited,Other,264.3,279.25,4.5,3.3,Unknown,5.66,,,6,ACTIVE
+2026-12-09,ALMONDZ.NS,Almondz Global Securities Limited,Financial Services,17.8,17.0,4.4,2.3,🟡 Neutral (Priced-In),-4.49,,,6,ACTIVE
+2026-12-09,ASIANHOTNR.NS,Asian Hotels (North) Limited,Hospitality,325.1,315.3,4.4,2.3,🟡 Neutral (Priced-In),-3.01,,,6,ACTIVE
+2026-12-09,SWIGGY.NS,Swiggy Limited,Retail,182.3,216.02,4.4,2.3,🟡 Neutral (Priced-In),18.5,,,6,ACTIVE
+2026-12-09,ADROITINFO.NS,Adroit Infotech Limited,IT & Technology,20.3,20.04,4.3,3.0,🟡 Neutral (Priced-In),-1.28,,,6,ACTIVE
+2026-12-09,EXIDEIND.NS,Exide Industries Limited,Auto,385.7,394.2,4.3,2.7,🟡 Neutral (Priced-In),2.2,,,6,ACTIVE
+2026-12-09,INDUSINDBK.NS,IndusInd Bank Limited,Banking,978.0,963.7,4.3,3.0,🟡 Neutral (Priced-In),-1.46,,,6,ACTIVE
+2026-12-09,GESHIP.NS,The Great Eastern Shipping Company Limited,Infrastructure,1725.9,1553.0,4.2,3.0,🟡 Neutral (Priced-In),-10.02,,,6,ACTIVE
+2026-12-09,KITEX.NS,Kitex Garments Limited,Textiles,171.1,183.67,4.2,3.0,🟡 Neutral (Priced-In),7.35,,,6,ACTIVE
+2026-12-09,KPL.NS,Kwality Pharmaceuticals Limited,Pharma & Healthcare,4355.6,4062.7,4.2,2.3,🟡 Neutral (Priced-In),-6.72,,,6,ACTIVE
+2026-12-09,BBOX.NS,Black Box Limited,IT & Technology,1117.5,1021.35,4.1,3.0,🟡 Neutral (Priced-In),-8.6,,,6,ACTIVE
+2026-12-10,HPL.NS,HPL Electric & Power Limited,Capital Goods,288.4,289.57,20.0,3.0,🟢 Buy (Drifter),0.41,,,5,ACTIVE
+2026-12-10,BEARDSELL.NS,Beardsell Limited,Cement & Materials,31.8,29.82,19.1,3.0,🟡 Neutral (Priced-In),-6.23,,,5,ACTIVE
+2026-12-10,HIMATSEIDE.NS,Himatsingka Seide Limited,Textiles,70.5,68.98,15.5,3.0,🟡 Neutral (Priced-In),-2.16,,,5,ACTIVE
+2026-12-10,CHEMPLASTS.NS,Chemplast Sanmar Limited,Chemicals,351.4,334.9,13.0,2.7,🟡 Neutral (Priced-In),-4.7,,,5,ACTIVE
+2026-12-10,CMLL.NS,Caliber Mining and Logistics Limited,Oil & Gas,610.8,594.2,12.3,3.0,🟡 Neutral (Priced-In),-2.72,,,5,ACTIVE
+2026-12-10,BUILDPRO.NS,Shankara Buildpro Limited,Retail,163.5,154.47,11.2,2.7,🟡 Neutral (Priced-In),-5.52,,,5,ACTIVE
+2026-12-10,TRIDENT.NS,Trident Limited,Textiles,27.9,26.2,10.5,3.0,🟡 Neutral (Priced-In),-6.09,,,5,ACTIVE
+2026-12-10,FUSIONCX.NS,Fusion CX Limited,Capital Goods,282.2,282.9,10.0,2.7,🟢 Buy (Drifter),0.25,,,5,ACTIVE
+2026-12-10,NITCO.NS,Nitco Limited,Consumer Durables,80.7,72.44,9.2,3.0,🟡 Neutral (Priced-In),-10.24,,,5,ACTIVE
+2026-12-10,SPAL.NS,S. P. Apparels Limited,Textiles,214.1,216.75,8.8,2.3,🟡 Neutral (Priced-In),1.24,,,5,ACTIVE
+2026-12-10,DIAMINESQ.NS,Diamines & Chemicals Limited,Chemicals,255.8,251.89,8.6,2.7,🟡 Neutral (Priced-In),-1.53,,,5,ACTIVE
+2026-12-10,KEC.NS,KEC International Limited,Infrastructure,318.2,297.9,8.4,2.3,🟡 Neutral (Priced-In),-6.38,,,5,ACTIVE
+2026-12-10,EPACKPEB.NS,EPack Prefab Technologies Limited,Infrastructure,220.3,202.97,8.2,2.7,🟡 Neutral (Priced-In),-7.87,,,5,ACTIVE
+2026-12-10,JUBLPHARMA.NS,Jubilant Pharmova Limited,Pharma & Healthcare,1070.0,1129.0,7.9,3.0,🟡 Neutral (Priced-In),5.51,,,5,ACTIVE
+2026-12-10,MEDPLUS.NS,Medplus Health Services Limited,Pharma & Healthcare,655.7,627.8,7.6,3.0,🟡 Neutral (Priced-In),-4.25,,,5,ACTIVE
+2026-12-10,HINDOILEXP.NS,Hindustan Oil Exploration Company Limited,Oil & Gas,240.3,205.41,7.5,3.0,🟡 Neutral (Priced-In),-14.52,,,5,ACTIVE
+2026-12-10,GHCL.NS,GHCL Limited,Chemicals,471.6,449.45,7.4,3.0,🟡 Neutral (Priced-In),-4.7,,,5,ACTIVE
+2026-12-10,ARKADE.NS,Arkade Developers Limited,Real Estate,120.9,122.77,7.3,3.0,🟢 Buy (Drifter),1.55,,,5,ACTIVE
+2026-12-10,GLASSWALL.NS,Glass Wall Systems (India) Limited,Cement & Materials,273.9,252.45,6.8,2.3,🟡 Neutral (Priced-In),-7.83,,,5,ACTIVE
+2026-12-10,AARTIPHARM.NS,Aarti Pharmalabs Limited,Pharma & Healthcare,1165.0,1186.3,6.1,2.3,🟡 Neutral (Priced-In),1.83,,,5,ACTIVE
+2026-12-10,SWIGGY.NS,Swiggy Limited,Retail,192.8,216.02,5.8,2.7,🟡 Neutral (Priced-In),12.04,,,5,ACTIVE
+2026-12-10,CENTRALBK.NS,Central Bank of India,Banking,35.9,33.99,5.7,3.0,🟡 Neutral (Priced-In),-5.32,,,5,ACTIVE
+2026-12-10,MUFIN.NS,Mufin Green Finance Limited,Financial Services,134.2,130.14,5.3,2.7,🟡 Neutral (Priced-In),-3.03,,,5,ACTIVE
+2026-12-10,DCXINDIA.NS,DCX Systems Limited,Aerospace & Defense,161.3,156.15,5.2,2.7,🟢 Buy (Drifter),-3.19,,,5,ACTIVE
+2026-12-10,KIRLPNU.NS,Kirloskar Pneumatic Company Limited,Capital Goods,662.2,676.9,5.1,2.3,🟢 Buy (Drifter),2.22,,,5,ACTIVE
+2026-12-10,JASH.NS,Jash Engineering Limited,Capital Goods,558.0,554.25,5.1,2.7,🟢 Buy (Drifter),-0.67,,,5,ACTIVE
+2026-12-10,NACLIND.NS,NACL Industries Limited,Chemicals,124.0,119.07,5.1,3.0,🟡 Neutral (Priced-In),-3.98,,,5,ACTIVE
+2026-12-10,EMUDHRA.NS,eMudhra Limited,IT & Technology,537.9,615.05,5.0,3.0,🟡 Neutral (Priced-In),14.34,,,5,ACTIVE
+2026-12-10,ARIS.NS,Arisinfra Solutions Limited,Infrastructure,205.9,208.53,4.8,3.0,🟡 Neutral (Priced-In),1.28,,,5,ACTIVE
+2026-12-10,TEMPSENS.NS,Tempsens Instruments (India) Limited,Capital Goods,573.9,539.7,4.6,3.0,🟢 Buy (Drifter),-5.96,,,5,ACTIVE
+2026-12-10,MBEL.NS,M & B Engineering Limited,Infrastructure,301.2,283.55,4.6,3.0,🟡 Neutral (Priced-In),-5.86,,,5,ACTIVE
+2026-12-10,KOLTEPATIL.NS,Kolte - Patil Developers Limited,Real Estate,493.9,466.65,4.6,2.3,🟢 Buy (Drifter),-5.52,,,5,ACTIVE
+2026-12-10,KWIL.NS,Kwality Wall's (India) Limited,Consumer Goods,40.2,41.66,4.4,2.7,🟡 Neutral (Priced-In),3.63,,,5,ACTIVE
+2026-12-10,DCMSRIND.NS,DCM Shriram Industries Limited,Consumer Goods,72.9,72.0,4.3,3.3,🟡 Neutral (Priced-In),-1.23,,,5,ACTIVE
+2026-12-10,LOTUSDEV.NS,Sri Lotus Developers and Realty Limited,Real Estate,232.8,234.51,4.2,3.0,🟢 Buy (Drifter),0.73,,,5,ACTIVE
+2026-12-10,BLISSGVS.NS,Bliss GVS Pharma Limited,Pharma & Healthcare,686.0,718.65,4.1,3.3,🟡 Neutral (Priced-In),4.76,,,5,ACTIVE
+2026-12-10,FIEMIND.NS,Fiem Industries Limited,Auto,2135.1,2085.6,4.1,3.0,🟡 Neutral (Priced-In),-2.32,,,5,ACTIVE
+2026-12-10,PSB.NS,Punjab & Sind Bank,Banking,22.4,21.02,4.1,2.3,🟡 Neutral (Priced-In),-6.16,,,5,ACTIVE
+2026-12-11,BANCOINDIA.NS,Banco Products (I) Limited,Auto,798.1,770.2,14.7,3.0,🟡 Neutral (Priced-In),-3.5,,,4,ACTIVE
+2026-12-11,HPL.NS,HPL Electric & Power Limited,Capital Goods,329.2,289.57,14.1,3.0,🟢 Buy (Drifter),-12.04,,,4,ACTIVE
+2026-12-11,FAZE3Q.NS,Faze Three Limited,Textiles,661.0,638.5,12.9,3.0,🟡 Neutral (Priced-In),-3.4,,,4,ACTIVE
+2026-12-11,SWIGGY.NS,Swiggy Limited,Retail,217.2,216.02,12.7,3.0,🟡 Neutral (Priced-In),-0.54,,,4,ACTIVE
+2026-12-11,ZETWERK.NS,Zetwerk Manufacturing Businesses Limited,Capital Goods,226.9,224.45,11.8,3.0,🟢 Buy (Drifter),-1.08,,,4,ACTIVE
+2026-12-11,HIKAL.NS,Hikal Limited,Pharma & Healthcare,257.1,247.77,11.2,3.0,🟡 Neutral (Priced-In),-3.63,,,4,ACTIVE
+2026-12-11,DCW.NS,DCW Limited,Chemicals,53.7,51.02,10.1,3.0,🟡 Neutral (Priced-In),-4.99,,,4,ACTIVE
+2026-12-11,DBREALTY.NS,Valor Estate Limited,Real Estate,84.9,78.35,9.1,2.7,🟢 Buy (Drifter),-7.71,,,4,ACTIVE
+2026-12-11,SFCTECH.NS,SFC Environmental Technologies Limited,Other,461.4,438.85,8.9,2.7,Unknown,-4.89,,,4,ACTIVE
+2026-12-11,CRAFTSMAN.NS,Craftsman Automation Limited,Auto,13606.0,12957.0,6.8,3.3,🟡 Neutral (Priced-In),-4.77,,,4,ACTIVE
+2026-12-11,SYMBIOTEC.NS,Symbiotec Pharmalab Limited,Pharma & Healthcare,1641.8,1718.8,6.8,2.3,🟡 Neutral (Priced-In),4.69,,,4,ACTIVE
+2026-12-11,BHAGCHEM.NS,Bhagiradha Chemicals & Industries Limited,Chemicals,182.2,174.27,6.4,2.3,🟡 Neutral (Priced-In),-4.35,,,4,ACTIVE
+2026-12-11,PATELENG.NS,Patel Engineering Limited,Capital Goods,25.8,26.49,6.3,2.7,🟢 Buy (Drifter),2.67,,,4,ACTIVE
+2026-12-11,CAMLINFINE.NS,Camlin Fine Sciences Limited,Chemicals,75.2,81.16,6.0,2.3,🟡 Neutral (Priced-In),7.93,,,4,ACTIVE
+2026-12-11,STYLEBAAZA.NS,Baazar Style Retail Limited,Retail,619.0,695.2,5.8,3.3,🟡 Neutral (Priced-In),12.31,,,4,ACTIVE
+2026-12-11,ONEPOINT.NS,One Point One Solutions Limited,Capital Goods,91.7,94.46,5.7,3.0,🟢 Buy (Drifter),3.01,,,4,ACTIVE
+2026-12-11,APOLLOTYRE.NS,Apollo Tyres Limited,Auto,456.8,455.35,4.8,3.0,🟡 Neutral (Priced-In),-0.32,,,4,ACTIVE
+2026-12-11,SAPPHIRE.NS,Sapphire Foods India Limited,Hospitality,211.8,211.22,4.8,2.3,🟡 Neutral (Priced-In),-0.27,,,4,ACTIVE
+2026-12-11,ALBERTDAVD.NS,Albert David Limited,Pharma & Healthcare,827.5,845.65,4.7,2.7,🟡 Neutral (Priced-In),2.19,,,4,ACTIVE
+2026-12-11,IDEAFORGE.NS,Ideaforge Technology Limited,Aerospace & Defense,922.5,829.05,4.6,3.0,🟢 Buy (Drifter),-10.13,,,4,ACTIVE
+2026-12-11,PANORAMA.NS,Panorama Studios International Limited,Media,62.6,65.94,4.5,3.0,🟡 Neutral (Priced-In),5.34,,,4,ACTIVE
+2026-12-11,SHADOWFAX.NS,Shadowfax Technologies Limited,Other,323.1,326.3,4.4,3.0,Unknown,0.99,,,4,ACTIVE
+2026-12-11,CEATLTD.NS,CEAT Limited,Auto,3715.5,3691.8,4.1,2.7,🟡 Neutral (Priced-In),-0.64,,,4,ACTIVE
+2026-12-11,DHARMAJ.NS,Dharmaj Crop Guard Limited,Chemicals,252.1,260.96,4.1,2.7,🟡 Neutral (Priced-In),3.51,,,4,ACTIVE
+2026-12-11,KWIL.NS,Kwality Wall's (India) Limited,Consumer Goods,41.9,41.66,4.1,3.0,🟡 Neutral (Priced-In),-0.57,,,4,ACTIVE
+2026-12-11,JUBLPHARMA.NS,Jubilant Pharmova Limited,Pharma & Healthcare,1113.2,1129.0,4.0,3.0,🟡 Neutral (Priced-In),1.42,,,4,ACTIVE
+2026-12-14,BIGBLOC.NS,Bigbloc Construction Limited,Cement & Materials,35.9,32.75,18.4,3.0,🟡 Neutral (Priced-In),-8.77,,,1,ACTIVE
+2026-12-14,IVALUE.NS,Ivalue Infosolutions Limited,IT & Technology,323.4,298.71,13.1,3.0,🟡 Neutral (Priced-In),-7.63,,,1,ACTIVE
+2026-12-14,ADFFOODS.NS,ADF Foods Limited,Consumer Goods,250.2,266.02,13.0,3.0,🟡 Neutral (Priced-In),6.32,,,1,ACTIVE
+2026-12-14,ROTO.NS,Roto Pumps Limited,Capital Goods,83.5,80.2,12.1,3.0,🟢 Buy (Drifter),-3.95,,,1,ACTIVE
+2026-12-14,BAJAJHCARE.NS,Bajaj Healthcare Limited,Pharma & Healthcare,382.4,414.05,12.0,3.0,🟡 Neutral (Priced-In),8.28,,,1,ACTIVE
+2026-12-14,SUBEXLTD.NS,Subex Limited,IT & Technology,22.0,21.65,12.0,3.0,🟡 Neutral (Priced-In),-1.59,,,1,ACTIVE
+2026-12-14,MANAKCOAT.NS,Manaksia Coated Metals & Industries Limited,Capital Goods,192.7,200.6,11.6,3.0,🟢 Buy (Drifter),4.1,,,1,ACTIVE
+2026-12-14,AVANTIFEED.NS,Avanti Feeds Limited,Consumer Goods,798.7,843.25,11.1,3.0,🟡 Neutral (Priced-In),5.58,,,1,ACTIVE
 2026-12-14,ABINFRA.NS,A B Infrabuild Limited,Infrastructure,16.1,16.05,9.0,3.0,🟡 Neutral (Priced-In),-0.31,,,1,ACTIVE
-2026-12-14,TATACOMM.NS,Tata Communications Limited,Telecom,1884.3,1884.3,8.6,3.0,🟡 Neutral (Priced-In),0.0,,,1,ACTIVE
-2026-12-14,MARSONS.NS,Marsons Limited,Capital Goods,190.1,190.09,8.6,2.3,🟢 Buy (Drifter),-0.01,,,1,ACTIVE
-2026-12-14,RATNAVEER.NS,Ratnaveer Precision Engineering Limited,Capital Goods,513.6,513.6,8.1,3.0,🟢 Buy (Drifter),0.0,,,1,ACTIVE
-2026-12-14,APLLTD.NS,Alembic Pharmaceuticals Limited,Pharma & Healthcare,1107.9,1107.9,8.0,2.7,🟡 Neutral (Priced-In),0.0,,,1,ACTIVE
-2026-12-14,MINDACORP.NS,Minda Corporation Limited,Auto,780.6,780.6,7.8,3.0,🟡 Neutral (Priced-In),0.0,,,1,ACTIVE
-2026-12-14,XPROINDIA.NS,Xpro India Limited,Capital Goods,1190.6,1190.6,7.8,2.7,🟢 Buy (Drifter),0.0,,,1,ACTIVE
-2026-12-14,ENDURANCE.NS,Endurance Technologies Limited,Auto,2970.4,2970.4,7.7,2.3,🟡 Neutral (Priced-In),0.0,,,1,ACTIVE
-2026-12-14,PARADEEP.NS,Paradeep Phosphates Limited,Chemicals,148.4,148.45,7.6,3.0,🟡 Neutral (Priced-In),0.03,,,1,ACTIVE
-2026-12-14,AJAXENGG.NS,Ajax Engineering Limited,Auto,652.6,652.65,7.2,3.3,🟡 Neutral (Priced-In),0.01,,,1,ACTIVE
-2026-12-14,SETL.NS,Standard Engineering Technology Limited,Capital Goods,437.7,437.7,7.1,3.0,🟢 Buy (Drifter),0.0,,,1,ACTIVE
-2026-12-14,NELCAST.NS,Nelcast Limited,Capital Goods,200.3,200.28,7.1,3.0,🟢 Buy (Drifter),-0.01,,,1,ACTIVE
-2026-12-14,SBC.NS,SBC Exports Limited,Textiles,80.6,80.64,6.9,2.7,🟡 Neutral (Priced-In),0.05,,,1,ACTIVE
-2026-12-14,RACLGEAR.NS,RACL Geartech Limited,Auto,1991.0,1991.0,6.1,3.0,🟡 Neutral (Priced-In),0.0,,,1,ACTIVE
-2026-12-14,VARMORA.NS,Varmora Granito Limited,Consumer Durables,139.8,139.79,5.8,3.0,🟡 Neutral (Priced-In),-0.01,,,1,ACTIVE
-2026-12-14,CHEMPLASTS.NS,Chemplast Sanmar Limited,Chemicals,348.4,348.35,5.7,3.0,🟡 Neutral (Priced-In),-0.01,,,1,ACTIVE
-2026-12-14,WSTCSTPAPR.NS,West Coast Paper Mills Limited,Cement & Materials,677.1,677.1,5.7,2.7,🟡 Neutral (Priced-In),0.0,,,1,ACTIVE
-2026-12-14,APEX.NS,Apex Frozen Foods Limited,Consumer Goods,339.2,339.25,5.6,2.7,🟡 Neutral (Priced-In),0.01,,,1,ACTIVE
-2026-12-14,SPAL.NS,S. P. Apparels Limited,Textiles,209.6,209.6,5.5,2.3,🟡 Neutral (Priced-In),0.0,,,1,ACTIVE
-2026-12-14,DIFFNKG.NS,Diffusion Engineers Limited,Capital Goods,469.5,469.5,5.2,2.3,🟢 Buy (Drifter),0.0,,,1,ACTIVE
-2026-12-14,NEULANDLAB.NS,Neuland Laboratories Limited,Pharma & Healthcare,23110.0,23110.0,5.1,2.7,🟡 Neutral (Priced-In),0.0,,,1,ACTIVE
-2026-12-14,ARIS.NS,Arisinfra Solutions Limited,Infrastructure,212.6,212.6,5.0,3.0,🟡 Neutral (Priced-In),0.0,,,1,ACTIVE
-2026-12-14,DIGJAMLMTD.NS,Digjam Limited,Textiles,54.3,54.33,5.0,2.7,🟡 Neutral (Priced-In),0.06,,,1,ACTIVE
-2026-12-14,EMUDHRA.NS,eMudhra Limited,IT & Technology,585.8,585.8,5.0,3.0,🟡 Neutral (Priced-In),0.0,,,1,ACTIVE
-2026-12-14,STYLEBAAZA.NS,Baazar Style Retail Limited,Retail,649.5,649.5,4.9,3.0,🟡 Neutral (Priced-In),0.0,,,1,ACTIVE
-2026-12-14,ACI.NS,Archean Chemical Industries Limited,Chemicals,554.6,554.6,4.8,3.0,🟡 Neutral (Priced-In),0.0,,,1,ACTIVE
-2026-12-14,GREAVESCOT.NS,Greaves Cotton Limited,Capital Goods,358.9,358.95,4.8,3.0,🟢 Buy (Drifter),0.01,,,1,ACTIVE
-2026-12-14,ANGELONE.NS,Angel One Limited,Financial Services,406.0,406.0,4.7,2.3,🟡 Neutral (Priced-In),0.0,,,1,ACTIVE
-2026-12-14,CAMS.NS,Computer Age Management Services Limited,IT & Technology,762.4,762.4,4.7,2.7,🟡 Neutral (Priced-In),0.0,,,1,ACTIVE
-2026-12-14,LODHA.NS,Lodha Developers Limited,Real Estate,1259.2,1259.2,4.4,2.3,🟢 Buy (Drifter),0.0,,,1,ACTIVE
-2026-12-14,SEIL.NS,Shanti Educational Initiatives Limited,Hospitality,188.4,188.38,4.3,3.0,🟡 Neutral (Priced-In),-0.01,,,1,ACTIVE
-2026-12-14,FORCEMOT.NS,FORCE MOTORS LTD,Auto,25650.0,25650.0,4.2,3.3,🟡 Neutral (Priced-In),0.0,,,1,ACTIVE
-2026-12-14,ADROITINFO.NS,Adroit Infotech Limited,IT & Technology,19.1,19.09,4.1,3.3,🟡 Neutral (Priced-In),-0.05,,,1,ACTIVE
-2026-12-14,ASTERDM.NS,Aster DM Quality Care Limited,Pharma & Healthcare,825.8,825.75,4.1,3.0,🟡 Neutral (Priced-In),-0.01,,,1,ACTIVE
-2026-12-14,RSYSTEMS.NS,R Systems International Limited,IT & Technology,280.9,280.93,4.0,3.0,🟡 Neutral (Priced-In),0.01,,,1,ACTIVE
+2026-12-14,TATACOMM.NS,Tata Communications Limited,Telecom,1884.3,1825.9,8.6,3.0,🟡 Neutral (Priced-In),-3.1,,,1,ACTIVE
+2026-12-14,MARSONS.NS,Marsons Limited,Capital Goods,190.1,200.74,8.6,2.3,🟢 Buy (Drifter),5.6,,,1,ACTIVE
+2026-12-14,RATNAVEER.NS,Ratnaveer Precision Engineering Limited,Capital Goods,513.6,513.65,8.1,3.0,🟢 Buy (Drifter),0.01,,,1,ACTIVE
+2026-12-14,APLLTD.NS,Alembic Pharmaceuticals Limited,Pharma & Healthcare,1107.9,1097.6,8.0,2.7,🟡 Neutral (Priced-In),-0.93,,,1,ACTIVE
+2026-12-14,MINDACORP.NS,Minda Corporation Limited,Auto,780.6,797.55,7.8,3.0,🟡 Neutral (Priced-In),2.17,,,1,ACTIVE
+2026-12-14,XPROINDIA.NS,Xpro India Limited,Capital Goods,1190.6,1159.1,7.8,2.7,🟢 Buy (Drifter),-2.65,,,1,ACTIVE
+2026-12-14,ENDURANCE.NS,Endurance Technologies Limited,Auto,2970.4,3022.3,7.7,2.3,🟡 Neutral (Priced-In),1.75,,,1,ACTIVE
+2026-12-14,PARADEEP.NS,Paradeep Phosphates Limited,Chemicals,148.4,146.57,7.6,3.0,🟡 Neutral (Priced-In),-1.23,,,1,ACTIVE
+2026-12-14,AJAXENGG.NS,Ajax Engineering Limited,Auto,652.6,665.6,7.2,3.3,🟡 Neutral (Priced-In),1.99,,,1,ACTIVE
+2026-12-14,SETL.NS,Standard Engineering Technology Limited,Capital Goods,437.7,465.8,7.1,3.0,🟢 Buy (Drifter),6.42,,,1,ACTIVE
+2026-12-14,NELCAST.NS,Nelcast Limited,Capital Goods,200.3,203.29,7.1,3.0,🟢 Buy (Drifter),1.49,,,1,ACTIVE
+2026-12-14,SBC.NS,SBC Exports Limited,Textiles,80.6,81.45,6.9,2.7,🟡 Neutral (Priced-In),1.05,,,1,ACTIVE
+2026-12-14,RACLGEAR.NS,RACL Geartech Limited,Auto,1991.0,1893.1,6.1,3.0,🟡 Neutral (Priced-In),-4.92,,,1,ACTIVE
+2026-12-14,VARMORA.NS,Varmora Granito Limited,Consumer Durables,139.8,140.33,5.8,3.0,🟡 Neutral (Priced-In),0.38,,,1,ACTIVE
+2026-12-14,CHEMPLASTS.NS,Chemplast Sanmar Limited,Chemicals,348.4,334.9,5.7,3.0,🟡 Neutral (Priced-In),-3.87,,,1,ACTIVE
+2026-12-14,WSTCSTPAPR.NS,West Coast Paper Mills Limited,Cement & Materials,677.1,669.55,5.7,2.7,🟡 Neutral (Priced-In),-1.12,,,1,ACTIVE
+2026-12-14,APEX.NS,Apex Frozen Foods Limited,Consumer Goods,339.2,373.6,5.6,2.7,🟡 Neutral (Priced-In),10.14,,,1,ACTIVE
+2026-12-14,SPAL.NS,S. P. Apparels Limited,Textiles,209.6,216.75,5.5,2.3,🟡 Neutral (Priced-In),3.41,,,1,ACTIVE
+2026-12-14,DIFFNKG.NS,Diffusion Engineers Limited,Capital Goods,469.5,497.5,5.2,2.3,🟢 Buy (Drifter),5.96,,,1,ACTIVE
+2026-12-14,NEULANDLAB.NS,Neuland Laboratories Limited,Pharma & Healthcare,23110.0,23290.0,5.1,2.7,🟡 Neutral (Priced-In),0.78,,,1,ACTIVE
+2026-12-14,ARIS.NS,Arisinfra Solutions Limited,Infrastructure,212.6,208.53,5.0,3.0,🟡 Neutral (Priced-In),-1.91,,,1,ACTIVE
+2026-12-14,DIGJAMLMTD.NS,Digjam Limited,Textiles,54.3,57.04,5.0,2.7,🟡 Neutral (Priced-In),5.05,,,1,ACTIVE
+2026-12-14,EMUDHRA.NS,eMudhra Limited,IT & Technology,585.8,615.05,5.0,3.0,🟡 Neutral (Priced-In),4.99,,,1,ACTIVE
+2026-12-14,STYLEBAAZA.NS,Baazar Style Retail Limited,Retail,649.5,695.2,4.9,3.0,🟡 Neutral (Priced-In),7.04,,,1,ACTIVE
+2026-12-14,ACI.NS,Archean Chemical Industries Limited,Chemicals,554.6,556.0,4.8,3.0,🟡 Neutral (Priced-In),0.25,,,1,ACTIVE
+2026-12-14,GREAVESCOT.NS,Greaves Cotton Limited,Capital Goods,358.9,349.6,4.8,3.0,🟢 Buy (Drifter),-2.59,,,1,ACTIVE
+2026-12-14,ANGELONE.NS,Angel One Limited,Financial Services,406.0,402.0,4.7,2.3,🟡 Neutral (Priced-In),-0.99,,,1,ACTIVE
+2026-12-14,CAMS.NS,Computer Age Management Services Limited,IT & Technology,762.4,750.3,4.7,2.7,🟡 Neutral (Priced-In),-1.59,,,1,ACTIVE
+2026-12-14,LODHA.NS,Lodha Developers Limited,Real Estate,1259.2,1248.0,4.4,2.3,🟢 Buy (Drifter),-0.89,,,1,ACTIVE
+2026-12-14,SEIL.NS,Shanti Educational Initiatives Limited,Hospitality,188.4,183.22,4.3,3.0,🟡 Neutral (Priced-In),-2.75,,,1,ACTIVE
+2026-12-14,FORCEMOT.NS,FORCE MOTORS LTD,Auto,25650.0,25745.0,4.2,3.3,🟡 Neutral (Priced-In),0.37,,,1,ACTIVE
+2026-12-14,ADROITINFO.NS,Adroit Infotech Limited,IT & Technology,19.1,20.04,4.1,3.3,🟡 Neutral (Priced-In),4.92,,,1,ACTIVE
+2026-12-14,ASTERDM.NS,Aster DM Quality Care Limited,Pharma & Healthcare,825.8,856.1,4.1,3.0,🟡 Neutral (Priced-In),3.67,,,1,ACTIVE
+2026-12-14,RSYSTEMS.NS,R Systems International Limited,IT & Technology,280.9,277.6,4.0,3.0,🟡 Neutral (Priced-In),-1.17,,,1,ACTIVE
+2026-12-15,GALAPREC.NS,Gala Precision Engineering Limited,Capital Goods,1389.8,1389.8,16.1,3.0,🟢 Buy (Drifter),0.0,,,0,ACTIVE
+2026-12-15,RICOAUTO.NS,Rico Auto Industries Limited,Auto,98.6,98.56,12.0,3.0,🟡 Neutral (Priced-In),-0.04,,,0,ACTIVE
+2026-12-15,RAYMONDLSL.NS,Raymond Lifestyle Limited,Textiles,595.0,595.0,11.7,3.0,🟡 Neutral (Priced-In),0.0,,,0,ACTIVE
+2026-12-15,AGIIL.NS,Agi Infra Limited,Real Estate,388.1,388.1,10.8,3.0,🟢 Buy (Drifter),0.0,,,0,ACTIVE
+2026-12-15,IXIGO.NS,Le Travenues Technology Limited,Consumer Durables,171.6,171.6,10.3,3.0,🟡 Neutral (Priced-In),0.0,,,0,ACTIVE
+2026-12-15,LOKESHMACH.NS,Lokesh Machines Limited,Capital Goods,367.6,367.55,10.2,3.0,🟢 Buy (Drifter),-0.01,,,0,ACTIVE
+2026-12-15,APEX.NS,Apex Frozen Foods Limited,Consumer Goods,373.6,373.6,10.1,3.0,🟡 Neutral (Priced-In),0.0,,,0,ACTIVE
+2026-12-15,HLEGLAS.NS,HLE Glascoat Limited,Capital Goods,474.9,474.95,10.0,3.0,🟢 Buy (Drifter),0.01,,,0,ACTIVE
+2026-12-15,CAMLINFINE.NS,Camlin Fine Sciences Limited,Chemicals,81.2,81.16,9.6,3.0,🟡 Neutral (Priced-In),-0.05,,,0,ACTIVE
+2026-12-15,GOLDIAM.NS,Goldiam International Limited,Consumer Durables,305.9,305.95,9.1,3.0,🟡 Neutral (Priced-In),0.02,,,0,ACTIVE
+2026-12-15,GTLINFRA.NS,GTL Infrastructure Limited,Telecom,1.1,1.09,9.0,2.3,🟡 Neutral (Priced-In),-0.91,,,0,ACTIVE
+2026-12-15,MENONBE.NS,Menon Bearings Limited,Auto,384.8,384.75,8.7,2.7,🟡 Neutral (Priced-In),-0.01,,,0,ACTIVE
+2026-12-15,ELGIRUBCO.NS,Elgi Rubber Company Limited,Auto,54.2,54.16,8.6,2.3,🟡 Neutral (Priced-In),-0.07,,,0,ACTIVE
+2026-12-15,BAJAJHCARE.NS,Bajaj Healthcare Limited,Pharma & Healthcare,414.1,414.05,8.3,3.0,🟡 Neutral (Priced-In),-0.01,,,0,ACTIVE
+2026-12-15,CMPDI.NS,Central Mine Planning & Design Institute Limited,Infrastructure,208.2,208.23,8.3,3.0,🟡 Neutral (Priced-In),0.01,,,0,ACTIVE
+2026-12-15,SHRIPISTON.NS,SPR Auto Technologies Limited,Consumer Durables,4737.9,4737.9,8.1,3.0,🟡 Neutral (Priced-In),0.0,,,0,ACTIVE
+2026-12-15,VIDYAWIRES.NS,Vidya Wires Limited,Capital Goods,69.6,69.62,7.5,2.7,🟢 Buy (Drifter),0.03,,,0,ACTIVE
+2026-12-15,JKIL.NS,J.Kumar Infraprojects Limited,Infrastructure,450.4,450.45,7.1,3.0,🟡 Neutral (Priced-In),0.01,,,0,ACTIVE
+2026-12-15,STYLEBAAZA.NS,Baazar Style Retail Limited,Retail,695.2,695.2,7.0,3.0,🟡 Neutral (Priced-In),0.0,,,0,ACTIVE
+2026-12-15,RKFORGE.NS,Ramkrishna Forgings Limited,Auto,913.7,913.7,6.9,3.0,🟡 Neutral (Priced-In),0.0,,,0,ACTIVE
+2026-12-15,BLUESTONE.NS,BlueStone Jewellery and Lifestyle Limited,Consumer Durables,743.4,743.4,6.6,2.7,🟡 Neutral (Priced-In),0.0,,,0,ACTIVE
+2026-12-15,SETL.NS,Standard Engineering Technology Limited,Capital Goods,465.8,465.8,6.4,3.0,🟢 Buy (Drifter),0.0,,,0,ACTIVE
+2026-12-15,ADFFOODS.NS,ADF Foods Limited,Consumer Goods,266.0,266.02,6.3,3.0,🟡 Neutral (Priced-In),0.01,,,0,ACTIVE
+2026-12-15,SJVN.NS,SJVN Limited,Power & Utilities,55.2,55.2,6.2,2.3,🟢 Buy (Drifter),0.0,,,0,ACTIVE
+2026-12-15,CREST.NS,Crest Ventures Limited,Financial Services,348.8,348.8,6.1,2.7,🟡 Neutral (Priced-In),0.0,,,0,ACTIVE
+2026-12-15,KOPRAN.NS,Kopran Limited,Pharma & Healthcare,299.6,299.55,6.1,3.0,🟡 Neutral (Priced-In),-0.02,,,0,ACTIVE
+2026-12-15,DIFFNKG.NS,Diffusion Engineers Limited,Capital Goods,497.5,497.5,6.0,3.0,🟢 Buy (Drifter),0.0,,,0,ACTIVE
+2026-12-15,HTEL.NS,Hy-Tech Engineers Limited,Other,74.2,74.23,6.0,2.7,Unknown,0.04,,,0,ACTIVE
+2026-12-15,SWIGGY.NS,Swiggy Limited,Retail,216.0,216.02,5.8,3.0,🟡 Neutral (Priced-In),0.01,,,0,ACTIVE
+2026-12-15,AVANTIFEED.NS,Avanti Feeds Limited,Consumer Goods,843.2,843.25,5.6,3.0,🟡 Neutral (Priced-In),0.01,,,0,ACTIVE
+2026-12-15,MARSONS.NS,Marsons Limited,Capital Goods,200.7,200.74,5.6,2.7,🟢 Buy (Drifter),0.02,,,0,ACTIVE
+2026-12-15,QUADFUTURE.NS,Quadrant Future Tek Limited,Capital Goods,450.4,450.4,5.6,3.0,🟢 Buy (Drifter),0.0,,,0,ACTIVE
+2026-12-15,KAMDHENU.NS,Kamdhenu Limited,Capital Goods,40.0,39.95,5.2,3.0,🟢 Buy (Drifter),-0.12,,,0,ACTIVE
+2026-12-15,SYNCOMF.NS,Syncom Formulations (India) Limited,Pharma & Healthcare,29.5,29.52,5.1,3.0,🟡 Neutral (Priced-In),0.07,,,0,ACTIVE
+2026-12-15,ADROITINFO.NS,Adroit Infotech Limited,IT & Technology,20.0,20.04,5.0,3.3,🟡 Neutral (Priced-In),0.2,,,0,ACTIVE
+2026-12-15,DIGJAMLMTD.NS,Digjam Limited,Textiles,57.0,57.04,5.0,2.7,🟡 Neutral (Priced-In),0.07,,,0,ACTIVE
+2026-12-15,EMUDHRA.NS,eMudhra Limited,IT & Technology,615.0,615.05,5.0,3.0,🟡 Neutral (Priced-In),0.01,,,0,ACTIVE
+2026-12-15,ONIXSOLAR.NS,Onix Solar Energy Limited,Other,298.4,298.35,4.9,3.0,Unknown,-0.02,,,0,ACTIVE
+2026-12-15,JUBLFOOD.NS,Jubilant Foodworks Limited,Hospitality,429.3,429.3,4.8,2.3,🟡 Neutral (Priced-In),0.0,,,0,ACTIVE
+2026-12-15,KITEX.NS,Kitex Garments Limited,Textiles,183.7,183.67,4.8,3.0,🟡 Neutral (Priced-In),-0.02,,,0,ACTIVE
+2026-12-15,CELEBRITY.NS,Celebrity Fashions Limited,Textiles,6.4,6.4,4.6,2.7,🟡 Neutral (Priced-In),0.0,,,0,ACTIVE
+2026-12-15,HGINFRA.NS,H.G. Infra Engineering Limited,Infrastructure,380.2,380.25,4.6,2.3,🟡 Neutral (Priced-In),0.01,,,0,ACTIVE
+2026-12-15,VIKRAMSOLR.NS,Vikram Solar Limited,Capital Goods,166.7,166.72,4.6,2.7,🟢 Buy (Drifter),0.01,,,0,ACTIVE
+2026-12-15,GODREJIND.NS,Godrej Industries Limited,Diversified,1098.9,1098.9,4.5,2.3,🟡 Neutral (Priced-In),0.0,,,0,ACTIVE
+2026-12-15,SALSTEEL.NS,S.A.L. Steel Limited,Other,101.3,101.33,4.5,2.3,Unknown,0.03,,,0,ACTIVE
+2026-12-15,GLENMARK.NS,Glenmark Pharmaceuticals Limited,Pharma & Healthcare,3083.1,3083.1,4.4,3.0,🟡 Neutral (Priced-In),0.0,,,0,ACTIVE
+2026-12-15,INGERRAND.NS,Ingersoll Rand (India) Limited,Capital Goods,4132.3,4132.3,4.4,2.3,🟢 Buy (Drifter),0.0,,,0,ACTIVE
+2026-12-15,PGEL.NS,PG Electroplast Limited,Consumer Durables,570.0,570.0,4.4,3.0,🟡 Neutral (Priced-In),0.0,,,0,ACTIVE
+2026-12-15,MPHASIS.NS,MphasiS Limited,IT & Technology,2524.8,2524.8,4.3,3.0,🟡 Neutral (Priced-In),0.0,,,0,ACTIVE
+2026-12-15,JAINREC.NS,Jain Resource Recycling Limited,Metals & Mining,289.4,289.45,4.3,3.0,🟡 Neutral (Priced-In),0.02,,,0,ACTIVE
+2026-12-15,KMCSHIL.NS,K M C Speciality Hospitals (India) Limited,Pharma & Healthcare,183.3,183.35,4.2,2.7,🟡 Neutral (Priced-In),0.03,,,0,ACTIVE
+2026-12-15,LTFOODS.NS,LT Foods Limited,Consumer Goods,431.6,431.55,4.1,2.3,🟡 Neutral (Priced-In),-0.01,,,0,ACTIVE
+2026-12-15,MACPOWER.NS,Macpower CNC Machines Limited,Capital Goods,2582.5,2582.5,4.1,2.7,🟢 Buy (Drifter),0.0,,,0,ACTIVE
+2026-12-15,MANAKCOAT.NS,Manaksia Coated Metals & Industries Limited,Capital Goods,200.6,200.6,4.1,3.0,🟢 Buy (Drifter),0.0,,,0,ACTIVE
