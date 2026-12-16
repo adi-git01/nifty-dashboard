@@ -113,15 +113,66 @@ def render(df: pd.DataFrame | None = None) -> None:
         unsafe_allow_html=True,
     )
 
-    # Top status bar
+    # Top status bar + Live OpenCode Model Picker
+    from utils import expert_council as ec
     reg = at.get_market_regime()
     dual = reg.get("dual_max_alpha") or {}
     g4 = reg.get("g4c_v3_cycle_shield") or {}
-    llm_ok = llm_client.is_configured("judgment")
-    llm_stat = llm_client.status("judgment")
+
+    prov_keys = ["opencode_go", "opencode", "deepseek", "custom"]
+    try:
+        _def_ep = llm_client.resolve("judgment")
+        _def_prov = _def_ep.provider if _def_ep.provider in prov_keys else "opencode_go"
+        _def_model = _def_ep.model
+    except Exception:
+        _def_prov = "opencode_go"
+        _def_model = ec.LLM_PROVIDERS["opencode_go"]["default_model"]
+
+    if "ask_ai_prov" not in st.session_state or st.session_state["ask_ai_prov"] not in prov_keys:
+        st.session_state["ask_ai_prov"] = _def_prov
+
+    mc1, mc2, mc3 = st.columns([1.3, 2.0, 0.9])
+    sel_prov = mc1.selectbox(
+        "LLM Provider",
+        prov_keys,
+        key="ask_ai_prov",
+        format_func=lambda k: ec.LLM_PROVIDERS[k]["label"],
+    )
+    pspec = ec.LLM_PROVIDERS[sel_prov]
+    live_k = f"sr_live_models_{sel_prov}"
+    auto_live = ec.get_live_models(sel_prov) if sel_prov in ("opencode_go", "opencode") else list(pspec["models"])
+    merged_models = list(dict.fromkeys(
+        list(st.session_state.get(live_k) or []) + auto_live + list(pspec["models"])
+    ))
+    m_key = f"ask_ai_model_{sel_prov}"
+    if m_key not in st.session_state and _def_prov == sel_prov and _def_model in merged_models:
+        st.session_state[m_key] = _def_model
+    picked_m = mc2.selectbox("OpenCode / LLM Model", merged_models + ["Custom model…"], key=m_key)
+    if picked_m == "Custom model…":
+        _raw_cm = mc2.text_input("Custom model ID", value=pspec["default_model"], key=f"ask_ai_custom_m_{sel_prov}").strip()
+        sel_model = ec.normalize_model_id(_raw_cm) or pspec["default_model"]
+    else:
+        sel_model = picked_m
+    mc3.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
+    if mc3.button("🔄 Fetch Live", key=f"ask_ai_fetch_{sel_prov}", use_container_width=True, help="Refresh live model list from OpenCode"):
+        try:
+            _lids = ec.get_live_models(sel_prov, force_refresh=True)
+            if _lids:
+                st.session_state[live_k] = _lids
+                st.toast(f"Loaded {len(_lids)} live models from {pspec['label']}", icon="✅")
+                st.rerun()
+        except Exception as _fe:
+            st.warning(f"Could not fetch live models: {_fe}")
+
+    # Check connectivity for selected provider
+    try:
+        _ep_chk = llm_client.resolve("judgment", model=sel_model, provider=sel_prov)
+        llm_ok = bool((_ep_chk.api_key and _ep_chk.api_key != "not-needed") or "localhost" in _ep_chk.base_url)
+    except Exception:
+        llm_ok = False
 
     s1, s2, s3, s4 = st.columns([1.6, 1.0, 1.0, 0.8])
-    s1.metric("LLM Engine", "🟢 Connected" if llm_ok else "🟡 Local-Only", llm_stat.split("—")[0][:48], delta_color="off")
+    s1.metric("LLM Engine", "🟢 Connected" if llm_ok else "🟡 Local-Only", f"{sel_model} via {sel_prov}"[:48], delta_color="off")
     s2.metric("Dual-MaxAlpha", f"{dual.get('v3_lean_pct', 25)}% V3L / {dual.get('tf_max_alpha_pct', 75)}% TF", f"b200 = {dual.get('b200_pct', 0)}%", delta_color="off")
     s3.metric("G4c V3-Cycle Shield", f"{g4.get('throttle_pct', 50):.0f}% Throttle", str(g4.get("regime", "NORMAL")), delta_color="off")
     with s4:
@@ -198,6 +249,8 @@ def render(df: pd.DataFrame | None = None) -> None:
                             tools=at.OPENAI_TOOLS_SCHEMA,
                             dispatch_fn=lambda n, a: at.dispatch_tool(n, a, root="."),
                             role="judgment",
+                            model=sel_model,
+                            provider=sel_prov,
                             system=SYSTEM_PROMPT,
                             max_rounds=4,
                         )
