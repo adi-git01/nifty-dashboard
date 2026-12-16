@@ -363,13 +363,13 @@ def fetch_and_process_market_data(tickers, fundamental_df, live_mode=False, upda
     save=False: compute rows for a few tickers on demand (utils/extended.py) -- no coverage gate, no
     parquet write, so it can never replace or pollute the day's snapshot.
     """
-    # 0. Ensure Fundamentals (Accuracy Mode) - checking/fetching missing PE/Sector
-    # ✅ OPTIMIZATION: In live_mode (CI/GitHub Actions), skip the per-ticker .info fetch.
-    # PE ratio is NOT needed for: dna_signal, comp_rs, sub-industry rotation, or stop checks.
-    # Fetching PE for 750 stocks via yf.Ticker().info takes 4+ minutes and is the #1 bottleneck.
-    # PE is only needed in the Streamlit UI's fundamentals table — it reads from Parquet cache there.
-    if not live_mode:
+    # 0. Ensure Fundamentals: NEVER run 147+ synchronous yf.Ticker().info calls during Streamlit UI boot
+    # when the bi-weekly `data/fundamentals_cache.csv` is already merged (stocks still missing PE are
+    # loss-making/newly-listed and caused 3-minute startup freezes & Streamlit Cloud healthz timeouts).
+    if not live_mode and not os.path.exists(FUNDAMENTALS_CACHE):
         fundamental_df = fetch_missing_fundamentals(fundamental_df)
+    elif not live_mode:
+        print("[ENGINE] fundamentals_cache.csv present — skipping blocking fetch_missing_fundamentals on UI boot", flush=True)
     else:
         print("[ENGINE] live_mode=True — skipping fetch_missing_fundamentals (PE not needed for signals)", flush=True)
     

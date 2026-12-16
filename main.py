@@ -246,18 +246,21 @@ def _load_market_data(live: bool, key: str) -> pd.DataFrame:
     CacheReplayClosureError.
     """
     store = _market_store()
-    hit = store.get((live, key))
-    if hit and time.time() - hit[0] < AUTO_REFRESH_MINUTES * 60:
-        return hit[1].copy()
-    fundamentals = load_base_fundamentals(live_mode=live)
-    out = fetch_and_process_market_data(fundamentals['ticker'].tolist(), fundamentals, live_mode=live,
-                                        save=not live,                     # Live Mode must never overwrite EOD parquet
-                                        price_source="yahoo" if live else None)   # Live Mode: intraday prices are Yahoo's
-    if out is not None and not out.empty:
-        store.clear()                                   # keep one entry: frames are ~1,170 x 125
-        store[(live, key)] = (time.time(), out)
-        return out.copy()
-    return out
+    _lock = store.setdefault("_lock", __import__("threading").Lock())
+    with _lock:
+        hit = store.get((live, key))
+        if hit and time.time() - hit[0] < AUTO_REFRESH_MINUTES * 60:
+            return hit[1].copy()
+        fundamentals = load_base_fundamentals(live_mode=live)
+        out = fetch_and_process_market_data(fundamentals['ticker'].tolist(), fundamentals, live_mode=live,
+                                            save=not live,                     # Live Mode must never overwrite EOD parquet
+                                            price_source="yahoo" if live else None)   # Live Mode: intraday prices are Yahoo's
+        if out is not None and not out.empty:
+            for _dk in [k for k in list(store.keys()) if k != "_lock"]:
+                del store[_dk]                          # keep one entry: frames are ~1,600 x 125
+            store[(live, key)] = (time.time(), out)
+            return out.copy()
+        return out
 
 
 @st.cache_data(ttl=AUTO_REFRESH_MINUTES * 60, show_spinner=False, max_entries=2)
@@ -454,7 +457,7 @@ except Exception as _e:
     print(f"[extended] tracked rows skipped: {_e}", flush=True)
 
 # NSE's daily data (scripts/nse_daily.py): delivery %, surveillance lists, results / ex-dates. Cached per file set.
-@st.cache_data(ttl=3600, show_spinner=False)
+@st.cache_data(ttl=3600, max_entries=2, show_spinner=False)
 def _nse_cols(key: str, tickers: tuple) -> pd.DataFrame:
     from utils import nse_data as _nd
     return _nd.attach(pd.DataFrame({"ticker": list(tickers)})).set_index("ticker")
