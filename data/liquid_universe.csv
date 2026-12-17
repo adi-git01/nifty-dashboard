@@ -1,424 +1,425 @@
 Ticker,Company_Name,Sub_Industry,med_turn_60d_cr,med_turn_20d_cr,mcap_cr,last_close,series,surveillance,status,added_date,as_of
-JPL.NS,Jio Platforms Limited,Telecom - Services,596.42,537.73,1277477.0,1362.1,EQ,,VERIFIED,2026-11-26,2026-12-16
-MEESHO.NS,Meesho Limited,Retailing,327.64,375.73,120388.0,261.9,EQ,,VERIFIED,2026-11-26,2026-12-16
-MONEYVIEW.NS,Moneyview Limited,Financial Technology (Fintech),311.33,77.62,9996.0,50.24,EQ,,VERIFIED,2026-11-26,2026-12-16
-TMCV.NS,Tata Motors Limited,"Agricultural, Commercial & Construction Vehicles",280.39,285.44,168213.0,413.8,EQ,,VERIFIED,2026-11-26,2026-12-16
-LENSKART.NS,Lenskart Solutions Limited,Retailing,242.24,242.24,129500.0,720.55,EQ,,VERIFIED,2026-11-26,2026-12-16
-VAML.NS,Vedanta Aluminium Metal Limited,Non - Ferrous Metals,239.12,274.27,142944.0,384.6,EQ,,VERIFIED,2026-11-26,2026-12-16
-KANOHAR.NS,Kanohar Electricals Limited,Electrical Equipment,204.54,58.74,8189.0,931.2,EQ,,VERIFIED,2026-11-26,2026-12-16
-TONBO.NS,Tonbo Imaging India Limited,Aerospace & Defense,175.7,118.46,8347.0,1561.0,EQ,,VERIFIED,2026-11-26,2026-12-16
-TFCILTD.NS,Tourism Finance Corporation of India Limited,Finance,162.52,113.37,7956.0,166.98,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-PINELABS.NS,Pine Labs Limited,Financial Technology (Fintech),158.34,84.72,18447.0,158.26,EQ,,VERIFIED,2026-11-26,2026-12-16
-LTM.NS,LTM Limited,IT - Software,149.91,146.4,123593.0,4324.8,EQ,,VERIFIED,2026-11-26,2026-12-16
-RATNAVEER.NS,Ratnaveer Precision Engineering Limited,Industrial Products,135.89,122.69,3107.0,513.15,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-INDOMIM.NS,INDO-MIM Limited,Industrial Manufacturing,127.43,97.52,62463.0,1454.3,EQ,,VERIFIED,2026-11-26,2026-12-16
-PFOCUS.NS,Prime Focus Limited,Entertainment,117.27,92.07,19680.0,246.29,EQ,,VERIFIED,2026-11-26,2026-12-16
-BLSPOLY.NS,BLS Polymers Limited,Chemicals & Petrochemicals,115.33,96.27,1645.0,319.7,EQ,,VERIFIED,2026-12-01,2026-12-16
-SHADOWFAX.NS,Shadowfax Technologies Limited,Unknown,104.23,83.08,19026.0,324.65,EQ,,VERIFIED,2026-11-26,2026-12-16
-ZETWERK.NS,Zetwerk Manufacturing Businesses Limited,Industrial Manufacturing,103.2,67.18,28909.0,225.14,EQ,,VERIFIED,2026-11-26,2026-12-16
-HEROMOTORS.NS,Hero Motors Limited,Auto Components,96.15,26.41,5488.0,112.36,EQ,,VERIFIED,2026-11-26,2026-12-16
-LALITHAA.NS,Lalithaa Jewellery Mart Limited,Consumer Durables,95.85,81.89,17723.0,273.1,EQ,,VERIFIED,2026-11-26,2026-12-16
-SBC.NS,SBC Exports Limited,Textiles & Apparels,89.66,86.33,3267.0,82.71,EQ,,VERIFIED,2026-11-26,2026-12-16
-URBANCO.NS,Urban Company Limited,Retailing,88.39,173.0,26055.0,192.82,EQ,,VERIFIED,2026-11-26,2026-12-16
-DHOOTTRANS.NS,Dhoot Transmission Limited,Auto Components,86.06,67.9,32683.0,1802.8,EQ,,VERIFIED,2026-11-26,2026-12-16
-LGEINDIA.NS,LG Electronics India Limited,Consumer Durables,76.77,101.57,118154.0,1788.6,EQ,,VERIFIED,2026-11-26,2026-12-16
-MOLBIO.NS,Molbio Diagnostics Limited,Healthcare Equipment & Supplies,75.04,32.39,17234.0,1440.2,EQ,,VERIFIED,2026-11-26,2026-12-16
-ESDS.NS,ESDS Software Solution Limited,IT - Services,72.8,49.96,13242.0,921.3,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-SHREEJISPG.NS,Shreeji Shipping Global Limited,Transport Services,72.15,69.21,14887.0,886.6,EQ,,VERIFIED,2026-11-26,2026-12-16
-PWL.NS,Physicswallah Limited,Other Consumer Services,70.67,93.2,39753.0,139.6,EQ,,VERIFIED,2026-11-26,2026-12-16
-MVELECTRO.NS,MV Electrosystems Limited,Industrial Manufacturing,70.59,18.5,2186.0,703.45,EQ,,VERIFIED,2026-11-26,2026-12-16
-BONFIG.NS,Bonfiglioli Transmissions Limited,Industrial Manufacturing,68.64,36.71,15058.0,771.05,EQ,,VERIFIED,2026-11-26,2026-12-16
-E2E.NS,E2E Networks Limited,IT - Services,68.59,70.48,9791.0,435.3,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-STYLEBAAZA.NS,Baazar Style Retail Limited,Retailing,61.92,118.89,3857.0,719.0,EQ,,VERIFIED,2026-11-26,2026-12-16
-SYMBIOTEC.NS,Symbiotec Pharmalab Limited,Pharmaceuticals & Biotechnology,55.95,46.57,10272.0,1678.7,EQ,,VERIFIED,2026-11-26,2026-12-16
-MANIPALHOS.NS,Manipal Health Enterprises Limited,Healthcare Services,54.35,51.77,92366.0,780.8,EQ,,VERIFIED,2026-11-26,2026-12-16
-SHANTIGOLD.NS,Shanti Gold International Limited,Consumer Durables,52.64,15.7,1744.0,205.32,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-SBIFUNDS.NS,SBI Funds Management Limited,Unknown,50.87,46.46,105110.0,535.6,EQ,,VERIFIED,2026-11-26,2026-12-16
-RENTOMOJO.NS,Rentomojo Limited,Unknown,49.15,29.32,6416.0,601.1,EQ,,VERIFIED,2026-11-26,2026-12-16
-MARSONS.NS,Marsons Limited,Electrical Equipment,48.22,57.56,2626.0,191.75,EQ,,VERIFIED,2026-11-26,2026-12-16
-TATACAP.NS,Tata Capital Limited,Finance,47.48,30.73,146554.0,336.5,EQ,,VERIFIED,2026-11-26,2026-12-16
-PAISALO.NS,Paisalo Digital Limited,Finance,47.32,39.71,6906.0,73.89,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-PIRAMALFIN.NS,Piramal Finance Limited,Finance,47.32,44.44,47868.0,1763.6,EQ,,VERIFIED,2026-11-26,2026-12-16
-SSRETAIL.NS,SS Retail Limited,Unknown,46.49,12.05,4765.0,641.1,EQ,,VERIFIED,2026-11-26,2026-12-16
-PARAGMILK.NS,Parag Milk Foods Limited,Food Products,46.33,55.25,4536.0,368.75,EQ,,VERIFIED,2026-11-26,2026-12-16
-TECHNOCRAF.NS,Technocraft Ventures Limited,Other Utilities,45.54,30.68,1949.0,557.7,EQ,,VERIFIED,2026-11-26,2026-12-16
-QPOWER.NS,Quality Power Electrical Equipments Limited,Electrical Equipment,45.39,44.09,11923.0,1631.8,EQ,,VERIFIED,2026-11-26,2026-12-16
-VEDPOWER.NS,Vedanta Power Limited,Power,45.27,36.54,13569.0,34.37,EQ,,VERIFIED,2026-11-26,2026-12-16
-ICICILIFE.NS,ICICI Life Insurance Limited,Insurance,45.04,43.82,67049.0,467.15,EQ,,VERIFIED,2026-11-26,2026-12-16
-TEMPSENS.NS,Tempsens Instruments (India) Limited,Industrial Manufacturing,41.08,29.31,4306.0,546.45,EQ,,VERIFIED,2026-11-26,2026-12-16
-MARINE.NS,Marine Electricals (India) Limited,Industrial Manufacturing,40.97,39.36,5668.0,445.15,EQ,,VERIFIED,2026-11-26,2026-12-16
-GLASSWALL.NS,Glass Wall Systems (India) Limited,Other Construction Materials,40.69,27.46,2440.0,254.95,EQ,,VERIFIED,2026-11-26,2026-12-16
-VISL.NS,Vedanta Iron and Steel Limited,Ferrous Metals,40.15,20.11,9338.0,22.89,EQ,,VERIFIED,2026-11-26,2026-12-16
-MANINDS.NS,Man Industries (India) Limited,Industrial Products,38.09,25.69,5439.0,646.95,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-IBULLSLTD.NS,Indiabulls Limited,Commercial Services & Supplies,37.79,22.86,6738.0,27.19,EQ,,VERIFIED,2026-11-26,2026-12-16
-IOLCP.NS,IOL Chemicals and Pharmaceuticals Limited,Pharmaceuticals & Biotechnology,36.47,20.23,5404.0,163.52,EQ,,VERIFIED,2026-11-26,2026-12-16
-VOGL.NS,Vedanta Oil and Gas Limited,Oil,36.47,21.17,11414.0,29.05,EQ,,VERIFIED,2026-11-26,2026-12-16
-SGMART.NS,SG Mart Limited,Metals & Minerals Trading,35.59,110.96,13831.0,800.5,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-STEAMHOUSE.NS,Steamhouse India Limited,Unknown,34.12,22.43,4280.0,156.95,EQ,,VERIFIED,2026-11-26,2026-12-16
-SYNCOMF.NS,Syncom Formulations (India) Limited,Pharmaceuticals & Biotechnology,34.08,84.74,2059.0,29.94,EQ,ASM short-term Stage I,VERIFIED,2026-11-26,2026-12-16
-STLNETWORK.NS,STL Networks Limited,Telecom - Services,34.04,33.97,2001.0,41.26,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-HEGAM.NS,HEG Advanced Materials Limited,Industrial Products,34.02,102.99,8489.0,334.65,EQ,,VERIFIED,2026-11-26,2026-12-16
-AUGMONT.NS,Augmont Enterprises Limited,Non - Ferrous Metals,33.69,14.37,8240.0,844.0,EQ,,VERIFIED,2026-11-26,2026-12-16
-SSWL.NS,Steel Strips Wheels Limited,Auto Components,33.42,25.67,8253.0,470.2,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-ROLEXRINGS.NS,Rolex Rings Limited,Auto Components,32.95,35.63,5084.0,205.16,EQ,,VERIFIED,2026-11-26,2026-12-16
-RAYMONDREL.NS,Raymond Realty Limited,Realty,31.66,22.68,4150.0,592.9,EQ,,VERIFIED,2026-11-26,2026-12-16
-SFCTECH.NS,SFC Environmental Technologies Limited,Unknown,31.5,24.52,4520.0,436.65,EQ,,VERIFIED,2026-12-01,2026-12-16
-TENNIND.NS,Tenneco Clean Air India Limited,Auto Components,31.35,42.47,18362.0,497.3,EQ,,VERIFIED,2026-11-26,2026-12-16
-DEEPA.NS,Deepa Jewellers Limited,Consumer Durables,30.66,11.99,1843.0,176.18,EQ,,VERIFIED,2026-11-26,2026-12-16
-KMEW.NS,Knowledge Marine & Engineering Works Limited,Engineering Services,30.58,22.93,9089.0,688.2,EQ,,VERIFIED,2026-11-26,2026-12-16
-MILKYMIST.NS,Milky Mist Dairy Food Limited,Food Products,30.55,41.38,26690.0,309.55,EQ,ASM long-term Stage II,VERIFIED,2026-12-07,2026-12-16
-SAMBHV.NS,Sambhv Steel Tubes Limited,Industrial Products,30.18,22.39,4658.0,182.3,EQ,,VERIFIED,2026-11-26,2026-12-16
-SEDEMAC.NS,SEDEMAC Mechatronics Limited,Unknown,29.72,23.82,15062.0,3463.3,EQ,,VERIFIED,2026-11-26,2026-12-16
-RUBICON.NS,Rubicon Research Limited,Unknown,29.51,37.37,32793.0,2130.8,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-KWIL.NS,Kwality Wall's (India) Limited,Food Products,29.29,25.71,10240.0,41.5,EQ,,VERIFIED,2026-11-26,2026-12-16
-PARASHLTH.NS,Paras Healthcare Limited,Healthcare Services,28.91,23.28,9139.0,924.0,EQ,,VERIFIED,2026-11-26,2026-12-16
-LUMINO.NS,Lumino Industries Limited,Industrial Products,28.73,17.48,2800.0,86.23,EQ,,VERIFIED,2026-11-26,2026-12-16
-VIKRAMSOLR.NS,Vikram Solar Limited,Electrical Equipment,28.64,81.56,4955.0,163.35,EQ,,VERIFIED,2026-11-26,2026-12-16
-SHIPROCKET.NS,Shiprocket Limited,Unknown,27.39,24.03,8417.0,112.28,EQ,,VERIFIED,2026-11-26,2026-12-16
-KARAMTARA.NS,Karamtara Engineering Limited,Electrical Equipment,25.73,12.28,11542.0,353.9,EQ,,VERIFIED,2026-11-26,2026-12-16
-SMT.NS,Sahajanand Medical Technologies Limited,Unknown,25.72,19.0,5078.0,529.4,EQ,,VERIFIED,2026-11-26,2026-12-16
-KISSHT.NS,OnEMI Technology Solutions Limited,Finance,25.56,20.11,6914.0,322.1,EQ,,VERIFIED,2026-11-26,2026-12-16
-JSLL.NS,Jeena Sikho Lifecare Limited,Leisure Services,25.55,26.06,3732.0,310.0,EQ,,VERIFIED,2026-11-26,2026-12-16
-KROSS.NS,Kross Limited,Auto Components,25.32,14.66,1837.0,260.05,EQ,,VERIFIED,2026-11-26,2026-12-16
-SMLMAH.NS,SML Mahindra Limited,"Agricultural, Commercial & Construction Vehicles",25.32,22.63,9283.0,4334.8,EQ,,VERIFIED,2026-11-26,2026-12-16
-GCSL.NS,Gretex Corporate Services Limited,Capital Markets,24.77,26.26,2121.0,895.2,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-VENUSPIPES.NS,Venus Pipes & Tubes Limited,Industrial Products,24.08,11.29,3927.0,1680.8,EQ,,VERIFIED,2026-11-26,2026-12-16
-SHRINGARMS.NS,Shringar House of Mangalsutra Limited,Consumer Durables,23.82,23.06,2278.0,272.05,EQ,,VERIFIED,2026-11-26,2026-12-16
-TIMEX.NS,Timex Group India Limited,Consumer Durables,23.66,19.82,6966.0,732.4,EQ,,VERIFIED,2026-11-26,2026-12-16
-SUDEEPPHRM.NS,Sudeep Pharma Limited,Unknown,23.61,38.46,17219.0,1574.0,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-MOBIKWIK.NS,One Mobikwik Systems Limited,Financial Technology (Fintech),23.59,14.82,1675.0,220.93,EQ,,VERIFIED,2026-11-26,2026-12-16
-GUJENERGY.NS,GUJARAT ENERGY LIMITED,Gas,23.23,25.77,21237.0,229.52,EQ,,VERIFIED,2026-11-26,2026-12-16
-SENORES.NS,Senores Pharmaceuticals Limited,Pharmaceuticals & Biotechnology,23.12,18.73,5024.0,1141.4,EQ,,VERIFIED,2026-11-26,2026-12-16
-PROTEAN.NS,Protean eGov Technologies Limited,IT - Services,23.0,15.39,2877.0,681.4,EQ,,VERIFIED,2026-11-26,2026-12-16
-AONESTEELS.NS,A-One Steels India Limited,Industrial Products,22.96,33.69,3691.0,569.7,EQ,,VERIFIED,2026-11-26,2026-12-16
-IDEAFORGE.NS,Ideaforge Technology Limited,Aerospace & Defense,22.71,44.53,3472.0,851.4,EQ,,VERIFIED,2026-11-26,2026-12-16
-CLEANMAX.NS,Clean Max Enviro Energy Solutions Limited,Power,22.44,15.03,14439.0,1263.3,EQ,,VERIFIED,2026-11-26,2026-12-16
-SJS.NS,S.J.S. Enterprises Limited,Auto Components,22.02,18.63,7191.0,2189.2,EQ,,VERIFIED,2026-11-26,2026-12-16
-LOTUSDEV.NS,Sri Lotus Developers and Realty Limited,Realty,21.89,32.69,11508.0,239.75,EQ,,VERIFIED,2026-11-26,2026-12-16
-EDELALTS.NS,EAAA India Alternatives Limited,Capital Markets,21.79,20.25,12564.0,1830.1,EQ,,VERIFIED,2026-11-30,2026-12-16
-JAYNECOIND.NS,Jayaswal Neco Industries Limited,Industrial Products,21.55,16.65,8676.0,94.02,EQ,,VERIFIED,2026-11-26,2026-12-16
-SBCL.NS,Shivalik Bimetal Controls Limited,Industrial Products,20.99,21.59,5406.0,1171.3,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-SETL.NS,Standard Engineering Technology Limited,Industrial Manufacturing,20.98,13.37,7132.0,456.2,EQ,,VERIFIED,2026-11-26,2026-12-16
-SGFIN.NS,SG Finserve Limited,Finance,20.73,32.91,5410.0,628.2,EQ,,VERIFIED,2026-11-26,2026-12-16
-WHEELS.NS,Wheels India Limited,Auto Components,20.1,9.78,5806.0,2167.7,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-KSHINTL.NS,KSH International Limited,Industrial Products,19.82,14.97,6842.0,1034.9,EQ,,VERIFIED,2026-11-26,2026-12-16
-RPTECH.NS,Rashi Peripherals Limited,IT - Hardware,19.73,13.3,4318.0,633.5,EQ,,VERIFIED,2026-11-26,2026-12-16
-KRISHANA.NS,Krishana Phoschem Limited,Fertilizers & Agrochemicals,19.66,19.04,7610.0,244.47,EQ,,VERIFIED,2026-11-26,2026-12-16
-ONEPOINT.NS,One Point One Solutions Limited,Commercial Services & Supplies,19.32,21.73,1859.0,93.91,EQ,,VERIFIED,2026-11-26,2026-12-16
-KIRIINDUS.NS,Kiri Industries Limited,Chemicals & Petrochemicals,19.3,9.11,3168.0,466.1,EQ,,VERIFIED,2026-11-26,2026-12-16
-LCL.NS,Lohia Corp Limited,Industrial Manufacturing,18.88,21.46,4867.0,469.4,EQ,,VERIFIED,2026-11-26,2026-12-16
-ROSSTECH.NS,Rossell Techsys Limited,Aerospace & Defense,18.7,15.33,6156.0,1587.3,EQ,,VERIFIED,2026-11-26,2026-12-16
-LEAPIND.NS,LEAP India Limited,Commercial Services & Supplies,18.52,19.68,5746.0,149.29,EQ,,VERIFIED,2026-11-26,2026-12-16
-SUNSHINE.NS,Sunshine Pictures Limited,Unknown,18.13,29.56,1849.0,590.7,EQ,,VERIFIED,2026-11-26,2026-12-16
-HDFIRE.NS,HD Fire Protect Limited,Industrial Manufacturing,17.92,14.33,5047.0,302.8,EQ,,VERIFIED,2026-11-26,2026-12-16
-GSPLTRANS.NS,GSPL Transmission Limited,Gas,17.59,17.0,3347.0,103.11,EQ,,VERIFIED,2026-11-26,2026-12-16
-SCHNEIDER.NS,Schneider Electric Infrastructure Limited,Electrical Equipment,17.39,16.9,26655.0,1061.3,EQ,,VERIFIED,2026-11-26,2026-12-16
-SMCGLOBAL.NS,SMC Global Securities Limited,Capital Markets,16.11,7.88,1792.0,84.25,EQ,,VERIFIED,2026-11-26,2026-12-16
-KERNEX.NS,Kernex Microsystems (India) Limited,Transport Services,16.02,10.85,2759.0,1443.8,EQ,,VERIFIED,2026-11-26,2026-12-16
-PRECWIRE.NS,Precision Wires India Limited,Industrial Products,15.87,8.16,6962.0,383.85,EQ,,VERIFIED,2026-11-26,2026-12-16
-AEROPLANE.NS,Amir Chand Jagdish Kumar (Exports) Limited,Agricultural Food & other Products,15.61,15.98,2513.0,275.53,EQ,,VERIFIED,2026-11-26,2026-12-16
-NRBBEARING.NS,NRB Bearing Limited,Auto Components,15.6,14.19,4143.0,535.55,EQ,,VERIFIED,2026-11-26,2026-12-16
-MOSCHIP.NS,Moschip Technologies Limited,IT - Hardware,15.59,9.33,3150.0,158.33,EQ,,VERIFIED,2026-11-26,2026-12-16
-CMPDI.NS,Central Mine Planning & Design Institute Limited,Construction,15.56,16.83,12863.0,206.38,EQ,,VERIFIED,2026-11-26,2026-12-16
-NORTHARC.NS,Northern Arc Capital Limited,Finance,15.46,11.79,4513.0,236.55,EQ,,VERIFIED,2026-11-26,2026-12-16
-WSTCSTPAPR.NS,West Coast Paper Mills Limited,"Paper, Forest & Jute Products",15.22,12.83,4080.0,663.45,EQ,,VERIFIED,2026-11-26,2026-12-16
-ORIENTCABL.NS,Orient Cables (India) Limited,Telecom - Equipment & Accessories,15.01,6.24,4377.0,339.75,EQ,,VERIFIED,2026-11-26,2026-12-16
-JAINREC.NS,Jain Resource Recycling Limited,Diversified Metals,14.99,12.89,9942.0,284.5,EQ,,VERIFIED,2026-11-26,2026-12-16
-SMSPHARMA.NS,SMS Pharmaceuticals Limited,Pharmaceuticals & Biotechnology,14.7,8.93,4432.0,485.3,EQ,,VERIFIED,2026-11-26,2026-12-16
-JTLIND.NS,JTL INDUSTRIES LIMITED,Industrial Products,14.64,10.08,2846.0,68.58,EQ,,VERIFIED,2026-11-26,2026-12-16
-MKJEWELS.NS,M. K. Sons Fine Jewels Limited,Unknown,14.62,8.89,848.0,156.32,EQ,,VERIFIED,2026-12-02,2026-12-16
-VINCOFE.NS,Vintage Coffee And Beverages Limited,Agricultural Food & other Products,14.53,10.63,2200.0,150.16,EQ,,VERIFIED,2026-11-26,2026-12-16
-CMLL.NS,Caliber Mining and Logistics Limited,Consumable Fuels,14.4,10.47,3532.0,601.0,EQ,,VERIFIED,2026-11-26,2026-12-16
-MPIMANIPAL.NS,Manipal Payment and Identity Solutions Limited,Financial Technology (Fintech),14.23,4.0,7483.0,294.05,EQ,,VERIFIED,2026-11-26,2026-12-16
-DEEDEV.NS,DEE Development Engineers Limited,Industrial Manufacturing,14.03,15.28,3871.0,549.7,EQ,,VERIFIED,2026-11-26,2026-12-16
-MBAPL.NS,Madhya Bharat Agro Products Limited,Fertilizers & Agrochemicals,13.89,14.37,8954.0,191.88,EQ,,VERIFIED,2026-11-26,2026-12-16
-DECNGOLD.NS,Deccan Gold Mines Limited,Non - Ferrous Metals,13.71,10.73,3667.0,156.41,EQ,,VERIFIED,2026-11-26,2026-12-16
-SHANKESH.NS,Shankesh Jewellers Limited,Unknown,13.69,6.43,1129.0,72.22,EQ,,VERIFIED,2026-11-26,2026-12-16
-INDSWFTLAB.NS,Ind-Swift Laboratories Limited,Pharmaceuticals & Biotechnology,13.6,9.42,2757.0,308.85,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-HORIZONIND.NS,Horizon Industrial Parks Limited,Realty,13.57,9.65,14095.0,46.02,EQ,,VERIFIED,2026-11-26,2026-12-16
-KRISHNADEF.NS,Krishna Defence And Allied Industries Limited,Aerospace & Defense,13.55,14.05,1813.0,1461.3,EQ,,VERIFIED,2026-11-26,2026-12-16
-MUFIN.NS,Mufin Green Finance Limited,Finance,13.47,15.37,2713.0,130.3,EQ,,VERIFIED,2026-11-26,2026-12-16
-ARMEE.NS,ArMee Infotech Limited,Unknown,13.45,11.14,975.0,313.35,EQ,,VERIFIED,2026-11-26,2026-12-16
-RPEL.NS,Raghav Productivity Enhancers Limited,Industrial Products,13.44,12.98,8515.0,1983.0,EQ,,VERIFIED,2026-11-26,2026-12-16
-ELEVATE.NS,Elevate Campuses Limited,Commercial Services & Supplies,13.24,6.86,5169.0,298.75,EQ,,VERIFIED,2026-11-26,2026-12-16
-SKYWAYS.NS,Skyways Air Services Limited,Unknown,13.01,11.33,1631.0,113.6,EQ,,VERIFIED,2026-11-26,2026-12-16
-KDDL.NS,KDDL Limited,Consumer Durables,13.0,24.18,5683.0,4363.8,EQ,,VERIFIED,2026-11-26,2026-12-16
-TMB.NS,Tamilnad Mercantile Bank Limited,Banks,12.9,16.38,13941.0,693.35,EQ,,VERIFIED,2026-11-26,2026-12-16
-SOLARA.NS,Solara Active Pharma Sciences Limited,Pharmaceuticals & Biotechnology,12.87,9.85,3050.0,740.55,EQ,,VERIFIED,2026-11-26,2026-12-16
-KOPRAN.NS,Kopran Limited,Pharmaceuticals & Biotechnology,12.67,18.86,1272.0,307.6,EQ,,VERIFIED,2026-11-26,2026-12-16
-POCL.NS,Pondy Oxides & Chemicals Limited,Diversified Metals,12.51,12.4,2834.0,334.45,EQ,,VERIFIED,2026-11-26,2026-12-16
-QUADFUTURE.NS,Quadrant Future Tek Limited,Industrial Products,12.37,5.36,1574.0,447.05,EQ,,VERIFIED,2026-11-26,2026-12-16
-JGCHEM.NS,J.G.Chemicals Limited,Chemicals & Petrochemicals,12.03,5.01,2120.0,492.85,EQ,,VERIFIED,2026-11-26,2026-12-16
-PARKHOSPS.NS,Park Medi World Limited,Healthcare Services,12.03,5.39,10282.0,233.66,EQ,,VERIFIED,2026-11-26,2026-12-16
-FEDDERSHOL.NS,Fedders Holding Limited,Finance,11.89,3.78,1098.0,50.3,EQ,,VERIFIED,2026-11-26,2026-12-16
-GSPCROP.NS,GSP Crop Science Limited,Fertilizers & Agrochemicals,11.53,9.94,1900.0,479.1,EQ,,VERIFIED,2026-11-26,2026-12-16
-BLEL.NS,Behari Lal Engineering Limited,Industrial Products,11.45,6.01,1727.0,388.15,EQ,,VERIFIED,2026-11-26,2026-12-16
-HUBTOWN.NS,Hubtown Limited,Realty,11.29,118.33,2426.0,254.08,EQ,,VERIFIED,2026-11-26,2026-12-16
-SUBEXLTD.NS,Subex Limited,IT - Software,11.26,13.81,1021.0,21.14,EQ,,VERIFIED,2026-12-14,2026-12-16
-UNIVCABLES.NS,Universal Cables Limited,Industrial Products,11.16,7.56,3821.0,993.1,EQ,,VERIFIED,2026-11-26,2026-12-16
-EMBDL.NS,Embassy Developments Limited,Realty,11.14,11.14,7119.0,51.69,EQ,,VERIFIED,2026-11-26,2026-12-16
-MACPOWER.NS,Macpower CNC Machines Limited,Industrial Manufacturing,11.04,10.31,2081.0,2533.2,EQ,,VERIFIED,2026-11-26,2026-12-16
-ARCIL.NS,Asset Reconstruction Company (India) Limited,Finance,10.93,4.01,4024.0,125.6,EQ,,VERIFIED,2026-11-26,2026-12-16
-VINDHYATEL.NS,Vindhya Telelinks Limited,Construction,10.91,5.03,2947.0,2257.2,EQ,,VERIFIED,2026-11-26,2026-12-16
-KPL.NS,Kwality Pharmaceuticals Limited,Pharmaceuticals & Biotechnology,10.88,11.12,4284.0,3954.4,EQ,,VERIFIED,2026-11-26,2026-12-16
-VARMORA.NS,Varmora Granito Limited,Consumer Durables,10.87,7.55,2948.0,140.87,EQ,,VERIFIED,2026-11-26,2026-12-16
-SANGHVIMOV.NS,Sanghvi Movers Limited,Commercial Services & Supplies,10.81,6.66,3215.0,384.95,EQ,,VERIFIED,2026-11-26,2026-12-16
-MOMSBELIEF.NS,Rays of Belief Limited,Unknown,10.8,20.03,671.0,308.45,EQ,,VERIFIED,2026-11-26,2026-12-16
-YATRA.NS,Yatra Online Limited,Leisure Services,10.66,35.71,1397.0,102.27,EQ,,VERIFIED,2026-11-26,2026-12-16
-PACEDIGITK.NS,Pace Digitek Limited,Telecom - Services,10.42,11.01,3569.0,173.64,EQ,,VERIFIED,2026-11-26,2026-12-16
-SUVEN.NS,Suven Life Sciences Limited,Healthcare Services,10.34,9.97,7612.0,272.85,EQ,,VERIFIED,2026-11-26,2026-12-16
-BIRLACABLE.NS,Birla Cable Limited,Telecom - Equipment & Accessories,10.03,4.33,778.0,255.55,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-UTTAMSUGAR.NS,Uttam Sugar Mills Limited,Agricultural Food & other Products,9.99,7.91,1357.0,376.05,EQ,,VERIFIED,2026-11-26,2026-12-16
-WALCHANNAG.NS,Walchandnagar Industries Limited,Industrial Manufacturing,9.95,7.04,1245.0,176.68,EQ,,VERIFIED,2026-11-26,2026-12-16
-FREDUN.NS,Fredun Pharmaceuticals Limited,Pharmaceuticals & Biotechnology,9.73,11.72,2901.0,1757.6,EQ,,VERIFIED,2026-11-26,2026-12-16
-LASERPOWER.NS,Laser Power & Infra Limited,Industrial Products,9.7,7.7,2667.0,208.22,EQ,,VERIFIED,2026-11-26,2026-12-16
-BHARATCOAL.NS,Bharat Coking Coal Limited,Consumable Fuels,9.67,6.76,14185.0,29.28,EQ,,VERIFIED,2026-11-26,2026-12-16
-SOTL.NS,Savita Oil Technologies Limited,Petroleum Products,9.63,5.22,4044.0,556.05,EQ,,VERIFIED,2026-11-26,2026-12-16
-PREMEXPLN.NS,Premier Explosives Limited,Chemicals & Petrochemicals,9.55,3.55,2949.0,529.65,EQ,,VERIFIED,2026-11-26,2026-12-16
-YASHO.NS,Yasho Industries Limited,Chemicals & Petrochemicals,9.52,3.43,4224.0,3421.9,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-UTLSOLAR.NS,Fujiyama Power Systems Limited,Electrical Equipment,9.5,9.1,9176.0,316.45,EQ,,VERIFIED,2026-11-26,2026-12-16
-KUSUMGAR.NS,Kusumgar Limited,Textiles & Apparels,9.43,5.86,5591.0,543.8,EQ,,VERIFIED,2026-11-26,2026-12-16
-PARACABLES.NS,Paramount Communications Limited,Industrial Products,9.34,7.74,1943.0,59.29,EQ,,VERIFIED,2026-11-26,2026-12-16
-TATVA.NS,Tatva Chintan Pharma Chem Limited,Chemicals & Petrochemicals,9.17,5.74,3747.0,1628.0,EQ,,VERIFIED,2026-11-26,2026-12-16
-SAKAR.NS,Sakar Healthcare Limited,Pharmaceuticals & Biotechnology,9.05,6.2,2277.0,973.35,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-PNGSREVA.NS,PNGS Reva Diamond Jewellery Limited,Consumer Durables,8.87,3.03,1710.0,513.5,EQ,,VERIFIED,2026-11-26,2026-12-16
-VRLLOG.NS,VRL Logistics Limited,Transport Services,8.56,16.88,5660.0,313.1,EQ,,VERIFIED,2026-11-26,2026-12-16
-KNACK.NS,Knack Packaging Limited,Industrial Products,8.55,5.49,2443.0,194.52,EQ,,VERIFIED,2026-11-26,2026-12-16
-AVADHSUGAR.NS,Avadh Sugar & Energy Limited,Agricultural Food & other Products,8.46,6.82,1704.0,847.85,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-MANAKCOAT.NS,Manaksia Coated Metals & Industries Limited,Industrial Products,8.46,21.77,1869.0,196.48,EQ,,VERIFIED,2026-11-26,2026-12-16
-XTRANET.NS,Xtranet Technologies Limited,IT - Services,8.43,4.29,1370.0,215.75,EQ,,VERIFIED,2026-11-26,2026-12-16
-VIDYAWIRES.NS,Vidya Wires Limited,Industrial Products,8.38,5.36,1570.0,69.94,EQ,,VERIFIED,2026-11-26,2026-12-16
-JAYKAY.NS,Jaykay Enterprises Limited,Aerospace & Defense,8.33,5.26,2679.0,222.46,EQ,,VERIFIED,2026-11-26,2026-12-16
-JAYBARMARU.NS,Jay Bharat Maruti Limited,Auto Components,8.29,11.92,1401.0,118.83,EQ,,VERIFIED,2026-11-26,2026-12-16
-NOCIL.NS,NOCIL Limited,Chemicals & Petrochemicals,8.25,3.95,2281.0,128.42,EQ,,VERIFIED,2026-11-26,2026-12-16
-HTEL.NS,Hy-Tech Engineers Limited,Unknown,8.1,2.16,670.0,71.98,EQ,,VERIFIED,2026-11-26,2026-12-16
-NELCO.NS,NELCO Limited,IT - Hardware,7.91,3.99,1770.0,697.0,EQ,,VERIFIED,2026-11-26,2026-12-16
-SPORTKING.NS,Sportking India Limited,Textiles & Apparels,7.89,14.46,2812.0,237.35,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-RISHABH.NS,Rishabh Instruments Limited,Electrical Equipment,7.88,5.86,2369.0,553.75,EQ,,VERIFIED,2026-11-26,2026-12-16
-GVPIL.NS,GE Power India Limited,Electrical Equipment,7.81,5.04,3684.0,514.5,EQ,,VERIFIED,2026-11-26,2026-12-16
-RSYSTEMS.NS,R Systems International Limited,IT - Services,7.81,5.25,2859.0,265.35,EQ,,VERIFIED,2026-11-26,2026-12-16
-JSWDULUX.NS,JSW Dulux Limited,Consumer Durables,7.78,7.3,12360.0,258.45,EQ,,VERIFIED,2026-11-26,2026-12-16
-STYLAMIND.NS,Stylam Industries Limited,Consumer Durables,7.74,5.41,5512.0,3322.2,EQ,,VERIFIED,2026-11-26,2026-12-16
-JASH.NS,Jash Engineering Limited,Industrial Manufacturing,7.64,4.88,3382.0,543.55,EQ,,VERIFIED,2026-11-26,2026-12-16
-PANAMAPET.NS,Panama Petrochem Limited,Petroleum Products,7.64,7.32,2462.0,460.4,EQ,,VERIFIED,2026-11-26,2026-12-16
-JNPR.NS,Juniper Green Energy Limited,Power,7.38,3.43,14144.0,246.0,EQ,,VERIFIED,2026-11-26,2026-12-16
-MEDIASSIST.NS,Medi Assist Healthcare Services Limited,Insurance,7.24,7.57,2008.0,246.9,EQ,,VERIFIED,2026-11-26,2026-12-16
-PRASOLCHEM.NS,Prasol Chemicals Limited,Chemicals & Petrochemicals,7.24,2.68,4631.0,707.95,EQ,,VERIFIED,2026-11-26,2026-12-16
-MAHLOG.NS,Mahindra Logistics Limited,Transport Services,7.18,5.86,3785.0,354.45,EQ,,VERIFIED,2026-11-26,2026-12-16
-NEPHROPLUS.NS,Nephrocare Health Services Limited,Healthcare Services,7.16,3.62,6617.0,681.4,EQ,,VERIFIED,2026-11-26,2026-12-16
-PICCADIL.NS,Piccadily Agro Industries Limited,Beverages,7.16,7.88,5302.0,433.9,EQ,,VERIFIED,2026-11-26,2026-12-16
-SIRCA.NS,Sirca Paints India Limited,Consumer Durables,7.16,6.34,2285.0,399.85,EQ,,VERIFIED,2026-11-26,2026-12-16
-KENNAMET.NS,Kennametal India Limited,Industrial Manufacturing,7.14,6.94,8029.0,3282.9,EQ,,VERIFIED,2026-11-26,2026-12-16
-GERMAN.NS,German Green Steel and Power Limited,Unknown,7.09,2.36,797.0,105.11,EQ,,VERIFIED,2026-11-26,2026-12-16
-CORONA.NS,CORONA Remedies Limited,Pharmaceuticals & Biotechnology,7.06,20.78,13842.0,2713.5,EQ,,VERIFIED,2026-11-26,2026-12-16
-CORDELIA.NS,Waterways Leisure Tourism Limited,Leisure Services,6.84,3.49,6212.0,87.11,EQ,,VERIFIED,2026-11-26,2026-12-16
-ORIENTHOT.NS,Oriental Hotels Limited,Leisure Services,6.84,4.1,3214.0,180.39,EQ,,VERIFIED,2026-11-26,2026-12-16
-MANOMAY.NS,Manomay Tex India Limited,Unknown,6.79,7.97,510.0,285.7,EQ,,VERIFIED,2026-11-27,2026-12-16
-INTERARCH.NS,Interarch Building Solutions Limited,Construction,6.74,6.81,2715.0,296.9,EQ,,VERIFIED,2026-11-26,2026-12-16
-MANALIPETC.NS,Manali Petrochemicals Limited,Chemicals & Petrochemicals,6.72,2.42,1303.0,64.6,EQ,,VERIFIED,2026-11-26,2026-12-16
-ADROITIND.NS,Adroit Industries (India) Limited,Unknown,6.69,3.72,732.0,160.05,EQ,,VERIFIED,2026-11-26,2026-12-16
-RICOAUTO.NS,Rico Auto Industries Limited,Auto Components,6.5,4.22,1298.0,104.02,EQ,,VERIFIED,2026-11-26,2026-12-16
-ARDEE.NS,Ardee Industries Limited,Diversified Metals,6.48,3.56,1243.0,38.28,EQ,,VERIFIED,2026-11-26,2026-12-16
-PRANAV.NS,Pranav Constructions Limited,Unknown,6.46,2.89,931.0,80.61,EQ,,VERIFIED,2026-11-26,2026-12-16
-SKFINDUS.NS,SKF India (Industrial) Limited,Unknown,6.41,3.73,13653.0,2742.1,EQ,,VERIFIED,2026-11-26,2026-12-16
-TRUALT.NS,TruAlt Bioenergy Limited,Agricultural Food & other Products,6.39,4.33,2798.0,254.05,EQ,,VERIFIED,2026-11-26,2026-12-16
-MENONBE.NS,Menon Bearings Limited,Auto Components,6.24,8.05,1721.0,400.25,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-MMFL.NS,MM Forgings Limited,Auto Components,6.17,9.67,3129.0,719.2,EQ,,VERIFIED,2026-11-26,2026-12-16
-PENIND.NS,Pennar Industries Limited,Industrial Manufacturing,6.17,7.64,2239.0,175.15,EQ,,VERIFIED,2026-11-26,2026-12-16
-TVSSCS.NS,TVS Supply Chain Solutions Limited,Transport Services,6.13,8.62,5917.0,117.26,EQ,,VERIFIED,2026-11-26,2026-12-16
-POWERICA.NS,Powerica Limited,Electrical Equipment,6.12,4.56,6103.0,450.6,EQ,,VERIFIED,2026-11-26,2026-12-16
-PDSL.NS,PDS Limited,Textiles & Apparels,6.07,13.79,5777.0,439.55,EQ,,VERIFIED,2026-11-26,2026-12-16
-SALSTEEL.NS,S.A.L. Steel Limited,Unknown,6.06,5.74,1319.0,94.28,EQ,,VERIFIED,2026-11-26,2026-12-16
-IZMO.NS,IZMO Limited,IT - Services,5.97,4.73,1114.0,772.85,EQ,,VERIFIED,2026-11-26,2026-12-16
-NIBE.NS,NIBE Limited,Aerospace & Defense,5.97,4.69,1708.0,1109.8,EQ,,VERIFIED,2026-11-26,2026-12-16
-TNPETRO.NS,Tamilnadu PetroProducts Limited,Chemicals & Petrochemicals,5.87,1.67,987.0,108.39,EQ,,VERIFIED,2026-11-26,2026-12-16
-NITINSPIN.NS,Nitin Spinners Limited,Textiles & Apparels,5.8,6.04,3962.0,735.0,EQ,,VERIFIED,2026-11-26,2026-12-16
-SPLPETRO.NS,Supreme Petrochem Limited,Chemicals & Petrochemicals,5.8,2.88,13135.0,674.25,EQ,,VERIFIED,2026-11-26,2026-12-16
-TEMBO.NS,Tembo Global Industries Limited,Industrial Products,5.8,8.81,1081.0,55.19,EQ,,VERIFIED,2026-11-26,2026-12-16
-SASKEN.NS,Sasken Technologies Limited,IT - Services,5.78,5.22,2801.0,2145.9,EQ,,VERIFIED,2026-11-26,2026-12-16
-TRIVENIPT.NS,Triveni Power Transmission Limited,Power,5.72,5.55,4763.0,472.15,EQ,,VERIFIED,2026-11-26,2026-12-16
-JINDRILL.NS,Jindal Drilling And Industries Limited,Oil,5.71,3.23,1463.0,488.2,EQ,,VERIFIED,2026-11-26,2026-12-16
-MAYURUNIQ.NS,Mayur Uniquoters Ltd,Consumer Durables,5.68,3.9,3071.0,664.75,EQ,,VERIFIED,2026-11-26,2026-12-16
-TIIL.NS,Technocraft Industries (India) Limited,Industrial Products,5.68,4.57,6426.0,2865.7,EQ,,VERIFIED,2026-11-26,2026-12-16
-RGL.NS,Renaissance Global Limited,Consumer Durables,5.66,3.94,1513.0,144.61,EQ,,VERIFIED,2026-11-26,2026-12-16
-WEWORK.NS,WeWork India Management Limited,Commercial Services & Supplies,5.65,4.36,9520.0,700.35,EQ,,VERIFIED,2026-11-26,2026-12-16
-STALLION.NS,Stallion India Fluorochemicals Limited,Chemicals & Petrochemicals,5.64,6.61,2109.0,184.01,EQ,,VERIFIED,2026-11-26,2026-12-16
-PITTIENG.NS,Pitti Engineering Limited,Industrial Manufacturing,5.63,3.74,3313.0,893.05,EQ,,VERIFIED,2026-11-26,2026-12-16
-ARTEMISMED.NS,Artemis Medicare Services Limited,Healthcare Services,5.62,5.0,5395.0,332.85,EQ,,VERIFIED,2026-11-26,2026-12-16
-SANDHAR.NS,Sandhar Technologies Limited,Auto Components,5.61,4.68,3351.0,482.8,EQ,,VERIFIED,2026-11-26,2026-12-16
-STOVEKRAFT.NS,Stove Kraft Limited,Consumer Durables,5.57,3.47,2510.0,670.85,EQ,,VERIFIED,2026-11-26,2026-12-16
-MIIL.NS,Meghna Infracon Infrastructure Limited,Realty,5.56,14.74,1410.0,781.1,EQ,,VERIFIED,2026-11-26,2026-12-16
-SATIN.NS,Satin Creditcare Network Limited,Finance,5.53,5.64,2830.0,249.24,EQ,,VERIFIED,2026-11-26,2026-12-16
-VENKEYS.NS,Venky's (India) Limited,Food Products,5.53,3.93,1966.0,1348.2,EQ,,VERIFIED,2026-11-26,2026-12-16
-RIR.NS,RIR Power Electronics Limited,Unknown,5.52,1.9,1045.0,126.21,EQ,,VERIFIED,2026-11-26,2026-12-16
-TALBROAUTO.NS,Talbros Automotive Components Limited,Auto Components,5.51,5.38,2485.0,399.15,EQ,,VERIFIED,2026-11-26,2026-12-16
-IGLSPIRITS.NS,IGL Spirits Limited,Beverages,5.5,5.42,4914.0,705.15,EQ,,VERIFIED,2026-12-02,2026-12-16
-UNIPARTS.NS,Uniparts India Limited,Auto Components,5.45,3.78,3182.0,680.15,EQ,,VERIFIED,2026-11-26,2026-12-16
-VEEFIN.NS,Veefin Solutions Limited,Unknown,5.44,6.21,885.0,331.95,EQ,ASM short-term Stage I,VERIFIED,2026-12-09,2026-12-16
-SRIT.NS,SRIT India Limited,Unknown,5.42,3.14,670.0,102.15,EQ,,VERIFIED,2026-11-26,2026-12-16
-MANGLMCEM.NS,Mangalam Cement Limited,Cement & Cement Products,5.41,4.58,2448.0,929.35,EQ,,VERIFIED,2026-11-26,2026-12-16
-SHILCTECH.NS,Shilchar Technologies Limited,Unknown,5.37,5.09,3817.0,3251.9,EQ,,VERIFIED,2026-11-26,2026-12-16
-XPROINDIA.NS,Xpro India Limited,Industrial Products,5.28,3.55,2864.0,1191.3,EQ,,VERIFIED,2026-11-26,2026-12-16
-KPEL.NS,K.P. Energy Limited,Power,5.25,4.42,1167.0,161.8,EQ,,VERIFIED,2026-11-26,2026-12-16
-BHAGERIA.NS,Bhageria Industries Limited,Chemicals & Petrochemicals,5.24,2.66,1502.0,309.8,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-SPECTRUM.NS,Spectrum Electrical Industries Limited,Unknown,5.15,4.05,6366.0,3473.5,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-FUSIONCX.NS,Fusion CX Limited,Commercial Services & Supplies,5.12,2.44,4023.0,279.85,EQ,,VERIFIED,2026-11-26,2026-12-16
-POKARNA.NS,Pokarna Limited,Consumer Durables,5.12,5.12,2183.0,708.65,EQ,,VERIFIED,2026-11-26,2026-12-16
-SEAMECLTD.NS,Seamec Limited,Transport Services,5.12,3.48,3909.0,1340.8,EQ,,VERIFIED,2026-11-26,2026-12-16
-PRAKASH.NS,Prakash Industries Limited,Ferrous Metals,5.09,3.93,1979.0,100.48,EQ,,VERIFIED,2026-11-26,2026-12-16
-SOMANYCERA.NS,Somany Ceramics Limited,Consumer Durables,5.09,6.1,2263.0,500.1,EQ,,VERIFIED,2026-11-26,2026-12-16
-TVSHLTD.NS,TVS Holdings Limited,Finance,5.09,3.23,27295.0,12345.0,EQ,,VERIFIED,2026-11-26,2026-12-16
-NPST.NS,Network People Services Technologies Limited,Financial Technology (Fintech),5.08,2.49,3611.0,1670.2,EQ,,VERIFIED,2026-11-26,2026-12-16
-RAMRAT.NS,Ram Ratna Wires Limited,Electrical Equipment,5.06,3.65,4804.0,447.05,EQ,,VERIFIED,2026-11-26,2026-12-16
-RACLGEAR.NS,RACL Geartech Limited,Auto Components,5.05,7.3,1809.0,1767.2,EQ,,VERIFIED,2026-11-26,2026-12-16
-SANATHAN.NS,Sanathan Textiles Limited,Textiles & Apparels,4.99,6.1,4827.0,626.0,EQ,,VERIFIED,2026-11-26,2026-12-16
-RUNWALENTR.NS,Runwal Enterprises Limited,Unknown,4.96,4.16,4092.0,279.88,EQ,,VERIFIED,2026-11-26,2026-12-16
-KMCSHIL.NS,K M C Speciality Hospitals (India) Limited,Healthcare Services,4.93,4.84,3324.0,178.89,EQ,,VERIFIED,2026-11-26,2026-12-16
-ZOTA.NS,Zota Health Care LImited,Pharmaceuticals & Biotechnology,4.93,3.04,4461.0,1336.4,EQ,,VERIFIED,2026-11-26,2026-12-16
-RESPONIND.NS,Responsive Industries Limited,Consumer Durables,4.89,9.86,3662.0,134.48,EQ,,VERIFIED,2026-11-26,2026-12-16
-SMARTWORKS.NS,Smartworks Coworking Spaces Limited,Commercial Services & Supplies,4.87,9.06,5951.0,491.55,EQ,,VERIFIED,2026-11-26,2026-12-16
-KLBRENG-B.NS,Kilburn Engineering Limited,Industrial Manufacturing,4.85,3.81,2225.0,392.6,EQ,,VERIFIED,2026-11-26,2026-12-16
-WINDLAS.NS,Windlas Biotech Limited,Pharmaceuticals & Biotechnology,4.82,2.97,1984.0,916.5,EQ,,VERIFIED,2026-11-26,2026-12-16
-PGHL.NS,Procter & Gamble Health Limited,Pharmaceuticals & Biotechnology,4.65,5.2,9278.0,5798.5,EQ,,VERIFIED,2026-11-26,2026-12-16
-VIKRAN.NS,Vikran Engineering Limited,Construction,4.65,3.18,1359.0,50.67,EQ,,VERIFIED,2026-11-26,2026-12-16
-VADILALIND.NS,Vadilal Industries Limited,Food Products,4.6,4.36,5017.0,7235.0,EQ,,VERIFIED,2026-11-26,2026-12-16
-UFLEX.NS,UFLEX Limited,Industrial Products,4.55,3.17,4449.0,531.6,EQ,,VERIFIED,2026-11-26,2026-12-16
-VIMTALABS.NS,Vimta Labs Limited,Healthcare Services,4.53,2.49,2090.0,445.95,EQ,,VERIFIED,2026-11-26,2026-12-16
-NILKAMAL.NS,Nilkamal Limited,Consumer Durables,4.44,3.54,3137.0,1807.2,EQ,,VERIFIED,2026-11-26,2026-12-16
-NACLIND.NS,NACL Industries Limited,Fertilizers & Agrochemicals,4.43,2.25,2749.0,117.13,EQ,,VERIFIED,2026-11-26,2026-12-16
-VENUSREM.NS,Venus Remedies Limited,Pharmaceuticals & Biotechnology,4.43,2.89,1963.0,1340.0,EQ,ASM long-term Stage I,VERIFIED,2026-11-30,2026-12-16
-SAIPARENT.NS,Sai Parenterals Limited,Pharmaceuticals & Biotechnology,4.39,3.77,2070.0,471.85,EQ,,VERIFIED,2026-12-07,2026-12-16
-KINGFA.NS,Kingfa Science & Technology (India) Limited,Industrial Products,4.35,2.04,8367.0,6069.5,EQ,,VERIFIED,2026-11-26,2026-12-16
-NELCAST.NS,Nelcast Limited,Industrial Products,4.19,21.33,1273.0,210.24,EQ,ASM short-term Stage I,VERIFIED,2026-11-26,2026-12-16
-RSL.NS,Rajputana Stainless Limited,Industrial Products,4.19,4.47,1395.0,156.35,EQ,,VERIFIED,2026-12-07,2026-12-16
-VISHNU.NS,Vishnu Chemicals Limited,Chemicals & Petrochemicals,4.19,3.07,3442.0,524.45,EQ,,VERIFIED,2026-11-26,2026-12-16
-KALAMANDIR.NS,Sai Silks (Kalamandir) Limited,Retailing,4.18,6.25,1355.0,92.05,EQ,,VERIFIED,2026-11-26,2026-12-16
-RIIL.NS,Reliance Industrial Infrastructure Limited,Transport Services,4.14,2.86,1036.0,679.5,EQ,,VERIFIED,2026-11-26,2026-12-16
-INDOTECH.NS,Indo Tech Transformers Limited,Electrical Equipment,4.11,2.94,2490.0,2160.3,EQ,,VERIFIED,2026-11-26,2026-12-16
-PNBGILTS.NS,PNB Gilts Limited,Finance,4.11,5.92,1493.0,84.29,EQ,,VERIFIED,2026-11-26,2026-12-16
-SKMEGGPROD.NS,SKM Egg Products Export (India) Limited,Food Products,4.01,4.5,1131.0,239.59,EQ,,VERIFIED,2026-11-26,2026-12-16
-CMRGREEN.NS,CMR Green Technologies Limited,Industrial Products,3.98,2.76,4631.0,193.21,EQ,,VERIFIED,2026-11-26,2026-12-16
-JLHL.NS,Jupiter Life Line Hospitals Limited,Healthcare Services,3.93,7.24,10405.0,303.3,EQ,,VERIFIED,2026-11-26,2026-12-16
-SIMPLEXINF.NS,Simplex Infrastructures Limited,Construction,3.89,4.76,2371.0,274.75,EQ,,VERIFIED,2026-11-26,2026-12-16
-ORIENTELEC.NS,Orient Electric Limited,Consumer Durables,3.86,2.4,4287.0,170.43,EQ,,VERIFIED,2026-11-26,2026-12-16
-INA.NS,Insolation Energy Limited,Power,3.79,2.79,1500.0,87.86,EQ,,VERIFIED,2026-11-26,2026-12-16
-LUMAXIND.NS,Lumax Industries Limited,Auto Components,3.79,2.67,5220.0,5361.5,EQ,,VERIFIED,2026-11-26,2026-12-16
-ITDC.NS,India Tourism Development Corporation Limited,Leisure Services,3.74,2.96,5641.0,622.1,EQ,,VERIFIED,2026-11-26,2026-12-16
-TIRUMALCHM.NS,Thirumalai Chemicals Limited,Chemicals & Petrochemicals,3.72,2.96,1452.0,110.78,EQ,,VERIFIED,2026-11-26,2026-12-16
-SIGACHI.NS,Sigachi Industries Limited,Pharmaceuticals & Biotechnology,3.71,2.98,1168.0,27.97,EQ,,VERIFIED,2026-11-26,2026-12-16
-ONIXSOLAR.NS,Onix Solar Energy Limited,Unknown,3.7,3.36,1079.0,302.8,EQ,,VERIFIED,2026-11-26,2026-12-16
-INDOCO.NS,Indoco Remedies Limited,Pharmaceuticals & Biotechnology,3.59,4.22,2143.0,231.09,EQ,,VERIFIED,2026-11-26,2026-12-16
-INDRAMEDCO.NS,Indraprastha Medical Corporation Limited,Healthcare Services,3.59,2.76,3324.0,341.0,EQ,,VERIFIED,2026-11-26,2026-12-16
-MBEL.NS,M & B Engineering Limited,Construction,3.56,3.46,1663.0,291.2,EQ,,VERIFIED,2026-11-26,2026-12-16
-TCI.NS,Transport Corporation of India Limited,Transport Services,3.55,5.98,6024.0,750.1,EQ,,VERIFIED,2026-11-26,2026-12-16
-SILVERTUC.NS,Silver Touch Technologies Limited,IT - Software,3.5,2.67,1607.0,131.69,EQ,,VERIFIED,2026-11-26,2026-12-16
-IVALUE.NS,Ivalue Infosolutions Limited,IT - Services,3.43,5.02,1290.0,286.37,EQ,ASM short-term Stage I,VERIFIED,2026-11-26,2026-12-16
-UGROCAP.NS,Ugro Capital Limited,Finance,3.43,15.64,1190.0,79.66,EQ,,VERIFIED,2026-12-07,2026-12-16
-LANDMARK.NS,Landmark Cars Limited,Automobiles,3.39,3.11,1945.0,435.05,EQ,,VERIFIED,2026-11-26,2026-12-16
-SEIL.NS,Shanti Educational Initiatives Limited,Other Consumer Services,3.39,6.18,2976.0,180.53,EQ,,VERIFIED,2026-12-07,2026-12-16
-SDBL.NS,Som Distilleries & Breweries Limited,Beverages,3.36,2.03,1564.0,69.95,EQ,,VERIFIED,2026-11-26,2026-12-16
-MCLOUD.NS,Magellanic Cloud Limited,IT - Software,3.33,7.02,1354.0,23.31,EQ,,VERIFIED,2026-11-26,2026-12-16
-VSSL.NS,Vardhman Special Steels Limited,Industrial Products,3.31,3.0,3681.0,404.35,EQ,,VERIFIED,2026-11-26,2026-12-16
-PSPPROJECT.NS,PSP Projects Limited,Construction,3.3,2.07,3096.0,718.75,EQ,,VERIFIED,2026-11-26,2026-12-16
-MUTHOOTMF.NS,Muthoot Microfin Limited,Finance,3.27,2.01,2820.0,146.41,EQ,,VERIFIED,2026-11-26,2026-12-16
-DBOL.NS,Dhampur Bio Organics Limited,Agricultural Food & other Products,3.24,4.1,1039.0,156.3,EQ,,VERIFIED,2026-11-26,2026-12-16
-KIRLFER.NS,Kirloskar Ferrous Industries Limited,Ferrous Metals,3.21,1.28,6571.0,376.65,EQ,,RETAINED,2026-11-26,2026-12-16
-TCPLPACK.NS,TCPL Packaging Limited,Industrial Products,3.21,2.02,3993.0,4242.1,EQ,,VERIFIED,2026-11-26,2026-12-16
-MOLDTKPAC.NS,Mold-Tek Packaging Limited,Industrial Products,3.2,3.23,2334.0,302.0,EQ,,VERIFIED,2026-11-26,2026-12-16
-SAKSOFT.NS,Saksoft Limited,IT - Software,3.2,6.54,1653.0,157.89,EQ,ASM short-term Stage I,VERIFIED,2026-11-26,2026-12-16
-TTKPRESTIG.NS,TTK Prestige Limited,Consumer Durables,3.2,6.62,7395.0,493.55,EQ,,VERIFIED,2026-11-26,2026-12-16
-SPANDANA.NS,Spandana Sphoorty Financial Limited,Finance,3.17,3.06,1578.0,163.11,EQ,,VERIFIED,2026-11-26,2026-12-16
-SUPRAJIT.NS,Suprajit Engineering Limited,Auto Components,3.16,2.32,6180.0,457.85,EQ,,VERIFIED,2026-11-26,2026-12-16
-TRAVELFOOD.NS,Travel Food Services Limited,Leisure Services,3.14,2.44,15010.0,1105.2,EQ,,VERIFIED,2026-11-26,2026-12-16
-LGBBROSLTD.NS,LG Balakrishnan & Bros Limited,Auto Components,3.11,3.06,5171.0,1568.7,EQ,,VERIFIED,2026-11-26,2026-12-16
-RML.NS,Rane (Madras) Limited,Auto Components,3.11,1.84,3212.0,1124.9,EQ,,VERIFIED,2026-11-26,2026-12-16
-GAJA.NS,Gaja Alternative Asset Management Limited,Capital Markets,3.1,2.79,1794.0,123.16,EQ,,VERIFIED,2026-11-26,2026-12-16
-JNKINDIA.NS,JNK India Limited,Industrial Manufacturing,3.1,2.68,1850.0,315.05,EQ,,VERIFIED,2026-11-26,2026-12-16
-SHREEPUSHK.NS,Shree Pushkar Chemicals & Fertilisers Limited,Chemicals & Petrochemicals,3.09,3.35,1646.0,467.35,EQ,,VERIFIED,2026-11-26,2026-12-16
-UDS.NS,Updater Services Limited,Commercial Services & Supplies,3.09,2.96,1433.0,223.0,EQ,,VERIFIED,2026-11-26,2026-12-16
-TURTLEMINT.NS,Turtlemint Fintech Solutions Limited,Financial Technology (Fintech),3.08,1.93,1914.0,57.17,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-RAMCOSYS.NS,Ramco Systems Limited,IT - Software,3.06,3.7,2017.0,586.05,EQ,,VERIFIED,2026-11-26,2026-12-16
-VSTTILLERS.NS,V.S.T Tillers Tractors Limited,"Agricultural, Commercial & Construction Vehicles",3.05,4.04,3071.0,3196.3,EQ,,VERIFIED,2026-11-26,2026-12-16
-INDORAMA.NS,Indo Rama Synthetics (India) Limited,Textiles & Apparels,3.04,2.11,1957.0,76.04,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-16
-SOLARWORLD.NS,Solarworld Energy Solutions Limited,Construction,3.01,5.0,945.0,106.72,EQ,,VERIFIED,2026-11-26,2026-12-16
-JAICORPLTD.NS,Jai Corp Limited,Industrial Products,3.0,2.25,1539.0,82.9,EQ,,VERIFIED,2026-11-26,2026-12-16
-MVGJL.NS,Manoj Vaibhav Gems N Jewellers Limited,Consumer Durables,3.0,1.15,719.0,149.34,EQ,,RETAINED,2026-11-26,2026-12-16
-WENDT.NS,Wendt (India) Limited,Industrial Products,3.0,1.65,1410.0,6644.5,EQ,,VERIFIED,2026-11-26,2026-12-16
-BONDADA.NS,Bondada Engineering Limited,Telecom - Services,2.99,3.05,2857.0,243.05,EQ,,VERIFIED,2026-11-26,2026-12-16
-MPSLTD.NS,MPS Limited,Printing & Publication,2.93,2.87,3668.0,2053.1,EQ,,VERIFIED,2026-11-26,2026-12-16
-SPAL.NS,S. P. Apparels Limited,Textiles & Apparels,2.93,11.19,2334.0,213.4,EQ,,VERIFIED,2026-11-26,2026-12-16
-TINNARUBR.NS,Tinna Rubber and Infrastructure Limited,Industrial Products,2.92,3.39,1700.0,965.35,EQ,,VERIFIED,2026-11-26,2026-12-16
-INDNIPPON.NS,India Nippon Electricals Limited,Auto Components,2.87,1.96,2642.0,1112.5,EQ,,VERIFIED,2026-11-26,2026-12-16
-KAMDHENU.NS,Kamdhenu Limited,Industrial Products,2.85,2.64,1058.0,39.12,EQ,,VERIFIED,2026-11-26,2026-12-16
-ROSSARI.NS,Rossari Biotech Limited,Chemicals & Petrochemicals,2.84,3.02,2332.0,457.1,EQ,,VERIFIED,2026-11-26,2026-12-16
-MTNL.NS,Mahanagar Telephone Nigam Limited,Telecom - Services,2.83,2.88,1528.0,25.48,EQ,,VERIFIED,2026-11-26,2026-12-16
-ORIENTTECH.NS,Orient Technologies Limited,IT - Services,2.83,1.61,900.0,191.13,EQ,,VERIFIED,2026-11-26,2026-12-16
-NITCO.NS,Nitco Limited,Consumer Durables,2.82,2.03,2038.0,70.58,EQ,,VERIFIED,2026-11-26,2026-12-16
-JSWHL.NS,JSW Holdings Limited,Finance,2.77,2.62,11800.0,10682.0,EQ,,VERIFIED,2026-11-26,2026-12-16
-FERMENTA.NS,Fermenta Biotech Limited,Pharmaceuticals & Biotechnology,2.74,1.41,1313.0,435.65,EQ,,RETAINED,2026-11-26,2026-12-16
-EVONILE.NS,Evonile Pharma Limited,Pharmaceuticals & Biotechnology,2.71,2.14,4802.0,1397.2,EQ,,VERIFIED,2026-12-02,2026-12-16
-LOKESHMACH.NS,Lokesh Machines Limited,Industrial Manufacturing,2.69,1.49,708.0,364.15,EQ,,RETAINED,2026-11-26,2026-12-16
-WANBURY.NS,Wanbury Limited,Pharmaceuticals & Biotechnology,2.68,1.83,633.0,169.7,EQ,,VERIFIED,2026-11-26,2026-12-16
-ORKLAINDIA.NS,Orkla India Limited,Food Products,2.67,2.92,7472.0,565.05,EQ,,VERIFIED,2026-11-26,2026-12-16
-PSB.NS,Punjab & Sind Bank,Banks,2.67,3.81,15908.0,20.4,EQ,,VERIFIED,2026-11-26,2026-12-16
-JARO.NS,Jaro Institute of Technology Management and Research Limited,Other Consumer Services,2.65,1.25,871.0,383.9,EQ,,RETAINED,2026-11-26,2026-12-16
-KOLTEPATIL.NS,Kolte - Patil Developers Limited,Realty,2.62,2.66,3887.0,500.25,EQ,,VERIFIED,2026-11-26,2026-12-16
-STEELCAS.NS,Steelcast Limited,Industrial Products,2.62,1.84,3745.0,332.4,EQ,,VERIFIED,2026-11-26,2026-12-16
-MUKANDLTD.NS,Mukand Limited,Industrial Products,2.58,1.18,1950.0,131.34,EQ,,RETAINED,2026-11-26,2026-12-16
-SIS.NS,SIS LIMITED,Other Consumer Services,2.57,1.92,5009.0,358.25,EQ,,VERIFIED,2026-11-30,2026-12-16
-KOVAI.NS,Kovai Medical Center & Hospital Limited,Healthcare Services,2.56,3.65,7200.0,7131.5,EQ,,VERIFIED,2026-11-26,2026-12-16
-KRSNAA.NS,Krsnaa Diagnostics Limited,Healthcare Services,2.56,2.31,1684.0,509.5,EQ,,VERIFIED,2026-11-26,2026-12-16
-SHK.NS,S H Kelkar and Company Limited,Chemicals & Petrochemicals,2.56,1.96,1762.0,130.41,EQ,,VERIFIED,2026-11-26,2026-12-16
-IGPL.NS,IG Petrochemicals Limited,Chemicals & Petrochemicals,2.55,1.22,1605.0,507.85,EQ,,RETAINED,2026-11-26,2026-12-16
-SWARAJ.NS,Swaraj Suiting Limited,Textiles & Apparels,2.55,4.16,1298.0,426.85,EQ,,VERIFIED,2026-12-07,2026-12-16
-VALIANTORG.NS,Valiant Organics Limited,Chemicals & Petrochemicals,2.54,1.12,889.0,329.25,EQ,,RETAINED,2026-11-26,2026-12-16
-GYFTR.NS,Gyftr Limited,Finance,2.53,2.09,1704.0,208.37,EQ,,VERIFIED,2026-11-26,2026-12-16
-TEXINFRA.NS,Texmaco Infrastructure & Holdings Limited,Commercial Services & Supplies,2.52,1.37,1535.0,120.77,EQ,,RETAINED,2026-11-26,2026-12-16
-TGVSL.NS,TGV Sraac Limited,Chemicals & Petrochemicals,2.52,1.54,1333.0,107.7,EQ,,VERIFIED,2026-11-26,2026-12-16
-REGAAL.NS,Regaal Resources Limited,Agricultural Food & other Products,2.49,3.33,1043.0,101.95,EQ,,VERIFIED,2026-11-26,2026-12-16
-METROBRAND.NS,Metro Brands Limited,Consumer Durables,2.47,1.47,22725.0,811.25,EQ,,RETAINED,2026-11-26,2026-12-16
-INFOBEAN.NS,InfoBeans Technologies Limited,IT - Software,2.46,2.05,1553.0,147.46,EQ,,VERIFIED,2026-11-26,2026-12-16
-REPCOHOME.NS,Repco Home Finance Limited,Finance,2.45,2.39,2360.0,329.05,EQ,,VERIFIED,2026-11-26,2026-12-16
-ROTO.NS,Roto Pumps Limited,Industrial Products,2.43,5.71,1319.0,80.68,EQ,,VERIFIED,2026-12-02,2026-12-16
-COCKERILL.NS,John Cockerill India Limited,Industrial Manufacturing,2.38,3.16,3339.0,7561.0,EQ,,VERIFIED,2026-11-26,2026-12-16
-FAZE3Q.NS,Faze Three Limited,Textiles & Apparels,2.38,7.13,1355.0,617.4,EQ,,VERIFIED,2026-12-08,2026-12-16
-PANORAMA.NS,Panorama Studios International Limited,Entertainment,2.38,2.09,1433.0,65.63,EQ,,VERIFIED,2026-12-09,2026-12-16
-INDOSTAR.NS,IndoStar Capital Finance Limited,Finance,2.36,2.59,2987.0,182.4,EQ,,VERIFIED,2026-11-26,2026-12-16
-SULA.NS,Sula Vineyards Limited,Beverages,2.35,2.95,1176.0,130.68,EQ,,VERIFIED,2026-11-26,2026-12-16
-MMP.NS,MMP Industries Limited,Non - Ferrous Metals,2.34,0.98,1170.0,423.2,EQ,,RETAINED,2026-11-26,2026-12-16
-SURYODAY.NS,Suryoday Small Finance Bank Limited,Banks,2.34,1.83,1599.0,133.16,EQ,,VERIFIED,2026-11-26,2026-12-16
-MOL.NS,Meghmani Organics Limited,Fertilizers & Agrochemicals,2.33,1.32,1346.0,50.57,EQ,,RETAINED,2026-11-26,2026-12-16
-PERNIASPOP.NS,Purple Style Labs Limited,Retailing,2.31,2.09,4343.0,532.45,EQ,,VERIFIED,2026-12-14,2026-12-16
-PVP.NS,PVP Ventures Limited,Realty,2.29,0.94,1163.0,39.43,EQ,,RETAINED,2026-11-26,2026-12-16
-MARATHON.NS,Marathon Nextgen Realty Limited,Realty,2.28,1.95,2992.0,429.8,EQ,,VERIFIED,2026-11-26,2026-12-16
-SURAKSHA.NS,Suraksha Diagnostic Limited,Healthcare Services,2.24,6.32,1622.0,291.15,EQ,,VERIFIED,2026-11-26,2026-12-16
-MAITHANALL.NS,Maithan Alloys Limited,Ferrous Metals,2.23,1.27,2367.0,822.1,EQ,,RETAINED,2026-11-26,2026-12-16
-REDTAPE.NS,Redtape Limited,Consumer Durables,2.23,2.19,5741.0,108.16,EQ,,VERIFIED,2026-11-26,2026-12-16
-INDOBORAX.NS,Indo Borax & Chemicals Limited,Chemicals & Petrochemicals,2.21,1.79,1154.0,376.3,EQ,,VERIFIED,2026-11-26,2026-12-16
-MASFIN.NS,MAS Financial Services Limited,Finance,2.21,2.01,4652.0,250.0,EQ,,VERIFIED,2026-11-26,2026-12-16
-SANGAMIND.NS,Sangam (India) Limited,Textiles & Apparels,2.21,4.92,3676.0,730.35,EQ,,VERIFIED,2026-12-14,2026-12-16
-FRONTSP.NS,Frontier Springs Limited,Auto Components,2.2,2.97,1677.0,1416.2,EQ,,VERIFIED,2026-12-02,2026-12-16
-KHAZANCHI.NS,Khazanchi Jewellers Limited,Consumer Durables,2.2,2.63,1754.0,706.6,EQ,,VERIFIED,2026-12-04,2026-12-16
-TARSONS.NS,Tarsons Products Limited,Healthcare Equipment & Supplies,2.18,1.0,1614.0,268.4,EQ,,RETAINED,2026-11-26,2026-12-16
-MUNJALAU.NS,Munjal Auto Industries Limited,Auto Components,2.16,1.03,917.0,97.39,EQ,,RETAINED,2026-11-26,2026-12-16
-RAJRATAN.NS,Rajratan Global Wire Limited,Auto Components,2.16,1.53,2107.0,391.05,EQ,,VERIFIED,2026-11-26,2026-12-16
-SWARAJENG.NS,Swaraj Engines Limited,Industrial Products,2.14,1.62,4190.0,3476.6,EQ,,VERIFIED,2026-11-26,2026-12-16
-PROSTARM.NS,Prostarm Info Systems Limited,Electrical Equipment,2.11,2.02,791.0,131.01,EQ,,VERIFIED,2026-11-26,2026-12-16
-RAMCOIND.NS,Ramco Industries Limited,Other Construction Materials,2.11,2.07,2678.0,303.2,EQ,,VERIFIED,2026-11-26,2026-12-16
-IKIO.NS,IKIO Technologies Limited,Consumer Durables,2.1,1.48,1489.0,177.05,EQ,,RETAINED,2026-11-26,2026-12-16
-MASTERTR.NS,Master Trust Limited,Capital Markets,2.09,2.39,1067.0,87.72,EQ,,VERIFIED,2026-11-26,2026-12-16
-SAATVIKGL.NS,Saatvik Green Energy Limited,Electrical Equipment,2.09,3.2,5281.0,434.15,EQ,,VERIFIED,2026-12-08,2026-12-16
-TVSSRICHAK.NS,TVS Srichakra Limited,Auto Components,2.08,2.34,3553.0,4380.1,EQ,,VERIFIED,2026-11-26,2026-12-16
-MONARCH.NS,Monarch Networth Capital Limited,Capital Markets,2.05,2.07,2697.0,318.9,EQ,,VERIFIED,2026-11-26,2026-12-16
-PANACEABIO.NS,Panacea Biotec Limited,Pharmaceuticals & Biotechnology,2.02,2.2,2058.0,355.2,EQ,,VERIFIED,2026-11-26,2026-12-16
-SOLEX.NS,Solex Energy Limited,Electrical Equipment,2.02,1.78,675.0,604.95,EQ,,VERIFIED,2026-12-09,2026-12-16
-SPMLINFRA.NS,SPML Infra Limited,Construction,2.02,1.6,1168.0,137.52,EQ,,VERIFIED,2026-11-26,2026-12-16
-VOEPL.NS,Virtuoso Optoelectronics Limited,Consumer Durables,2.02,1.24,1708.0,473.45,EQ,,RETAINED,2026-11-26,2026-12-16
-RPGLIFE.NS,RPG Life Sciences Limited,Pharmaceuticals & Biotechnology,1.99,1.0,4202.0,2526.7,EQ,,RETAINED,2026-11-26,2026-12-16
-SERVOTECH.NS,Servotech Renewable Power System Limited,Electrical Equipment,1.95,1.33,1442.0,61.35,EQ,,RETAINED,2026-11-26,2026-12-16
-WONDERLA.NS,Wonderla Holidays Limited,Leisure Services,1.91,1.29,3174.0,481.8,EQ,,RETAINED,2026-11-26,2026-12-16
-MHRIL.NS,Mahindra Holidays & Resorts India Limited,Leisure Services,1.86,1.9,3975.0,185.24,EQ,,RETAINED,2026-11-26,2026-12-16
-TASTYBITE.NS,Tasty Bite Eatables Limited,Food Products,1.86,2.33,2672.0,9800.0,EQ,,RETAINED,2026-11-26,2026-12-16
-SHRIRAMPPS.NS,Shriram Properties Limited,Realty,1.75,1.39,1195.0,65.89,EQ,,RETAINED,2026-12-01,2026-12-16
-SRM.NS,SRM Contractors Limited,Construction,1.74,1.07,927.0,398.5,EQ,,RETAINED,2026-11-26,2026-12-16
-UNICHEMLAB.NS,Unichem Laboratories Limited,Pharmaceuticals & Biotechnology,1.7,0.8,3302.0,465.15,EQ,,RETAINED,2026-11-26,2026-12-16
+JPL.NS,Jio Platforms Limited,Telecom - Services,579.99,488.05,1277477.0,1364.7,EQ,,VERIFIED,2026-11-26,2026-12-17
+MEESHO.NS,Meesho Limited,Retailing,327.64,364.69,120388.0,263.75,EQ,,VERIFIED,2026-11-26,2026-12-17
+MONEYVIEW.NS,Moneyview Limited,Financial Technology (Fintech),310.72,70.37,9996.0,49.48,EQ,,VERIFIED,2026-11-26,2026-12-17
+TMCV.NS,Tata Motors Limited,"Agricultural, Commercial & Construction Vehicles",280.39,285.44,168213.0,419.65,EQ,,VERIFIED,2026-11-26,2026-12-17
+LENSKART.NS,Lenskart Solutions Limited,Retailing,242.24,244.76,129500.0,727.5,EQ,,VERIFIED,2026-11-26,2026-12-17
+VAML.NS,Vedanta Aluminium Metal Limited,Non - Ferrous Metals,239.12,274.27,142944.0,365.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+KANOHAR.NS,Kanohar Electricals Limited,Electrical Equipment,196.96,54.65,8189.0,926.3,EQ,,VERIFIED,2026-11-26,2026-12-17
+TONBO.NS,Tonbo Imaging India Limited,Aerospace & Defense,179.44,118.46,8347.0,1592.6,EQ,,VERIFIED,2026-11-26,2026-12-17
+TFCILTD.NS,Tourism Finance Corporation of India Limited,Finance,162.52,113.37,7956.0,167.38,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+PINELABS.NS,Pine Labs Limited,Financial Technology (Fintech),154.68,84.72,18447.0,161.37,EQ,,VERIFIED,2026-11-26,2026-12-17
+LTM.NS,LTM Limited,IT - Software,150.24,154.46,123593.0,4195.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+RATNAVEER.NS,Ratnaveer Precision Engineering Limited,Industrial Products,135.89,134.95,3107.0,514.3,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+INDOMIM.NS,INDO-MIM Limited,Industrial Manufacturing,127.43,100.89,62463.0,1550.4,EQ,,VERIFIED,2026-11-26,2026-12-17
+PFOCUS.NS,Prime Focus Limited,Entertainment,116.01,88.72,19680.0,242.47,EQ,,VERIFIED,2026-11-26,2026-12-17
+ZETWERK.NS,Zetwerk Manufacturing Businesses Limited,Industrial Manufacturing,111.02,71.07,28909.0,230.65,EQ,,VERIFIED,2026-11-26,2026-12-17
+BLSPOLY.NS,BLS Polymers Limited,Chemicals & Petrochemicals,110.66,84.62,1645.0,327.4,EQ,,VERIFIED,2026-12-01,2026-12-17
+SHADOWFAX.NS,Shadowfax Technologies Limited,Unknown,102.35,83.08,19026.0,332.25,EQ,,VERIFIED,2026-11-26,2026-12-17
+HEROMOTORS.NS,Hero Motors Limited,Auto Components,94.32,26.41,5488.0,111.05,EQ,,VERIFIED,2026-11-26,2026-12-17
+LALITHAA.NS,Lalithaa Jewellery Mart Limited,Consumer Durables,92.62,79.89,17723.0,267.15,EQ,,VERIFIED,2026-11-26,2026-12-17
+SBC.NS,SBC Exports Limited,Textiles & Apparels,90.3,86.33,3267.0,83.54,EQ,,VERIFIED,2026-11-26,2026-12-17
+URBANCO.NS,Urban Company Limited,Retailing,87.24,168.74,26055.0,191.35,EQ,,VERIFIED,2026-11-26,2026-12-17
+DHOOTTRANS.NS,Dhoot Transmission Limited,Auto Components,86.06,67.9,32683.0,1869.3,EQ,,VERIFIED,2026-11-26,2026-12-17
+MOLBIO.NS,Molbio Diagnostics Limited,Healthcare Equipment & Supplies,75.04,32.39,17234.0,1437.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+LGEINDIA.NS,LG Electronics India Limited,Consumer Durables,74.01,101.57,118154.0,1778.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+SHREEJISPG.NS,Shreeji Shipping Global Limited,Transport Services,72.15,70.8,14887.0,916.75,EQ,,VERIFIED,2026-11-26,2026-12-17
+PWL.NS,Physicswallah Limited,Other Consumer Services,70.67,80.97,39753.0,141.63,EQ,,VERIFIED,2026-11-26,2026-12-17
+ESDS.NS,ESDS Software Solution Limited,IT - Services,69.11,51.95,13242.0,967.3,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+E2E.NS,E2E Networks Limited,IT - Services,68.72,69.26,9791.0,428.45,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+MVELECTRO.NS,MV Electrosystems Limited,Industrial Manufacturing,67.17,17.35,2186.0,688.4,EQ,,VERIFIED,2026-11-26,2026-12-17
+BONFIG.NS,Bonfiglioli Transmissions Limited,Industrial Manufacturing,66.86,34.44,15058.0,764.6,EQ,,VERIFIED,2026-11-26,2026-12-17
+STYLEBAAZA.NS,Baazar Style Retail Limited,Retailing,66.84,118.89,3857.0,693.45,EQ,,VERIFIED,2026-11-26,2026-12-17
+SYMBIOTEC.NS,Symbiotec Pharmalab Limited,Pharmaceuticals & Biotechnology,55.68,46.57,10272.0,1732.4,EQ,,VERIFIED,2026-11-26,2026-12-17
+MANIPALHOS.NS,Manipal Health Enterprises Limited,Healthcare Services,54.35,51.77,92366.0,781.65,EQ,,VERIFIED,2026-11-26,2026-12-17
+SHANTIGOLD.NS,Shanti Gold International Limited,Consumer Durables,52.64,15.7,1744.0,200.42,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+MARSONS.NS,Marsons Limited,Electrical Equipment,52.6,59.5,2626.0,204.19,EQ,,VERIFIED,2026-11-26,2026-12-17
+SBIFUNDS.NS,SBI Funds Management Limited,Unknown,50.87,45.38,105110.0,532.35,EQ,,VERIFIED,2026-11-26,2026-12-17
+RENTOMOJO.NS,Rentomojo Limited,Unknown,49.15,29.96,6416.0,618.1,EQ,,VERIFIED,2026-11-26,2026-12-17
+VEDPOWER.NS,Vedanta Power Limited,Power,47.63,36.54,13569.0,34.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+PAISALO.NS,Paisalo Digital Limited,Finance,47.32,39.71,6906.0,73.74,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+PIRAMALFIN.NS,Piramal Finance Limited,Finance,47.32,44.85,47868.0,1710.2,EQ,,VERIFIED,2026-11-26,2026-12-17
+PARAGMILK.NS,Parag Milk Foods Limited,Food Products,46.43,56.39,4536.0,359.5,EQ,,VERIFIED,2026-11-26,2026-12-17
+TATACAP.NS,Tata Capital Limited,Finance,46.41,30.73,146554.0,340.45,EQ,,VERIFIED,2026-11-26,2026-12-17
+SSRETAIL.NS,SS Retail Limited,Unknown,45.73,10.34,4765.0,634.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+TECHNOCRAF.NS,Technocraft Ventures Limited,Other Utilities,45.54,32.11,1949.0,574.5,EQ,,VERIFIED,2026-11-26,2026-12-17
+QPOWER.NS,Quality Power Electrical Equipments Limited,Electrical Equipment,45.39,46.46,11923.0,1732.1,EQ,,VERIFIED,2026-11-26,2026-12-17
+ICICILIFE.NS,ICICI Life Insurance Limited,Insurance,45.38,43.82,67049.0,455.2,EQ,,VERIFIED,2026-11-26,2026-12-17
+TEMPSENS.NS,Tempsens Instruments (India) Limited,Industrial Manufacturing,41.08,30.01,4306.0,568.65,EQ,,VERIFIED,2026-11-26,2026-12-17
+MARINE.NS,Marine Electricals (India) Limited,Industrial Manufacturing,40.97,39.8,5668.0,417.5,EQ,,VERIFIED,2026-11-26,2026-12-17
+GLASSWALL.NS,Glass Wall Systems (India) Limited,Other Construction Materials,39.0,25.17,2440.0,251.25,EQ,,VERIFIED,2026-11-26,2026-12-17
+VISL.NS,Vedanta Iron and Steel Limited,Ferrous Metals,37.66,18.62,9338.0,22.25,EQ,,VERIFIED,2026-11-26,2026-12-17
+IBULLSLTD.NS,Indiabulls Limited,Commercial Services & Supplies,37.26,22.86,6738.0,27.32,EQ,,VERIFIED,2026-11-26,2026-12-17
+MANINDS.NS,Man Industries (India) Limited,Industrial Products,36.81,25.69,5439.0,657.2,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+VOGL.NS,Vedanta Oil and Gas Limited,Oil,36.47,21.17,11414.0,28.05,EQ,,VERIFIED,2026-11-26,2026-12-17
+HEGAM.NS,HEG Advanced Materials Limited,Industrial Products,36.22,112.57,8489.0,347.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+SGMART.NS,SG Mart Limited,Metals & Minerals Trading,35.59,110.96,13831.0,816.55,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+SSWL.NS,Steel Strips Wheels Limited,Auto Components,35.52,26.56,8253.0,486.45,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+IOLCP.NS,IOL Chemicals and Pharmaceuticals Limited,Pharmaceuticals & Biotechnology,35.29,20.19,5404.0,163.74,EQ,,VERIFIED,2026-11-26,2026-12-17
+SYNCOMF.NS,Syncom Formulations (India) Limited,Pharmaceuticals & Biotechnology,34.92,84.74,2059.0,31.17,EQ,ASM short-term Stage I,VERIFIED,2026-11-26,2026-12-17
+STLNETWORK.NS,STL Networks Limited,Telecom - Services,34.04,32.31,2001.0,40.57,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+ROLEXRINGS.NS,Rolex Rings Limited,Auto Components,32.95,34.31,5084.0,206.72,EQ,,VERIFIED,2026-11-26,2026-12-17
+STEAMHOUSE.NS,Steamhouse India Limited,Unknown,32.74,22.43,4280.0,155.62,EQ,,VERIFIED,2026-11-26,2026-12-17
+SFCTECH.NS,SFC Environmental Technologies Limited,Unknown,31.69,25.76,4520.0,477.75,EQ,,VERIFIED,2026-12-01,2026-12-17
+RAYMONDREL.NS,Raymond Realty Limited,Realty,31.66,22.56,4150.0,602.3,EQ,,VERIFIED,2026-11-26,2026-12-17
+TENNIND.NS,Tenneco Clean Air India Limited,Auto Components,31.6,42.47,18362.0,493.1,EQ,,VERIFIED,2026-11-26,2026-12-17
+DEEPA.NS,Deepa Jewellers Limited,Consumer Durables,30.66,11.1,1843.0,175.41,EQ,,VERIFIED,2026-11-26,2026-12-17
+AUGMONT.NS,Augmont Enterprises Limited,Non - Ferrous Metals,30.65,14.9,8240.0,828.75,EQ,,VERIFIED,2026-11-26,2026-12-17
+SEDEMAC.NS,SEDEMAC Mechatronics Limited,Unknown,30.6,26.65,15062.0,3584.6,EQ,,VERIFIED,2026-11-26,2026-12-17
+MILKYMIST.NS,Milky Mist Dairy Food Limited,Food Products,30.55,44.28,26690.0,304.15,EQ,ASM long-term Stage II,VERIFIED,2026-12-07,2026-12-17
+SAMBHV.NS,Sambhv Steel Tubes Limited,Industrial Products,30.18,22.7,4658.0,185.56,EQ,,VERIFIED,2026-11-26,2026-12-17
+KMEW.NS,Knowledge Marine & Engineering Works Limited,Engineering Services,29.93,20.84,9089.0,688.05,EQ,,VERIFIED,2026-11-26,2026-12-17
+RUBICON.NS,Rubicon Research Limited,Unknown,29.51,41.47,32793.0,2158.0,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+KWIL.NS,Kwality Wall's (India) Limited,Food Products,29.29,25.71,10240.0,42.28,EQ,,VERIFIED,2026-11-26,2026-12-17
+VIKRAMSOLR.NS,Vikram Solar Limited,Electrical Equipment,29.18,81.56,4955.0,161.39,EQ,,VERIFIED,2026-11-26,2026-12-17
+LUMINO.NS,Lumino Industries Limited,Industrial Products,28.41,17.17,2800.0,86.87,EQ,,VERIFIED,2026-11-26,2026-12-17
+PARASHLTH.NS,Paras Healthcare Limited,Healthcare Services,27.9,19.15,9139.0,926.8,EQ,,VERIFIED,2026-11-26,2026-12-17
+SHIPROCKET.NS,Shiprocket Limited,Unknown,27.39,24.75,8417.0,112.88,EQ,,VERIFIED,2026-11-26,2026-12-17
+JSLL.NS,Jeena Sikho Lifecare Limited,Leisure Services,25.55,24.95,3732.0,311.5,EQ,,VERIFIED,2026-11-26,2026-12-17
+SMT.NS,Sahajanand Medical Technologies Limited,Unknown,25.45,16.04,5078.0,536.5,EQ,,VERIFIED,2026-11-26,2026-12-17
+KISSHT.NS,OnEMI Technology Solutions Limited,Finance,24.87,20.11,6914.0,325.4,EQ,,VERIFIED,2026-11-26,2026-12-17
+KARAMTARA.NS,Karamtara Engineering Limited,Electrical Equipment,24.86,12.41,11542.0,359.65,EQ,,VERIFIED,2026-11-26,2026-12-17
+GCSL.NS,Gretex Corporate Services Limited,Capital Markets,24.77,27.71,2121.0,892.5,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+SMLMAH.NS,SML Mahindra Limited,"Agricultural, Commercial & Construction Vehicles",24.57,22.12,9283.0,4196.4,EQ,,VERIFIED,2026-11-26,2026-12-17
+KROSS.NS,Kross Limited,Auto Components,24.44,14.02,1837.0,253.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+SUDEEPPHRM.NS,Sudeep Pharma Limited,Unknown,24.01,43.25,17219.0,1589.2,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+VENUSPIPES.NS,Venus Pipes & Tubes Limited,Industrial Products,24.0,11.96,3927.0,1669.4,EQ,,VERIFIED,2026-11-26,2026-12-17
+SHRINGARMS.NS,Shringar House of Mangalsutra Limited,Consumer Durables,23.82,23.06,2278.0,266.8,EQ,,VERIFIED,2026-11-26,2026-12-17
+TIMEX.NS,Timex Group India Limited,Consumer Durables,23.66,20.42,6966.0,759.8,EQ,,VERIFIED,2026-11-26,2026-12-17
+AONESTEELS.NS,A-One Steels India Limited,Industrial Products,23.58,33.98,3691.0,562.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+GUJENERGY.NS,GUJARAT ENERGY LIMITED,Gas,23.23,25.77,21237.0,228.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+SENORES.NS,Senores Pharmaceuticals Limited,Pharmaceuticals & Biotechnology,23.12,18.09,5024.0,1165.8,EQ,,VERIFIED,2026-11-26,2026-12-17
+MOBIKWIK.NS,One Mobikwik Systems Limited,Financial Technology (Fintech),23.05,14.24,1675.0,220.68,EQ,,VERIFIED,2026-11-26,2026-12-17
+PROTEAN.NS,Protean eGov Technologies Limited,IT - Services,23.0,15.39,2877.0,671.6,EQ,,VERIFIED,2026-11-26,2026-12-17
+LOTUSDEV.NS,Sri Lotus Developers and Realty Limited,Realty,22.78,30.83,11508.0,232.11,EQ,,VERIFIED,2026-11-26,2026-12-17
+IDEAFORGE.NS,Ideaforge Technology Limited,Aerospace & Defense,22.71,48.57,3472.0,875.35,EQ,,VERIFIED,2026-11-26,2026-12-17
+CLEANMAX.NS,Clean Max Enviro Energy Solutions Limited,Power,21.94,15.03,14439.0,1289.8,EQ,,VERIFIED,2026-11-26,2026-12-17
+SGFIN.NS,SG Finserve Limited,Finance,21.66,32.91,5410.0,648.15,EQ,,VERIFIED,2026-11-26,2026-12-17
+SJS.NS,S.J.S. Enterprises Limited,Auto Components,21.19,16.56,7191.0,2162.8,EQ,,VERIFIED,2026-11-26,2026-12-17
+JAYNECOIND.NS,Jayaswal Neco Industries Limited,Industrial Products,21.15,16.65,8676.0,94.49,EQ,,VERIFIED,2026-11-26,2026-12-17
+EDELALTS.NS,EAAA India Alternatives Limited,Capital Markets,21.12,20.25,12564.0,1903.8,EQ,,VERIFIED,2026-11-30,2026-12-17
+SETL.NS,Standard Engineering Technology Limited,Industrial Manufacturing,20.98,15.46,7132.0,501.8,EQ,,VERIFIED,2026-11-26,2026-12-17
+ONEPOINT.NS,One Point One Solutions Limited,Commercial Services & Supplies,20.9,24.54,1859.0,93.79,EQ,,VERIFIED,2026-11-26,2026-12-17
+SBCL.NS,Shivalik Bimetal Controls Limited,Industrial Products,20.8,21.59,5406.0,1188.3,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+KSHINTL.NS,KSH International Limited,Industrial Products,19.82,14.97,6842.0,1039.8,EQ,,VERIFIED,2026-11-26,2026-12-17
+RPTECH.NS,Rashi Peripherals Limited,IT - Hardware,19.73,12.87,4318.0,637.95,EQ,,VERIFIED,2026-11-26,2026-12-17
+KRISHANA.NS,Krishana Phoschem Limited,Fertilizers & Agrochemicals,19.66,19.04,7610.0,245.14,EQ,,VERIFIED,2026-11-26,2026-12-17
+WHEELS.NS,Wheels India Limited,Auto Components,19.66,9.78,5806.0,2182.5,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+KIRIINDUS.NS,Kiri Industries Limited,Chemicals & Petrochemicals,19.3,9.79,3168.0,474.55,EQ,,VERIFIED,2026-11-26,2026-12-17
+ROSSTECH.NS,Rossell Techsys Limited,Aerospace & Defense,18.57,15.33,6156.0,1640.8,EQ,,VERIFIED,2026-11-26,2026-12-17
+LEAPIND.NS,LEAP India Limited,Commercial Services & Supplies,18.49,19.4,5746.0,150.78,EQ,,VERIFIED,2026-11-26,2026-12-17
+LCL.NS,Lohia Corp Limited,Industrial Manufacturing,18.41,18.1,4867.0,477.75,EQ,,VERIFIED,2026-11-26,2026-12-17
+HDFIRE.NS,HD Fire Protect Limited,Industrial Manufacturing,17.59,14.33,5047.0,308.45,EQ,,VERIFIED,2026-11-26,2026-12-17
+SUNSHINE.NS,Sunshine Pictures Limited,Unknown,17.58,24.48,1849.0,590.7,EQ,,VERIFIED,2026-11-26,2026-12-17
+GSPLTRANS.NS,GSPL Transmission Limited,Gas,17.49,16.76,3347.0,102.56,EQ,,VERIFIED,2026-11-26,2026-12-17
+SMCGLOBAL.NS,SMC Global Securities Limited,Capital Markets,17.16,7.88,1792.0,87.98,EQ,,VERIFIED,2026-11-26,2026-12-17
+SCHNEIDER.NS,Schneider Electric Infrastructure Limited,Electrical Equipment,16.93,16.9,26655.0,1043.4,EQ,,VERIFIED,2026-11-26,2026-12-17
+AEROPLANE.NS,Amir Chand Jagdish Kumar (Exports) Limited,Agricultural Food & other Products,16.35,21.36,2513.0,285.05,EQ,,VERIFIED,2026-11-26,2026-12-17
+KERNEX.NS,Kernex Microsystems (India) Limited,Transport Services,15.87,10.76,2759.0,1416.6,EQ,,VERIFIED,2026-11-26,2026-12-17
+NRBBEARING.NS,NRB Bearing Limited,Auto Components,15.6,15.14,4143.0,529.55,EQ,,VERIFIED,2026-11-26,2026-12-17
+MKJEWELS.NS,M. K. Sons Fine Jewels Limited,Unknown,15.59,8.89,848.0,161.5,EQ,,VERIFIED,2026-12-02,2026-12-17
+MOSCHIP.NS,Moschip Technologies Limited,IT - Hardware,15.59,9.53,3150.0,162.16,EQ,,VERIFIED,2026-11-26,2026-12-17
+CMPDI.NS,Central Mine Planning & Design Institute Limited,Construction,15.56,19.38,12863.0,218.18,EQ,,VERIFIED,2026-11-26,2026-12-17
+PRECWIRE.NS,Precision Wires India Limited,Industrial Products,15.56,8.16,6962.0,377.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+WSTCSTPAPR.NS,West Coast Paper Mills Limited,"Paper, Forest & Jute Products",15.22,11.75,4080.0,655.75,EQ,,VERIFIED,2026-11-26,2026-12-17
+NORTHARC.NS,Northern Arc Capital Limited,Finance,15.14,11.79,4513.0,233.6,EQ,,VERIFIED,2026-11-26,2026-12-17
+ORIENTCABL.NS,Orient Cables (India) Limited,Telecom - Equipment & Accessories,14.88,5.98,4377.0,339.85,EQ,,VERIFIED,2026-11-26,2026-12-17
+CMLL.NS,Caliber Mining and Logistics Limited,Consumable Fuels,14.49,10.47,3532.0,588.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+SMSPHARMA.NS,SMS Pharmaceuticals Limited,Pharmaceuticals & Biotechnology,14.42,8.93,4432.0,485.95,EQ,,VERIFIED,2026-11-26,2026-12-17
+VINCOFE.NS,Vintage Coffee And Beverages Limited,Agricultural Food & other Products,14.33,10.06,2200.0,150.89,EQ,,VERIFIED,2026-11-26,2026-12-17
+JAINREC.NS,Jain Resource Recycling Limited,Diversified Metals,14.25,11.65,9942.0,280.5,EQ,,VERIFIED,2026-11-26,2026-12-17
+RPEL.NS,Raghav Productivity Enhancers Limited,Industrial Products,14.14,12.98,8515.0,1943.5,EQ,,VERIFIED,2026-11-26,2026-12-17
+DEEDEV.NS,DEE Development Engineers Limited,Industrial Manufacturing,14.03,16.14,3871.0,566.6,EQ,,VERIFIED,2026-11-26,2026-12-17
+MPIMANIPAL.NS,Manipal Payment and Identity Solutions Limited,Financial Technology (Fintech),13.97,4.0,7483.0,295.7,EQ,,VERIFIED,2026-11-26,2026-12-17
+MBAPL.NS,Madhya Bharat Agro Products Limited,Fertilizers & Agrochemicals,13.89,14.02,8954.0,192.97,EQ,,VERIFIED,2026-11-26,2026-12-17
+JTLIND.NS,JTL INDUSTRIES LIMITED,Industrial Products,13.75,9.08,2846.0,68.03,EQ,,VERIFIED,2026-11-26,2026-12-17
+INDSWFTLAB.NS,Ind-Swift Laboratories Limited,Pharmaceuticals & Biotechnology,13.6,9.42,2757.0,331.2,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+HORIZONIND.NS,Horizon Industrial Parks Limited,Realty,13.57,9.65,14095.0,44.43,EQ,,VERIFIED,2026-11-26,2026-12-17
+KRISHNADEF.NS,Krishna Defence And Allied Industries Limited,Aerospace & Defense,13.55,14.05,1813.0,1476.4,EQ,,VERIFIED,2026-11-26,2026-12-17
+DECNGOLD.NS,Deccan Gold Mines Limited,Non - Ferrous Metals,13.51,10.73,3667.0,151.11,EQ,,VERIFIED,2026-11-26,2026-12-17
+SHANKESH.NS,Shankesh Jewellers Limited,Unknown,13.51,6.2,1129.0,70.74,EQ,,VERIFIED,2026-11-26,2026-12-17
+MUFIN.NS,Mufin Green Finance Limited,Finance,13.47,15.37,2713.0,129.76,EQ,,VERIFIED,2026-11-26,2026-12-17
+ARMEE.NS,ArMee Infotech Limited,Unknown,13.45,11.14,975.0,330.5,EQ,,VERIFIED,2026-11-26,2026-12-17
+SKYWAYS.NS,Skyways Air Services Limited,Unknown,13.01,11.33,1631.0,121.92,EQ,,VERIFIED,2026-11-26,2026-12-17
+TMB.NS,Tamilnad Mercantile Bank Limited,Banks,12.9,16.38,13941.0,685.65,EQ,,VERIFIED,2026-11-26,2026-12-17
+ELEVATE.NS,Elevate Campuses Limited,Commercial Services & Supplies,12.87,6.64,5169.0,304.15,EQ,,VERIFIED,2026-11-26,2026-12-17
+SOLARA.NS,Solara Active Pharma Sciences Limited,Pharmaceuticals & Biotechnology,12.87,9.99,3050.0,761.2,EQ,,VERIFIED,2026-11-26,2026-12-17
+KOPRAN.NS,Kopran Limited,Pharmaceuticals & Biotechnology,12.67,19.52,1272.0,302.75,EQ,,VERIFIED,2026-11-26,2026-12-17
+POCL.NS,Pondy Oxides & Chemicals Limited,Diversified Metals,12.51,13.31,2834.0,339.1,EQ,,VERIFIED,2026-11-26,2026-12-17
+PARKHOSPS.NS,Park Medi World Limited,Healthcare Services,12.03,4.58,10282.0,235.33,EQ,,VERIFIED,2026-11-26,2026-12-17
+HUBTOWN.NS,Hubtown Limited,Realty,11.98,151.75,2426.0,275.16,EQ,,VERIFIED,2026-11-26,2026-12-17
+FEDDERSHOL.NS,Fedders Holding Limited,Finance,11.89,3.78,1098.0,53.77,EQ,,VERIFIED,2026-11-26,2026-12-17
+KDDL.NS,KDDL Limited,Consumer Durables,11.64,21.23,5683.0,4400.2,EQ,,VERIFIED,2026-11-26,2026-12-17
+GSPCROP.NS,GSP Crop Science Limited,Fertilizers & Agrochemicals,11.53,9.94,1900.0,499.05,EQ,,VERIFIED,2026-11-26,2026-12-17
+QUADFUTURE.NS,Quadrant Future Tek Limited,Industrial Products,11.37,5.36,1574.0,446.1,EQ,,VERIFIED,2026-11-26,2026-12-17
+MOMSBELIEF.NS,Rays of Belief Limited,Unknown,11.35,22.1,671.0,298.3,EQ,,VERIFIED,2026-11-26,2026-12-17
+SANGHVIMOV.NS,Sanghvi Movers Limited,Commercial Services & Supplies,11.3,6.66,3215.0,363.95,EQ,,VERIFIED,2026-11-26,2026-12-17
+SUBEXLTD.NS,Subex Limited,IT - Software,11.26,14.59,1021.0,21.68,EQ,,VERIFIED,2026-12-14,2026-12-17
+JGCHEM.NS,J.G.Chemicals Limited,Chemicals & Petrochemicals,11.21,5.01,2120.0,507.3,EQ,,VERIFIED,2026-11-26,2026-12-17
+UNIVCABLES.NS,Universal Cables Limited,Industrial Products,11.16,7.62,3821.0,1073.9,EQ,,VERIFIED,2026-11-26,2026-12-17
+BLEL.NS,Behari Lal Engineering Limited,Industrial Products,11.07,6.01,1727.0,378.6,EQ,,VERIFIED,2026-11-26,2026-12-17
+EMBDL.NS,Embassy Developments Limited,Realty,10.9,10.92,7119.0,50.24,EQ,,VERIFIED,2026-11-26,2026-12-17
+KPL.NS,Kwality Pharmaceuticals Limited,Pharmaceuticals & Biotechnology,10.88,11.12,4284.0,4127.4,EQ,,VERIFIED,2026-11-26,2026-12-17
+MACPOWER.NS,Macpower CNC Machines Limited,Industrial Manufacturing,10.7,10.31,2081.0,2525.1,EQ,,VERIFIED,2026-11-26,2026-12-17
+YATRA.NS,Yatra Online Limited,Leisure Services,10.66,28.78,1397.0,101.87,EQ,,VERIFIED,2026-11-26,2026-12-17
+PACEDIGITK.NS,Pace Digitek Limited,Telecom - Services,10.52,11.01,3569.0,171.79,EQ,,VERIFIED,2026-11-26,2026-12-17
+VINDHYATEL.NS,Vindhya Telelinks Limited,Construction,10.5,4.9,2947.0,2206.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+VARMORA.NS,Varmora Granito Limited,Consumer Durables,10.49,7.55,2948.0,141.3,EQ,,VERIFIED,2026-11-26,2026-12-17
+ARCIL.NS,Asset Reconstruction Company (India) Limited,Finance,10.47,4.01,4024.0,121.79,EQ,,VERIFIED,2026-11-26,2026-12-17
+SUVEN.NS,Suven Life Sciences Limited,Healthcare Services,10.3,9.97,7612.0,273.3,EQ,,VERIFIED,2026-11-26,2026-12-17
+UTTAMSUGAR.NS,Uttam Sugar Mills Limited,Agricultural Food & other Products,9.99,7.91,1357.0,376.5,EQ,,VERIFIED,2026-11-26,2026-12-17
+WALCHANNAG.NS,Walchandnagar Industries Limited,Industrial Manufacturing,9.95,7.04,1245.0,169.93,EQ,,VERIFIED,2026-11-26,2026-12-17
+PARACABLES.NS,Paramount Communications Limited,Industrial Products,9.94,7.74,1943.0,58.94,EQ,,VERIFIED,2026-11-26,2026-12-17
+BIRLACABLE.NS,Birla Cable Limited,Telecom - Equipment & Accessories,9.8,4.33,778.0,268.3,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+FREDUN.NS,Fredun Pharmaceuticals Limited,Pharmaceuticals & Biotechnology,9.57,10.72,2901.0,1741.6,EQ,,VERIFIED,2026-11-26,2026-12-17
+BHARATCOAL.NS,Bharat Coking Coal Limited,Consumable Fuels,9.53,6.48,14185.0,28.98,EQ,,VERIFIED,2026-11-26,2026-12-17
+YASHO.NS,Yasho Industries Limited,Chemicals & Petrochemicals,9.52,3.15,4224.0,3427.5,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+UTLSOLAR.NS,Fujiyama Power Systems Limited,Electrical Equipment,9.5,8.58,9176.0,324.45,EQ,,VERIFIED,2026-11-26,2026-12-17
+LASERPOWER.NS,Laser Power & Infra Limited,Industrial Products,9.48,7.7,2667.0,205.31,EQ,,VERIFIED,2026-11-26,2026-12-17
+SOTL.NS,Savita Oil Technologies Limited,Petroleum Products,9.31,5.21,4044.0,559.7,EQ,,VERIFIED,2026-11-26,2026-12-17
+TATVA.NS,Tatva Chintan Pharma Chem Limited,Chemicals & Petrochemicals,9.17,5.74,3747.0,1628.5,EQ,,VERIFIED,2026-11-26,2026-12-17
+SAKAR.NS,Sakar Healthcare Limited,Pharmaceuticals & Biotechnology,9.05,6.75,2277.0,951.8,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+KUSUMGAR.NS,Kusumgar Limited,Textiles & Apparels,8.98,6.69,5591.0,545.7,EQ,,VERIFIED,2026-11-26,2026-12-17
+PNGSREVA.NS,PNGS Reva Diamond Jewellery Limited,Consumer Durables,8.87,3.0,1710.0,520.2,EQ,,VERIFIED,2026-11-26,2026-12-17
+PREMEXPLN.NS,Premier Explosives Limited,Chemicals & Petrochemicals,8.86,3.49,2949.0,527.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+VRLLOG.NS,VRL Logistics Limited,Transport Services,8.56,15.66,5660.0,314.35,EQ,,VERIFIED,2026-11-26,2026-12-17
+AVADHSUGAR.NS,Avadh Sugar & Energy Limited,Agricultural Food & other Products,8.46,6.82,1704.0,844.4,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+MANAKCOAT.NS,Manaksia Coated Metals & Industries Limited,Industrial Products,8.46,22.26,1869.0,204.25,EQ,,VERIFIED,2026-11-26,2026-12-17
+VIDYAWIRES.NS,Vidya Wires Limited,Industrial Products,8.38,5.24,1570.0,68.5,EQ,,VERIFIED,2026-11-26,2026-12-17
+KNACK.NS,Knack Packaging Limited,Industrial Products,8.36,5.49,2443.0,194.75,EQ,,VERIFIED,2026-11-26,2026-12-17
+JAYBARMARU.NS,Jay Bharat Maruti Limited,Auto Components,8.34,11.92,1401.0,117.23,EQ,,VERIFIED,2026-11-26,2026-12-17
+JAYKAY.NS,Jaykay Enterprises Limited,Aerospace & Defense,8.33,5.88,2679.0,219.19,EQ,,VERIFIED,2026-11-26,2026-12-17
+JSWDULUX.NS,JSW Dulux Limited,Consumer Durables,8.06,9.24,12360.0,252.6,EQ,,VERIFIED,2026-11-26,2026-12-17
+SPORTKING.NS,Sportking India Limited,Textiles & Apparels,8.06,14.46,2812.0,247.75,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+RSYSTEMS.NS,R Systems International Limited,IT - Services,7.96,5.72,2859.0,256.84,EQ,,VERIFIED,2026-11-26,2026-12-17
+XTRANET.NS,Xtranet Technologies Limited,IT - Services,7.88,4.15,1370.0,219.35,EQ,,VERIFIED,2026-11-26,2026-12-17
+HTEL.NS,Hy-Tech Engineers Limited,Unknown,7.77,2.07,670.0,70.99,EQ,,VERIFIED,2026-11-26,2026-12-17
+NELCO.NS,NELCO Limited,IT - Hardware,7.77,3.81,1770.0,696.35,EQ,,VERIFIED,2026-11-26,2026-12-17
+NOCIL.NS,NOCIL Limited,Chemicals & Petrochemicals,7.68,3.83,2281.0,127.98,EQ,,VERIFIED,2026-11-26,2026-12-17
+RISHABH.NS,Rishabh Instruments Limited,Electrical Equipment,7.65,5.86,2369.0,561.25,EQ,,VERIFIED,2026-11-26,2026-12-17
+STYLAMIND.NS,Stylam Industries Limited,Consumer Durables,7.55,5.22,5512.0,3282.4,EQ,,VERIFIED,2026-11-26,2026-12-17
+GVPIL.NS,GE Power India Limited,Electrical Equipment,7.54,5.04,3684.0,508.1,EQ,,VERIFIED,2026-11-26,2026-12-17
+PANAMAPET.NS,Panama Petrochem Limited,Petroleum Products,7.54,7.52,2462.0,456.85,EQ,,VERIFIED,2026-11-26,2026-12-17
+SIRCA.NS,Sirca Paints India Limited,Consumer Durables,7.54,7.27,2285.0,400.5,EQ,,VERIFIED,2026-11-26,2026-12-17
+JASH.NS,Jash Engineering Limited,Industrial Manufacturing,7.52,4.71,3382.0,536.85,EQ,,VERIFIED,2026-11-26,2026-12-17
+CORONA.NS,CORONA Remedies Limited,Pharmaceuticals & Biotechnology,7.34,20.78,13842.0,2743.8,EQ,,VERIFIED,2026-11-26,2026-12-17
+PICCADIL.NS,Piccadily Agro Industries Limited,Beverages,7.31,7.72,5302.0,425.6,EQ,,VERIFIED,2026-11-26,2026-12-17
+MEDIASSIST.NS,Medi Assist Healthcare Services Limited,Insurance,7.24,7.39,2008.0,248.6,EQ,,VERIFIED,2026-11-26,2026-12-17
+JNPR.NS,Juniper Green Energy Limited,Power,7.19,3.77,14144.0,240.29,EQ,,VERIFIED,2026-11-26,2026-12-17
+MAHLOG.NS,Mahindra Logistics Limited,Transport Services,7.18,5.6,3785.0,352.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+KENNAMET.NS,Kennametal India Limited,Industrial Manufacturing,7.06,6.22,8029.0,3317.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+PRASOLCHEM.NS,Prasol Chemicals Limited,Chemicals & Petrochemicals,7.03,2.68,4631.0,707.15,EQ,,VERIFIED,2026-11-26,2026-12-17
+NEPHROPLUS.NS,Nephrocare Health Services Limited,Healthcare Services,6.94,3.35,6617.0,681.95,EQ,,VERIFIED,2026-11-26,2026-12-17
+GERMAN.NS,German Green Steel and Power Limited,Unknown,6.91,2.28,797.0,105.71,EQ,,VERIFIED,2026-11-26,2026-12-17
+MANOMAY.NS,Manomay Tex India Limited,Unknown,6.88,8.31,510.0,294.55,EQ,,VERIFIED,2026-11-27,2026-12-17
+RICOAUTO.NS,Rico Auto Industries Limited,Auto Components,6.82,4.22,1298.0,98.76,EQ,,VERIFIED,2026-11-26,2026-12-17
+INTERARCH.NS,Interarch Building Solutions Limited,Construction,6.74,6.81,2715.0,297.85,EQ,,VERIFIED,2026-11-26,2026-12-17
+MANALIPETC.NS,Manali Petrochemicals Limited,Chemicals & Petrochemicals,6.72,2.42,1303.0,71.02,EQ,,VERIFIED,2026-11-26,2026-12-17
+CORDELIA.NS,Waterways Leisure Tourism Limited,Leisure Services,6.71,3.49,6212.0,86.55,EQ,,VERIFIED,2026-11-26,2026-12-17
+MMFL.NS,MM Forgings Limited,Auto Components,6.66,9.7,3129.0,725.7,EQ,,VERIFIED,2026-11-26,2026-12-17
+MENONBE.NS,Menon Bearings Limited,Auto Components,6.59,8.05,1721.0,402.6,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+ORIENTHOT.NS,Oriental Hotels Limited,Leisure Services,6.54,4.14,3214.0,176.53,EQ,,VERIFIED,2026-11-26,2026-12-17
+PRANAV.NS,Pranav Constructions Limited,Unknown,6.46,3.43,931.0,81.85,EQ,,VERIFIED,2026-11-26,2026-12-17
+ADROITIND.NS,Adroit Industries (India) Limited,Unknown,6.37,3.56,732.0,158.32,EQ,,VERIFIED,2026-11-26,2026-12-17
+PDSL.NS,PDS Limited,Textiles & Apparels,6.27,16.1,5777.0,462.9,EQ,,VERIFIED,2026-11-26,2026-12-17
+SKFINDUS.NS,SKF India (Industrial) Limited,Unknown,6.25,3.52,13653.0,2756.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+TVSSCS.NS,TVS Supply Chain Solutions Limited,Transport Services,6.18,8.62,5917.0,115.55,EQ,,VERIFIED,2026-11-26,2026-12-17
+ARDEE.NS,Ardee Industries Limited,Diversified Metals,6.17,3.24,1243.0,37.82,EQ,,VERIFIED,2026-11-26,2026-12-17
+PENIND.NS,Pennar Industries Limited,Industrial Manufacturing,6.17,7.45,2239.0,173.27,EQ,,VERIFIED,2026-11-26,2026-12-17
+TRUALT.NS,TruAlt Bioenergy Limited,Agricultural Food & other Products,6.13,4.14,2798.0,254.6,EQ,,VERIFIED,2026-11-26,2026-12-17
+SALSTEEL.NS,S.A.L. Steel Limited,Unknown,6.06,6.12,1319.0,92.8,EQ,,VERIFIED,2026-11-26,2026-12-17
+IZMO.NS,IZMO Limited,IT - Services,5.97,4.73,1114.0,773.95,EQ,,VERIFIED,2026-11-26,2026-12-17
+SASKEN.NS,Sasken Technologies Limited,IT - Services,5.97,5.22,2801.0,2198.2,EQ,,VERIFIED,2026-11-26,2026-12-17
+POWERICA.NS,Powerica Limited,Electrical Equipment,5.93,3.9,6103.0,457.35,EQ,,VERIFIED,2026-11-26,2026-12-17
+NIBE.NS,NIBE Limited,Aerospace & Defense,5.91,4.61,1708.0,1108.4,EQ,,VERIFIED,2026-11-26,2026-12-17
+NITINSPIN.NS,Nitin Spinners Limited,Textiles & Apparels,5.8,6.3,3962.0,748.3,EQ,,VERIFIED,2026-11-26,2026-12-17
+PITTIENG.NS,Pitti Engineering Limited,Industrial Manufacturing,5.71,4.16,3313.0,895.6,EQ,,VERIFIED,2026-11-26,2026-12-17
+VEEFIN.NS,Veefin Solutions Limited,Unknown,5.71,7.13,885.0,346.7,EQ,ASM short-term Stage I,VERIFIED,2026-12-09,2026-12-17
+MAYURUNIQ.NS,Mayur Uniquoters Ltd,Consumer Durables,5.68,4.16,3071.0,669.95,EQ,,VERIFIED,2026-11-26,2026-12-17
+TIIL.NS,Technocraft Industries (India) Limited,Industrial Products,5.68,4.57,6426.0,2814.8,EQ,,VERIFIED,2026-11-26,2026-12-17
+TRIVENIPT.NS,Triveni Power Transmission Limited,Power,5.68,4.73,4763.0,463.75,EQ,,VERIFIED,2026-11-26,2026-12-17
+WEWORK.NS,WeWork India Management Limited,Commercial Services & Supplies,5.65,4.4,9520.0,690.75,EQ,,VERIFIED,2026-11-26,2026-12-17
+SPLPETRO.NS,Supreme Petrochem Limited,Chemicals & Petrochemicals,5.64,2.42,13135.0,668.7,EQ,,VERIFIED,2026-11-26,2026-12-17
+TEMBO.NS,Tembo Global Industries Limited,Industrial Products,5.64,8.81,1081.0,54.18,EQ,,VERIFIED,2026-11-26,2026-12-17
+RGL.NS,Renaissance Global Limited,Consumer Durables,5.63,3.94,1513.0,145.65,EQ,,VERIFIED,2026-11-26,2026-12-17
+TNPETRO.NS,Tamilnadu PetroProducts Limited,Chemicals & Petrochemicals,5.62,1.67,987.0,107.36,EQ,,VERIFIED,2026-11-26,2026-12-17
+SANDHAR.NS,Sandhar Technologies Limited,Auto Components,5.61,4.56,3351.0,482.35,EQ,,VERIFIED,2026-11-26,2026-12-17
+MIIL.NS,Meghna Infracon Infrastructure Limited,Realty,5.6,16.97,1410.0,804.1,EQ,,VERIFIED,2026-11-26,2026-12-17
+JINDRILL.NS,Jindal Drilling And Industries Limited,Oil,5.58,3.09,1463.0,495.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+STOVEKRAFT.NS,Stove Kraft Limited,Consumer Durables,5.57,3.47,2510.0,679.65,EQ,,VERIFIED,2026-11-26,2026-12-17
+SATIN.NS,Satin Creditcare Network Limited,Finance,5.53,5.64,2830.0,243.59,EQ,,VERIFIED,2026-11-26,2026-12-17
+IGLSPIRITS.NS,IGL Spirits Limited,Beverages,5.46,5.32,4914.0,675.4,EQ,,VERIFIED,2026-12-02,2026-12-17
+TALBROAUTO.NS,Talbros Automotive Components Limited,Auto Components,5.45,5.28,2485.0,397.25,EQ,,VERIFIED,2026-11-26,2026-12-17
+STALLION.NS,Stallion India Fluorochemicals Limited,Chemicals & Petrochemicals,5.42,6.45,2109.0,182.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+ARTEMISMED.NS,Artemis Medicare Services Limited,Healthcare Services,5.41,4.48,5395.0,325.4,EQ,,VERIFIED,2026-11-26,2026-12-17
+MANGLMCEM.NS,Mangalam Cement Limited,Cement & Cement Products,5.41,4.21,2448.0,910.95,EQ,,VERIFIED,2026-11-26,2026-12-17
+SRIT.NS,SRIT India Limited,Unknown,5.4,3.03,670.0,101.81,EQ,,VERIFIED,2026-11-26,2026-12-17
+XPROINDIA.NS,Xpro India Limited,Industrial Products,5.28,3.55,2864.0,1323.5,EQ,,VERIFIED,2026-11-26,2026-12-17
+SHILCTECH.NS,Shilchar Technologies Limited,Unknown,5.25,5.09,3817.0,3234.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+SANATHAN.NS,Sanathan Textiles Limited,Textiles & Apparels,5.23,6.1,4827.0,614.9,EQ,,VERIFIED,2026-11-26,2026-12-17
+UNIPARTS.NS,Uniparts India Limited,Auto Components,5.16,3.69,3182.0,662.9,EQ,,VERIFIED,2026-11-26,2026-12-17
+SPECTRUM.NS,Spectrum Electrical Industries Limited,Unknown,5.15,3.71,6366.0,3467.2,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+KPEL.NS,K.P. Energy Limited,Power,5.14,4.08,1167.0,158.39,EQ,,VERIFIED,2026-11-26,2026-12-17
+FUSIONCX.NS,Fusion CX Limited,Commercial Services & Supplies,5.13,2.44,4023.0,280.4,EQ,,VERIFIED,2026-11-26,2026-12-17
+POKARNA.NS,Pokarna Limited,Consumer Durables,5.12,5.12,2183.0,699.55,EQ,,VERIFIED,2026-11-26,2026-12-17
+SEAMECLTD.NS,Seamec Limited,Transport Services,5.12,3.34,3909.0,1374.9,EQ,,VERIFIED,2026-11-26,2026-12-17
+VENKEYS.NS,Venky's (India) Limited,Food Products,5.12,3.6,1966.0,1349.8,EQ,,VERIFIED,2026-11-26,2026-12-17
+SOMANYCERA.NS,Somany Ceramics Limited,Consumer Durables,5.09,6.49,2263.0,507.55,EQ,,VERIFIED,2026-11-26,2026-12-17
+TVSHLTD.NS,TVS Holdings Limited,Finance,5.09,2.93,27295.0,12119.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+BHAGERIA.NS,Bhageria Industries Limited,Chemicals & Petrochemicals,5.04,2.75,1502.0,315.7,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+RIR.NS,RIR Power Electronics Limited,Unknown,5.04,1.9,1045.0,127.94,EQ,,VERIFIED,2026-11-26,2026-12-17
+PRAKASH.NS,Prakash Industries Limited,Ferrous Metals,5.0,3.93,1979.0,101.75,EQ,,VERIFIED,2026-11-26,2026-12-17
+RUNWALENTR.NS,Runwal Enterprises Limited,Unknown,4.98,4.54,4092.0,279.98,EQ,,VERIFIED,2026-11-26,2026-12-17
+RESPONIND.NS,Responsive Industries Limited,Consumer Durables,4.89,9.86,3662.0,133.43,EQ,,VERIFIED,2026-11-26,2026-12-17
+RACLGEAR.NS,RACL Geartech Limited,Auto Components,4.88,7.3,1809.0,1780.7,EQ,,VERIFIED,2026-11-26,2026-12-17
+KMCSHIL.NS,K M C Speciality Hospitals (India) Limited,Healthcare Services,4.86,4.52,3324.0,180.45,EQ,,VERIFIED,2026-11-26,2026-12-17
+SMARTWORKS.NS,Smartworks Coworking Spaces Limited,Commercial Services & Supplies,4.82,9.06,5951.0,493.4,EQ,,VERIFIED,2026-11-26,2026-12-17
+WINDLAS.NS,Windlas Biotech Limited,Pharmaceuticals & Biotechnology,4.82,2.99,1984.0,893.45,EQ,,VERIFIED,2026-11-26,2026-12-17
+RAMRAT.NS,Ram Ratna Wires Limited,Electrical Equipment,4.8,3.65,4804.0,443.75,EQ,,VERIFIED,2026-11-26,2026-12-17
+KLBRENG-B.NS,Kilburn Engineering Limited,Industrial Manufacturing,4.79,3.81,2225.0,385.5,EQ,,VERIFIED,2026-11-26,2026-12-17
+PGHL.NS,Procter & Gamble Health Limited,Pharmaceuticals & Biotechnology,4.65,4.31,9278.0,5836.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+VIKRAN.NS,Vikran Engineering Limited,Construction,4.65,3.18,1359.0,50.05,EQ,,VERIFIED,2026-11-26,2026-12-17
+NPST.NS,Network People Services Technologies Limited,Financial Technology (Fintech),4.61,2.73,3611.0,1693.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+VADILALIND.NS,Vadilal Industries Limited,Food Products,4.6,4.5,5017.0,7361.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+UFLEX.NS,UFLEX Limited,Industrial Products,4.55,3.03,4449.0,530.55,EQ,,VERIFIED,2026-11-26,2026-12-17
+VIMTALABS.NS,Vimta Labs Limited,Healthcare Services,4.53,2.49,2090.0,448.05,EQ,,VERIFIED,2026-11-26,2026-12-17
+KALAMANDIR.NS,Sai Silks (Kalamandir) Limited,Retailing,4.49,6.68,1355.0,87.17,EQ,,VERIFIED,2026-11-26,2026-12-17
+NELCAST.NS,Nelcast Limited,Industrial Products,4.43,21.33,1273.0,209.27,EQ,ASM short-term Stage I,VERIFIED,2026-11-26,2026-12-17
+SAIPARENT.NS,Sai Parenterals Limited,Pharmaceuticals & Biotechnology,4.39,3.78,2070.0,475.8,EQ,,VERIFIED,2026-12-07,2026-12-17
+ZOTA.NS,Zota Health Care LImited,Pharmaceuticals & Biotechnology,4.38,2.88,4461.0,1324.3,EQ,,VERIFIED,2026-11-26,2026-12-17
+NILKAMAL.NS,Nilkamal Limited,Consumer Durables,4.35,3.47,3137.0,1793.2,EQ,,VERIFIED,2026-11-26,2026-12-17
+NACLIND.NS,NACL Industries Limited,Fertilizers & Agrochemicals,4.33,2.42,2749.0,115.46,EQ,,VERIFIED,2026-11-26,2026-12-17
+VENUSREM.NS,Venus Remedies Limited,Pharmaceuticals & Biotechnology,4.27,2.89,1963.0,1342.1,EQ,ASM long-term Stage I,VERIFIED,2026-11-30,2026-12-17
+PNBGILTS.NS,PNB Gilts Limited,Finance,4.19,5.92,1493.0,85.92,EQ,,VERIFIED,2026-11-26,2026-12-17
+VISHNU.NS,Vishnu Chemicals Limited,Chemicals & Petrochemicals,4.15,3.07,3442.0,538.05,EQ,,VERIFIED,2026-11-26,2026-12-17
+RIIL.NS,Reliance Industrial Infrastructure Limited,Transport Services,4.14,2.62,1036.0,672.1,EQ,,VERIFIED,2026-11-26,2026-12-17
+RSL.NS,Rajputana Stainless Limited,Industrial Products,4.13,4.33,1395.0,157.2,EQ,,VERIFIED,2026-12-07,2026-12-17
+INDOTECH.NS,Indo Tech Transformers Limited,Electrical Equipment,4.08,2.95,2490.0,2151.6,EQ,,VERIFIED,2026-11-26,2026-12-17
+KINGFA.NS,Kingfa Science & Technology (India) Limited,Industrial Products,4.04,1.87,8367.0,6143.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+SKMEGGPROD.NS,SKM Egg Products Export (India) Limited,Food Products,4.01,4.5,1131.0,241.43,EQ,,VERIFIED,2026-11-26,2026-12-17
+CMRGREEN.NS,CMR Green Technologies Limited,Industrial Products,3.98,2.84,4631.0,197.38,EQ,,VERIFIED,2026-11-26,2026-12-17
+JLHL.NS,Jupiter Life Line Hospitals Limited,Healthcare Services,3.93,7.24,10405.0,307.55,EQ,,VERIFIED,2026-11-26,2026-12-17
+ORIENTELEC.NS,Orient Electric Limited,Consumer Durables,3.89,2.46,4287.0,195.44,EQ,,VERIFIED,2026-11-26,2026-12-17
+SIMPLEXINF.NS,Simplex Infrastructures Limited,Construction,3.89,4.37,2371.0,265.6,EQ,,VERIFIED,2026-11-26,2026-12-17
+INA.NS,Insolation Energy Limited,Power,3.84,2.95,1500.0,92.07,EQ,,VERIFIED,2026-11-26,2026-12-17
+LUMAXIND.NS,Lumax Industries Limited,Auto Components,3.81,2.67,5220.0,5257.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+ITDC.NS,India Tourism Development Corporation Limited,Leisure Services,3.74,2.79,5641.0,620.9,EQ,,VERIFIED,2026-11-26,2026-12-17
+TIRUMALCHM.NS,Thirumalai Chemicals Limited,Chemicals & Petrochemicals,3.74,3.65,1452.0,106.47,EQ,,VERIFIED,2026-11-26,2026-12-17
+SIGACHI.NS,Sigachi Industries Limited,Pharmaceuticals & Biotechnology,3.61,2.98,1168.0,27.54,EQ,,VERIFIED,2026-11-26,2026-12-17
+INDOCO.NS,Indoco Remedies Limited,Pharmaceuticals & Biotechnology,3.59,4.22,2143.0,229.95,EQ,,VERIFIED,2026-11-26,2026-12-17
+MBEL.NS,M & B Engineering Limited,Construction,3.56,3.42,1663.0,289.15,EQ,,VERIFIED,2026-11-26,2026-12-17
+INDRAMEDCO.NS,Indraprastha Medical Corporation Limited,Healthcare Services,3.55,2.29,3324.0,333.95,EQ,,VERIFIED,2026-11-26,2026-12-17
+ONIXSOLAR.NS,Onix Solar Energy Limited,Unknown,3.52,3.21,1079.0,304.75,EQ,,VERIFIED,2026-11-26,2026-12-17
+UGROCAP.NS,Ugro Capital Limited,Finance,3.48,13.28,1190.0,80.37,EQ,,VERIFIED,2026-12-07,2026-12-17
+LANDMARK.NS,Landmark Cars Limited,Automobiles,3.45,3.12,1945.0,430.6,EQ,,VERIFIED,2026-11-26,2026-12-17
+TCI.NS,Transport Corporation of India Limited,Transport Services,3.44,5.98,6024.0,742.1,EQ,,VERIFIED,2026-11-26,2026-12-17
+IVALUE.NS,Ivalue Infosolutions Limited,IT - Services,3.43,25.53,1290.0,293.74,EQ,ASM short-term Stage I,VERIFIED,2026-11-26,2026-12-17
+SILVERTUC.NS,Silver Touch Technologies Limited,IT - Software,3.37,2.57,1607.0,129.75,EQ,,VERIFIED,2026-11-26,2026-12-17
+MCLOUD.NS,Magellanic Cloud Limited,IT - Software,3.36,7.3,1354.0,23.04,EQ,,VERIFIED,2026-11-26,2026-12-17
+SDBL.NS,Som Distilleries & Breweries Limited,Beverages,3.36,2.02,1564.0,68.62,EQ,,VERIFIED,2026-11-26,2026-12-17
+SEIL.NS,Shanti Educational Initiatives Limited,Other Consumer Services,3.33,5.09,2976.0,177.01,EQ,,VERIFIED,2026-12-07,2026-12-17
+VSSL.NS,Vardhman Special Steels Limited,Industrial Products,3.31,3.23,3681.0,414.3,EQ,,VERIFIED,2026-11-26,2026-12-17
+MUTHOOTMF.NS,Muthoot Microfin Limited,Finance,3.27,1.81,2820.0,145.64,EQ,,VERIFIED,2026-11-26,2026-12-17
+DBOL.NS,Dhampur Bio Organics Limited,Agricultural Food & other Products,3.24,4.1,1039.0,157.54,EQ,,VERIFIED,2026-11-26,2026-12-17
+TCPLPACK.NS,TCPL Packaging Limited,Industrial Products,3.21,1.55,3993.0,4193.6,EQ,,VERIFIED,2026-11-26,2026-12-17
+MOLDTKPAC.NS,Mold-Tek Packaging Limited,Industrial Products,3.2,3.23,2334.0,300.2,EQ,,VERIFIED,2026-11-26,2026-12-17
+SAKSOFT.NS,Saksoft Limited,IT - Software,3.2,22.81,1653.0,149.84,EQ,,VERIFIED,2026-11-26,2026-12-17
+SPANDANA.NS,Spandana Sphoorty Financial Limited,Finance,3.17,3.06,1578.0,163.39,EQ,,VERIFIED,2026-11-26,2026-12-17
+PSPPROJECT.NS,PSP Projects Limited,Construction,3.16,1.93,3096.0,708.2,EQ,,VERIFIED,2026-11-26,2026-12-17
+KIRLFER.NS,Kirloskar Ferrous Industries Limited,Ferrous Metals,3.14,1.44,6571.0,373.15,EQ,,RETAINED,2026-11-26,2026-12-17
+TRAVELFOOD.NS,Travel Food Services Limited,Leisure Services,3.14,2.22,15010.0,1094.6,EQ,,VERIFIED,2026-11-26,2026-12-17
+SUPRAJIT.NS,Suprajit Engineering Limited,Auto Components,3.11,2.32,6180.0,454.65,EQ,,VERIFIED,2026-11-26,2026-12-17
+SHREEPUSHK.NS,Shree Pushkar Chemicals & Fertilisers Limited,Chemicals & Petrochemicals,3.09,3.35,1646.0,470.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+TINNARUBR.NS,Tinna Rubber and Infrastructure Limited,Industrial Products,3.07,3.66,1700.0,947.1,EQ,,VERIFIED,2026-11-26,2026-12-17
+GAJA.NS,Gaja Alternative Asset Management Limited,Capital Markets,3.06,2.79,1794.0,122.79,EQ,,VERIFIED,2026-11-26,2026-12-17
+LGBBROSLTD.NS,LG Balakrishnan & Bros Limited,Auto Components,3.06,3.06,5171.0,1541.8,EQ,,VERIFIED,2026-11-26,2026-12-17
+RAMCOSYS.NS,Ramco Systems Limited,IT - Software,3.06,3.59,2017.0,574.65,EQ,,VERIFIED,2026-11-26,2026-12-17
+BONDADA.NS,Bondada Engineering Limited,Telecom - Services,3.02,3.17,2857.0,237.95,EQ,,VERIFIED,2026-11-26,2026-12-17
+VSTTILLERS.NS,V.S.T Tillers Tractors Limited,"Agricultural, Commercial & Construction Vehicles",3.0,4.03,3071.0,3198.9,EQ,,VERIFIED,2026-11-26,2026-12-17
+RML.NS,Rane (Madras) Limited,Auto Components,2.99,1.6,3212.0,1105.6,EQ,,VERIFIED,2026-11-26,2026-12-17
+JNKINDIA.NS,JNK India Limited,Industrial Manufacturing,2.96,2.68,1850.0,313.85,EQ,,VERIFIED,2026-11-26,2026-12-17
+TTKPRESTIG.NS,TTK Prestige Limited,Consumer Durables,2.96,5.95,7395.0,494.2,EQ,,VERIFIED,2026-11-26,2026-12-17
+JAICORPLTD.NS,Jai Corp Limited,Industrial Products,2.94,2.2,1539.0,81.92,EQ,,VERIFIED,2026-11-26,2026-12-17
+TURTLEMINT.NS,Turtlemint Fintech Solutions Limited,Financial Technology (Fintech),2.94,1.63,1914.0,57.51,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+INDORAMA.NS,Indo Rama Synthetics (India) Limited,Textiles & Apparels,2.93,1.82,1957.0,78.07,EQ,ASM long-term Stage I,VERIFIED,2026-11-26,2026-12-17
+MPSLTD.NS,MPS Limited,Printing & Publication,2.93,2.87,3668.0,2030.1,EQ,,VERIFIED,2026-11-26,2026-12-17
+SPAL.NS,S. P. Apparels Limited,Textiles & Apparels,2.93,13.18,2334.0,242.55,EQ,,VERIFIED,2026-11-26,2026-12-17
+UDS.NS,Updater Services Limited,Commercial Services & Supplies,2.92,2.96,1433.0,221.55,EQ,,VERIFIED,2026-11-26,2026-12-17
+MVGJL.NS,Manoj Vaibhav Gems N Jewellers Limited,Consumer Durables,2.9,1.15,719.0,149.07,EQ,,RETAINED,2026-11-26,2026-12-17
+WENDT.NS,Wendt (India) Limited,Industrial Products,2.9,1.65,1410.0,6605.5,EQ,,VERIFIED,2026-11-26,2026-12-17
+MTNL.NS,Mahanagar Telephone Nigam Limited,Telecom - Services,2.88,2.85,1528.0,24.86,EQ,,VERIFIED,2026-11-26,2026-12-17
+ROSSARI.NS,Rossari Biotech Limited,Chemicals & Petrochemicals,2.88,3.17,2332.0,464.6,EQ,,VERIFIED,2026-11-26,2026-12-17
+SOLARWORLD.NS,Solarworld Energy Solutions Limited,Construction,2.88,5.0,945.0,105.4,EQ,,VERIFIED,2026-11-26,2026-12-17
+FERMENTA.NS,Fermenta Biotech Limited,Pharmaceuticals & Biotechnology,2.85,1.47,1313.0,470.35,EQ,,RETAINED,2026-11-26,2026-12-17
+ORIENTTECH.NS,Orient Technologies Limited,IT - Services,2.83,1.58,900.0,191.63,EQ,,VERIFIED,2026-11-26,2026-12-17
+NITCO.NS,Nitco Limited,Consumer Durables,2.82,2.12,2038.0,69.91,EQ,,VERIFIED,2026-11-26,2026-12-17
+JSWHL.NS,JSW Holdings Limited,Finance,2.77,2.62,11800.0,10635.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+KAMDHENU.NS,Kamdhenu Limited,Industrial Products,2.77,2.56,1058.0,38.78,EQ,,VERIFIED,2026-11-26,2026-12-17
+INDNIPPON.NS,India Nippon Electricals Limited,Auto Components,2.71,1.89,2642.0,1118.4,EQ,,VERIFIED,2026-11-26,2026-12-17
+PSB.NS,Punjab & Sind Bank,Banks,2.7,3.81,15908.0,20.19,EQ,,VERIFIED,2026-11-26,2026-12-17
+LOKESHMACH.NS,Lokesh Machines Limited,Industrial Manufacturing,2.69,1.57,708.0,369.05,EQ,,VERIFIED,2026-11-26,2026-12-17
+EVONILE.NS,Evonile Pharma Limited,Pharmaceuticals & Biotechnology,2.68,2.14,4802.0,1422.7,EQ,,VERIFIED,2026-12-02,2026-12-17
+WANBURY.NS,Wanbury Limited,Pharmaceuticals & Biotechnology,2.68,1.99,633.0,172.76,EQ,,VERIFIED,2026-11-26,2026-12-17
+REGAAL.NS,Regaal Resources Limited,Agricultural Food & other Products,2.64,3.76,1043.0,96.85,EQ,,VERIFIED,2026-11-26,2026-12-17
+KOLTEPATIL.NS,Kolte - Patil Developers Limited,Realty,2.62,2.66,3887.0,479.7,EQ,,VERIFIED,2026-11-26,2026-12-17
+STEELCAS.NS,Steelcast Limited,Industrial Products,2.62,1.79,3745.0,343.1,EQ,,VERIFIED,2026-11-26,2026-12-17
+ORKLAINDIA.NS,Orkla India Limited,Food Products,2.6,2.92,7472.0,553.65,EQ,,VERIFIED,2026-11-26,2026-12-17
+FAZE3Q.NS,Faze Three Limited,Textiles & Apparels,2.58,7.13,1355.0,669.1,EQ,,VERIFIED,2026-12-08,2026-12-17
+MUKANDLTD.NS,Mukand Limited,Industrial Products,2.58,1.18,1950.0,130.03,EQ,,RETAINED,2026-11-26,2026-12-17
+GYFTR.NS,Gyftr Limited,Finance,2.56,2.09,1704.0,210.32,EQ,,VERIFIED,2026-11-26,2026-12-17
+KRSNAA.NS,Krsnaa Diagnostics Limited,Healthcare Services,2.55,2.06,1684.0,506.85,EQ,,VERIFIED,2026-11-26,2026-12-17
+COCKERILL.NS,John Cockerill India Limited,Industrial Manufacturing,2.53,3.89,3339.0,7613.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+SHK.NS,S H Kelkar and Company Limited,Chemicals & Petrochemicals,2.53,1.93,1762.0,129.17,EQ,,VERIFIED,2026-11-26,2026-12-17
+TEXINFRA.NS,Texmaco Infrastructure & Holdings Limited,Commercial Services & Supplies,2.52,1.34,1535.0,121.56,EQ,,RETAINED,2026-11-26,2026-12-17
+JARO.NS,Jaro Institute of Technology Management and Research Limited,Other Consumer Services,2.51,1.11,871.0,382.65,EQ,,RETAINED,2026-11-26,2026-12-17
+SIS.NS,SIS LIMITED,Other Consumer Services,2.51,1.92,5009.0,353.7,EQ,,VERIFIED,2026-11-30,2026-12-17
+KOVAI.NS,Kovai Medical Center & Hospital Limited,Healthcare Services,2.5,3.35,7200.0,7184.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+IGPL.NS,IG Petrochemicals Limited,Chemicals & Petrochemicals,2.48,1.21,1605.0,500.35,EQ,,RETAINED,2026-11-26,2026-12-17
+SWARAJ.NS,Swaraj Suiting Limited,Textiles & Apparels,2.48,4.16,1298.0,423.85,EQ,,VERIFIED,2026-12-07,2026-12-17
+INFOBEAN.NS,InfoBeans Technologies Limited,IT - Software,2.46,2.05,1553.0,149.04,EQ,,VERIFIED,2026-11-26,2026-12-17
+TGVSL.NS,TGV Sraac Limited,Chemicals & Petrochemicals,2.46,1.68,1333.0,112.31,EQ,,VERIFIED,2026-11-26,2026-12-17
+REPCOHOME.NS,Repco Home Finance Limited,Finance,2.45,2.39,2360.0,325.4,EQ,,VERIFIED,2026-11-26,2026-12-17
+VALIANTORG.NS,Valiant Organics Limited,Chemicals & Petrochemicals,2.44,1.12,889.0,322.5,EQ,,RETAINED,2026-11-26,2026-12-17
+ROTO.NS,Roto Pumps Limited,Industrial Products,2.43,5.71,1319.0,79.34,EQ,,VERIFIED,2026-12-02,2026-12-17
+INDOSTAR.NS,IndoStar Capital Finance Limited,Finance,2.36,2.58,2987.0,184.98,EQ,,VERIFIED,2026-11-26,2026-12-17
+INDOBORAX.NS,Indo Borax & Chemicals Limited,Chemicals & Petrochemicals,2.35,1.91,1154.0,414.65,EQ,,VERIFIED,2026-11-26,2026-12-17
+SULA.NS,Sula Vineyards Limited,Beverages,2.35,2.95,1176.0,129.51,EQ,,VERIFIED,2026-11-26,2026-12-17
+SURYODAY.NS,Suryoday Small Finance Bank Limited,Banks,2.34,1.89,1599.0,134.28,EQ,,VERIFIED,2026-11-26,2026-12-17
+PERNIASPOP.NS,Purple Style Labs Limited,Retailing,2.31,2.31,4343.0,545.3,EQ,,VERIFIED,2026-12-14,2026-12-17
+SANGAMIND.NS,Sangam (India) Limited,Textiles & Apparels,2.31,4.36,3676.0,723.2,EQ,,VERIFIED,2026-12-14,2026-12-17
+METROBRAND.NS,Metro Brands Limited,Consumer Durables,2.29,1.48,22725.0,815.0,EQ,,RETAINED,2026-11-26,2026-12-17
+PANORAMA.NS,Panorama Studios International Limited,Entertainment,2.29,2.07,1433.0,66.49,EQ,,VERIFIED,2026-12-09,2026-12-17
+KHAZANCHI.NS,Khazanchi Jewellers Limited,Consumer Durables,2.28,2.63,1754.0,706.05,EQ,,VERIFIED,2026-12-04,2026-12-17
+SURAKSHA.NS,Suraksha Diagnostic Limited,Healthcare Services,2.24,6.67,1622.0,308.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+REDTAPE.NS,Redtape Limited,Consumer Durables,2.23,2.34,5741.0,108.78,EQ,,VERIFIED,2026-11-26,2026-12-17
+PVP.NS,PVP Ventures Limited,Realty,2.22,0.87,1163.0,39.48,EQ,,RETAINED,2026-11-26,2026-12-17
+MARATHON.NS,Marathon Nextgen Realty Limited,Realty,2.21,1.65,2992.0,427.1,EQ,,VERIFIED,2026-11-26,2026-12-17
+MASFIN.NS,MAS Financial Services Limited,Finance,2.21,2.01,4652.0,249.45,EQ,,VERIFIED,2026-11-26,2026-12-17
+FRONTSP.NS,Frontier Springs Limited,Auto Components,2.2,2.97,1677.0,1416.7,EQ,,VERIFIED,2026-12-02,2026-12-17
+MOL.NS,Meghmani Organics Limited,Fertilizers & Agrochemicals,2.18,1.32,1346.0,50.58,EQ,,RETAINED,2026-11-26,2026-12-17
+MAITHANALL.NS,Maithan Alloys Limited,Ferrous Metals,2.16,1.32,2367.0,823.3,EQ,,RETAINED,2026-11-26,2026-12-17
+SWARAJENG.NS,Swaraj Engines Limited,Industrial Products,2.14,1.62,4190.0,3468.0,EQ,,VERIFIED,2026-11-26,2026-12-17
+MMP.NS,MMP Industries Limited,Non - Ferrous Metals,2.13,0.98,1170.0,410.7,EQ,,RETAINED,2026-11-26,2026-12-17
+MUNJALAU.NS,Munjal Auto Industries Limited,Auto Components,2.13,0.89,917.0,95.21,EQ,,RETAINED,2026-11-26,2026-12-17
+RAJRATAN.NS,Rajratan Global Wire Limited,Auto Components,2.12,1.54,2107.0,391.9,EQ,,VERIFIED,2026-11-26,2026-12-17
+PROSTARM.NS,Prostarm Info Systems Limited,Electrical Equipment,2.11,2.02,791.0,128.16,EQ,,VERIFIED,2026-11-26,2026-12-17
+RAMCOIND.NS,Ramco Industries Limited,Other Construction Materials,2.11,2.07,2678.0,300.45,EQ,,VERIFIED,2026-11-26,2026-12-17
+MASTERTR.NS,Master Trust Limited,Capital Markets,2.09,2.22,1067.0,87.37,EQ,,VERIFIED,2026-11-26,2026-12-17
+TARSONS.NS,Tarsons Products Limited,Healthcare Equipment & Supplies,2.07,0.92,1614.0,268.45,EQ,,RETAINED,2026-11-26,2026-12-17
+MONARCH.NS,Monarch Networth Capital Limited,Capital Markets,2.05,2.02,2697.0,314.55,EQ,,VERIFIED,2026-11-26,2026-12-17
+PANACEABIO.NS,Panacea Biotec Limited,Pharmaceuticals & Biotechnology,2.05,2.2,2058.0,353.3,EQ,,VERIFIED,2026-11-26,2026-12-17
+SAATVIKGL.NS,Saatvik Green Energy Limited,Electrical Equipment,2.04,3.2,5281.0,424.9,EQ,,VERIFIED,2026-12-08,2026-12-17
+PATELRMART.NS,Patel Retail Limited,Retailing,2.03,2.68,808.0,250.3,EQ,,VERIFIED,2026-12-17,2026-12-17
+SPMLINFRA.NS,SPML Infra Limited,Construction,2.02,1.5,1168.0,135.1,EQ,,RETAINED,2026-11-26,2026-12-17
+TVSSRICHAK.NS,TVS Srichakra Limited,Auto Components,2.02,2.21,3553.0,4298.3,EQ,,VERIFIED,2026-11-26,2026-12-17
+VOEPL.NS,Virtuoso Optoelectronics Limited,Consumer Durables,2.02,1.17,1708.0,475.25,EQ,,RETAINED,2026-11-26,2026-12-17
+IKIO.NS,IKIO Technologies Limited,Consumer Durables,2.0,1.45,1489.0,175.42,EQ,,RETAINED,2026-11-26,2026-12-17
+RPGLIFE.NS,RPG Life Sciences Limited,Pharmaceuticals & Biotechnology,1.99,0.92,4202.0,2537.5,EQ,,RETAINED,2026-11-26,2026-12-17
+SOLEX.NS,Solex Energy Limited,Electrical Equipment,1.94,1.78,675.0,603.25,EQ,,RETAINED,2026-12-09,2026-12-17
+SERVOTECH.NS,Servotech Renewable Power System Limited,Electrical Equipment,1.9,1.33,1442.0,61.25,EQ,,RETAINED,2026-11-26,2026-12-17
+WONDERLA.NS,Wonderla Holidays Limited,Leisure Services,1.87,1.25,3174.0,480.05,EQ,,RETAINED,2026-11-26,2026-12-17
+TASTYBITE.NS,Tasty Bite Eatables Limited,Food Products,1.86,1.95,2672.0,9815.0,EQ,,RETAINED,2026-11-26,2026-12-17
+SRM.NS,SRM Contractors Limited,Construction,1.74,0.86,927.0,394.8,EQ,,RETAINED,2026-11-26,2026-12-17
+SHRIRAMPPS.NS,Shriram Properties Limited,Realty,1.73,1.34,1195.0,65.63,EQ,,RETAINED,2026-12-01,2026-12-17
+MHRIL.NS,Mahindra Holidays & Resorts India Limited,Leisure Services,1.7,1.9,3975.0,183.17,EQ,,RETAINED,2026-11-26,2026-12-17
+UNICHEMLAB.NS,Unichem Laboratories Limited,Pharmaceuticals & Biotechnology,1.7,0.8,3302.0,558.15,EQ,,RETAINED,2026-11-26,2026-12-17
