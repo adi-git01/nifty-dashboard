@@ -1213,5 +1213,34 @@
       }
     },
     "updated_at": "2026-12-18T17:29:14.139578+05:30"
+  },
+  {
+    "id": "ece63a9b-36a8-4d76-93f5-5e62e449d4e1",
+    "ticker": "CHALET.NS",
+    "name": "Chalet Hotels Limited",
+    "sector": "Unknown",
+    "status": "active",
+    "entry_price": 907.0,
+    "entry_date": "2026-12-18",
+    "stop_loss": null,
+    "target": null,
+    "quantity": 27,
+    "notes": "",
+    "alerts_enabled": true,
+    "entry_signal": "N/A",
+    "entry_score": 0,
+    "exit_price": null,
+    "exit_date": null,
+    "created_at": "2026-12-18T17:31:46.196843+05:30",
+    "source": "Dhan sync",
+    "synced_at": "2026-12-18",
+    "price_basis_date": "2026-12-18",
+    "lots": {
+      "Dhan": {
+        "qty": 27,
+        "avg": 907.0
+      }
+    },
+    "updated_at": "2026-12-18T17:31:46.200740+05:30"
   }
 ]
