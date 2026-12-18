@@ -3283,5 +3283,46 @@
       "peak_gain_pct": 15.05,
       "from_peak_pct": -8.88
     }
+  },
+  {
+    "id": "69db9da2-318f-4db9-a964-87d649eca27c",
+    "ts": "2026-12-18T12:01:46",
+    "date": "2026-12-18",
+    "ticker": "CHALET.NS",
+    "action": "BUY",
+    "qty": 27.0,
+    "price": 907.0,
+    "source": "Dhan sync",
+    "estimated": false,
+    "notes": "",
+    "tags": "",
+    "metrics": {
+      "industry": "Leisure Services",
+      "ind_group": "LAGGING",
+      "ind_score": 67.0,
+      "s_industry": false,
+      "s_trend": true,
+      "s_business": true,
+      "s_setup": true,
+      "scanner": "BUY",
+      "technicals": "BUY NOW",
+      "comp_rs": 4.12,
+      "rs_3m": -2.64,
+      "dist_52w": -3.12,
+      "stage": 2.0,
+      "biz_score": 75.0,
+      "biz_verdict": "STRONG",
+      "val_pct": 99.9,
+      "risk_pct": 8.982,
+      "stop": 828.81,
+      "stages_passed": 3,
+      "above_50dma": true,
+      "above_200dma": true,
+      "trend_score": 100,
+      "data_date": "2026-12-17",
+      "regime_nifty": "BULL",
+      "regime_breadth": "CHOPPY",
+      "breadth_pct": 44.4444
+    }
   }
 ]
