@@ -1,9 +1,9 @@
 {
   "rule_hash": "c5ba26258868",
   "inception_date": "2026-12-04",
-  "last_date": "2026-12-17",
-  "session_idx": 9,
-  "cycle_ew_nav": 993656.1976225332,
+  "last_date": "2026-12-18",
+  "session_idx": 10,
+  "cycle_ew_nav": 994323.5592671977,
   "cycle_ew_sectors": [
     "Aerospace & Defense",
     "Banks",
@@ -16,7 +16,7 @@
     {
       "id": 1,
       "offset": 0,
-      "cash": 266746.4840346409,
+      "cash": 266808.16984211584,
       "unsettled_cash": 0.0,
       "active_sectors": [
         "Aerospace & Defense",
@@ -137,11 +137,228 @@
     {
       "id": 2,
       "offset": 10,
-      "cash": 501041.5996419142,
+      "cash": 501157.4667948189,
       "unsettled_cash": 0.0,
-      "active_sectors": [],
+      "active_sectors": [
+        "Agricultural Food & other Products",
+        "Aerospace & Defense",
+        "Leisure Services",
+        "Textiles & Apparels",
+        "Healthcare Services"
+      ],
       "positions": {},
-      "pending": []
+      "pending": [
+        {
+          "kind": "BUY",
+          "sym": "DBOL",
+          "sector": "Agricultural Food & other Products",
+          "val": 17304.38906980956,
+          "signal_date": "2026-12-18",
+          "reserves": [
+            "UTTAMSUGAR",
+            "LTFOODS",
+            "TATACONSUM",
+            "REGAAL"
+          ],
+          "reason": "V3-Cycle Agricultural Food & other Products (V3B #47)"
+        },
+        {
+          "kind": "BUY",
+          "sym": "AVADHSUGAR",
+          "sector": "Agricultural Food & other Products",
+          "val": 17304.38906980956,
+          "signal_date": "2026-12-18",
+          "reserves": [
+            "UTTAMSUGAR",
+            "LTFOODS",
+            "TATACONSUM",
+            "REGAAL"
+          ],
+          "reason": "V3-Cycle Agricultural Food & other Products (V3B #88)"
+        },
+        {
+          "kind": "BUY",
+          "sym": "TRIVENI",
+          "sector": "Agricultural Food & other Products",
+          "val": 17304.38906980956,
+          "signal_date": "2026-12-18",
+          "reserves": [
+            "UTTAMSUGAR",
+            "LTFOODS",
+            "TATACONSUM",
+            "REGAAL"
+          ],
+          "reason": "V3-Cycle Agricultural Food & other Products (V3B #161)"
+        },
+        {
+          "kind": "BUY",
+          "sym": "CYIENTDLM",
+          "sector": "Aerospace & Defense",
+          "val": 17304.38906980956,
+          "signal_date": "2026-12-18",
+          "reserves": [
+            "BEL",
+            "JAYKAY",
+            "APOLLO",
+            "HAL"
+          ],
+          "reason": "V3-Cycle Aerospace & Defense (V3B #65)"
+        },
+        {
+          "kind": "BUY",
+          "sym": "UNIMECH",
+          "sector": "Aerospace & Defense",
+          "val": 17304.38906980956,
+          "signal_date": "2026-12-18",
+          "reserves": [
+            "BEL",
+            "JAYKAY",
+            "APOLLO",
+            "HAL"
+          ],
+          "reason": "V3-Cycle Aerospace & Defense (V3B #80)"
+        },
+        {
+          "kind": "BUY",
+          "sym": "ROSSTECH",
+          "sector": "Aerospace & Defense",
+          "val": 17304.38906980956,
+          "signal_date": "2026-12-18",
+          "reserves": [
+            "BEL",
+            "JAYKAY",
+            "APOLLO",
+            "HAL"
+          ],
+          "reason": "V3-Cycle Aerospace & Defense (V3B #89)"
+        },
+        {
+          "kind": "BUY",
+          "sym": "THELEELA",
+          "sector": "Leisure Services",
+          "val": 17304.38906980956,
+          "signal_date": "2026-12-18",
+          "reserves": [
+            "ITCHOTELS",
+            "EIHOTEL",
+            "LEMONTREE",
+            "RBA"
+          ],
+          "reason": "V3-Cycle Leisure Services (V3B #32)"
+        },
+        {
+          "kind": "BUY",
+          "sym": "INDHOTEL",
+          "sector": "Leisure Services",
+          "val": 17304.38906980956,
+          "signal_date": "2026-12-18",
+          "reserves": [
+            "ITCHOTELS",
+            "EIHOTEL",
+            "LEMONTREE",
+            "RBA"
+          ],
+          "reason": "V3-Cycle Leisure Services (V3B #64)"
+        },
+        {
+          "kind": "BUY",
+          "sym": "CHALET",
+          "sector": "Leisure Services",
+          "val": 17304.38906980956,
+          "signal_date": "2026-12-18",
+          "reserves": [
+            "ITCHOTELS",
+            "EIHOTEL",
+            "LEMONTREE",
+            "RBA"
+          ],
+          "reason": "V3-Cycle Leisure Services (V3B #155)"
+        },
+        {
+          "kind": "BUY",
+          "sym": "GHCLTEXTIL",
+          "sector": "Textiles & Apparels",
+          "val": 17304.38906980956,
+          "signal_date": "2026-12-18",
+          "reserves": [
+            "SBC",
+            "SPORTKING",
+            "NITINSPIN",
+            "ICIL"
+          ],
+          "reason": "V3-Cycle Textiles & Apparels (V3B #10)"
+        },
+        {
+          "kind": "BUY",
+          "sym": "WELSPUNLIV",
+          "sector": "Textiles & Apparels",
+          "val": 17304.38906980956,
+          "signal_date": "2026-12-18",
+          "reserves": [
+            "SBC",
+            "SPORTKING",
+            "NITINSPIN",
+            "ICIL"
+          ],
+          "reason": "V3-Cycle Textiles & Apparels (V3B #40)"
+        },
+        {
+          "kind": "BUY",
+          "sym": "FILATEX",
+          "sector": "Textiles & Apparels",
+          "val": 17304.38906980956,
+          "signal_date": "2026-12-18",
+          "reserves": [
+            "SBC",
+            "SPORTKING",
+            "NITINSPIN",
+            "ICIL"
+          ],
+          "reason": "V3-Cycle Textiles & Apparels (V3B #53)"
+        },
+        {
+          "kind": "BUY",
+          "sym": "SHILPAMED",
+          "sector": "Healthcare Services",
+          "val": 17304.38906980956,
+          "signal_date": "2026-12-18",
+          "reserves": [
+            "MEDANTA",
+            "LALPATHLAB",
+            "ARTEMISMED",
+            "YATHARTH"
+          ],
+          "reason": "V3-Cycle Healthcare Services (V3B #15)"
+        },
+        {
+          "kind": "BUY",
+          "sym": "METROPOLIS",
+          "sector": "Healthcare Services",
+          "val": 17304.38906980956,
+          "signal_date": "2026-12-18",
+          "reserves": [
+            "MEDANTA",
+            "LALPATHLAB",
+            "ARTEMISMED",
+            "YATHARTH"
+          ],
+          "reason": "V3-Cycle Healthcare Services (V3B #119)"
+        },
+        {
+          "kind": "BUY",
+          "sym": "VIJAYA",
+          "sector": "Healthcare Services",
+          "val": 17304.38906980956,
+          "signal_date": "2026-12-18",
+          "reserves": [
+            "MEDANTA",
+            "LALPATHLAB",
+            "ARTEMISMED",
+            "YATHARTH"
+          ],
+          "reason": "V3-Cycle Healthcare Services (V3B #164)"
+        }
+      ]
     }
   ]
 }
