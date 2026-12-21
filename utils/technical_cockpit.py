@@ -280,6 +280,27 @@ def build_cockpit(
         conflicts.append(f"⚠️ **Valuation Trap Guardrail ({val_traps.replace(';', ', ')}):** Cap starter size to ½ until earnings/sector trap clears.")
     if sec_state == "HARD_EXIT" and stage2:
         conflicts.append(f"⚠️ **Sector in HARD_EXIT while Stock Holds Up:** Leader fighting a broken sector — keep stops tight (₹{swing_stop:,.1f}) and cap starter at ½ size.")
+    # Targeted empirical VETO breakdown / exhaustion warnings (Dec-2026 148k-checkpoint audit)
+    fx_st_u = str(fx_r.get("state") or "").upper()
+    vc_now = coil_info.get("volcomp")
+    stage4_now = bool(np.isfinite(v_ma200) and px < v_ma200 and np.isfinite(v_ma50) and v_ma50 < v_ma200)
+    rs_63_pp = None
+    if bench is not None and len(df) >= 64 and len(bench) >= 64:
+        b_al = pd.to_numeric(bench, errors="coerce").reindex(df.index).ffill()
+        c_p63 = df["Close"].iloc[-64]
+        b_p63 = b_al.iloc[-64]
+        if np.isfinite(c_p63) and c_p63 > 0 and np.isfinite(b_p63) and b_p63 > 0 and np.isfinite(b_al.iloc[-1]):
+            rs_63_pp = float(((px / c_p63 - 1.0) - (b_al.iloc[-1] / b_p63 - 1.0)) * 100.0)
+    if fx_st_u == "VETO" and stage4_now and vc_now is not None and np.isfinite(vc_now) and vc_now <= 0.75:
+        conflicts.append(
+            f"🚨 **Lethal Breakdown Warning (Stage-4 + Tight Coil {vc_now:.2f} ≤ 0.75 + Active VETO):** "
+            f"Quiet bear flag breaking below anchor low — historically **−2.84 pp 4M** with **11.3% crash rate** (2019–26 study). Avoid / exit."
+        )
+    if fx_st_u == "VETO" and rs_63_pp is not None and rs_63_pp > 25.0:
+        conflicts.append(
+            f"⚠️ **Exhaustion Crack Warning (Super RS +{rs_63_pp:.1f} pp 3M + Active VETO):** "
+            f"Parabolic leader breaking anchor low — historically **−3.19 pp 3M** with **13.2% crash rate** (2019–26 study). Tighten stop / trim strength."
+        )
     if hidden_bull_div:
         conflicts.append("✨ **Hidden Bullish Divergence Detected:** Higher price low + lower RSI low in Stage-2 Bull Dip zone (trend continuation setup).")
     if deliv_info.get("silent_accum"):

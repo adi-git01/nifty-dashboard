@@ -12,8 +12,12 @@ stocks; `research/backtest_stock_rating.py`, `research/stock_rating_backtest_sum
       P4 · Tactical Setup & Supply    ( 5 pts)  [~0 IC at every horizon 1M-12M]
       P5 · Valuation v5 & Expectations(25 pts)  [12M IC +0.21 / +0.28]
   - Hard-Veto Ceilings (with Systemic Washout Exemption when market b200 < 20%):
-      * Cap 49: Exit Watch Triggered (5d<100D Cyclical / 3d<200D Compounder), Forensics VETO,
+      * Cap 49: Exit Watch Triggered (5d<100D Cyclical / 3d<200D Compounder),
                 Stage 4 downtrend, or severe solvency/loss failure.
+                (Dec-2026 audit: Forensics `VETO` was removed as a blind Cap-49 override
+                because Gate-1 / Stage-2 `VETO` beat `GO` at 3M/4M/6M; active `VETO` now
+                only affects P4 setup pts + emits explicit risk warnings when paired with
+                Stage-4 + Tight Coil <=0.75 or Super RS > +25.)
       * Cap 64: Non-washout Sector HARD_EXIT, Valuation v5 Value-Trap Guardrail on cheap stock,
                 Price below 200-DMA (Stage-1 turnaround waiting for confirmation), or
                 Parabolic Blowoff (d200 >= 55% & RSI >= 80).
@@ -261,6 +265,8 @@ def compute_stock_rating(
     # Uncoupled from Gate-1: focus on Anchor quality, Supply air, Coil & RSI timing
     if fx_s == "VETO":
         s_anc = 12.0
+    elif fx_s == "RECLAIMED":
+        s_anc = 52.0
     elif fx_a == "BUY NOW":
         s_anc = 92.0
     elif fx_a == "BUY ON TRIGGER":
@@ -339,10 +345,10 @@ def compute_stock_rating(
     veto_caps: List[Dict[str, Any]] = []
 
     # Tier-1 Hard Structural Breaks -> Cap 49
+    # Note: Forensics `VETO` is intentionally NOT a blind Cap-49 override (Dec-2026 148k-checkpoint audit:
+    # `VETO` inside Gate-1 averaged +2.21 pp 4M vs +1.96 pp for `GO`; Stage-4/EW/Below-200D carry the real risk).
     if exit_watch_triggered:
         veto_caps.append({"cap": 49, "reason": f"Exit Watch Fired ({exit_watch_label or 'Broken Trend'})"})
-    if fx_s == "VETO":
-        veto_caps.append({"cap": 49, "reason": "Forensics Breakout Anchor VETO"})
     if stage == 4:
         veto_caps.append({"cap": 49, "reason": "Stage-4 Downtrend"})
     solv_fail = bool(loss_making or (_sf(cfo_pat) is not None and float(cfo_pat) < 0.35 and not val_is_bfsi) or (_sf(de_ratio) is not None and float(de_ratio) > 2.2 and not val_is_bfsi))
@@ -393,6 +399,19 @@ def compute_stock_rating(
         {"key": "valuation", "icon": "💰", "label": "Valuation v5",    "pts": pts_p5, "max": PILLAR_WEIGHTS["valuation"], "pct": round(p5_100, 1), "note": p5_note},
     ]
 
+    # Targeted empirical VETO warnings (non-capping): only the two combinations proven lethal in 2019-2026 audit
+    risk_warnings: List[str] = []
+    vc_v = _sf(volcomp)
+    is_stage4_eff = bool(stage == 4 or (d200 is not None and d200 < 0 and not ma50_gt_200))
+    if fx_s == "VETO" and is_stage4_eff and vc_v is not None and vc_v <= 0.75:
+        risk_warnings.append(
+            f"Lethal Breakdown: Stage-4 + Tight Coil ({vc_v:.2f} ≤ 0.75) + active VETO (hist. −2.84 pp 4M, 11.3% crash rate)"
+        )
+    if fx_s == "VETO" and r3 is not None and r3 > 25.0:
+        risk_warnings.append(
+            f"Exhaustion Crack: Super RS (+{r3:.1f} pp 3M > +25) + active VETO (hist. −3.19 pp 3M, 13.2% crash rate)"
+        )
+
     return {
         "symbol": sym,
         "total": final_total,
@@ -403,6 +422,7 @@ def compute_stock_rating(
         "tone": tone,
         "veto_cap": active_veto,
         "all_vetoes": veto_caps,
+        "risk_warnings": risk_warnings,
         "pillars": pillars,
         "pillar_map": {p["key"]: p for p in pillars},
         "swing_sub": swing_sub,
@@ -494,7 +514,7 @@ def score_from_stock_report(
         fx_supply=str(fx.get("supply") or plan.get("supply") or ""),
         fx_signature=str(fx.get("signature") or ""),
         fx_shakeout=bool(fx.get("shakeout", False)),
-        volcomp=_sf(coil.get("volcomp_20_63")),
+        volcomp=_sf(coil.get("volcomp_20_63")) if _sf(coil.get("volcomp_20_63")) is not None else _sf(coil.get("volcomp")),
         rsi14=_sf(rsi_i.get("rsi")) or _sf(tech.get("rsi")),
         stop_risk_pct=_sf(lad.get("stop_risk_pct")),
         val_ok=bool(vc.get("ok")),
@@ -579,6 +599,7 @@ def score_from_snapshot_row(
         fx_supply=str(row.get("fx_supply") or ""),
         fx_signature=str(row.get("fx_signature") or ""),
         fx_shakeout=bool(row.get("fx_shakeout")) if pd.notna(row.get("fx_shakeout")) else False,
+        volcomp=_sf(row.get("volcomp_20_63")) if _sf(row.get("volcomp_20_63")) is not None else _sf(row.get("volcomp")),
         rsi14=_sf(row.get("fx_rsi")) if _sf(row.get("fx_rsi")) is not None else _sf(row.get("rsi")),
         val_ok=bool(vc.get("ok")),
         val_gates_ok=bool(vc.get("gates_ok", True)),

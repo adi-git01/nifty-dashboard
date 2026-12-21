@@ -66,7 +66,7 @@ def render(df: pd.DataFrame) -> None:
         "Ranks every liquid NSE stock using our **Survivorship-Safe PIT-Backtested `/100` Score** "
         f"(**Cycle {_pw_hdr['cycle']}** + **Trend {_pw_hdr['trend']}** + **Business {_pw_hdr['business']}** + "
         f"**Setup {_pw_hdr['setup']}** + **Valuation v5 {_pw_hdr['valuation']}**) "
-        "with automatic **Hard-Veto Safety Caps** (`≤49` broken trend / VETO / loss-making · `≤58–62` below 200D · `≤64` Hard-Exit sector / Value Trap)."
+        "with automatic **Hard-Veto Safety Caps** (`≤49` Exit Watch / Stage-4 / loss-making · `≤58–62` below 200D · `≤64` Hard-Exit sector / Value Trap)."
     )
 
     if df is None or df.empty:
@@ -157,7 +157,7 @@ def render(df: pd.DataFrame) -> None:
         hide_veto = r1c3.toggle(
             "🛡️ Hide Veto-Capped",
             key="sss_hide_veto",
-            help="Hides stocks capped at ≤49 (broken trend / VETO / loss-making) or ≤64 (Hard-Exit sector / Value Trap / below 200D).",
+            help="Hides stocks capped at ≤49 (Exit Watch / Stage-4 / loss-making) or ≤64 (Hard-Exit sector / Value Trap / below 200D).",
         )
         r1c4.markdown("<div style='height: 26px;'></div>", unsafe_allow_html=True)
         only_mine = r1c4.toggle(
@@ -368,5 +368,5 @@ def render(df: pd.DataFrame) -> None:
             f"- **5 Orthogonal Pillars (Zero Double-Counting):** **Cycle ({_PW['cycle']})** · **Trend ({_PW['trend']})** · "
             f"**Business & Flows ({_PW['business']})** · **Setup & Microstructure ({_PW['setup']})** · "
             f"**Valuation v5 & Expectations ({_PW['valuation']})**. Setup is kept small: it showed ~0 predictive power at 1–12 months.\n"
-            "- **Hard-Veto Guardrails:** High score on one pillar can never override a broken chart or value trap — stocks with broken Exit Watch / Stage-4 / Forensics VETO / loss-making are capped at **≤49**, and stocks in `HARD_EXIT` sectors, below 200-DMA, or flagged by Valuation v5 Traps are capped at **≤64**."
+            "- **Hard-Veto Guardrails:** High score on one pillar can never override a broken chart or value trap — stocks with broken Exit Watch / Stage-4 / loss-making are capped at **≤49**, and stocks in `HARD_EXIT` sectors, below 200-DMA, or flagged by Valuation v5 Traps are capped at **≤64**. Forensics `VETO` no longer caps Stage-2 leaders (Dec-2026 audit: Gate-1 `VETO` beat `GO`), and stale `VETO` clears to `RECLAIMED` once price recovers ≥ anchor low; explicit warnings fire only for `Stage-4 + Tight Coil ≤0.75 + VETO` and `Super RS >+25 + VETO`."
         )

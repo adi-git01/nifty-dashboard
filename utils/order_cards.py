@@ -43,7 +43,7 @@ NUMERIC = {
 CHOICE = {
     "fx_action": ("Chart action", ["BUY NOW", "BUY ON TRIGGER", "WAIT", "WATCH"]),
     "fx_supply": ("Overhead supply", ["CLEAN AIR", "FAR OVERHANG", "INSIDE shelf", "NEAR OVERHANG"]),
-    "fx_state": ("Chart event state", ["GO", "WAIT (running)", "WAIT (40-80%)", "VETO", "FADE",
+    "fx_state": ("Chart event state", ["GO", "WAIT (running)", "WAIT (40-80%)", "VETO", "RECLAIMED", "FADE",
                                        "MIXED anchor", "BEAR anchor", "NO ANCHOR"]),
     "trend_signal": ("Trend", ["STRONG UPTREND", "UPTREND", "NEUTRAL", "DOWNTREND", "STRONG DOWNTREND"]),
 }

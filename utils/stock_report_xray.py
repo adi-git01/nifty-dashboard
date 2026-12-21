@@ -375,7 +375,25 @@ def build_scanner_xray(
     elif fx_state == "VETO" or "AVOID" in fx_act:
         lbl_fx = "VETO" if fx_state == "VETO" else (fx_act or fx_state)
         add_warn("Chart Forensics", "🔬 Forensics v6", f"🔴 {lbl_fx}",
-                 f"Broken breakout anchor or negative chart event (action: {fx_act or '—'}, state: {fx_state})")
+                 f"Still below broken breakout anchor low (action: {fx_act or '—'}, state: {fx_state})")
+    elif fx_state == "RECLAIMED":
+        add_hit("Chart Forensics", "🔬 Forensics v6", "🔄 RECLAIMED",
+                "Previously broke anchor low, now trading back at/above it (stale VETO cleared)")
+    # Targeted empirical VETO lethal-combo warnings (Dec-2026 148k-checkpoint study)
+    if fx_state == "VETO":
+        _tech_x = R.get("tech") or {}
+        _stg_x = _safe_float(_tech_x.get("stage"))
+        _d200_x = _safe_float((ck or {}).get("d200_pct"))
+        _ma50_x, _ma200_x = _safe_float(_tech_x.get("ma50")), _safe_float(_tech_x.get("ma200"))
+        _is_s4_x = bool(_stg_x == 4 or (_d200_x is not None and _d200_x < 0 and _ma50_x and _ma200_x and _ma50_x < _ma200_x))
+        _vc_x = _safe_float(((ck or {}).get("coil") or {}).get("volcomp"))
+        _rs3_x = _safe_float(_tech_x.get("rs_3m"))
+        if _is_s4_x and _vc_x is not None and _vc_x <= 0.75:
+            add_warn("Chart Forensics", "🚨 Lethal Breakdown Combo", "🔴 S4 + COIL + VETO",
+                     f"Stage-4 + Tight Coil ({_vc_x:.2f} ≤ 0.75) + active VETO — hist. −2.84 pp 4M, 11.3% crash rate")
+        if _rs3_x is not None and _rs3_x > 25.0:
+            add_warn("Chart Forensics", "⚠️ Exhaustion Crack Combo", "🔴 SUPER RS + VETO",
+                     f"Super RS (+{_rs3_x:.1f} pp 3M > +25) + active VETO — hist. −3.19 pp 3M, 13.2% crash rate")
     if "NEAR OVERHANG" in fx_sup or "INSIDE" in fx_sup:
         add_warn("Chart Forensics", "🧱 Overhead Trapped Supply", f"🟠 {fx_sup}",
                  "Heavy volume shelf just overhead — wait for a clean close above trigger")

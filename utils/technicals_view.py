@@ -20,7 +20,7 @@ ACTIONS = ["BUY NOW", "BUY ON TRIGGER", "WAIT", "WATCH"]
 SUPPLY_LABEL = {"CLEAN AIR": "🌤️ Clean air", "INSIDE shelf": "🧱 In a shelf", "NEAR OVERHANG": "⛔ Overhang near",
                 "FAR OVERHANG": "☁️ Overhang far", "NOT COMPUTED": ""}
 STATE_LABEL = {"GO": "🟢 GO", "WAIT (running)": "⏳ WAIT (<5d)", "WAIT (40-80%)": "⏳ WAIT (40-80%)",
-               "FADE": "🟠 FADE", "VETO": "🔴 VETO", "NO ANCHOR": "⚪ No anchor",
+               "FADE": "🟠 FADE", "VETO": "🔴 VETO", "RECLAIMED": "🔄 Reclaimed", "NO ANCHOR": "⚪ No anchor",
                "MIXED anchor": "🟤 Mixed anchor", "BEAR anchor": "🟤 Bear anchor"}
 
 SIGNAL_HELP = ("Technicals × valuation. Technical + = forensics BUY NOW (trend + GO volume anchor, no near overhang); "

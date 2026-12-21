@@ -682,6 +682,19 @@ def render_score_banner_html(score_card: dict, *, xray_badge: str = "") -> str:
             "</div>"
         )
 
+    rws = [str(w) for w in (score_card.get("risk_warnings") or []) if w]
+    rw_html = ""
+    if rws:
+        rw_items = "".join(
+            f"<div style='font-size:11.5px;font-weight:600;color:#9A3412;padding:2px 0;'>⚠️ {_h.escape(w)}</div>"
+            for w in rws
+        )
+        rw_html = (
+            "<div style='padding:7px 16px;border-top:1px solid #FED7AA;background:#FFF7ED;'>"
+            + rw_items
+            + "</div>"
+        )
+
     return (
         "<div style='background:#FFFFFF;border:1px solid #E3E8EE;border-radius:12px;overflow:hidden;"
         "box-shadow:0 1px 3px rgba(16,24,40,0.04);margin:8px 0 12px 0;font-variant-numeric:tabular-nums;'>"
@@ -701,7 +714,9 @@ def render_score_banner_html(score_card: dict, *, xray_badge: str = "") -> str:
         "<div style='display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:10px 16px 12px;"
         "border-top:1px solid #E3E8EE;background:#FAFBFD;'>"
         + "".join(p_cells)
-        + "</div></div>"
+        + "</div>"
+        + rw_html
+        + "</div>"
     )
 
 

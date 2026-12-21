@@ -176,12 +176,17 @@ def grade(c, h, l, v, vmed, ma50, atr, clv, a, i, window=None):
     cp = c[post]
     ok = ~np.isnan(cp)
     veto = False
+    reclaimed = False
     if dirn == 1:
         veto = bool((c[a + 1:i + 1][~np.isnan(c[a + 1:i + 1])] < la).any())   # invalidation: any close since
+        reclaimed = bool(veto and np.isfinite(c[i]) and c[i] >= la)
+        f["veto_reclaimed"] = reclaimed
         ret = float((cp[ok] >= pc).mean()) if ok.any() else np.nan
         f["retention"] = ret
         if veto:
-            f["state"] = "VETO"
+            # Clear stale "ghost" VETO once price closes back at/above anchor low (Dec-2026 audit:
+            # reclaimed VETO averaged +0.12 pp 4M vs -0.64 pp when still below anchor low).
+            f["state"] = "RECLAIMED" if reclaimed else "VETO"
         elif dd < 5 or np.isnan(ret):
             f["state"] = "WAIT (running)"
         elif ret >= 0.8:
@@ -374,7 +379,7 @@ def analyse(df: pd.DataFrame) -> dict:
             r["shakeout"] = False
         for _sk in ("shakeout_date", "shakeout_volx", "shakeout_clv", "shakeout_level"):
             r.pop(_sk, None)
-    if r["state"] == "VETO":                       # the anchor low is broken: fall back to the MA50 stop
+    if r["state"] in ("VETO", "RECLAIMED"):          # the anchor low was broken: fall back to the MA50 stop
         stop = ma_stop_i
     r.update(supply_at(c, c * v, atr[i], i))
     r.setdefault("supply", "NOT COMPUTED")
