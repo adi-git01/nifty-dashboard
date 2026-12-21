@@ -454,7 +454,7 @@
     "entry_date": "2026-11-15",
     "stop_loss": null,
     "target": null,
-    "quantity": 31,
+    "quantity": 17,
     "notes": "",
     "alerts_enabled": true,
     "entry_signal": "N/A",
@@ -463,15 +463,15 @@
     "exit_date": null,
     "created_at": "2026-11-15T15:31:01.217931",
     "source": "Zerodha sync",
-    "synced_at": "2026-12-15",
-    "updated_at": "2026-12-15T08:39:55.214733+05:30",
+    "synced_at": "2026-12-21",
+    "updated_at": "2026-12-21T17:23:52.782816+05:30",
     "lots": {
       "Zerodha": {
-        "qty": 31,
+        "qty": 17,
         "avg": 1796.29
       }
     },
-    "price_basis_date": "2026-12-15"
+    "price_basis_date": "2026-12-21"
   },
   {
     "id": "6b263ba2-7887-4fe4-8b63-89a8dc422eb0",
@@ -1103,7 +1103,7 @@
     "ticker": "PREMIERENE.NS",
     "name": "Premier Energies Limited",
     "sector": "Unknown",
-    "status": "active",
+    "status": "closed",
     "entry_price": 780.0,
     "entry_date": "2026-12-18",
     "stop_loss": null,
@@ -1113,8 +1113,8 @@
     "alerts_enabled": true,
     "entry_signal": "N/A",
     "entry_score": 0,
-    "exit_price": null,
-    "exit_date": null,
+    "exit_price": 711.3,
+    "exit_date": "2026-12-21",
     "created_at": "2026-12-18T17:29:14.105984+05:30",
     "source": "Zerodha sync",
     "synced_at": "2026-12-18",
@@ -1125,7 +1125,7 @@
         "avg": 780.0
       }
     },
-    "updated_at": "2026-12-18T17:29:14.112812+05:30"
+    "updated_at": "2026-12-21T17:23:52.787206+05:30"
   },
   {
     "id": "5170f852-d88c-4064-b447-65616c478b50",
@@ -1242,5 +1242,34 @@
       }
     },
     "updated_at": "2026-12-18T17:31:46.200740+05:30"
+  },
+  {
+    "id": "17819849-3230-46f2-80a2-08201e3c445a",
+    "ticker": "GLAND.NS",
+    "name": "Gland Pharma Limited",
+    "sector": "Unknown",
+    "status": "active",
+    "entry_price": 3291.99,
+    "entry_date": "2026-12-21",
+    "stop_loss": null,
+    "target": null,
+    "quantity": 11,
+    "notes": "",
+    "alerts_enabled": true,
+    "entry_signal": "N/A",
+    "entry_score": 0,
+    "exit_price": null,
+    "exit_date": null,
+    "created_at": "2026-12-21T17:23:52.770629+05:30",
+    "source": "Zerodha sync",
+    "synced_at": "2026-12-21",
+    "price_basis_date": "2026-12-21",
+    "lots": {
+      "Zerodha": {
+        "qty": 11,
+        "avg": 3291.99
+      }
+    },
+    "updated_at": "2026-12-21T17:23:52.776418+05:30"
   }
 ]
