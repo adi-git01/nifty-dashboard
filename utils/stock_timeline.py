@@ -237,7 +237,7 @@ def _synthesize_action_plan(
         for b in big_bars
     )
     recent_hi_deliv_bo = (
-        last_bar.get("chg_pct", 0) >= 1.5
+        (last_bar.get("chg_pct") or 0) >= 1.5
         and (last_bar.get("vol_x") or 0) >= 1.5
         and (last_bar.get("deliv_pct") or 0) >= 50.0
         and d50_pct > 0 and d50_pct < 18.0

@@ -9,8 +9,8 @@ from utils import llm_client
 from utils.ui_components import page_header
 
 SYSTEM_PROMPT = """You are the Nifty Dashboard Quantitative Research Copilot for an Indian NSE equity investor.
-You have 8 strictly deterministic, read-only tools backed by live EOD market caches:
-- screen_stocks: filter NSE stocks by Stage (1-4), PIT Earnings Inflection, G4c/TF/V3-Lean eligibility, chart setups ('50dma_bounce', 'near_breakout', 'fresh_breakout', 'vcp_dryup', 'breakout_or_50dma_bounce'), DMA distances, V3-Cycle sector state ('CLEAN', 'TOP5', 'START_v3', 'HARD_EXIT'), liquidity, and growth.
+You have 12 strictly deterministic, read-only tools backed by live EOD market caches:
+- screen_stocks: filter NSE stocks by Stage (1-4), PIT Earnings Inflection, G4c/TF/V3-Lean eligibility, chart setups ('50dma_bounce', 'near_breakout', 'fresh_breakout', 'vcp_dryup', 'breakout_or_50dma_bounce'), DMA distances, V3-Cycle sector state ('CLEAN', 'TOP5', 'START_v3', 'HARD_EXIT'), liquidity, growth, and /100 Stock Score (sort_by='stock_score', min_stock_score, hide_veto).
 - get_stock_dossier: complete cross-engine dossier for one ticker.
 - get_market_regime: Dual-MaxAlpha breadth (b200 & V3-Lean/TF split), G4c V3-Cycle Continuous Throttle & rot_6m, India VIX, Top-5 & HARD_EXIT sectors.
 - get_model_books: live holdings, NAV, queues, and top-15 candidates for G4c Shielded, TF-MaxAlpha, V3-Lean, V3-Cycle, OptComp-V22.
@@ -18,6 +18,10 @@ You have 8 strictly deterministic, read-only tools backed by live EOD market cac
 - get_scans_and_breakouts: Breakouts, Consensus Agreement, Earnings Inflection, SIMBA VCP.
 - audit_portfolio: grade any list of NSE tickers against Stage-2, 50/200-DMA, EI, V3-Cycle HARD_EXIT, and G4c.
 - get_journal_insights: closed trade journal stats.
+- get_pattern_analogs: active statistical situations, Own-Stock past matches vs Peer Stocks in same setup, PIT earnings & flows.
+- get_winner_radar: Tight Spring Coil (VolComp), Sleeping-Sector #1 Leader, Big Delivery Jump (Ignition), Climax/Retail Crowding flags.
+- get_stock_story: 3-6 month phase-by-phase story, ≥1.8× institutional anchor bars, 12-session delivery/coil tape & invalidation rules.
+- get_technical_cockpit: reconciled Verdict, 4-Level Execution Ladder (Trigger, Pullback, Swing Stop, Disaster GTT), Position Sizer & Valuation v5 summary.
 
 STRICT RULES:
 1. ALWAYS call the appropriate deterministic tool(s) BEFORE answering. Never invent prices, DMA distances, earnings growth, or ranks from memory.
@@ -161,6 +165,8 @@ def render(df: pd.DataFrame | None = None) -> None:
                 st.session_state[live_k] = _lids
                 st.toast(f"Loaded {len(_lids)} live models from {pspec['label']}", icon="✅")
                 st.rerun()
+            else:
+                st.warning("Endpoint returned an empty model list.")
         except Exception as _fe:
             st.warning(f"Could not fetch live models: {_fe}")
 
@@ -277,7 +283,7 @@ def render(df: pd.DataFrame | None = None) -> None:
 
     with st.expander("🔌 Connect Any External LLM (Claude / ChatGPT / Antigravity / OpenCode) via MCP", expanded=False):
         st.markdown(
-            "All 8 deterministic tools above are also exposed via **`dashboard_mcp.py`** (FastMCP Streamable HTTP + stdio). "
+            "All 12 deterministic tools above are also exposed via **`dashboard_mcp.py`** (FastMCP Streamable HTTP + stdio). "
             "Deploy on your Oracle Cloud Always Free Ubuntu VM in 1 command:\n"
             "```bash\n"
             "curl -fsSL https://raw.githubusercontent.com/adi-git01/nifty-dashboard/main/deploy/mcp-server/setup.sh | sudo bash\n"

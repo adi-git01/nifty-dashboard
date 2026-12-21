@@ -304,8 +304,8 @@ def build_workbench(
         active_sec_counts: Dict[str, int] = {}
         for p in all_pos:
             if p.get("status") == "active" and p.get("ticker"):
-                t_p = str(p["ticker"]).upper()
-                t_p = t_p if t_p.endswith(".NS") else f"{t_p}.NS"
+                t_p = str(p["ticker"]).strip().upper()
+                t_p = t_p if t_p.endswith((".NS", ".BO")) else f"{t_p}.NS"
                 s_p = SUB_INDUSTRY_MAP.get(t_p, "")
                 if s_p:
                     active_sec_counts[s_p] = active_sec_counts.get(s_p, 0) + 1
@@ -466,11 +466,12 @@ def build_workbench(
         eligible_overall = [c for c in cards if c["score_card"]["total"] >= 65]
     winner_card = None
     if eligible_overall:
-        # Tie-break within 3 pts: fewer warnings -> not overweight sector -> FULL size -> higher score
+        max_tot = max(x["score_card"]["total"] for x in eligible_overall)
+        # Tie-break within 3 pts of the top score: fewer warnings -> not overweight sector -> FULL size -> higher score
         eligible_overall.sort(
             key=lambda c: (
-                c["score_card"]["total"] // 3 if len(eligible_overall) > 1 and (max(x["score_card"]["total"] for x in eligible_overall) - c["score_card"]["total"]) <= 3 else c["score_card"]["total"],
-                -c["n_warnings"],
+                1 if (len(eligible_overall) > 1 and (max_tot - c["score_card"]["total"]) <= 3) else 0,
+                -c["n_warnings"] if (len(eligible_overall) > 1 and (max_tot - c["score_card"]["total"]) <= 3) else c["score_card"]["total"],
                 -(1 if c["sec_held_n"] >= 2 else 0),
                 -(1 if c["half_sz"] else 0),
                 c["score_card"]["total"],
@@ -525,6 +526,7 @@ def build_workbench(
         starter_rs = 50_000 if w["half_sz"] else 100_000
         qty_1l = int(starter_rs / w["price"]) if (w["price"] and w["price"] > 0) else 0
         div_warn = f" ⚠️ Note: you already hold {w['sec_held_n']} active stock(s) in {w['industry']}." if w["sec_held_n"] >= 2 else ""
+        w_px_str = f"₹{w['price']:,.1f}" if w.get("price") is not None else "—"
         alloc = {
             "cash_override": False,
             "winner": w["bare"],
@@ -532,7 +534,7 @@ def build_workbench(
             "headline": f"🏆 Next ₹1L Allocation Winner: `{w['bare']}` ({w['score_card']['total']}/100 · Grade {w['score_card']['grade']} · {w['score_card']['sleeve']})",
             "detail": (
                 f"**Beats `{r2['bare']}` ({delta_pts:+d} pts)** via {', '.join(edge_bits) or 'cleaner risk & zero warnings'}. "
-                f"**₹1L Ticket:** {'½-size ₹50k' if w['half_sz'] else '₹1.0L'} (~{qty_1l} sh @ ₹{w['price']:,.1f}) · "
+                f"**₹1L Ticket:** {'½-size ₹50k' if w['half_sz'] else '₹1.0L'} (~{qty_1l} sh @ {w_px_str}) · "
                 f"{w['stop_brief']} · Val v5 `{w['val_card'].get('verdict', '—')}`.{div_warn}"
             ),
         }

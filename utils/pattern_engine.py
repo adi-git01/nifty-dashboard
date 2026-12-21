@@ -1063,10 +1063,15 @@ def _load_annual_pit_table_cached(abs_root: str, m1: float, m2: float) -> pd.Dat
     piv["pat_yoy"] = pat_yoy
     piv["d_opm"] = d_opm
     piv["roce_eff"] = piv["roce"].fillna(piv["roe"])
-    # Attach latest available CWIP on or before each annual period (never adding NaN-P&L tail rows)
+    # Attach latest available CWIP strictly ON OR BEFORE each annual period (zero lookahead!)
     if not bs_cwip.empty and piv["cwip"].isna().any():
-        bs_map = bs_cwip.sort_values(["sym", "period"]).groupby("sym")["cwip"].last()
-        piv["cwip"] = piv["cwip"].fillna(piv["sym"].map(bs_map))
+        _bs_sorted = bs_cwip[["sym", "period", "cwip"]].dropna(subset=["cwip"]).sort_values(["period", "sym"])
+        _piv_sorted = piv[["sym", "period"]].copy()
+        _piv_sorted["_orig_idx"] = piv.index
+        _piv_sorted = _piv_sorted.sort_values(["period", "sym"])
+        _merged = pd.merge_asof(_piv_sorted, _bs_sorted, on="period", by="sym", direction="backward")
+        _merged = _merged.sort_values("_orig_idx").set_index("_orig_idx")
+        piv["cwip"] = piv["cwip"].fillna(_merged["cwip"])
     piv["avail_date"] = piv["period"] + pd.Timedelta(days=ANNUAL_PIT_LAG_DAYS)
     return piv.sort_values(["sym", "avail_date"]).reset_index(drop=True)
 
@@ -1707,6 +1712,11 @@ def _get_peer_sym_features(
 ) -> Optional[Dict[str, Any]]:
     """Compute & cache compact float32 strided peer features ONCE per symbol (strictly causal end-dates)."""
     ckey = (cache_ns, psym)
+    # Prune prior EOD namespaces so RAM stays flat across daily refreshes on 1 GB containers
+    if _PEER_SYM_FEAT_CACHE:
+        _first_ns = next(iter(_PEER_SYM_FEAT_CACHE))[0]
+        if _first_ns != cache_ns:
+            _PEER_SYM_FEAT_CACHE.clear()
     if ckey in _PEER_SYM_FEAT_CACHE:
         return _PEER_SYM_FEAT_CACHE[ckey]
 
@@ -2203,7 +2213,7 @@ def analyze_ticker(
         sector_info=sec,
         today_pit=today_pit,
         sr_info=sr,
-        flags=current_flags(d, bucket),
+        flags=current_flags(d, bucket, root=root),
         analogs=an,
         paths=paths,
         today=today,

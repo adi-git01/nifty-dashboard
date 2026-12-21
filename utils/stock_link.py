@@ -62,8 +62,9 @@ def make_report_url(sym: str) -> str:
 
 def _is_us_page() -> bool:
     try:
-        pm = str(st.session_state.get("page_market") or "")
-        return pm.startswith("🇺🇸")
+        ws = str(st.session_state.get("active_workspace") or "")
+        pm = str(st.session_state.get("page_market_specs") or st.session_state.get("page_market") or "")
+        return ws == "🔍 Market Specs" and pm.startswith("🇺🇸")
     except Exception:
         return False
 

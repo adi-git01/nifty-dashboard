@@ -293,7 +293,7 @@ def fetch_missing_fundamentals(df):
     
     # Identify missing PE or unknown sector
     # We want to be aggressive: fetch if PE is missing or 0.
-    mask = (df['pe'].isna()) | (df['pe'] == 0) | (df.get('sector', pd.Series(['Unknown']*len(df))) == "Unknown")
+    mask = (df['pe'].isna()) | (df['pe'] == 0) | (df.get('sector', pd.Series(['Unknown']*len(df), index=df.index)) == "Unknown")
     
     if 'ticker' in df.columns:
         missing = df[mask]['ticker'].unique().tolist()
@@ -502,7 +502,7 @@ def fetch_and_process_market_data(tickers, fundamental_df, live_mode=False, upda
             # Extract Ticker Data
             # Note: yfinance multi-level column structure [Ticker, Feature] or just Feature if 1 ticker
             if total_tickers > 1:
-                if ticker not in history_data.columns.levels[0]:
+                if not isinstance(history_data.columns, pd.MultiIndex) or ticker not in history_data.columns.get_level_values(0):
                     continue
                 df = history_data[ticker].dropna(subset=["Close"])
             else:
@@ -554,11 +554,11 @@ def fetch_and_process_market_data(tickers, fundamental_df, live_mode=False, upda
             def calc_return(days):
                 # `days` sessions back is iloc[-(days + 1)]; iloc[-days] made every period one
                 # session short (the "1-week" return covered 4 sessions).
-                if len(df) > days:
+                if days > 0 and len(df) > days:
                     old_price = float(df['Close'].iloc[-(days + 1)])
                     if old_price > 0:
                         return ((current_price - old_price) / old_price) * 100
-                return 0.0
+                return np.nan
 
             base_data['return_1w'] = calc_return(5)
             base_data['return_1m'] = calc_return(21)

@@ -178,8 +178,10 @@ def is_configured(role: str = "judgment") -> bool:
         ep = resolve(role)
         if ep.api_key and ep.api_key != "not-needed":
             return True
-        if "localhost" in ep.base_url and (os.environ.get("LLM_BASE_URL") or "providers" in _secrets()):
-            return True
+        if "localhost" in ep.base_url:
+            provs = _secrets().get("providers") or {}
+            if ep.provider in provs or os.environ.get("LLM_BASE_URL"):
+                return True
         return False
     except LLMNotConfigured:
         return False
@@ -242,10 +244,8 @@ def _extract_json(text: str) -> str:
     import re
     t = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL | re.IGNORECASE).strip()
     if t.startswith("```"):
-        t = t.split("```")[1]
-        if t.lstrip().lower().startswith("json"):
-            t = t.lstrip()[4:]
-        t = t.strip()
+        t = re.sub(r"^```(?:json)?\s*", "", t, flags=re.IGNORECASE)
+        t = re.sub(r"\s*```$", "", t).strip()
     if not t.startswith(("{", "[")):
         for op, cl in (("{", "}"), ("[", "]")):
             i, j = t.find(op), t.rfind(cl)
@@ -410,7 +410,7 @@ def chat_with_tools(
             )
         except Exception as exc:
             msg = str(exc).lower()
-            if any(k in msg for k in ("tool", "function", "unsupported", "not supported", "400", "422")):
+            if any(k in msg for k in ("does not support tool", "tools is not supported", "function calling", "unsupported parameter", "unrecognized request argument")):
                 return _run_json_plan_fallback()
             raise RuntimeError(f"LLM tool-chat failed: {exc}") from exc
 
@@ -451,7 +451,7 @@ def chat_with_tools(
             traces.append({"name": fn_name, "arguments": fn_args, "result": result})
             payload = json.dumps(result, ensure_ascii=False)
             if len(payload) > 18000:
-                payload = payload[:18000] + '..."truncated":true}'
+                payload = json.dumps({"truncated": True, "preview": payload[:16000]}, ensure_ascii=False)
             convo.append({
                 "role": "tool",
                 "tool_call_id": tc.id,
@@ -459,12 +459,15 @@ def chat_with_tools(
             })
 
     # Final synthesis turn if max_rounds reached with pending tool outputs
+    import re
+    synth_msgs = [{"role": m["role"], "content": str(m.get("content") or "")} for m in convo if m.get("role") in ("system", "user", "assistant") and m.get("content")]
+    synth_msgs.append({"role": "user", "content": "Synthesize the final answer concisely from the tool outputs above."})
     resp = client.chat.completions.create(
         model=ep.model,
-        messages=convo,
+        messages=synth_msgs,
         temperature=temperature,
         max_tokens=max_tokens,
     )
-    import re
-    text = re.sub(r"<think>.*?</think>", "", (resp.choices[0].message.content or ""), flags=re.DOTALL | re.IGNORECASE).strip()
+    msg_fin = resp.choices[0].message if getattr(resp, "choices", None) else None
+    text = re.sub(r"<think>.*?</think>", "", (getattr(msg_fin, "content", None) or ""), flags=re.DOTALL | re.IGNORECASE).strip()
     return {"reply": text, "tool_traces": traces, "model": ep.model, "provider": ep.provider}

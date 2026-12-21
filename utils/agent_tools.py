@@ -121,9 +121,9 @@ def _load_master_cached(root: str = ".") -> Tuple[pd.DataFrame, str]:
     if not p:
         return pd.DataFrame(), ""
     mt = _mtime(p)
-    key = f"master:{os.path.abspath(p)}"
+    key = f"master:{os.path.abspath(root)}"
     hit = _CACHE.get(key)
-    if hit and hit[0] == mt:
+    if hit and hit[0] == (os.path.abspath(p), mt):
         return hit[1]
     try:
         df = pd.read_parquet(p)
@@ -164,7 +164,7 @@ def _load_master_cached(root: str = ".") -> Tuple[pd.DataFrame, str]:
 
         bar_dt = str(df["bar_date"].dropna().iloc[0])[:10] if ("bar_date" in df.columns and df["bar_date"].notna().any()) else os.path.basename(p)[14:24].replace("_", "-")
         val = (df, bar_dt)
-        _CACHE[key] = (mt, val)
+        _CACHE[key] = ((os.path.abspath(p), mt), val)
         return val
     except Exception:
         return pd.DataFrame(), ""
@@ -394,6 +394,10 @@ def _ohlcv_derived_metrics(symbols: List[str], *, root: str = ".", as_of: str = 
     cp_path = os.path.join(root, "data", "cache", "close_panel.parquet")
     sig = (as_of, len(files), _mtime(files[-1]) if files else -1.0, _mtime(cp_path), tuple(syms))
     ckey = f"ohlcv_derived:{os.path.abspath(root)}:{','.join(syms)}"
+    # Bound ohlcv_derived cache entries so arbitrary symbol combos never leak RAM on the MCP VM
+    if len(_CACHE) >= 32:
+        for _old_k in [k for k in list(_CACHE.keys()) if k.startswith("ohlcv_derived:")][:8]:
+            _CACHE.pop(_old_k, None)
     hit = _CACHE.get(ckey)
     if hit and hit[0] == sig:
         return hit[1]
@@ -407,7 +411,7 @@ def _ohlcv_derived_metrics(symbols: List[str], *, root: str = ".", as_of: str = 
             from utils import nse_prices as _npx
             end_ts = (pd.Timestamp(as_of) + pd.Timedelta(days=1)) if as_of else (pd.Timestamp.today().normalize() + pd.Timedelta(days=1))
             start_ts = end_ts - pd.DateOffset(months=12)
-            tks_ns = [f"{s}.NS" for s in syms]
+            tks_ns = [s if s.endswith((".NS", ".BO")) else f"{s}.NS" for s in syms]
             hmap = _npx.history(tks_ns, start=start_ts, end=end_ts)
             for s, tk_ns in zip(syms, tks_ns):
                 hdf = hmap.get(tk_ns)
@@ -643,10 +647,10 @@ def _enriched_universe(root: str = ".") -> Tuple[pd.DataFrame, str]:
 
     # 3. Merge live Model Book ranks (TF-MaxAlpha, G4c Shielded, V3-Lean)
     tf_snap = _load_json_cached(tf_p) or {}
-    tf_rank_map = {r["symbol"]: r.get("rank") for r in (tf_snap.get("top_ranked") or [])}
-    g4c_rank_map = {r["symbol"]: r.get("g4c_rank") for r in (tf_snap.get("g4c_top_ranked") or [])}
-    tf_hold_set = {h["symbol"] for h in (tf_snap.get("holdings") or [])}
-    g4c_hold_set = {h["symbol"] for h in (tf_snap.get("g4c_holdings") or [])}
+    tf_rank_map = {_norm_sym(r["symbol"]): r.get("rank") for r in (tf_snap.get("top_ranked") or []) if r.get("symbol")}
+    g4c_rank_map = {_norm_sym(r["symbol"]): r.get("g4c_rank") for r in (tf_snap.get("g4c_top_ranked") or []) if r.get("symbol")}
+    tf_hold_set = {_norm_sym(h["symbol"]) for h in (tf_snap.get("holdings") or []) if h.get("symbol")}
+    g4c_hold_set = {_norm_sym(h["symbol"]) for h in (tf_snap.get("g4c_holdings") or []) if h.get("symbol")}
 
     v3l_snap = _load_json_cached(v3l_p) or {}
     v3l_rank_map = {}
@@ -2282,9 +2286,9 @@ def get_technical_cockpit(
     }
     st_ = ck.get("story") or {}
     out["latest_regime"] = st_.get("latest_regime")
-    out["exit_watch"] = st_.get("exit_watch")
-    out["wrong_if"] = (st_.get("playbook") or {}).get("wrong_if", [])
-    out["recent_big_bars"] = (st_.get("big_bars") or [])[-5:]
+    out["exit_watch"] = ck.get("exit_watch") or st_.get("exit_watch")
+    out["wrong_if"] = (st_.get("action_plan") or {}).get("wrong_if") or (st_.get("playbook") or {}).get("wrong_if", [])
+    out["recent_big_bars"] = (st_.get("big_volume_bars") or st_.get("big_bars") or [])[-5:]
     return _sanitize(out)
 
 

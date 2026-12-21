@@ -180,7 +180,7 @@ DATA PAYLOAD:
 
     cfg = ec.resolve_llm_config(
         provider=provider,
-        api_key=(api_key or None) if provider != "gemini" else None,
+        api_key=(api_key or None),
         model=model,
         base_url=base_url,
         gemini_key=(api_key or None) if (provider in (None, "gemini")) else None,

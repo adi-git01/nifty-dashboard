@@ -523,7 +523,7 @@ def _screener_multiples(A, Q) -> pd.DataFrame:
                 mc = last.get("mcap_cr")
                 borr = last.get("borrowings", pd.Series(0.0, index=last.index)).fillna(0.0).clip(lower=0.0)
                 inv = last.get("investments", pd.Series(0.0, index=last.index)).fillna(0.0).clip(lower=0.0)
-                ebitda = ttm.fillna(last.get("op"))
+                ebitda = ttm.fillna(last["op"]) if "op" in last.columns else ttm
                 if mc is not None:
                     ev = (mc + borr - 0.85 * inv).clip(lower=0.25 * mc)
                     out["ev_ebitda"] = (ev / ebitda).where((ebitda > 0) & (ev > 0))
@@ -1103,7 +1103,10 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     d = yoy_change_aligned(pro)
     if np.isfinite(d):
         sc["Promoter trend (4Q)"] = (1 if d >= 1 else -1 if d <= -2 else 0, f"{d:+.1f} pp")
-    inst = _q_pit("fii", shareholding=True).add(_q_pit("dii", shareholding=True), fill_value=0)
+    _fii_q, _dii_q = _q_pit("fii", shareholding=True), _q_pit("dii", shareholding=True)
+    _inst_idx = _fii_q.index.union(_dii_q.index)
+    _fii_a, _dii_a = _fii_q.reindex(_inst_idx), _dii_q.reindex(_inst_idx)
+    inst = (_fii_a + _dii_a).where(_fii_a.notna() & _dii_a.notna())
     d = yoy_change_aligned(inst)
     if np.isfinite(d):
         sc["FII+DII trend (4Q)"] = (1 if d >= 2 else -1 if d <= -2 else 0, f"{d:+.1f} pp")
@@ -1322,8 +1325,12 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
         base_roe = (0.55 * roe_ttm + 0.45 * roe_3y_med - stress_cut) if (np.isfinite(roe_ttm) and np.isfinite(roe_3y_med)) else (roe_ttm - stress_cut)
         base_roe = float(np.clip(base_roe, 0.04, 0.26))
         roe_sd = float(np.clip(rh.std() if len(rh) >= 3 else 0.03, 0.018, 0.055))
-        bear_roe = float(np.clip(base_roe - 1.15 * roe_sd - (0.02 if v3_state == "HARD_EXIT" else 0.0), 0.03, base_roe - 0.015))
-        bull_roe = float(np.clip(base_roe + 1.10 * roe_sd, base_roe + 0.015, min(0.28, base_roe + 0.07)))
+        bear_lo = min(0.03, base_roe)
+        bear_hi = max(bear_lo, base_roe - 0.015)
+        bear_roe = float(np.clip(base_roe - 1.15 * roe_sd - (0.02 if v3_state == "HARD_EXIT" else 0.0), bear_lo, bear_hi))
+        bull_hi = min(0.28, base_roe + 0.07)
+        bull_lo = min(bull_hi, base_roe + 0.015)
+        bull_roe = float(np.clip(base_roe + 1.10 * roe_sd, bull_lo, bull_hi))
         roe = {"bear": _ov(ov, "roe_bear", bear_roe), "base": _ov(ov, "roe_base", base_roe),
                "bull": _ov(ov, "roe_bull", bull_roe)}
         pay = float(np.clip((a_pay.dropna().iloc[-5:].median() / 100.0) if len(a_pay.dropna()) else 0.15, 0.0, 0.60))
@@ -1346,9 +1353,9 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
             opm_base = min(opm_base, 0.92 * opm_med)
         if np.isfinite(q_d_opm) and q_d_opm <= -1.5:
             opm_base = min(opm_base, opm_ttm_val - 0.01)
-        opm_bear = min(opm_p10, opm_base * 0.88)
+        opm_bear = max(min(opm_p10, opm_base * 0.88), 0.04)
+        opm_bear = min(opm_bear, opm_base)
         opm_bull = max(opm_p90, opm_base * 1.08)
-        opm_bear = max(opm_bear, 0.04)
         # CWIP + newly commissioned Gross Block operating-leverage bridge (RELIANCE, THELEELA, SANSERA, NRBBEARING)
         fa_lag = float(a_fa.iloc[-2]) if len(a_fa) >= 2 and a_fa.iloc[-2] > 0 else fa_last
         unprod_cap = max(cwip_last, 0.0) + 0.5 * max((fa_last - fa_lag) if (np.isfinite(fa_last) and np.isfinite(fa_lag)) else 0.0, 0.0)

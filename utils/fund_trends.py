@@ -108,7 +108,7 @@ def lender_kind(ticker: str, w: pd.DataFrame) -> Optional[str]:
     """
     if "deposits" in w and w["deposits"].notna().any():
         return "BANK"
-    t = ticker if ticker.endswith(".NS") else ticker + ".NS"
+    t = ticker if ticker.endswith((".NS", ".BO")) else ticker + ".NS"
     if t in GOLD_LOAN:
         return "GOLD LOAN"
     try:
@@ -192,7 +192,7 @@ def annual(ticker: str, root: str = ".", as_of=None) -> pd.DataFrame:
     return _annual(ticker, root, None if as_of is None else str(as_of), _mtime(a_files + q_files))
 
 
-@lru_cache(maxsize=8192)
+@lru_cache(maxsize=512)
 def _annual(ticker: str, root: str, as_of, stamp: float) -> pd.DataFrame:
     A, _ = _data(root)
     k = _key(ticker, A)
@@ -256,7 +256,7 @@ def quarterly(ticker: str, root: str = ".", as_of=None) -> pd.DataFrame:
     return _quarterly(ticker, root, None if as_of is None else str(as_of), _mtime(a_files + q_files))
 
 
-@lru_cache(maxsize=8192)
+@lru_cache(maxsize=512)
 def _quarterly(ticker: str, root: str, as_of, stamp: float) -> pd.DataFrame:
     _, Q = _data(root)
     k = _key(ticker, Q)
@@ -671,7 +671,7 @@ def headline(r: Dict[str, Any]) -> str:
     return (f"{r['verdict'].title()} {r['score']}/100 · {r['direction'].lower()}" + (" · investment phase" if r["investing"] else ""))
 
 
-@lru_cache(maxsize=4096)
+@lru_cache(maxsize=256)
 def _brief(ticker: str, root: str, stamp: float) -> Dict[str, Any]:
     r = read(ticker, root)
     a = annual(ticker, root)
@@ -798,7 +798,7 @@ def _q_opm_map(root: str, stamp: float) -> Dict[str, tuple[float, float]]:
             j = int(np.argmin(diffs))
             if diffs[j] <= 45:
                 opm_chg = opm_now - float(g.iloc[j])
-        full_tk = tk if str(tk).endswith(".NS") else f"{tk}.NS"
+        full_tk = str(tk) if str(tk).endswith((".NS", ".BO")) else f"{tk}.NS"
         out[full_tk] = (round(opm_now, 1), round(opm_chg, 1) if np.isfinite(opm_chg) else np.nan)
     return out
 
@@ -839,7 +839,7 @@ def _inst_map(root: str, stamp: float, as_of: Optional[str] = None) -> Dict[str,
         L = L[L["period"] + pd.Timedelta(days=SHP_LAG_DAYS) <= pd.Timestamp(as_of)]
     if L.empty:
         return {}
-    L["ticker"] = L["ticker"].astype(str).str.strip().str.upper().map(lambda s: s if s.endswith(".NS") else f"{s}.NS")
+    L["ticker"] = L["ticker"].astype(str).str.strip().str.upper().map(lambda s: s if s.endswith((".NS", ".BO")) else f"{s}.NS")
     W = L.pivot_table(index=["ticker", "period"], columns="field", values="value", aggfunc="last")
     W = W.apply(pd.to_numeric, errors="coerce").reset_index()
     for col in ("fii", "dii", "promoters"):

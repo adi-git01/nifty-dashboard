@@ -209,8 +209,10 @@ def build_scanner_xray(
     g4c_h = _find_in_holdings(tf_snap.get("g4c_holdings"), sym)
     tf_h = _find_in_holdings(tf_snap.get("holdings"), sym)
     if g4c_h:
+        _wt = _safe_float(g4c_h.get("weight_pct"))
+        _pnl = _safe_float(g4c_h.get("pnl_pct"))
         add_hit("Model Book", "🛡️ G4c (V3-Cycle Shielded)", "🟢 HELD",
-                f"Weight {g4c_h.get('weight_pct', 0):.1f}% · P&L {g4c_h.get('pnl_pct', 0):+.1f}%")
+                f"Weight {_wt:.1f}% · P&L {_pnl:+.1f}%" if (_wt is not None and _pnl is not None) else "Active G4c holding")
     else:
         g4c_top = _find_in_holdings(tf_snap.get("g4c_top_ranked"), sym)
         if g4c_top:
@@ -220,8 +222,10 @@ def build_scanner_xray(
             add_neu("Model Book", "🛡️ G4c (V3-Cycle Shielded)", "⚪ Not Held", "Not in current G4c 15-stock model book")
 
     if tf_h:
+        _wt = _safe_float(tf_h.get("weight_pct"))
+        _pnl = _safe_float(tf_h.get("pnl_pct"))
         add_hit("Model Book", "🚀 TF-MaxAlpha", "🟢 HELD",
-                f"Weight {tf_h.get('weight_pct', 0):.1f}% · P&L {tf_h.get('pnl_pct', 0):+.1f}%")
+                f"Weight {_wt:.1f}% · P&L {_pnl:+.1f}%" if (_wt is not None and _pnl is not None) else "Active TF-MaxAlpha holding")
     else:
         add_neu("Model Book", "🚀 TF-MaxAlpha", "⚪ Not Held", "Not in current TF-MaxAlpha model book")
 
@@ -230,8 +234,9 @@ def build_scanner_xray(
     v3_b = brief.get("v3_lean") or {}
     v3_rk = v3_b.get("v3b_rank")
     if v3_h:
+        _pnl = _safe_float(v3_h.get("unrealized_pct"))
         add_hit("Model Book", "⚡ V3-Lean", "🟢 HELD",
-                f"Rank #{v3_h.get('v3b_rank', '—')} · Tranches {v3_h.get('tranches', '—')} · P&L {v3_h.get('unrealized_pct', 0):+.1f}%")
+                f"Rank #{v3_h.get('v3b_rank', '—')} · Tranches {v3_h.get('tranches', '—')} · P&L {f'{_pnl:+.1f}%' if _pnl is not None else '—'}")
     elif v3_rk is not None and int(v3_rk) <= 54:
         add_hit("Model Book", "⚡ V3-Lean Rank", "🟢 TOP-54", f"Ranked #{int(v3_rk)} (inside Top-54 hold zone)")
     elif v3_rk is not None:
@@ -240,20 +245,24 @@ def build_scanner_xray(
     cyc_snap = _safe_json(os.path.join(root, "data", "v3_cycle_snapshot.json"))
     cyc_h = _find_in_holdings(cyc_snap.get("holdings"), sym)
     if cyc_h:
+        _pnl = _safe_float(cyc_h.get("unrealized_pct"))
         add_hit("Model Book", "🔄 V3-Cycle Book", "🟢 HELD",
-                f"Sector {cyc_h.get('sector', '—')} · P&L {cyc_h.get('unrealized_pct', 0):+.1f}%")
+                f"Sector {cyc_h.get('sector', '—')} · P&L {f'{_pnl:+.1f}%' if _pnl is not None else '—'}")
 
     dna_snap = _safe_json(os.path.join(root, "data", "dna3_portfolio_snapshot.json"))
     dna_h = _find_in_holdings(dna_snap.get("portfolio"), sym)
     if dna_h:
+        _rs = _safe_float(dna_h.get("RS_Score"))
+        _pnl = _safe_float(dna_h.get("PnL%"))
         add_hit("Model Book", "🧬 OptComp-V22 (DNA3)", "🟢 HELD",
-                f"RS {dna_h.get('RS_Score', 0):+.1f} · P&L {dna_h.get('PnL%', 0):+.1f}%")
+                f"RS {f'{_rs:+.1f}' if _rs is not None else '—'} · P&L {f'{_pnl:+.1f}%' if _pnl is not None else '—'}")
 
     wf_snap = _safe_json(os.path.join(root, "data", "wfv3_nextgen_snapshot.json"))
     wf_h = _find_in_holdings(wf_snap.get("holdings"), sym)
     if wf_h:
+        _pnl = _safe_float(wf_h.get("pnl_pct"))
         add_hit("Model Book", "🧪 WFv3 NextGen", "🟢 HELD",
-                f"P&L {wf_h.get('pnl_pct', 0):+.1f}% · {wf_h.get('upgrade_tags', '')}")
+                f"P&L {f'{_pnl:+.1f}%' if _pnl is not None else '—'} · {wf_h.get('upgrade_tags', '')}")
 
     # --- B. SIMBA & Trend Scanner / Agreement ---
     srow = R.get("simba") or {}
@@ -269,10 +278,12 @@ def build_scanner_xray(
 
     tech = R.get("tech") or {}
     scanner_sig = str(tech.get("scanner") or "").upper()
+    _rs3m = _safe_float(tech.get("rs_3m"))
+    _rs3m_s = f"{_rs3m:+.1f} pp" if _rs3m is not None else "—"
     if scanner_sig in ("STRONG UPTREND", "UPTREND"):
-        add_hit("Trend & Quality", "🌊 Trend Scanner", f"🟢 {scanner_sig}", f"3M RS {tech.get('rs_3m', 0):+.1f} pp")
+        add_hit("Trend & Quality", "🌊 Trend Scanner", f"🟢 {scanner_sig}", f"3M RS {_rs3m_s}")
     elif scanner_sig in ("DOWNTREND", "STRONG DOWNTREND"):
-        add_warn("Trend & Quality", "🌊 Trend Scanner", f"🔴 {scanner_sig}", f"Price below trend averages · 3M RS {tech.get('rs_3m', 0):+.1f} pp")
+        add_warn("Trend & Quality", "🌊 Trend Scanner", f"🔴 {scanner_sig}", f"Price below trend averages · 3M RS {_rs3m_s}")
 
     # --- C. Technical Setup Radar (5 Mutually-Exclusive Buckets) ---
     try:
@@ -307,26 +318,26 @@ def build_scanner_xray(
             wm = wr[wr["_s"] == sym]
             if not wm.empty:
                 w = wm.iloc[-1]
-                if _safe_bool(w.get("coil_flag")) or _safe_bool(w.get("volcomp_coil")):
+                if _safe_bool(w.get("vol_comp")) or _safe_bool(w.get("coil_flag")) or _safe_bool(w.get("volcomp_coil")):
                     add_hit("Winner Radar", "🌀 Tight Spring Coil", "🟢 ACTIVE",
-                            f"VolComp {w.get('volcomp_vel', w.get('volcomp', '—'))} — quiet volatility squeeze near highs")
-                if _safe_bool(w.get("ignition_flag")) or _safe_bool(w.get("ignition_thrust")):
+                            f"VolComp {w.get('vol_comp_ratio', w.get('volcomp_vel', w.get('volcomp', '—')))} — quiet volatility squeeze near highs")
+                if _safe_bool(w.get("ignition_thrust")) or _safe_bool(w.get("ignition_flag")):
                     add_hit("Winner Radar", "🔥 Big Delivery Jump (Ignition)", "🟢 ACTIVE",
-                            f"High-conviction delivery & volume breakout bar")
+                            "High-conviction delivery & volume breakout bar")
                 if _safe_bool(w.get("dormant_leader")):
                     add_hit("Winner Radar", "🌅 Sleeping-Sector #1 Leader", "🟢 ACTIVE",
                             "Strongest leader waking up inside an out-of-favour sector")
-                if _safe_bool(w.get("qtr_ei")) or _safe_bool(w.get("pit_ei")):
+                if _safe_bool(w.get("qtr_ei_48d")) or _safe_bool(w.get("qtr_ei")) or _safe_bool(w.get("pit_ei")):
                     add_hit("Winner Radar", "⚡ PIT Earnings Inflection", "🟢 ACTIVE",
                             "Quarterly sales/PAT acceleration confirmed on zero-lookahead PIT filings")
-                if _safe_bool(w.get("opm_jump")):
+                if _safe_bool(w.get("opm_trough")) or _safe_bool(w.get("opm_jump")):
                     add_hit("Winner Radar", "🧱 OPM Margin Jump", "🟢 ACTIVE", "Operating margin expanding vs prior year")
-                if _safe_bool(w.get("fii_dii_buying")) or _safe_bool(w.get("inst_accum")):
+                if _safe_bool(w.get("fii_dii_accum")) or _safe_bool(w.get("fii_dii_buying")) or _safe_bool(w.get("inst_accum")):
                     add_hit("Winner Radar", "💼 FII+DII Accumulating", "🟢 ACTIVE", "Institutions steadily adding stake")
                 if _safe_bool(w.get("climax_warn")):
                     add_warn("Winner Radar", "🚨 Parabolic Climax Warning", "🔴 STRETCHED",
                              "≥50% above 200-DMA — do NOT chase fresh entries; tighten trail")
-                if _safe_bool(w.get("retail_crowd")) or _safe_bool(w.get("crowd_warn")):
+                if _safe_bool(w.get("retail_crowd_warn")) or _safe_bool(w.get("retail_crowd")) or _safe_bool(w.get("crowd_warn")):
                     add_warn("Winner Radar", "⚠️ Retail Crowding Warning", "🟠 CROWDED",
                              "Shareholder count jumped sharply (>+15% QoQ) — halve starter size")
         except Exception:
@@ -375,15 +386,16 @@ def build_scanner_xray(
         if ew.get("triggered"):
             add_warn("Exit Watch", f"🛡️ {ew.get('archetype', '')} Exit Rule", "🔴 TRIGGERED",
                      str(ew.get("status_line") or ew.get("rule") or "Exit rule triggered"))
-        story_lat = ((ck.get("story") or {}).get("latest") or {})
+        story_reg = ((ck.get("story") or {}).get("latest_regime") or {})
         v3_s = str(
             ck.get("sec_state")
-            or (story_lat.get("sector_weather") or {}).get("state")
+            or story_reg.get("sec_state")
             or vc.get("v3_state")
             or ""
         ).upper()
         sec_nm = ck.get("sector") or R.get("industry") or ""
-        b50_v = _safe_float(ck.get("sec_b50") or (story_lat.get("sector_weather") or {}).get("b50"))
+        _raw_b50 = ck.get("sec_b50")
+        b50_v = _safe_float(_raw_b50 if _raw_b50 is not None else story_reg.get("sec_b50_pct"))
         b50_txt = f" ({b50_v:.0f}% > 50D)" if b50_v is not None else ""
         if v3_s == "CLEAN_STAGE2":
             add_hit("Sector Weather", "🌦️ V3-Cycle Sub-Industry", "🟢 CLEAN STAGE-2",
@@ -398,14 +410,18 @@ def build_scanner_xray(
     # --- G. Valuation v5 Radar & Techno-Funda Sweet Spot ---
     if vc.get("ok"):
         if vc.get("gates_ok") and not vc.get("trap_flags") and not vc.get("early_turnaround") and vc.get("bucket") in ("BUY", "ACCUMULATE"):
+            _p50_t = f"₹{vc['p50']:,.0f}" if vc.get("p50") is not None else "—"
+            _up_t = f" ({vc['upside_p50']:+.0f}%)" if vc.get("upside_p50") is not None else ""
             add_hit("Valuation Radar", "💎 Clean BUY / Accumulate", f"🟢 {vc['verdict']}",
-                    f"Fair P50 ₹{vc['p50']:,.0f} ({vc['upside_p50']:+.0f}%) · Zero Traps · {vc['track_label']}")
+                    f"Fair P50 {_p50_t}{_up_t} · Zero Traps · {vc.get('track_label', '—')}")
         elif vc.get("early_turnaround"):
             add_hit("Valuation Radar", "🌅 Early Turnaround", "🟢 WATCH STAGE-2",
-                    f"Cheap on fundamentals + PIT acceleration + institutional buying (wait for chart turn)")
+                    "Cheap on fundamentals + PIT acceleration + institutional buying (wait for chart turn)")
         if vc.get("expectations_gap_pp") is not None and vc["expectations_gap_pp"] >= 8.0 and not vc.get("trap_flags"):
+            _del_t = f"{vc['delivered_metric']:.1f}%" if vc.get("delivered_metric") is not None else "—"
+            _imp_t = f"{vc['implied_metric']:.1f}%" if vc.get("implied_metric") is not None else "—"
             add_hit("Valuation Radar", "🎯 Expectations Gap", f"🟢 +{vc['expectations_gap_pp']:.1f} pp",
-                    f"Delivered ({vc['delivered_metric']:.1f}%) beats Market Priced-In ({vc['implied_metric']:.1f}%)")
+                    f"Delivered ({_del_t}) beats Market Priced-In ({_imp_t})")
         if vc.get("trap_flags"):
             if vc.get("bucket") in ("REDUCE", "SELL"):
                 add_warn("Valuation Radar", "⚠️ Valuation Risk Flag", "🟠 RISK FLAG",
@@ -417,8 +433,10 @@ def build_scanner_xray(
             add_warn("Valuation Radar", "⚪ Valuation Sanity Gate", "🟠 UNRATED",
                      f"Model sanity gate failed ({vc.get('q_note') or 'distorted base/ROIC'}) — do not rely on Fair Value")
         elif vc.get("bucket") in ("REDUCE", "SELL"):
+            _cp_t = f"P{vc['cmp_pct']:.0f}" if vc.get("cmp_pct") is not None else "Rich"
+            _p50_t2 = f"₹{vc['p50']:,.0f}" if vc.get("p50") is not None else "—"
             add_warn("Valuation Radar", "💰 Rich Valuation Stretch", f"🟠 {vc['verdict']}",
-                     f"CMP at P{vc['cmp_pct']:.0f} (above Fair ₹{vc['p50']:,.0f}) — momentum trail only, honor stops")
+                     f"CMP at {_cp_t} (above Fair {_p50_t2}) — momentum trail only, honor stops")
 
         # Double-Green Techno-Funda Sweet Spot check
         d200 = _safe_float((R.get("tech") or {}).get("dist_200dma"))
@@ -529,11 +547,12 @@ def build_study_caveats(
 
     # 4. Parabolic Climax / Over-Extension
     if (d200 is not None and d200 >= 45.0) or wfp.get("climax_warn"):
+        _d200_msg = f"**{d200:+.1f}%** above its 200-DMA" if d200 is not None else "in a parabolic climax stretch"
         caveats.append({
             "severity": "warning",
             "title": "🚨 Parabolic Extension Warning (≥45–50% above 200-DMA)",
             "detail": (
-                f"Stock is **{d200:+.1f}%** above its 200-DMA. Backtests show fresh buys this extended suffer sharp "
+                f"Stock is {_d200_msg}. Backtests show fresh buys this extended suffer sharp "
                 f"mean-reversion drawdowns. **Rule:** Do NOT chase fresh entries; existing holders trail cleanly."
             ),
         })

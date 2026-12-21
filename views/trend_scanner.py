@@ -350,8 +350,8 @@ def render(df: pd.DataFrame, *, yf_download_cached, nifty_recent) -> None:
                     # Save toggle state
                     if auto_enabled != dna3_cfg.get("enabled", False):
                         _config["dna3_morning_alert"] = {**dna3_cfg, "enabled": auto_enabled}
-                        with open(_config_path, 'w') as _f:
-                            _json.dump(_config, _f, indent=2)
+                        from utils.atomic_io import atomic_json_dump
+                        atomic_json_dump(_config_path, _config, indent=2)
                         st.rerun()
     
                 with a_col2:

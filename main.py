@@ -10,9 +10,9 @@ import sys
 import io
 
 # Force UTF-8 encoding for standard output/error to prevent cp1252 crashes on Windows
-if sys.stdout.encoding.lower() != 'utf-8':
+if (sys.stdout.encoding or '').lower() != 'utf-8':
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
-if sys.stderr.encoding.lower() != 'utf-8':
+if (sys.stderr.encoding or '').lower() != 'utf-8':
     sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
 
 # Pick up code that Streamlit Cloud pulled into this running app (utils/hot_reload.py). Must run
@@ -464,7 +464,9 @@ def _nse_cols(key: str, tickers: tuple) -> pd.DataFrame:
 
 try:
     import glob as _glob_nse
-    _nse_files = sorted(_glob_nse.glob("data/nse/*.csv") + _glob_nse.glob("data/nse/prices/d/*.parquet"))[-12:]
+    _nse_csvs = sorted(_glob_nse.glob("data/nse/*.csv"))
+    _nse_pars = sorted(_glob_nse.glob("data/nse/prices/d/*.parquet"))[-12:]
+    _nse_files = _nse_csvs + _nse_pars
     _nse_key = "|".join(f"{os.path.basename(_f)}:{os.path.getmtime(_f)}" for _f in _nse_files)
     if _nse_key:
         _nc = _nse_cols(_nse_key, tuple(df['ticker']))
@@ -654,8 +656,8 @@ try:
         if results:
             # Record sent date
             _config["dna3_morning_alert"]["last_sent_date"] = today_str
-            with open(_config_path, 'w') as _f:
-                _json.dump(_config, _f, indent=2)
+            from utils.atomic_io import atomic_json_dump
+            atomic_json_dump(_config_path, _config, indent=2)
             
             channels = []
             if results.get('telegram'): channels.append("Telegram")

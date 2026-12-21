@@ -537,7 +537,9 @@ def score_from_snapshot_row(
     px = _sf(row.get("price")) or _sf(row.get("currentPrice"))
     ma50 = _sf(row.get("fiftyDayAverage"))
     ma200 = _sf(row.get("twoHundredDayAverage"))
-    d50 = _sf(row.get("dist_50dma")) or _sf(row.get("dist_ma50"))
+    d50 = _sf(row.get("dist_50dma"))
+    if d50 is None:
+        d50 = _sf(row.get("dist_ma50"))
     d200 = _sf(row.get("dist_200dma"))
     if d50 is None and px and ma50 and ma50 > 0:
         d50 = (px / ma50 - 1.0) * 100.0
@@ -549,8 +551,8 @@ def score_from_snapshot_row(
     return compute_stock_rating(
         sym,
         v3_state=v3_s,
-        sec_b50=_sf(v3.get("b50")) or _sf(ind.get("above_50")),
-        sec_b200=_sf(v3.get("b200")) or _sf(ind.get("above_200")),
+        sec_b50=_sf(v3.get("b50")) if _sf(v3.get("b50")) is not None else _sf(ind.get("above_50")),
+        sec_b200=_sf(v3.get("b200")) if _sf(v3.get("b200")) is not None else _sf(ind.get("above_200")),
         ind_score=_sf(ind.get("score")),
         ind_rank=int(ind["rank"]) if ind.get("rank") else None,
         ind_of=int(ind["of"]) if ind.get("of") else None,
@@ -561,14 +563,14 @@ def score_from_snapshot_row(
         ma200=ma200,
         d50_pct=d50,
         d200_pct=d200,
-        dist_52w=_sf(row.get("dist_52w")) or _sf(row.get("fx_dist_hi")),
+        dist_52w=_sf(row.get("dist_52w")) if _sf(row.get("dist_52w")) is not None else _sf(row.get("fx_dist_hi")),
         comp_rs=_sf(row.get("comp_rs")),
         rs_3m=_sf(row.get("rs_3m")),
         stage=int(row["simba_stage"]) if _sf(row.get("simba_stage")) is not None else None,
         biz_score=_sf(biz.get("score")),
         sales_yoy=_sf(biz.get("sales_yoy")),
         pat_yoy=_sf(biz.get("np_yoy")),
-        roce=_sf(row.get("roce")) or _sf(vc.get("roic_op")),
+        roce=_sf(row.get("roce")) if _sf(row.get("roce")) is not None else _sf(vc.get("roic_op")),
         inst_label=str(inst.get("label") or ""),
         inst_y_chg=_sf(inst.get("d_inst_y")),
         retail_crowded=("CROWD" in traps_s.upper()),
@@ -577,7 +579,7 @@ def score_from_snapshot_row(
         fx_supply=str(row.get("fx_supply") or ""),
         fx_signature=str(row.get("fx_signature") or ""),
         fx_shakeout=bool(row.get("fx_shakeout")) if pd.notna(row.get("fx_shakeout")) else False,
-        rsi14=_sf(row.get("fx_rsi")) or _sf(row.get("rsi")),
+        rsi14=_sf(row.get("fx_rsi")) if _sf(row.get("fx_rsi")) is not None else _sf(row.get("rsi")),
         val_ok=bool(vc.get("ok")),
         val_gates_ok=bool(vc.get("gates_ok", True)),
         val_bucket=str(vc.get("bucket") or ""),
@@ -858,6 +860,13 @@ def score_universe(
         if comp_rs is not None and abs(comp_rs) > 200:
             comp_rs = None
 
+        _d50_raw = _sf(row.get("dist_50dma"))
+        _ma50_v = _sf(row.get("fiftyDayAverage"))
+        if _d50_raw is None and px and _ma50_v and _ma50_v > 0:
+            _d50_raw = (px / _ma50_v - 1.0) * 100.0
+        _roce_raw = _sf(biz_i.get("roce"))
+        if _roce_raw is None:
+            _roce_raw = _sf(vc.get("roic_op"))
         rows_out.append({
             "ticker": t_ns,
             "sym": sym,
@@ -889,12 +898,12 @@ def score_universe(
             "ind_group": str(ind_i.get("group") or "Unranked").upper(),
             "comp_rs": round(comp_rs, 1) if comp_rs is not None else np.nan,
             "rs_3m": round(_sf(row.get("rs_3m")), 1) if _sf(row.get("rs_3m")) is not None else np.nan,
-            "d50_pct": round(_sf(row.get("dist_50dma")), 1) if _sf(row.get("dist_50dma")) is not None else np.nan,
+            "d50_pct": round(_d50_raw, 1) if _d50_raw is not None else np.nan,
             "d200_pct": round(_sf(row.get("dist_200dma")), 1) if _sf(row.get("dist_200dma")) is not None else np.nan,
             "dist_52w": round(_sf(row.get("dist_52w")), 1) if _sf(row.get("dist_52w")) is not None else np.nan,
             "sales_yoy": round(_sf(biz_i.get("sales_yoy")), 1) if _sf(biz_i.get("sales_yoy")) is not None else np.nan,
             "pat_yoy": round(_sf(biz_i.get("np_yoy")), 1) if _sf(biz_i.get("np_yoy")) is not None else np.nan,
-            "roce": round(_sf(biz_i.get("roce")) or _sf(vc.get("roic_op")), 1) if (_sf(biz_i.get("roce")) or _sf(vc.get("roic_op"))) is not None else np.nan,
+            "roce": round(_roce_raw, 1) if _roce_raw is not None else np.nan,
             "inst_label": str(inst_i.get("label") or "—"),
             "fx_action": str(row.get("fx_action") or "—"),
             "val_verdict": str(vc.get("verdict") or "—").split(" (")[0] if vc.get("ok") else "Unrated",

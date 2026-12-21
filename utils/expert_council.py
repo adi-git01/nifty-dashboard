@@ -1424,7 +1424,7 @@ def resolve_llm_config(
       3. Gemini (`GEMINI_API_KEY` or `gemini_key`)
       4. Generic `LLM_API_KEY` / `LLM_BASE_URL`
     """
-    if gemini_key and not api_key and not provider:
+    if gemini_key and not api_key and provider in (None, "gemini"):
         provider = "gemini"
         api_key = gemini_key
 
@@ -1433,7 +1433,7 @@ def resolve_llm_config(
         if _read_secret_or_env("OPENCODE_GO_API_KEY", "opencode_go", "api_key") not in ("", "not-needed"):
             provider = "opencode_go"
         elif _read_secret_or_env("OPENCODE_API_KEY", "opencode", "api_key") not in ("", "not-needed"):
-            explicit_oc_url = (os.environ.get("OPENCODE_BASE_URL") or "").strip().lower()
+            explicit_oc_url = _read_secret_or_env("OPENCODE_BASE_URL", "opencode", "base_url").lower()
             provider = "opencode" if (explicit_oc_url and "/go/" not in explicit_oc_url) else "opencode_go"
         elif _read_secret_or_env("DEEPSEEK_API_KEY", "deepseek", "api_key"):
             provider = "deepseek"
@@ -1578,6 +1578,13 @@ def get_live_models(
         ts, cached = _LIVE_MODEL_CACHE[ckey]
         if (now - ts) < ttl_sec and cached:
             return list(dict.fromkeys(cached + static_models))
+    if force_refresh:
+        live = list_provider_models(provider, api_key=api_key, base_url=base_url)
+        if live:
+            merged = list(dict.fromkeys(live + static_models))
+            _LIVE_MODEL_CACHE[ckey] = (now, merged)
+            return merged
+        return []
     try:
         live = list_provider_models(provider, api_key=api_key, base_url=base_url)
         if live:
@@ -1630,10 +1637,8 @@ def llm_backend_status(
 def _strip_fences(raw: str) -> str:
     t = re.sub(r"<think>.*?</think>", "", raw or "", flags=re.DOTALL | re.IGNORECASE).strip()
     if t.startswith("```"):
-        parts = t.split("```")
-        t = parts[1] if len(parts) > 1 else t
-        if t.lstrip().lower().startswith("json"):
-            t = t.lstrip()[4:]
+        t = re.sub(r"^```(?:json)?\s*", "", t, flags=re.IGNORECASE)
+        t = re.sub(r"\s*```$", "", t).strip()
     i, j = t.find("{"), t.rfind("}")
     return t[i:j + 1] if (i != -1 and j > i) else t
 

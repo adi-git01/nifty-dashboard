@@ -55,7 +55,7 @@ def build_prefill_levels(
     if brk_trig <= 0 and px > 0:
         brk_trig = dao.tick_up(px * 1.01)
 
-    reclaim = _safe_pos_float(lad.get("reclaim_level"), 0.0)
+    reclaim = _safe_pos_float(lad.get("pullback_hi"), _safe_pos_float(lad.get("reclaim_level"), 0.0))
     if reclaim <= 0 or (px > 0 and reclaim >= px):
         reclaim = dao.tick_down(px * 0.97) if px > 0 else 0.0
 
@@ -140,7 +140,7 @@ def render_order_ticket(
         all_cards = oc.load()
         my_open = [
             c for c in all_cards
-            if str(c.get("ticker", "")).upper() == t
+            if str(c.get("ticker", "")).strip().upper().replace(".NS", "").replace(".BO", "") == sym
             and c.get("status") in ("WAITING", "READY", "ARMED", "UNCERTAIN")
         ]
         if my_open:

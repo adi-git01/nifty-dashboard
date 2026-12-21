@@ -444,6 +444,8 @@ def render(df: pd.DataFrame):
                         st.session_state[live_cache_k] = live_ids
                         st.toast(f"Loaded {len(live_ids)} live models", icon="✅")
                         st.rerun()
+                    else:
+                        st.warning("Endpoint returned an empty model list.")
                 except Exception as exc:
                     st.warning(f"Could not fetch live models: {exc}")
 
@@ -712,7 +714,7 @@ def render(df: pd.DataFrame):
         if im and im.get("label"):
             fq = lambda val_x: "—" if pd.isna(val_x) else f"{val_x:+.1f} pp"
             badge = {"ACCUMULATING": "🟢 **Institutions accumulating**", "DISTRIBUTING": "🔴 **Institutions distributing**",
-                     "NEUTRAL": "⚪ **Institutions steady**"}[im["label"]]
+                     "NEUTRAL": "⚪ **Institutions steady**"}.get(im.get("label"), "⚪ **Institutions steady**")
             st.markdown(
                 f"{badge} ({im['period']} filing): FII + DII {fq(im['d_inst_q'])} QoQ "
                 f"(FII {fq(im['d_fii_q'])}, DII {fq(im['d_dii_q'])}) · {fq(im['d_inst_y'])} YoY · "
@@ -763,8 +765,9 @@ def render(df: pd.DataFrame):
                                 use_container_width=True, key=f"sr_ywc_{sym}")
         if not Q.empty:
             a_c, b_c = st.columns(2)
-            a_c.plotly_chart(_bars(Q, "sales", "opm" if Q["opm"].notna().any() else "npm", "Sales ₹cr",
-                                   "OPM %" if Q["opm"].notna().any() else "Net margin %", "Quarterly sales & margin"),
+            _has_q_opm = "opm" in Q and Q["opm"].notna().any()
+            a_c.plotly_chart(_bars(Q, "sales", "opm" if _has_q_opm else "npm", "Sales ₹cr",
+                                   "OPM %" if _has_q_opm else "Net margin %", "Quarterly sales & margin"),
                              use_container_width=True, key=f"sr_qsales_{sym}")
             b_c.plotly_chart(_lines(Q, {"promoters": "Promoters %", "fii": "FII %", "dii": "DII %"}, "Ownership by quarter"),
                              use_container_width=True, key=f"sr_qown_{sym}")

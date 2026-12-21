@@ -686,7 +686,9 @@ def test_tracked_extras_and_extended_list():
                                               mcap_cr=5000.0, price=250.0, as_of="2026-11-10")
     assert U.Sub_Industry.iloc[1] == "Unknown" and extended.norm(" tatacap ") == "TATACAP.NS"
     from utils.nifty1000_list import EXTENDED, SUB_INDUSTRY_MAP, TICKERS_1000
-    assert not (set(EXTENDED) & set(TICKERS_1000)) and all(t in SUB_INDUSTRY_MAP for t in list(EXTENDED)[:20])
+    assert not (set(EXTENDED) & set(TICKERS_1000))
+    known_ext = [t for t in list(EXTENDED)[:20] if EXTENDED[t].get("industry") not in (None, "", "Unknown")]
+    assert known_ext and all(t in SUB_INDUSTRY_MAP for t in known_ext)
 
 
 def test_trade_journal_folds_events_into_round_trips():

@@ -276,6 +276,7 @@ def render_cockpit_inline(
             if _v2.button("💰 Open Full Valuation Deep Dive →", key=f"{key_prefix}_open_vallab_{sym_clean}", use_container_width=True):
                 st.session_state["val_lab_ticker"] = sym_clean
                 st.session_state["tv_next_view"] = "💰 Valuation Lab"
+                st.session_state["nav_page"] = "🔬 Technical & Valuation Cockpit"
                 st.rerun()
 
     # ---- Unified 4-Level Execution Ladder + Inline Position Sizer ----
@@ -401,6 +402,8 @@ def render_cockpit_inline(
                                 st.session_state[ck_live_k] = _lids
                                 st.toast(f"Loaded {len(_lids)} live models", icon="✅")
                                 st.rerun()
+                            else:
+                                st.warning("Endpoint returned an empty model list.")
                         except Exception as _fe:
                             st.warning(f"Fetch failed: {_fe}")
             ck_api_key = st.session_state.get(f"{key_prefix}_bl_key_{sel_prov}", "").strip() or None
@@ -506,7 +509,8 @@ def render_cockpit_inline(
                 if own_sum.get("hindsight_caveat"):
                     st.warning("⚠️ Own past is flattered by a multi-year re-rating — trust 9Y Peer Odds more.")
             elif phases and phases[-1].get("own_n"):
-                st.write(f"Matches: **{phases[-1]['own_n']}** · 3M Med: **{phases[-1].get('own_3m_pct', 0):+.1f}%**")
+                _o3m = phases[-1].get("own_3m_pct")
+                st.write(f"Matches: **{phases[-1]['own_n']}** · 3M Med: **{f'{_o3m:+.1f}%' if _o3m is not None else '—'}**")
             else:
                 st.caption("No clean own-stock matches.")
         with p2:
@@ -1344,7 +1348,9 @@ def _update_holding(h: pd.DataFrame, mine: dict, hp: float, hd, risk: float):
     if not P:
         return
     r = P["r"]
-    close, lvl = float(r["close"]), max(float(r["ma50"]), float(P["trail"]))
+    _ma50_v, _tr_v = float(r["ma50"]), float(P["trail"])
+    _cands = [x for x in (_ma50_v, _tr_v) if np.isfinite(x)]
+    close, lvl = float(r["close"]), (max(_cands) if _cands else float("nan"))
     old_stop = float(mine.get("stop_loss") or 0)
     changes, notes = {}, []
     if abs(float(mine.get("entry_price") or 0) - hp) > 0.005 or str(mine.get("entry_date") or "")[:10] != str(hd)[:10]:

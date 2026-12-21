@@ -295,8 +295,11 @@ def circuit_safe_clv(high: pd.Series, low: pd.Series, close: pd.Series) -> pd.Se
     c = pd.to_numeric(close, errors="coerce")
     rng = h - l
     raw = (c - l) / rng.replace(0.0, np.nan)
+    valid = h.notna() & l.notna() & c.notna()
     up_or_flat = c >= c.shift(1).fillna(c)
-    return raw.where(rng > 0, np.where(up_or_flat, 1.0, 0.0)).clip(0.0, 1.0)
+    locked = valid & (rng == 0)
+    out = raw.where(~locked, np.where(up_or_flat, 1.0, 0.0))
+    return out.clip(0.0, 1.0)
 
 
 def delivery_conviction(
@@ -348,7 +351,7 @@ def delivery_conviction(
                 deliv_vol_x = float(dq.iloc[-1] / dq_med50)
             if np.isfinite(z_logv) and np.isfinite(clv_now):
                 inst_score = float(z_logv * (2.0 * clv_now - 1.0) * np.clip(deliv_rel if np.isfinite(deliv_rel) else 1.0, 0.2, 2.0))
-            if np.isfinite(vol_x) and vol_x >= 2.0 and np.isfinite(dp_now) and dp_now < 25.0 and np.isfinite(deliv_rel) and deliv_rel < 0.70:
+            if np.isfinite(vol_x) and vol_x >= 2.0 and pd.notna(dp.iloc[-1]) and np.isfinite(dp_now) and dp_now < 25.0 and np.isfinite(deliv_rel) and deliv_rel < 0.70:
                 intraday_churn = True
             # 5-day Silent Accumulation
             if len(dp) >= 25 and dp.iloc[-5:].notna().sum() >= 4 and np.isfinite(dp_med20) and dp_med20 > 0:
@@ -499,6 +502,9 @@ def unified_sr_map(df: pd.DataFrame, sr_precomputed: Optional[dict] = None) -> d
         sr = PE.sr_analysis(d_low)
     else:
         sr = {}
+    if df is None or df.empty:
+        sr_out = sr_precomputed if sr_precomputed is not None else {}
+        return dict(sr_pivot=sr_out, turnover_overhead=[], turnover_demand=[], demand_confluence=False, supply_confluence=False)
     c_col = "Close" if "Close" in df.columns else "close"
     v_col = "Volume" if "Volume" in df.columns else "volume"
     dp = df["deliv_pct"] if (df is not None and "deliv_pct" in df.columns) else None

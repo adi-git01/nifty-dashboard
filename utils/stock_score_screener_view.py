@@ -61,10 +61,12 @@ def _apply_preset_cb(preset: dict) -> None:
 def render(df: pd.DataFrame) -> None:
     """Render the dedicated 🥇 Stock Score (/100) Screener tab."""
     st.markdown("### 🥇 Stock Score (/100) Screener & Pillar Leaderboard")
+    _pw_hdr = SR.PILLAR_WEIGHTS
     st.caption(
-        "Ranks every liquid NSE stock using our **9-Year PIT-Backtested `/100` Score** "
-        "(**Cycle 20** + **Trend 35** + **Business 15** + **Setup 15** + **Valuation v5 15**) "
-        "with automatic **Hard-Veto Safety Caps** (`≤49` broken trend / VETO / loss-making · `≤64` Hard-Exit sector / Value Trap / below 200D)."
+        "Ranks every liquid NSE stock using our **Survivorship-Safe PIT-Backtested `/100` Score** "
+        f"(**Cycle {_pw_hdr['cycle']}** + **Trend {_pw_hdr['trend']}** + **Business {_pw_hdr['business']}** + "
+        f"**Setup {_pw_hdr['setup']}** + **Valuation v5 {_pw_hdr['valuation']}**) "
+        "with automatic **Hard-Veto Safety Caps** (`≤49` broken trend / VETO / loss-making · `≤58–62` below 200D · `≤64` Hard-Exit sector / Value Trap)."
     )
 
     if df is None or df.empty:
@@ -321,7 +323,7 @@ def render(df: pd.DataFrame) -> None:
         st.markdown(f"**Selected ({len(sel_idx)}):** `{sel_names}`")
         b1, b2, b3, b4 = st.columns(4)
         if b1.button(f"📋 Stock Report ({first_sym}) →", key="sss_go_sr", type="primary", use_container_width=True):
-            st.session_state["sr_pick"] = first_tk
+            st.session_state["report_ticker"] = first_tk
             st.session_state["nav_page"] = "📋 Stock Report"
             st.rerun()
         if b2.button(f"🎛️ Cockpit ({first_sym}) →", key="sss_go_ck", use_container_width=True):

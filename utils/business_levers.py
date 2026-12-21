@@ -713,12 +713,13 @@ def _classify_bfsi_subsector(industry: str, name: str = "", archetype: str = "")
 
     non_lender_hits = (
         "insurance", "amc", "asset management", "mutual fund", "broking", "stockbroking",
-        "exchange", "depository", "wealth", "capital market", "rating", "registrar",
-        "cdsl", "mcx", "bse limited", "angel one", "360 one", "nuvama", "motilal oswal",
-        "hdfc amc", "nippon life", "uti asset", "sbi life", "hdfc life", "icici prudential",
-        "icici lombard", "star health", "pb fintech", "cams", "kfin", "crisil", "icra", "care ratings",
+        "stock exchange", "depository", "wealth management", "capital market", "credit rating",
+        "care ratings", "registrar", "cdsl", "mcx", "bse limited", "angel one", "360 one",
+        "nuvama", "motilal oswal", "hdfc amc", "nippon life", "uti asset", "sbi life",
+        "hdfc life", "icici prudential", "icici lombard", "star health", "pb fintech",
+        "cams", "kfin", "crisil", "icra",
     )
-    if any(k in blob for k in non_lender_hits):
+    if any(re.search(r"\b" + re.escape(k) + r"\b", blob) for k in non_lender_hits):
         return "FINANCIAL_NON_LENDER"
 
     nbfc_hits = (
@@ -948,11 +949,12 @@ def _fetch_gnews_rss(query: str, max_items: int = 10, timeout: int = 8) -> List[
         for it in root.findall(".//item")[:max_items * 2]:
             title = _strip_html(it.findtext("title") or "")[:160]
             link = (it.findtext("link") or "").strip()
-            pub = (it.findtext("pubDate") or "").strip()[:22]
+            pub_raw = (it.findtext("pubDate") or "").strip()
+            pub = pub_raw[:22]
             src_el = it.find("source")
             src = _strip_html(src_el.text if src_el is not None else "")[:50] or "Google News"
             if title and link.startswith(("http://", "https://")):
-                out.append({"title": title, "url": link, "date": pub, "source": src})
+                out.append({"title": title, "url": link, "date": pub, "raw_date": pub_raw, "source": src})
             if len(out) >= max_items:
                 break
     except Exception:
@@ -1043,7 +1045,7 @@ def _fetch_web_concall_context(
         ts = 0.0
         try:
             from email.utils import parsedate_to_datetime
-            ts = parsedate_to_datetime(it.get("date", "")).timestamp()
+            ts = parsedate_to_datetime(it.get("raw_date") or it.get("date", "")).timestamp()
         except Exception:
             pass
         clean_news.append({**it, "_trust": trust, "_ts": ts})

@@ -112,7 +112,7 @@ def build_cockpit(
     # Forensics v6 plan (anchored volume, trapped-supply shelves, retention)
     fx_plan = FX.plan(df[["Open", "High", "Low", "Close", "Volume"]], held_price=held_price, held_date=held_date)
     # Unified Dual-Layer S/R (Delivery-Weighted Turnover Shelves above & below + 2.5Y Swing Pivots)
-    _story_sr = (story.get("latest") or {}).get("sr_info") or story.get("sr_info")
+    _story_sr = story.get("latest_sr") or (story.get("latest") or {}).get("sr_info") or story.get("sr_info")
     sr_map = TA.unified_sr_map(df, sr_precomputed=_story_sr)
     sr_piv = sr_map.get("sr_pivot") or {}
 
@@ -125,7 +125,8 @@ def build_cockpit(
     respect_tier = sr_piv.get("respect_tier", "INSUFFICIENT")
 
     # 1. Breakout / Entry Trigger
-    fx_shelf_top = fx_plan.get("shelf_top")
+    fx_r = fx_plan.get("r") or {}
+    fx_shelf_top = fx_r.get("shelf_top") if fx_r.get("shelf_top") is not None else fx_plan.get("shelf_top")
     ce_hi = (ce["zone_high"] * 1.005) if ce else np.nan
     hi20 = float(df["High"].tail(20).max()) * 1.005
     cand_bo = [x for x in (fx_shelf_top, ce_hi) if x is not None and np.isfinite(x) and x > px]
@@ -145,7 +146,7 @@ def build_cockpit(
         pullback_label = "Wait for Stage-2 base reclaim"
 
     # 3. Unified Swing Stop (Respect-Adaptive + >= 1.5x ATR Zero-Collision Guard)
-    fx_stop = fx_plan.get("stop")
+    fx_stop = fx_r.get("stop") if fx_r.get("stop") is not None else fx_plan.get("stop")
     floor_stop = (sup["zone_low"] * 0.985) if (sup and sup["zone_low"] < px) else np.nan
     lo10_stop = float(df["Low"].tail(10).min()) * 0.99
     if respect_tier == "HIGH" and np.isfinite(floor_stop):
@@ -236,7 +237,8 @@ def build_cockpit(
         if_hold = f"Execute exit discipline: {exit_watch.get('label', 'Broken trend')}. Do NOT average down."
     elif climax_warn:
         headline = "🚨 CLIMAX WARNING — Trim Strength / Tighten Trail"
-        if_no = f"Do NOT chase stretched price (+{d200_pct:.0f}% vs 200D). Wait for multi-week base reset."
+        _d200_s = f" (+{d200_pct:.0f}% vs 200D)" if np.isfinite(d200_pct) else ""
+        if_no = f"Do NOT chase stretched price{_d200_s}. Wait for multi-week base reset."
         if_hold = f"Trim 25–33% into strength and tighten trailing stop to ₹{swing_stop:,.1f} (-{stop_risk_pct:.1f}%)."
     elif ep_surge:
         headline = "🚀 EPISODIC PIVOT SURGE — Confirm 1–2D / Hold Core"

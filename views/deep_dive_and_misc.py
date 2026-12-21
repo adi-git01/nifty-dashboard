@@ -439,7 +439,7 @@ def render_deep_dive() -> None:
     if selection_mode == "Custom Ticker":
         custom_input = st.sidebar.text_input("Enter Ticker Symbol (e.g. RELIANCE)")
         if custom_input:
-            target_ticker = custom_input.upper()
+            target_ticker = custom_input.strip().upper()
             if not target_ticker.endswith(".NS") and not target_ticker.endswith(".BO"):
                 target_ticker += ".NS"
             is_custom = True
@@ -584,9 +584,11 @@ def render_deep_dive() -> None:
                                             ai_api_key, payload, provider=ai_provider, model=ai_model
                                         )
                                     
-                                        # Save PDF
+                                        # Save PDF (sanitize filename stem to prevent path traversal / invalid chars)
+                                        import re as _re_pdf
                                         os.makedirs("analysis_2026/reports", exist_ok=True)
-                                        pdf_path = f"analysis_2026/reports/{target_ticker.replace('.NS', '')}_AI_Report.pdf"
+                                        _safe_stem = _re_pdf.sub(r"[^A-Z0-9._-]+", "_", target_ticker.replace(".NS", "").replace(".BO", "").upper()).strip("._") or "STOCK"
+                                        pdf_path = f"analysis_2026/reports/{_safe_stem}_AI_Report.pdf"
                                         convert_markdown_to_pdf(md_report, pdf_path)
                                     
                                         st.session_state['ai_report_md'] = md_report
@@ -659,7 +661,7 @@ def render_deep_dive() -> None:
                             st.markdown("#### Pillar Breakdown")
                             def score_bar(label, val, icon):
                                 val = safe_float(val, 5.0)
-                                st.progress(val/10, text=f"{icon} {label}: **{val:.1f}**/10")
+                                st.progress(min(1.0, max(0.0, val / 10.0)), text=f"{icon} {label}: **{val:.1f}**/10")
                             
                             score_bar("Quality", scores.get('quality'), "💎")
                             score_bar("Value", scores.get('value'), "💰")
@@ -809,10 +811,12 @@ def render_ai_capex(*, nifty_recent) -> None:
 
     # ── Theme-level Pulse metrics ─────────────────────────────────────────────
     n_stocks  = len(ai_df)
-    avg_rs    = round(float(ai_df['ai_comp_rs'].mean()), 2)
+    _mean_rs  = ai_df['ai_comp_rs'].mean()
+    avg_rs    = round(float(_mean_rs), 2) if pd.notna(_mean_rs) else 0.0
     pct_above = 0.0
     if 'fiftyDayAverage' in ai_df.columns:
-        pct_above = float((ai_df['price'] > ai_df['fiftyDayAverage']).mean() * 100)
+        _pa = (ai_df['price'] > ai_df['fiftyDayAverage']).mean()
+        pct_above = float(_pa * 100) if pd.notna(_pa) else 0.0
     buy_watch = 0
     if 'dna_signal' in ai_df.columns:
         buy_watch = int(ai_df['dna_signal'].isin(['BUY', 'WATCH']).sum())
@@ -868,10 +872,11 @@ def render_ai_capex(*, nifty_recent) -> None:
     if 'pct_sig' not in theme_stats.columns:
         theme_stats['pct_sig'] = 0.0
 
-    max_abs = max(float(theme_stats['avg_rs'].abs().max()), 0.01)
+    _max_abs_v = theme_stats['avg_rs'].abs().max()
+    max_abs = max(float(_max_abs_v) if pd.notna(_max_abs_v) else 0.0, 0.01)
 
     for _, row in theme_stats.iterrows():
-        rs_val   = float(row['avg_rs'])
+        rs_val   = float(row['avg_rs']) if pd.notna(row['avg_rs']) else 0.0
         bar_pct  = abs(rs_val) / max_abs * 160   # px width, max 160px
         color    = COLORS['positive'] if rs_val >= 0 else COLORS['negative']
         arrow    = "▲" if rs_val >= 0 else "▼"
