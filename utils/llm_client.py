@@ -244,8 +244,8 @@ def _extract_json(text: str) -> str:
     import re
     t = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL | re.IGNORECASE).strip()
     if t.startswith("```"):
-        t = re.sub(r"^```(?:json)?\s*", "", t, flags=re.IGNORECASE)
-        t = re.sub(r"\s*```$", "", t).strip()
+        m = re.match(r"^```(?:json)?\s*(.*?)\s*```", t, flags=re.DOTALL | re.IGNORECASE)
+        t = m.group(1).strip() if m else re.sub(r"^```(?:json)?\s*", "", t, flags=re.IGNORECASE).strip()
     if not t.startswith(("{", "[")):
         for op, cl in (("{", "}"), ("[", "]")):
             i, j = t.find(op), t.rfind(cl)
@@ -461,7 +461,18 @@ def chat_with_tools(
     # Final synthesis turn if max_rounds reached with pending tool outputs
     import re
     synth_msgs = [{"role": m["role"], "content": str(m.get("content") or "")} for m in convo if m.get("role") in ("system", "user", "assistant") and m.get("content")]
-    synth_msgs.append({"role": "user", "content": "Synthesize the final answer concisely from the tool outputs above."})
+    tool_summary = "\n\n".join(
+        f"[Tool `{tr['name']}` args={json.dumps(tr['arguments'], ensure_ascii=False)}]\n"
+        f"{json.dumps(tr['result'], ensure_ascii=False)[:6000]}"
+        for tr in traces
+    )
+    if tool_summary:
+        synth_msgs.append({
+            "role": "user",
+            "content": f"Tool outputs gathered:\n{tool_summary}\n\nSynthesize the final answer concisely from the tool outputs above.",
+        })
+    else:
+        synth_msgs.append({"role": "user", "content": "Synthesize the final answer concisely."})
     resp = client.chat.completions.create(
         model=ep.model,
         messages=synth_msgs,

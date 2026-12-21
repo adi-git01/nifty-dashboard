@@ -105,7 +105,7 @@ def render(df: pd.DataFrame) -> None:
             ec_auto = ec.get_live_models(llm_provider) if llm_provider in ("opencode_go", "opencode") else list(pspec["models"])
             merged_models = list(dict.fromkeys(list(st.session_state.get(live_cache_k) or []) + ec_auto + list(pspec["models"])))
             model_opts = merged_models + ["Custom model…"]
-            _m_def = pspec["default_model"]
+            _m_def = pref_model if llm_provider == pref_prov else pspec["default_model"]
             _m_key = f"ec_model_{llm_provider}"
             if _m_key not in st.session_state and _m_def in merged_models:
                 st.session_state[_m_key] = _m_def

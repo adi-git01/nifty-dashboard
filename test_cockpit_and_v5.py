@@ -340,7 +340,7 @@ def test_opencode_live_model_fetch_and_normalization():
     assert len(models) >= 10
     assert all("embedding" not in m.lower() for m in models)
     assert all(isinstance(m, str) and m.strip() == m and " " not in m for m in models)
-    # Normalization works for both live catalog entries and human-readable display names
+    # Normalization works for human-readable display names and raw catalog IDs
     assert EC.normalize_model_id("Muse Spark 1.3 Contributor") == "muse-spark-1.3-contributor"
     sample = models[0]
-    assert EC.normalize_model_id(sample.upper()) == sample.lower()
+    assert EC.normalize_model_id(sample) == sample

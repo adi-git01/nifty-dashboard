@@ -22,6 +22,7 @@ import json
 import os
 import re
 import uuid
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
@@ -1534,8 +1535,15 @@ def preferred_llm_default() -> Tuple[str, str]:
 _LLM_CACHE_DIR = os.path.join("data", ".llm_cache")
 
 
+_IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def _ist_today_str() -> str:
+    return datetime.now(tz=_IST).strftime("%Y-%m-%d")
+
+
 def _daily_cache_path(task: str, symbol: str, provider: str, model: str, day: Optional[str] = None) -> str:
-    d_str = str(day or datetime.now().strftime("%Y-%m-%d"))[:10]
+    d_str = str(day or _ist_today_str())[:10]
     safe = lambda s: re.sub(r"[^A-Za-z0-9._-]+", "_", str(s or "")).strip("_")[:48]
     fname = f"{safe(d_str)}__{safe(task)}__{safe(symbol).upper()}__{safe(provider)}__{safe(model)}.json"
     return os.path.join(_LLM_CACHE_DIR, fname)
@@ -1568,7 +1576,7 @@ def save_daily_llm_cache(
         os.makedirs(_LLM_CACHE_DIR, exist_ok=True)
         atomic_json_dump(payload, _daily_cache_path(task, symbol, provider, model, day=day), indent=2)
         # Lightweight retention cleanup (>3 days)
-        today_ts = pd.Timestamp(datetime.now().strftime("%Y-%m-%d"))
+        today_ts = pd.Timestamp(_ist_today_str())
         for fn in os.listdir(_LLM_CACHE_DIR):
             if len(fn) >= 10 and fn.endswith(".json"):
                 try:
@@ -1637,7 +1645,11 @@ def get_live_models(
     force_refresh: bool = False,
     ttl_sec: int = 1800,
 ) -> List[str]:
-    """Return merged static + live `/models` list for OpenCode/DeepSeek/Custom with 30m in-memory TTL cache."""
+    """Return merged static + live `/models` list for OpenCode/DeepSeek/Custom with 30m in-memory TTL cache.
+
+    When `force_refresh=True`, network errors propagate so callers can show an explicit warning
+    and an empty endpoint response returns `[]` instead of silently showing stale static models.
+    """
     import time as _tm
     static_models = list((LLM_PROVIDERS.get(provider) or {}).get("models") or [])
     if provider not in ("opencode_go", "opencode"):

@@ -113,13 +113,13 @@ def test_opencode_and_deepseek_provider_resolution():
         "DEEPSEEK_API_KEY", "DEEPSEEK_BASE_URL", "GEMINI_API_KEY", "LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL_JUDGMENT",
     )}
     try:
-        # 1. OpenCode Go subscription auto-detected #1 with glm-5.3 & kimi-k2.6 presets
+        # 1. OpenCode Go subscription auto-detected #1 with gemini-4-argon default + glm-5.3 & kimi-k2.6 presets
         os.environ["OPENCODE_API_KEY"] = "sk-opencode-test"
         os.environ["DEEPSEEK_API_KEY"] = "sk-deepseek-test"
         cfg = ec.resolve_llm_config()
         assert cfg["provider"] == "opencode_go"
         assert cfg["base_url"] == "https://opencode.ai/zen/go/v1"
-        assert cfg["model"] == "glm-5.3"
+        assert cfg["model"] == "gemini-4-argon"
         assert cfg["api_key"] == "sk-opencode-test"
         assert "glm-5.3" in ec.LLM_PROVIDERS["opencode_go"]["models"]
         assert "kimi-k2.6" in ec.LLM_PROVIDERS["opencode_go"]["models"]
@@ -148,9 +148,10 @@ def test_opencode_and_deepseek_provider_resolution():
         assert ec._walk_secrets_for_key(fake_secrets, "opencode_api_key") == "oc_nested_key"
         assert llm_client._walk_secrets(fake_secrets, "opencode_api_key") == "oc_nested_key"
 
-        # 1b. OpenCode Zen explicit pay-as-you-go route
+        # 1b. OpenCode Zen explicit pay-as-you-go route (defaults to gemini-4-neon)
         cfg_zen = ec.resolve_llm_config(provider="opencode")
         assert cfg_zen["base_url"] == "https://opencode.ai/zen/v1"
+        assert cfg_zen["model"] == "gemini-4-neon"
         ep_oc = llm_client.resolve("judgment", provider="opencode")
         assert ep_oc.base_url == "https://opencode.ai/zen/v1"
         assert ep_oc.api_key == "sk-opencode-test"

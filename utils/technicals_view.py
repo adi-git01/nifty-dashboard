@@ -335,27 +335,32 @@ def render_cockpit_inline(
                 st.session_state["nav_page"] = "📋 Stock Report"
                 st.rerun()
 
-            # 1-Click Execution Ladder Alert Watch (pushes ALL active levels to Alert Watch + EOD Telegram!)
-            try:
-                from utils import ladder_alerts as _la
-                _existing_la = next((a for a in _la.load_ladder_alerts() if a.get("symbol") == sym_clean), None)
-                _la_lbl = "🔔 Update Ladder Alert" if _existing_la else "🔔 Watch Ladder Alerts"
-                _la_help = (
-                    "Saves Breakout Trigger, Pullback Zone (if active), Swing Stop, Disaster GTT & Core Exit rule "
-                    "to Alert Watch. GitHub Actions EOD sends Telegram alerts whenever any level hits!"
-                )
-                if st.button(_la_lbl, key=f"{key_prefix}_la_{sym_clean}",
-                             type="secondary" if _existing_la else "primary",
-                             use_container_width=True, help=_la_help):
-                    _rec = _la.add_or_update_ladder_alert(sym_clean, ck, notes=hl)
-                    st.toast(f"Armed {sym_clean} ladder alert: {_la.format_armed_summary(_rec)}", icon="🔔")
-                    st.rerun()
-                if _existing_la:
-                    _nf = len(_existing_la.get("fired_levels") or {})
-                    _f_tag = f" · 🚨 {_nf} hit" if _nf else " · 🟢 Armed"
-                    st.caption(f"🔔 **Watching:** {_la.format_armed_summary(_existing_la)}{_f_tag}")
-            except Exception as _la_e:
-                st.caption(f"Ladder alerts unavailable ({type(_la_e).__name__}).")
+            # 1-Click Execution Ladder Alert Watch (disabled during Blind Replay so historical levels never arm live!)
+            if not asof:
+                try:
+                    from utils import ladder_alerts as _la
+                    _orig_tk_raw = str(ticker or "").strip().upper()
+                    _la_tk = _orig_tk_raw if _orig_tk_raw.endswith((".NS", ".BO")) else f"{sym_clean}.NS"
+                    _existing_la = next((a for a in _la.load_ladder_alerts() if a.get("symbol") == sym_clean), None)
+                    _la_lbl = "🔔 Update Ladder Alert" if _existing_la else "🔔 Watch Ladder Alerts"
+                    _la_help = (
+                        "Saves Breakout Trigger, Pullback Zone (if active), Swing Stop, Disaster GTT & Core Exit rule "
+                        "to Alert Watch. GitHub Actions EOD sends Telegram alerts whenever any level hits!"
+                    )
+                    if st.button(_la_lbl, key=f"{key_prefix}_la_{sym_clean}",
+                                 type="secondary" if _existing_la else "primary",
+                                 use_container_width=True, help=_la_help):
+                        _rec = _la.add_or_update_ladder_alert(_la_tk, ck, notes=hl)
+                        st.toast(f"Armed {sym_clean} ladder alert: {_la.format_armed_summary(_rec)}", icon="🔔")
+                        st.rerun()
+                    if _existing_la:
+                        _nf = len(_existing_la.get("fired_levels") or {})
+                        _f_tag = f" · 🚨 {_nf} hit" if _nf else " · 🟢 Armed"
+                        st.caption(f"🔔 **Watching:** {_la.format_armed_summary(_existing_la)}{_f_tag}")
+                except Exception as _la_e:
+                    st.caption(f"Ladder alerts unavailable ({type(_la_e).__name__}).")
+            else:
+                st.caption("🕵️ Alert watch disabled during Blind Replay mode.")
 
     # ---- Zone 2: Interactive 3-Pane Institutional Master Chart ----
     ct1, ct2, ct3, ct4 = st.columns([1.2, 1.2, 1.2, 2.4])
@@ -381,14 +386,13 @@ def render_cockpit_inline(
         try:
             from utils import business_levers as _bl_ck, expert_council as _ec_ck
             qp = _bl_ck.build_cockpit_mismatch_fast(ck, df=df)
-            shared_ai_key = f"bl_ai_shared::{sym_clean}"
             st.markdown(f"#### ⚙️ Business-Chart Mismatch & 6 Levers — **{sym_clean}**")
             mm_fn = {"error": st.error, "warning": st.warning, "success": st.success}.get(qp.get("mismatch_tone"), st.info)
             mm_fn(f"**\"{qp['mismatch_tag']}\"**  \n\n{qp['mismatch_p1']}  \n\n{qp['mismatch_p2']}")
 
             # 1-Click Live Concall + Google Search 6-Lever Scorecard (produces exact 450-700w gold-standard brief!)
             prov_keys = ["opencode_go", "opencode", "gemini", "deepseek", "custom"]
-            pref_prov, _ = _ec_ck.preferred_llm_default()
+            pref_prov, pref_model = _ec_ck.preferred_llm_default()
             def_prov = pref_prov if pref_prov in prov_keys else "opencode_go"
             ck_p_key = f"{key_prefix}_bl_prov"
             if ck_p_key not in st.session_state or st.session_state[ck_p_key] not in prov_keys:
@@ -397,11 +401,15 @@ def render_cockpit_inline(
             bc1, bc2, bc3 = st.columns([2.2, 1.2, 1.2])
             sel_prov = st.session_state[ck_p_key]
             pspec = _ec_ck.LLM_PROVIDERS[sel_prov]
-            sel_model = st.session_state.get(f"{key_prefix}_bl_model_{sel_prov}") or pspec["default_model"]
+            _def_ck_m = pref_model if sel_prov == pref_prov else pspec["default_model"]
+            sel_model = st.session_state.get(f"{key_prefix}_bl_model_{sel_prov}") or _def_ck_m
+            use_web_ck = bc2.checkbox("📄 BSE Concall + 🌐 Web", value=True, key=f"{key_prefix}_bl_web_{sym_clean}")
+            _today_ck = _ec_ck._ist_today_str()
+            _ck_task = f"business_levers_{'web' if use_web_ck else 'noweb'}"
+            shared_ai_key = f"bl_ai_shared::{sym_clean}::{_today_ck}::{sel_prov}::{sel_model}::{bool(use_web_ck)}"
             # Check same-day disk cache populated by Stock Report or prior Cockpit run
-            _today_ck = pd.Timestamp.today().strftime("%Y-%m-%d")
             if shared_ai_key not in st.session_state:
-                _disk_ck = _ec_ck.load_daily_llm_cache("business_levers", sym_clean, sel_prov, sel_model, day=_today_ck)
+                _disk_ck = _ec_ck.load_daily_llm_cache(_ck_task, sym_clean, sel_prov, sel_model, day=_today_ck)
                 if _disk_ck:
                     st.session_state[shared_ai_key] = _disk_ck
             run_ck_bl = bc1.button(
@@ -411,7 +419,6 @@ def render_cockpit_inline(
                 use_container_width=True,
                 help="Downloads latest BSE Concall PDF + India News + Google Search and produces the exact 450–700 word Business-Chart Mismatch & 3-column 6-Lever Scorecard.",
             )
-            use_web_ck = bc2.checkbox("📄 BSE Concall + 🌐 Web", value=True, key=f"{key_prefix}_bl_web_{sym_clean}")
             with bc3.popover("⚙️ LLM Settings", use_container_width=True):
                 sel_prov = st.selectbox("Provider", prov_keys, key=ck_p_key,
                                         format_func=lambda k: _ec_ck.LLM_PROVIDERS[k]["label"])
@@ -420,8 +427,9 @@ def render_cockpit_inline(
                 ck_auto = _ec_ck.get_live_models(sel_prov) if sel_prov in ("opencode_go", "opencode") else list(pspec["models"])
                 ck_models = list(dict.fromkeys(list(st.session_state.get(ck_live_k) or []) + ck_auto + list(pspec["models"])))
                 _ck_m_key = f"{key_prefix}_bl_model_{sel_prov}"
-                if _ck_m_key not in st.session_state and pspec["default_model"] in ck_models:
-                    st.session_state[_ck_m_key] = pspec["default_model"]
+                _ck_m_def = pref_model if sel_prov == pref_prov else pspec["default_model"]
+                if _ck_m_key not in st.session_state and _ck_m_def in ck_models:
+                    st.session_state[_ck_m_key] = _ck_m_def
                 sel_model = st.selectbox("Model", ck_models, key=_ck_m_key)
                 ck_api_key = st.text_input("API Key (optional if in secrets)", type="password",
                                            key=f"{key_prefix}_bl_key_{sel_prov}").strip() or None
@@ -438,6 +446,13 @@ def render_cockpit_inline(
                         except Exception as _fe:
                             st.warning(f"Fetch failed: {_fe}")
             ck_api_key = st.session_state.get(f"{key_prefix}_bl_key_{sel_prov}", "").strip() or None
+            # Re-compute exact cache key after popover selection
+            _ck_task = f"business_levers_{'web' if use_web_ck else 'noweb'}"
+            shared_ai_key = f"bl_ai_shared::{sym_clean}::{_today_ck}::{sel_prov}::{sel_model}::{bool(use_web_ck)}"
+            if shared_ai_key not in st.session_state:
+                _disk_ck = _ec_ck.load_daily_llm_cache(_ck_task, sym_clean, sel_prov, sel_model, day=_today_ck)
+                if _disk_ck:
+                    st.session_state[shared_ai_key] = _disk_ck
 
             if run_ck_bl:
                 with st.spinner(f"Mining BSE concall & generating 6-Lever Business-Chart Mismatch for {sym_clean}…"):
@@ -447,7 +462,7 @@ def render_cockpit_inline(
                             enable_web_search=bool(use_web_ck),
                         )
                         st.session_state[shared_ai_key] = _ck_ai_res
-                        _ec_ck.save_daily_llm_cache("business_levers", sym_clean, sel_prov, sel_model, _ck_ai_res, day=_today_ck)
+                        _ec_ck.save_daily_llm_cache(_ck_task, sym_clean, sel_prov, sel_model, _ck_ai_res, day=_today_ck)
                     except Exception as exc:
                         st.error(f"Live 6-Lever Concall AI failed ({exc}). Click ⚙️ LLM Settings to check provider/key.")
 

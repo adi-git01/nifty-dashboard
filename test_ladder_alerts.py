@@ -127,3 +127,54 @@ def test_core_exit_streak_and_status_enrichment(monkeypatch, tmp_path):
 
     la.remove_ladder_alert("LAD_HEROMOTOCO", background=False)
     assert la.load_ladder_alerts() == []
+
+
+def test_persist_fired_hits_skips_edited_alert_and_preserves_other_levels(monkeypatch, tmp_path):
+    _patch_store(monkeypatch, tmp_path)
+    rec = la.add_or_update_ladder_alert("YATHARTH", _yatharth_ck(), background=False)
+    old_ts = rec["updated"]
+    # Simulate daemon sending ONLY breakout_trigger; concurrent edit should NOT be overwritten
+    checked = {"LAD_YATHARTH": "2020-01-01T00:00:00"}  # older than rec['updated']
+    n = la.persist_fired_hits(
+        [{"id": "LAD_YATHARTH", "level": "breakout_trigger", "price": 1200.0}],
+        today="2026-12-22",
+        checked_ids=checked,
+    )
+    assert n == 0
+    assert la.load_ladder_alerts()[0]["fired_levels"] == {}
+
+    # Matching version persists cleanly and preserves sibling fired levels on single-level rearm
+    checked_ok = {"LAD_YATHARTH": old_ts}
+    n2 = la.persist_fired_hits(
+        [
+            {"id": "LAD_YATHARTH", "level": "breakout_trigger", "price": 1200.0},
+            {"id": "LAD_YATHARTH", "level": "swing_stop", "price": 1000.0},
+        ],
+        today="2026-12-22",
+        checked_ids=checked_ok,
+    )
+    assert n2 == 2
+    la.rearm_ladder_alert("LAD_YATHARTH", level="breakout_trigger", background=False)
+    fl = la.load_ladder_alerts()[0]["fired_levels"]
+    assert "breakout_trigger" not in fl and "swing_stop" in fl
+
+
+def test_daily_llm_cache_default_day_and_extract_json_prose(tmp_path, monkeypatch):
+    from utils import expert_council as ec, llm_client as lc
+    from utils.atomic_io import atomic_json_dump
+
+    monkeypatch.setattr(ec, "_LLM_CACHE_DIR", str(tmp_path))
+    # Default day=None previously crashed with NameError: datetime not defined
+    ec.save_daily_llm_cache("business_levers_web", "HEROMOTOCO", "opencode_go", "gemini-4-argon", {"markdown": "ok"})
+    got = ec.load_daily_llm_cache("business_levers_web", "HEROMOTOCO", "opencode_go", "gemini-4-argon")
+    assert got and got["markdown"] == "ok"
+    assert ec.load_daily_llm_cache("business_levers_noweb", "HEROMOTOCO", "opencode_go", "gemini-4-argon") is None
+
+    # Fenced JSON followed by trailing prose must parse cleanly
+    raw = '```json\n{"a": 1}\n```\nSome trailing note.'
+    assert lc._extract_json(raw) == '{"a": 1}'
+
+    # atomic_json_dump(obj, path) round-trip
+    p = tmp_path / "cfg.json"
+    atomic_json_dump({"ok": True}, str(p), indent=2)
+    assert p.exists() and '"ok": true' in p.read_text(encoding="utf-8")

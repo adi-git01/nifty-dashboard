@@ -712,8 +712,8 @@ def _classify_bfsi_subsector(industry: str, name: str = "", archetype: str = "")
     blob = f"{ind} {nm}"
 
     non_lender_hits = (
-        "insurance", "amc", "asset management", "mutual fund", "broking", "stockbroking",
-        "stock exchange", "depository", "wealth management", "capital market", "credit rating",
+        "insurance", "amc", "asset management", "mutual fund", "mutual funds", "broking", "stockbroking",
+        "stock exchange", "depository", "wealth management", "capital market", "credit rating", "credit ratings",
         "care ratings", "registrar", "cdsl", "mcx", "bse limited", "angel one", "360 one",
         "nuvama", "motilal oswal", "hdfc amc", "nippon life", "uti asset", "sbi life",
         "hdfc life", "icici prudential", "icici lombard", "star health", "pb fintech",

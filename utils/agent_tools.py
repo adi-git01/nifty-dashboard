@@ -387,20 +387,31 @@ def _check_ret12m_10d_finite(candidate_syms: List[str], root: str = ".", as_of: 
 
 def _ohlcv_derived_metrics(symbols: List[str], *, root: str = ".", as_of: str = "") -> Dict[str, Dict[str, Any]]:
     """Compute dma100, dist_100dma_pct, vol_x_50m (shifted 50d median), and consecutive closes_below_ma50."""
-    syms = sorted({_norm_sym(s) for s in symbols if _norm_sym(s)})
+    # Preserve original .NS / .BO suffix before stripping to bare symbol
+    tk_by_sym: Dict[str, str] = {}
+    for raw_s in symbols:
+        ns = _norm_sym(raw_s)
+        if not ns:
+            continue
+        raw_u = str(raw_s or "").strip().upper()
+        tk = raw_u if raw_u.endswith((".NS", ".BO")) else f"{ns}.NS"
+        if ns not in tk_by_sym or raw_u.endswith(".BO"):
+            tk_by_sym[ns] = tk
+    syms = sorted(tk_by_sym.keys())
     if not syms:
         return {}
     files = _nse_price_files(root)
     cp_path = os.path.join(root, "data", "cache", "close_panel.parquet")
     sig = (as_of, len(files), _mtime(files[-1]) if files else -1.0, _mtime(cp_path), tuple(syms))
     ckey = f"ohlcv_derived:{os.path.abspath(root)}:{','.join(syms)}"
-    # Bound ohlcv_derived cache entries so arbitrary symbol combos never leak RAM on the MCP VM
-    if len(_CACHE) >= 32:
-        for _old_k in [k for k in list(_CACHE.keys()) if k.startswith("ohlcv_derived:")][:8]:
-            _CACHE.pop(_old_k, None)
     hit = _CACHE.get(ckey)
     if hit and hit[0] == sig:
         return hit[1]
+    # Bound ohlcv_derived cache entries on miss only (never evict a valid hit)
+    _od_keys = [k for k in list(_CACHE.keys()) if k.startswith("ohlcv_derived:") and k != ckey]
+    if len(_od_keys) >= 24:
+        for _old_k in _od_keys[:8]:
+            _CACHE.pop(_old_k, None)
 
     out: Dict[str, Dict[str, Any]] = {}
 
@@ -411,7 +422,7 @@ def _ohlcv_derived_metrics(symbols: List[str], *, root: str = ".", as_of: str = 
             from utils import nse_prices as _npx
             end_ts = (pd.Timestamp(as_of) + pd.Timedelta(days=1)) if as_of else (pd.Timestamp.today().normalize() + pd.Timedelta(days=1))
             start_ts = end_ts - pd.DateOffset(months=12)
-            tks_ns = [s if s.endswith((".NS", ".BO")) else f"{s}.NS" for s in syms]
+            tks_ns = [tk_by_sym[s] for s in syms]
             hmap = _npx.history(tks_ns, start=start_ts, end=end_ts)
             for s, tk_ns in zip(syms, tks_ns):
                 hdf = hmap.get(tk_ns)

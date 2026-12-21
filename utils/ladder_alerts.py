@@ -21,8 +21,14 @@ from __future__ import annotations
 
 import os
 import re
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
+
+_IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def _ist_today_str() -> str:
+    return datetime.now(tz=_IST).strftime("%Y-%m-%d")
 
 import numpy as np
 import pandas as pd
@@ -67,6 +73,23 @@ def sync_ladder_alerts() -> bool:
 
 def load_ladder_alerts() -> List[Dict[str, Any]]:
     return STORE.load()
+
+
+def load_ladder_alerts_local_only() -> List[Dict[str, Any]]:
+    """Read local cache + pending outbox only (zero GitHub API calls — safe on cold app startup)."""
+    import json
+    base = []
+    for p in (STORE.cache, STORE.path):
+        if os.path.exists(p):
+            try:
+                with open(p, "r", encoding="utf-8") as f:
+                    obj = json.load(f)
+                if isinstance(obj, list):
+                    base = obj
+                    break
+            except Exception:
+                continue
+    return STORE.apply(base, STORE._outbox())
 
 
 def _valid_price(v: Any) -> Optional[float]:
@@ -114,7 +137,7 @@ def build_alert_from_cockpit(
         "core_exit_rule": exit_rule,
         "archetype": arch,
     }
-    now_iso = datetime.now().isoformat()
+    now_iso = datetime.now(tz=_IST).isoformat()
     aid = f"LAD_{sym}"
     return {
         "id": aid,
@@ -155,15 +178,24 @@ def remove_ladder_alert(alert_id: str, label: str = "", background: Optional[boo
 
 
 def rearm_ladder_alert(alert_id: str, level: Optional[str] = None, background: Optional[bool] = None) -> None:
-    """Clear fired status for all levels (or one specific level) so it can alert again."""
-    bg = _BG if background is None else background
+    """Clear fired status for all levels (or one specific level) atomically so it can alert again."""
     if level is None:
+        bg = _BG if background is None else background
         STORE.commit({"patches": {alert_id: {"fired_levels": {}}}}, f"rearm ladder {alert_id}", background=bg)
         return
-    alerts = {a.get("id"): a for a in load_ladder_alerts()}
-    cur = dict((alerts.get(alert_id) or {}).get("fired_levels") or {})
-    cur.pop(level, None)
-    STORE.commit({"patches": {alert_id: {"fired_levels": cur}}}, f"rearm {alert_id}:{level}", background=bg)
+
+    def _clear_level(items: List[Dict[str, Any]]) -> bool:
+        for a in items:
+            if a.get("id") == alert_id:
+                cur = dict(a.get("fired_levels") or {})
+                if level in cur:
+                    cur.pop(level, None)
+                    a["fired_levels"] = cur
+                    return True
+                return False
+        return False
+
+    STORE.mutate(_clear_level, lambda _changed: f"rearm {alert_id}:{level}")
 
 
 def _price_map(df: Optional[pd.DataFrame]) -> Dict[str, float]:
@@ -296,12 +328,13 @@ def check_ladder_alerts(
     today: Optional[str] = None,
     cooldown_days: int = DEFAULT_COOLDOWN_DAYS,
     streak_map: Optional[Dict[str, Dict[str, Any]]] = None,
+    alerts_override: Optional[List[Dict[str, Any]]] = None,
 ) -> List[Dict[str, Any]]:
     """Evaluate all armed ladder alerts against `market_df`. Persists atomically if `persist=True`."""
     pmap = _price_map(market_df)
     if not pmap:
         return []
-    today_str = today or datetime.now().strftime("%Y-%m-%d")
+    today_str = today or _ist_today_str()
     smap = streak_map or {}
     triggered: List[Dict[str, Any]] = []
 
@@ -322,13 +355,64 @@ def check_ladder_alerts(
         res, _ = STORE.mutate(_apply, lambda r: f"{len(r or [])} hit(s) on {today_str}")
         return list(res or [])
 
-    for a in load_ladder_alerts():
+    src_alerts = alerts_override if alerts_override is not None else load_ladder_alerts()
+    for a in src_alerts:
         tk = str(a.get("ticker", "")).upper()
         sym = a.get("symbol") or bare_sym(tk)
         px = pmap.get(tk) if tk in pmap else pmap.get(sym)
         hits, _ = _evaluate_one(a, px, today_str, cooldown_days, smap.get(sym) or smap.get(tk))
         triggered.extend(hits)
     return triggered
+
+
+def persist_fired_hits(
+    hits: List[Dict[str, Any]],
+    *,
+    today: Optional[str] = None,
+    streak_map: Optional[Dict[str, Dict[str, Any]]] = None,
+    prices: Optional[Dict[str, float]] = None,
+    checked_ids: Optional[Dict[str, str]] = None,
+) -> int:
+    """Persist ONLY the exact (alert_id, level) hits that were actually sent + safe metadata updates.
+
+    Prevents silent suppression if a user adds/updates/re-arms an alert between evaluation and commit.
+    """
+    today_str = today or _ist_today_str()
+    smap = streak_map or {}
+    pmap = prices or {}
+    by_id: Dict[str, List[Dict[str, Any]]] = {}
+    for h in hits or []:
+        if h.get("id") and h.get("level"):
+            by_id.setdefault(str(h["id"]), []).append(h)
+
+    def _apply(items: List[Dict[str, Any]]) -> int:
+        n_marked = 0
+        for a in items:
+            aid = str(a.get("id") or "")
+            if checked_ids is not None and aid not in checked_ids:
+                continue
+            # Do not overwrite an alert edited after the daemon snapshot run
+            if checked_ids is not None and a.get("updated") and checked_ids.get(aid) and str(a["updated"]) > str(checked_ids[aid]):
+                continue
+            sym = a.get("symbol") or bare_sym(a.get("ticker", ""))
+            tk = str(a.get("ticker", "")).upper()
+            if sym in pmap or tk in pmap:
+                a["last_price"] = round(float(pmap.get(tk) if tk in pmap else pmap[sym]), 2)
+                a["last_checked"] = today_str
+            si = smap.get(sym) or smap.get(tk)
+            if si is not None:
+                dma = int((a.get("levels") or {}).get("core_exit_dma") or 200)
+                a["last_streak"] = int(si.get(f"below_{dma}_streak") or 0)
+            if aid in by_id:
+                fired = dict(a.get("fired_levels") or {})
+                for h in by_id[aid]:
+                    fired[str(h["level"])] = {"date": today_str, "price": round(float(h.get("price") or 0), 2)}
+                    n_marked += 1
+                a["fired_levels"] = fired
+        return n_marked
+
+    res, _ = STORE.mutate(_apply, lambda n: f"mark {n or 0} sent hit(s) on {today_str}")
+    return int(res or 0)
 
 
 def compute_dma_streaks(tickers: List[str]) -> Dict[str, Dict[str, Any]]:
@@ -339,7 +423,7 @@ def compute_dma_streaks(tickers: List[str]) -> Dict[str, Dict[str, Any]]:
         return out
     try:
         from utils import nse_prices as npx
-        end_ts = pd.Timestamp.today().normalize() + pd.Timedelta(days=1)
+        end_ts = pd.Timestamp(_ist_today_str()) + pd.Timedelta(days=1)
         start_ts = end_ts - pd.DateOffset(months=15)
         hmap = npx.history(tks, start=start_ts, end=end_ts)
     except Exception:

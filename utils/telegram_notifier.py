@@ -306,9 +306,14 @@ def replay_queued_commits(batch_path: str) -> int:
                 df = pd.read_parquet(sp["snapshot"])
                 check_rs_alerts(df, persist=True)
             elif kind == "ladder_persist":
-                from utils.ladder_alerts import check_ladder_alerts
-                df = pd.read_parquet(sp["snapshot"])
-                check_ladder_alerts(df, persist=True, today=sp.get("today"), streak_map=sp.get("streak_map"))
+                from utils.ladder_alerts import persist_fired_hits
+                persist_fired_hits(
+                    sp.get("hits") or [],
+                    today=sp.get("today"),
+                    streak_map=sp.get("streak_map"),
+                    prices=sp.get("prices"),
+                    checked_ids=sp.get("checked_ids"),
+                )
             elif kind == "industry_persist":
                 from utils.industry_alerts import check_industry_alerts
                 df = pd.read_parquet(sp["snapshot"])

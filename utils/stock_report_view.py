@@ -420,8 +420,9 @@ def render(df: pd.DataFrame):
             list(st.session_state.get(live_cache_k) or []) + list(st.session_state.get(ec_live_k) or []) + auto_live + list(pspec["models"])
         ))
         _sr_m_key = f"sr_model_{llm_provider}"
-        if _sr_m_key not in st.session_state and pspec["default_model"] in merged_models:
-            st.session_state[_sr_m_key] = pspec["default_model"]
+        _sr_m_def = pref_model if llm_provider == pref_prov else pspec["default_model"]
+        if _sr_m_key not in st.session_state and _sr_m_def in merged_models:
+            st.session_state[_sr_m_key] = _sr_m_def
         picked_m = lc2.selectbox("Model", merged_models + ["Custom model…"], key=_sr_m_key)
         if picked_m == "Custom model…":
             llm_model = lc2.text_input("Custom model ID", value=pspec["default_model"], key=f"sr_custom_m_{llm_provider}").strip()
@@ -459,23 +460,36 @@ def render(df: pd.DataFrame):
         if llm_provider == "opencode_go":
             st.caption("ℹ️ `gemini-4-neon` is currently on **OpenCode Zen** only — pre-selected **`gemini-4-argon`** (included in OpenCode Go). Switch Provider to OpenCode Zen if you want `gemini-4-neon`.")
 
-    today_key = pd.Timestamp.today().strftime("%Y-%m-%d")
+    today_key = ec._ist_today_str()
     llm_key = f"sr_llm_memo::{t}::{today_key}::{llm_provider}::{llm_model}"
+    llm_fail_key = f"{llm_key}::failed"
+    llm_auto_done_key = f"sr_autorun_done::{sym}::{today_key}::stock_memo"
     if llm_key not in st.session_state:
         _disk_memo = ec.load_daily_llm_cache("stock_memo", sym, llm_provider, llm_model, day=today_key)
         if _disk_memo:
-            st.session_state[llm_key] = _disk_memo
+            st.session_state[llm_key] = {**_disk_memo, "_from_cache": True}
     _sr_key_ready = (ec.llm_backend_status(provider=llm_provider)[0] != "none") or bool(llm_api_key)
-    _should_auto_memo = bool(auto_run_sr and _sr_key_ready and llm_key not in st.session_state and llm_provider in ("opencode_go", "opencode"))
+    _should_auto_memo = bool(
+        auto_run_sr
+        and _sr_key_ready
+        and llm_key not in st.session_state
+        and llm_fail_key not in st.session_state
+        and llm_auto_done_key not in st.session_state
+        and llm_provider in ("opencode_go", "opencode")
+    )
     if run_llm_click or _should_auto_memo:
+        if run_llm_click:
+            st.session_state.pop(llm_fail_key, None)
+        st.session_state[llm_auto_done_key] = True
         with st.spinner(f"Generating LLM Executive Memo via {ec.LLM_PROVIDERS[llm_provider]['label']} ({llm_model})…"):
             try:
                 _memo_res = srb.run_llm_stock_brief(
                     brief, provider=llm_provider, api_key=llm_api_key, model=llm_model, base_url=llm_base_url,
                 )
-                st.session_state[llm_key] = _memo_res
+                st.session_state[llm_key] = {**_memo_res, "_from_cache": False}
                 ec.save_daily_llm_cache("stock_memo", sym, llm_provider, llm_model, _memo_res, day=today_key)
             except Exception as exc:
+                st.session_state[llm_fail_key] = str(exc)
                 if run_llm_click:
                     st.error(f"LLM Executive Memo failed ({exc}). Deterministic report below remains 100% live.")
                 else:
@@ -483,7 +497,8 @@ def render(df: pd.DataFrame):
     if llm_key in st.session_state:
         llm_res = st.session_state[llm_key]
         el_s = f" · {llm_res['elapsed_sec']}s" if llm_res.get("elapsed_sec") else ""
-        with st.expander(f"✨ LLM Executive Memo ({llm_res.get('provider')} · {llm_res.get('model')}{el_s} · cached {today_key})", expanded=True):
+        _cache_lbl = f"today's cache ({today_key})" if llm_res.get("_from_cache") else f"saved {today_key}"
+        with st.expander(f"✨ LLM Executive Memo ({llm_res.get('provider')} · {llm_res.get('model')}{el_s} · {_cache_lbl})", expanded=True):
             st.markdown(llm_res["markdown"])
             st.download_button("⬇️ Download LLM Memo (.md)", llm_res["markdown"],
                                file_name=f"{sym}_llm_memo.md", mime="text/markdown", key="sr_llm_dl")
@@ -568,8 +583,9 @@ def render(df: pd.DataFrame):
                     list(st.session_state.get(bl_live_k) or []) + list(st.session_state.get(bl_ec_live_k) or []) + bl_auto_live + list(bl_pspec["models"])
                 ))
                 _bl_m_key = f"sr_bl_model_{bl_prov}"
-                if _bl_m_key not in st.session_state and bl_pspec["default_model"] in bl_merged_models:
-                    st.session_state[_bl_m_key] = bl_pspec["default_model"]
+                _bl_m_def = pref_model if bl_prov == pref_prov else bl_pspec["default_model"]
+                if _bl_m_key not in st.session_state and _bl_m_def in bl_merged_models:
+                    st.session_state[_bl_m_key] = _bl_m_def
                 bl_picked_m = bl_c2.selectbox("Model", bl_merged_models + ["Custom model…"], key=_bl_m_key)
                 if bl_picked_m == "Custom model…":
                     _raw_cm = bl_c2.text_input("Custom model ID", value=bl_pspec["default_model"],
@@ -620,16 +636,29 @@ def render(df: pd.DataFrame):
                     key=f"sr_bl_ai_{t}", type="primary", use_container_width=True,
                 )
 
+            _bl_task = f"business_levers_{'web' if use_web else 'noweb'}"
             bl_ai_key = f"sr_bl_ai_res::{t}::{today_key}::{bl_prov}::{bl_model}::{use_web}"
-            shared_ai_key = f"bl_ai_shared::{sym}"
+            bl_fail_key = f"{bl_ai_key}::failed"
+            bl_auto_done_key = f"sr_autorun_done::{sym}::{today_key}::business_levers"
+            shared_ai_key = f"bl_ai_shared::{sym}::{today_key}::{bl_prov}::{bl_model}::{bool(use_web)}"
             if bl_ai_key not in st.session_state:
-                _disk_bl = ec.load_daily_llm_cache("business_levers", sym, bl_prov, bl_model, day=today_key)
+                _disk_bl = ec.load_daily_llm_cache(_bl_task, sym, bl_prov, bl_model, day=today_key)
                 if _disk_bl:
                     st.session_state[bl_ai_key] = _disk_bl
                     st.session_state[shared_ai_key] = _disk_bl
-            _should_auto_bl = bool(auto_run_sr and _bl_has_key and bl_ai_key not in st.session_state and bl_prov in ("opencode_go", "opencode"))
+            _should_auto_bl = bool(
+                auto_run_sr
+                and _bl_has_key
+                and bl_ai_key not in st.session_state
+                and bl_fail_key not in st.session_state
+                and bl_auto_done_key not in st.session_state
+                and bl_prov in ("opencode_go", "opencode")
+            )
             if run_levers_click or _should_auto_bl:
                 from utils import business_levers as _bl_mod
+                if run_levers_click:
+                    st.session_state.pop(bl_fail_key, None)
+                st.session_state[bl_auto_done_key] = True
                 with st.spinner(f"Mining BSE concall & levers for {R['name']} ({bl_model})…"):
                     try:
                         _res_bl = _bl_mod.run_business_levers_ai(
@@ -638,8 +667,9 @@ def render(df: pd.DataFrame):
                         )
                         st.session_state[bl_ai_key] = _res_bl
                         st.session_state[shared_ai_key] = _res_bl
-                        ec.save_daily_llm_cache("business_levers", sym, bl_prov, bl_model, _res_bl, day=today_key)
+                        ec.save_daily_llm_cache(_bl_task, sym, bl_prov, bl_model, _res_bl, day=today_key)
                     except Exception as exc:
+                        st.session_state[bl_fail_key] = str(exc)
                         if run_levers_click:
                             st.error(f"Business Levers AI failed ({exc}).")
                         else:

@@ -26,9 +26,11 @@ import pandas as pd
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from utils.ladder_alerts import (
+    _price_map,
     check_ladder_alerts,
     compute_dma_streaks,
     load_ladder_alerts,
+    persist_fired_hits,
     storage_status,
 )
 from utils.telegram_notifier import (
@@ -86,12 +88,14 @@ def main() -> int:
     today_str = datetime.now(tz=IST).strftime("%Y-%m-%d")
     smap = compute_dma_streaks([a.get("ticker", "") for a in alerts])
 
-    # Dry check first so state only persists after Telegram succeeds
-    triggered = check_ladder_alerts(df, persist=False, today=today_str, streak_map=smap)
+    # Capture exact alert versions evaluated so concurrent adds/re-arms are never silently suppressed
+    checked_ids = {str(a.get("id")): str(a.get("updated") or "") for a in alerts if a.get("id")}
+    pmap = _price_map(df)
+    triggered = check_ladder_alerts(df, persist=False, today=today_str, streak_map=smap, alerts_override=alerts)
     if not triggered:
         print("[LADDER] No ladder levels hit.")
         if not args.dry_run:
-            check_ladder_alerts(df, persist=True, today=today_str, streak_map=smap)
+            persist_fired_hits([], today=today_str, streak_map=smap, prices=pmap, checked_ids=checked_ids)
         return 0
 
     print(f"[LADDER] {len(triggered)} level hit(s):")
@@ -125,12 +129,20 @@ def main() -> int:
         print("[LADDER] Telegram not configured — hits logged only.")
 
     if ok:
-        if bool(os.environ.get("TELEGRAM_BATCH", "").strip()) and path and queue_commit(
-            {"kind": "ladder_persist", "snapshot": path, "today": today_str, "streak_map": smap}
+        sent_hits = [{"id": t["id"], "level": t["level"], "price": t["price"]} for t in triggered]
+        if bool(os.environ.get("TELEGRAM_BATCH", "").strip()) and queue_commit(
+            {
+                "kind": "ladder_persist",
+                "hits": sent_hits,
+                "today": today_str,
+                "streak_map": smap,
+                "prices": {t["symbol"]: t["price"] for t in triggered if t.get("symbol") and t.get("price")},
+                "checked_ids": checked_ids,
+            }
         ):
             print("[LADDER] hit persistence queued for daily brief delivery")
         else:
-            check_ladder_alerts(df, persist=True, today=today_str, streak_map=smap)
+            persist_fired_hits(sent_hits, today=today_str, streak_map=smap, prices=pmap, checked_ids=checked_ids)
             print(f"[LADDER] store: {storage_status()}")
     else:
         print("[LADDER] state not saved — hits will retry on the next run")

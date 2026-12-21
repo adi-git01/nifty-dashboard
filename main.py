@@ -583,14 +583,19 @@ if triggered_positions and 'pos_alerts_notified' not in st.session_state:
     
     st.session_state['pos_alerts_notified'] = True
 
-# Lightweight once-per-session check for Execution Ladder Alert Watch hits (zero network calls)
+# Lightweight once-per-session check for Execution Ladder Alert Watch hits (local cache only — zero startup network call)
 if 'ladder_alerts_notified' not in st.session_state:
     try:
-        from utils.ladder_alerts import check_ladder_alerts as _chk_lad
-        _lad_hits = _chk_lad(df, persist=False)
-        if _lad_hits:
-            _l_msgs = [f"{h['symbol']} {h['status_text']} (₹{h['price']:,.0f})" for h in _lad_hits[:4]]
-            st.toast(f"🎯 {len(_lad_hits)} Ladder Alert(s): {' | '.join(_l_msgs)}", icon="🔔")
+        from utils import ladder_alerts as _la_mod
+        _lad_cached = _la_mod.load_ladder_alerts_local_only()
+        if _lad_cached:
+            _bar_d = str(df["bar_date"].dropna().iloc[0])[:10] if ("bar_date" in df.columns and df["bar_date"].notna().any()) else None
+            _lad_eligible = [a for a in _lad_cached if (not _bar_d or not a.get("as_of") or _bar_d >= str(a["as_of"])[:10])]
+            if _lad_eligible:
+                _lad_hits = _la_mod.check_ladder_alerts(df, persist=False, alerts_override=_lad_eligible)
+                if _lad_hits:
+                    _l_msgs = [f"{h['symbol']} {h['status_text']} (₹{h['price']:,.0f})" for h in _lad_hits[:4]]
+                    st.toast(f"🎯 {len(_lad_hits)} Ladder Alert(s): {' | '.join(_l_msgs)}", icon="🔔")
     except Exception:
         pass
     st.session_state['ladder_alerts_notified'] = True
@@ -669,7 +674,7 @@ try:
             # Record sent date
             _config["dna3_morning_alert"]["last_sent_date"] = today_str
             from utils.atomic_io import atomic_json_dump
-            atomic_json_dump(_config_path, _config, indent=2)
+            atomic_json_dump(_config, _config_path, indent=2)
             
             channels = []
             if results.get('telegram'): channels.append("Telegram")
