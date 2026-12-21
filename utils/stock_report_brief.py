@@ -508,9 +508,21 @@ def gather_institutional_brief(
             f"**V3-Lean Momentum vs Valuation Stretch:** Stock is a **V3-Lean Top-54 leader (#{v3b_rank_int})**, "
             f"while Valuation v4.1 flags **{val_rating}** (P{_fmt(cmp_pct, '.0f')} vs P50 {_inr(p50)}) — treat as a momentum trail, NOT a value buy."
         )
-    if (R["verdict"]["tag"].startswith("ACTIONABLE") or (simba_r and (_num(simba_r.get("score")) or 0) >= 65)) and (fx_state == "VETO" or has_post_shp_dump):
+    _veto_is_risky = (
+        fx_state == "VETO"
+        and (
+            stage != 2
+            or (ma50 is not None and px < ma50)
+            or (rs_3m is not None and rs_3m > 25.0)
+        )
+    )
+    if (R["verdict"]["tag"].startswith("ACTIONABLE") or (simba_r and (_num(simba_r.get("score")) or 0) >= 65)) and (_veto_is_risky or has_post_shp_dump):
+        _fx_rsn = (
+            f"Forensics v6 is **{fx_state}**"
+            + (" (Super RS > +25 exhaustion crack)" if (fx_state == "VETO" and rs_3m is not None and rs_3m > 25.0) else "")
+        )
         disagreements.append(
-            f"**Funnel/SIMBA vs Forensics Microstructure:** Surface screens look constructive, but Forensics v6 is **{fx_state}**"
+            f"**Funnel/SIMBA vs Forensics Microstructure:** Surface screens look constructive, but {_fx_rsn}"
             + (f" with **₹{bear_turn_cr:,.1f} Cr ({bear_turn_mult:.1f}× daily)** post-SHP heavy selling overhead." if has_post_shp_dump else ".")
         )
     if (fx_action == "BUY NOW" or is_val_buy) and (engine_mode in ("CAUTION", "DEFENSIVE") or (vix_close is not None and vix_close >= 20)):

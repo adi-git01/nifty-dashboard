@@ -1018,7 +1018,17 @@ def _table(df: pd.DataFrame, preset_id: str = "full_matrix"):
         _inst_or_turn = (pd.to_numeric(d["inst_y"], errors="coerce").fillna(0) >= 0.5) | d["val_rating"].fillna("").astype(str).str.contains("TURNAROUND", na=False)
         d_pre = d[_val_cheap & _wait_chart & _inst_or_turn].copy()
     elif preset_id == "danger_zone":
-        _bad_chart = (d["fx_state"] == "VETO") | ((_d50 < -3.0) & (_d200 < 0))
+        # Empirical Dec-2026 audit: don't sweep healthy Stage-2 (>50D) VETO leaders (RS <= +25) into Danger Zone.
+        _rs3_s = pd.to_numeric(d["rs_3m"], errors="coerce") if "rs_3m" in d.columns else pd.Series(np.nan, index=d.index)
+        _stg_s = pd.to_numeric(d["simba_stage"], errors="coerce") if "simba_stage" in d.columns else pd.Series(np.nan, index=d.index)
+        _vc_s = pd.to_numeric(d["volcomp"], errors="coerce") if "volcomp" in d.columns else pd.Series(np.nan, index=d.index)
+        _in_s2_above50 = (_d200 > 0) & (_d50 >= 0) & (_stg_s != 4)
+        _lethal_veto = (d["fx_state"] == "VETO") & (
+            (~_in_s2_above50)
+            | ((_stg_s == 4) & (_vc_s <= 0.75))
+            | (_rs3_s > 25.0)
+        )
+        _bad_chart = _lethal_veto | ((_d50 < -3.0) & (_d200 < 0))
         _has_trap = _traps.str.len() > 0
         d_pre = d[_bad_chart | _has_trap].copy()
     else:
