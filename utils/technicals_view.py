@@ -387,9 +387,9 @@ def render_cockpit_inline(
             mm_fn(f"**\"{qp['mismatch_tag']}\"**  \n\n{qp['mismatch_p1']}  \n\n{qp['mismatch_p2']}")
 
             # 1-Click Live Concall + Google Search 6-Lever Scorecard (produces exact 450-700w gold-standard brief!)
-            prov_keys = ["gemini", "opencode_go", "opencode", "deepseek", "custom"]
-            auto_prov, _ = _ec_ck.llm_backend_status()
-            def_prov = auto_prov if auto_prov in prov_keys else "gemini"
+            prov_keys = ["opencode_go", "opencode", "gemini", "deepseek", "custom"]
+            pref_prov, _ = _ec_ck.preferred_llm_default()
+            def_prov = pref_prov if pref_prov in prov_keys else "opencode_go"
             ck_p_key = f"{key_prefix}_bl_prov"
             if ck_p_key not in st.session_state or st.session_state[ck_p_key] not in prov_keys:
                 st.session_state[ck_p_key] = def_prov
@@ -398,6 +398,12 @@ def render_cockpit_inline(
             sel_prov = st.session_state[ck_p_key]
             pspec = _ec_ck.LLM_PROVIDERS[sel_prov]
             sel_model = st.session_state.get(f"{key_prefix}_bl_model_{sel_prov}") or pspec["default_model"]
+            # Check same-day disk cache populated by Stock Report or prior Cockpit run
+            _today_ck = pd.Timestamp.today().strftime("%Y-%m-%d")
+            if shared_ai_key not in st.session_state:
+                _disk_ck = _ec_ck.load_daily_llm_cache("business_levers", sym_clean, sel_prov, sel_model, day=_today_ck)
+                if _disk_ck:
+                    st.session_state[shared_ai_key] = _disk_ck
             run_ck_bl = bc1.button(
                 f"🔎 Generate Live 6-Lever Concall Mismatch ({pspec['label']} · {sel_model})",
                 key=f"{key_prefix}_run_bl_{sym_clean}",
@@ -413,7 +419,10 @@ def render_cockpit_inline(
                 ck_live_k = f"sr_live_models_{sel_prov}"
                 ck_auto = _ec_ck.get_live_models(sel_prov) if sel_prov in ("opencode_go", "opencode") else list(pspec["models"])
                 ck_models = list(dict.fromkeys(list(st.session_state.get(ck_live_k) or []) + ck_auto + list(pspec["models"])))
-                sel_model = st.selectbox("Model", ck_models, key=f"{key_prefix}_bl_model_{sel_prov}")
+                _ck_m_key = f"{key_prefix}_bl_model_{sel_prov}"
+                if _ck_m_key not in st.session_state and pspec["default_model"] in ck_models:
+                    st.session_state[_ck_m_key] = pspec["default_model"]
+                sel_model = st.selectbox("Model", ck_models, key=_ck_m_key)
                 ck_api_key = st.text_input("API Key (optional if in secrets)", type="password",
                                            key=f"{key_prefix}_bl_key_{sel_prov}").strip() or None
                 if sel_prov in ("opencode_go", "opencode", "deepseek", "custom"):
@@ -433,10 +442,12 @@ def render_cockpit_inline(
             if run_ck_bl:
                 with st.spinner(f"Mining BSE concall & generating 6-Lever Business-Chart Mismatch for {sym_clean}…"):
                     try:
-                        st.session_state[shared_ai_key] = _bl_ck.run_cockpit_mismatch_ai(
+                        _ck_ai_res = _bl_ck.run_cockpit_mismatch_ai(
                             ck, df=df, provider=sel_prov, api_key=ck_api_key, model=sel_model,
                             enable_web_search=bool(use_web_ck),
                         )
+                        st.session_state[shared_ai_key] = _ck_ai_res
+                        _ec_ck.save_daily_llm_cache("business_levers", sym_clean, sel_prov, sel_model, _ck_ai_res, day=_today_ck)
                     except Exception as exc:
                         st.error(f"Live 6-Lever Concall AI failed ({exc}). Click ⚙️ LLM Settings to check provider/key.")
 

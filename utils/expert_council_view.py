@@ -84,9 +84,9 @@ def render(df: pd.DataFrame) -> None:
     llm_model = None
     llm_base_url = None
     if mode_opt.startswith("🧠"):
-        auto_prov, _ = ec.llm_backend_status()
+        pref_prov, pref_model = ec.preferred_llm_default()
         prov_keys = ["opencode_go", "opencode", "deepseek", "gemini", "custom"]
-        default_idx = prov_keys.index(auto_prov) if auto_prov in prov_keys else 0
+        default_idx = prov_keys.index(pref_prov) if pref_prov in prov_keys else 0
         if "ec_llm_prov" not in st.session_state or st.session_state["ec_llm_prov"] not in prov_keys:
             st.session_state["ec_llm_prov"] = prov_keys[default_idx]
 
@@ -105,7 +105,11 @@ def render(df: pd.DataFrame) -> None:
             ec_auto = ec.get_live_models(llm_provider) if llm_provider in ("opencode_go", "opencode") else list(pspec["models"])
             merged_models = list(dict.fromkeys(list(st.session_state.get(live_cache_k) or []) + ec_auto + list(pspec["models"])))
             model_opts = merged_models + ["Custom model…"]
-            picked_m = lc2.selectbox("Model", model_opts, key=f"ec_model_{llm_provider}")
+            _m_def = pspec["default_model"]
+            _m_key = f"ec_model_{llm_provider}"
+            if _m_key not in st.session_state and _m_def in merged_models:
+                st.session_state[_m_key] = _m_def
+            picked_m = lc2.selectbox("Model", model_opts, key=_m_key)
             if picked_m == "Custom model…":
                 llm_model = lc2.text_input("Custom model ID", value=pspec["default_model"], key=f"ec_custom_m_{llm_provider}").strip()
             else:

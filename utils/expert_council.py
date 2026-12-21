@@ -1312,8 +1312,10 @@ LLM_PROVIDERS: Dict[str, Dict[str, Any]] = {
     "opencode_go": {
         "label": "OpenCode Go (Subscription)",
         "base_url": "https://opencode.ai/zen/go/v1",
-        "default_model": "glm-5.3",
+        # Verified live 2026-12-21: gemini-4-neon is on OpenCode Zen only; gemini-4-argon is Go's live Gemini 4 model.
+        "default_model": "gemini-4-argon",
         "models": [
+            "gemini-4-argon",
             "glm-5.3",
             "kimi-k2.6",
             "glm-5.3-flash",
@@ -1329,8 +1331,10 @@ LLM_PROVIDERS: Dict[str, Dict[str, Any]] = {
     "opencode": {
         "label": "OpenCode Zen (Pay-As-You-Go)",
         "base_url": "https://opencode.ai/zen/v1",
-        "default_model": "glm-5.3",
+        "default_model": "gemini-4-neon",
         "models": [
+            "gemini-4-neon",
+            "gemini-4-argon",
             "glm-5.3",
             "kimi-k2.6",
             "gpt-5.6-luna",
@@ -1498,15 +1502,83 @@ _LIVE_MODEL_NAME_MAP: Dict[str, str] = {}
 
 def _rank_model_id(mid: str) -> Tuple[int, str]:
     lo = mid.lower()
-    if "glm-5.4" in lo or "glm-5.3" in lo:
+    if lo == "gemini-4-neon" or lo == "gemini-4-argon":
         return (0, lo)
-    if "kimi-k3" in lo or "kimi-k2.6" in lo:
+    if "glm-5.4" in lo or "glm-5.3" in lo:
         return (1, lo)
-    if "muse-spark" in lo or "deepseek-v4" in lo:
+    if "kimi-k3" in lo or "kimi-k2.6" in lo:
         return (2, lo)
-    if "glm-5" in lo or "kimi-k" in lo or "claude" in lo or "gpt-6" in lo or "gemini-4" in lo:
+    if "muse-spark" in lo or "deepseek-v4" in lo:
         return (3, lo)
-    return (4, lo)
+    if "glm-5" in lo or "kimi-k" in lo or "claude" in lo or "gpt-6" in lo or "gemini-4" in lo:
+        return (4, lo)
+    return (5, lo)
+
+
+def preferred_llm_default() -> Tuple[str, str]:
+    """Return the preferred pre-selected (provider, model) pair.
+
+    Prefers OpenCode Go (`gemini-4-argon` — since `gemini-4-neon` is Zen-only) when
+    configured, else OpenCode Zen (`gemini-4-neon`), else auto-detected backend default.
+    """
+    auto_prov, _ = llm_backend_status()
+    if auto_prov == "opencode_go":
+        return ("opencode_go", LLM_PROVIDERS["opencode_go"]["default_model"])
+    if auto_prov == "opencode":
+        return ("opencode", LLM_PROVIDERS["opencode"]["default_model"])
+    if auto_prov in LLM_PROVIDERS:
+        return (auto_prov, LLM_PROVIDERS[auto_prov]["default_model"])
+    return ("opencode_go", LLM_PROVIDERS["opencode_go"]["default_model"])
+
+
+_LLM_CACHE_DIR = os.path.join("data", ".llm_cache")
+
+
+def _daily_cache_path(task: str, symbol: str, provider: str, model: str, day: Optional[str] = None) -> str:
+    d_str = str(day or datetime.now().strftime("%Y-%m-%d"))[:10]
+    safe = lambda s: re.sub(r"[^A-Za-z0-9._-]+", "_", str(s or "")).strip("_")[:48]
+    fname = f"{safe(d_str)}__{safe(task)}__{safe(symbol).upper()}__{safe(provider)}__{safe(model)}.json"
+    return os.path.join(_LLM_CACHE_DIR, fname)
+
+
+def load_daily_llm_cache(
+    task: str, symbol: str, provider: str, model: str, *, day: Optional[str] = None
+) -> Optional[Dict[str, Any]]:
+    """Read a same-day cached LLM brief from disk (`data/.llm_cache/`), if present."""
+    import json
+    p = _daily_cache_path(task, symbol, provider, model, day=day)
+    if not os.path.exists(p):
+        return None
+    try:
+        with open(p, "r", encoding="utf-8") as f:
+            obj = json.load(f)
+        return obj if isinstance(obj, dict) and obj.get("markdown") else None
+    except Exception:
+        return None
+
+
+def save_daily_llm_cache(
+    task: str, symbol: str, provider: str, model: str, payload: Dict[str, Any], *, day: Optional[str] = None
+) -> None:
+    """Persist a same-day LLM brief to disk and prune cache files older than 3 days."""
+    if not isinstance(payload, dict) or not payload.get("markdown"):
+        return
+    try:
+        from utils.atomic_io import atomic_json_dump
+        os.makedirs(_LLM_CACHE_DIR, exist_ok=True)
+        atomic_json_dump(payload, _daily_cache_path(task, symbol, provider, model, day=day), indent=2)
+        # Lightweight retention cleanup (>3 days)
+        today_ts = pd.Timestamp(datetime.now().strftime("%Y-%m-%d"))
+        for fn in os.listdir(_LLM_CACHE_DIR):
+            if len(fn) >= 10 and fn.endswith(".json"):
+                try:
+                    fdt = pd.Timestamp(fn[:10])
+                    if (today_ts - fdt).days > 3:
+                        os.remove(os.path.join(_LLM_CACHE_DIR, fn))
+                except Exception:
+                    pass
+    except Exception:
+        pass
 
 
 def list_provider_models(
