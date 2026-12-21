@@ -31,6 +31,7 @@ STEPS: Tuple[str, ...] = (
     "v3_cycle_book",
     "tf_max_alpha_book",
     "wfv3_nextgen_shadow",
+    "simba_books",
     "heartbeat",
     "dna3_morning_alert",
     "alert_daemon",
@@ -165,6 +166,20 @@ def _run_step(name: str, keep_snapshots: int = 30, retry_sleep: int = 180) -> bo
                 f"[EOD] Workflow-v3-NextGen Shadow updated as_of={snap['as_of']} hash={snap['rule_hash']} "
                 f"nav=Rs {snap['nav']:,.0f} ({snap['return_pct']:+.2f}%) "
                 f"holdings={snap['holdings_count']} eligible={snap['eligible_count']} thr={snap['throttle_pct']:.0f}%",
+                flush=True,
+            )
+        return True
+
+    if name == "simba_books":
+        with _argv(["utils/simba_books.py"]):
+            from utils import simba_books as _sb
+            snap = _sb.update_simba_books(root=".")
+            v1 = snap.get("v1_classic") or {}
+            v2 = snap.get("v2_backtested") or {}
+            print(
+                f"[EOD] SIMBA Books updated as_of={snap.get('as_of')} "
+                f"v2(nav=Rs {v2.get('nav', 0):,.0f}, {v2.get('return_pct', 0):+.2f}%, h={v2.get('holdings_count', 0)}) | "
+                f"v1(nav=Rs {v1.get('nav', 0):,.0f}, {v1.get('return_pct', 0):+.2f}%, h={v1.get('holdings_count', 0)})",
                 flush=True,
             )
         return True

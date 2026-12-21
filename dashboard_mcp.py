@@ -122,7 +122,7 @@ def build_mcp_server(root: str = REPO_ROOT):
     @mcp.tool()
     def get_model_books(book: str = "all") -> dict:
         """Inspect live NAV, holdings, next-open queues, and top-15 candidates for model books:
-        'all', 'g4c', 'tf_max_alpha', 'v3_lean', 'v3_cycle', 'optcomp_v22', or 'wfv3_nextgen' (shadow)."""
+        'all', 'g4c', 'tf_max_alpha', 'v3_lean', 'v3_cycle', 'optcomp_v22', 'wfv3_nextgen', 'simba_v2', 'simba_v1', or 'simba'."""
         return at.get_model_books(book=book, root=root)
 
     @mcp.tool()
@@ -141,7 +141,7 @@ def build_mcp_server(root: str = REPO_ROOT):
         max_sessions_ago: int = 10,
         limit: int = 15,
     ) -> dict:
-        """Fetch latest Breakout Log hits, Consensus Agreement hits, Earnings Inflection leaders, and SIMBA VCP/Dryup setups."""
+        """Fetch latest Breakout Log hits, Consensus Agreement hits, Earnings Inflection leaders, and SIMBA v1/v2 setups ('all', 'breakouts', 'consensus', 'earnings_inflection', 'simba', 'simba_v2')."""
         return at.get_scans_and_breakouts(scan_type=scan_type, max_sessions_ago=max_sessions_ago, limit=limit, root=root)
 
     @mcp.tool()

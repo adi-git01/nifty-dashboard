@@ -547,3 +547,267 @@ def score_table(df: pd.DataFrame, regime: Dict[str, Any], fund: Optional[pd.Data
                      "pts_float": flow, "pts_mtf": mtf, "industry_stage": istage, "stop_pct": stop_pct})
     s = pd.DataFrame(rows)
     return x.merge(s, on="ticker", how="left").sort_values("score", ascending=False)
+
+
+# ----------------------------------------------------------------------------
+# SIMBA v2 (Empirically Backtested 2019-2026: 147,935 causal checkpoints)
+# ----------------------------------------------------------------------------
+def g_core_from_bits(bits: Any) -> bool:
+    """True when G2-G6 all pass (indices 1..5 of simba_g_bits); ignores G1 dormancy & G7 ext cap."""
+    s = str(bits or "").strip()
+    return len(s) >= 6 and s[1:6] == "11111"
+
+
+def g_core_bits_str(bits: Any) -> str:
+    """Return G2-G6 bit substring (5 chars) or empty string if unavailable."""
+    s = str(bits or "").strip()
+    return s[1:6] if len(s) >= 6 else ""
+
+
+def caution_v2(cau_v1: Any, rsi_w: Any, mrs: Any) -> int:
+    """
+    Backtested Bachayega caution level:
+      3 = stage breach (close < flat/falling 150-DMA) -- -2.08 pp 6M (7/8 yrs negative)
+      2 = weekly RSI < 50 or Mansfield RS < 0 or v1 L2 -- real warning
+      0 = clean (does NOT penalize dist_days >= 4 alone, which tested +0.49 pp / 59.1% win)
+    """
+    c1 = _f(cau_v1)
+    if np.isfinite(c1) and int(c1) >= 3:
+        return 3
+    rw = _f(rsi_w)
+    mv = _f(mrs)
+    if (np.isfinite(c1) and int(c1) == 2) or (np.isfinite(rw) and rw < 50.0) or (np.isfinite(mv) and mv < 0.0):
+        return 2
+    return 0
+
+
+def simba_flags_row(r: Any) -> Dict[str, Any]:
+    """Canonical dict of SIMBA v1 + v2 flags for a single stock row (Series or dict)."""
+    g = r.get if hasattr(r, "get") else lambda k, d=None: d
+    g_bits = str(g("simba_g_bits") or "")
+    m_bits = str(g("simba_m_bits") or "")
+    g_core = g_core_from_bits(g_bits)
+    g_active = _b(g("simba_g"))
+    g_since = _f(g("simba_g_since"))
+    m_since = _f(g("simba_m_since"))
+    si_since = _f(g("simba_si_since"))
+    pp_since = _f(g("simba_pp_since"))
+    stage = int(_f(g("simba_stage"))) if np.isfinite(_f(g("simba_stage"))) else None
+    mtf = int(_f(g("simba_mtf"))) if np.isfinite(_f(g("simba_mtf"))) else None
+    vcp = _b(g("simba_vcp"))
+    dryup = _b(g("simba_dryup"))
+    mrs = _f(g("simba_mrs"))
+    mrs_cross = _b(g("simba_mrs_cross"))
+    rsi_d, rsi_w, rsi_m = _f(g("simba_rsi_d")), _f(g("simba_rsi_w")), _f(g("simba_rsi_m"))
+    ext_ma150 = _f(g("simba_ext_ma150"))
+    dist_days = int(_f(g("simba_dist_days"))) if np.isfinite(_f(g("simba_dist_days"))) else None
+    cau_v1 = int(_f(g("simba_caution"))) if np.isfinite(_f(g("simba_caution"))) else None
+    cau_v2 = caution_v2(cau_v1, rsi_w, mrs) if (cau_v1 is not None or np.isfinite(rsi_w) or np.isfinite(mrs)) else None
+    trail = _f(g("simba_trail"))
+    base_range = _f(g("simba_base_range"))
+    m_pivot = _f(g("simba_m_pivot"))
+    vol_x_m = _f(g("simba_vol_x_m"))
+    vol_x = _f(g("simba_vol_x"))
+
+    mach_10d = bool(np.isfinite(m_since) and m_since <= 10 and stage != 4)
+    si_10d = bool(np.isfinite(si_since) and si_since <= 10)
+    vcp_s2_mtf3 = bool(vcp and stage == 2 and mtf == 3)
+    vcp_s4_trap = bool(vcp and stage == 4)
+
+    tags = []
+    if g_core:
+        tags.append("G-CORE")
+    if g_active:
+        tags.append("GHOO_V1")
+    if vcp_s2_mtf3:
+        tags.append("VCP+S2+MTF3")
+    elif vcp_s4_trap:
+        tags.append("VCP+S4_TRAP")
+    elif vcp:
+        tags.append("VCP")
+    if mtf == 3:
+        tags.append("MTF3")
+    if mach_10d:
+        tags.append("MACH<=10D")
+    if si_10d:
+        tags.append("SI_OPP")
+    if dryup:
+        tags.append("DRYUP")
+    if mrs_cross:
+        tags.append("MRS_CROSS")
+    if cau_v2 == 3:
+        tags.append("CAU_V2_L3_EXIT")
+    elif cau_v2 == 2:
+        tags.append("CAU_V2_L2_WARN")
+
+    return {
+        "simba_stage": stage,
+        "simba_g_core": g_core,
+        "simba_g_core_bits": g_core_bits_str(g_bits),
+        "simba_g_bits": g_bits or None,
+        "simba_g_active": g_active,
+        "simba_g_since": None if not np.isfinite(g_since) else int(g_since),
+        "simba_m_bits": m_bits or None,
+        "simba_m_since": None if not np.isfinite(m_since) else int(m_since),
+        "simba_mach_10d": mach_10d,
+        "simba_si_since": None if not np.isfinite(si_since) else int(si_since),
+        "simba_si_10d": si_10d,
+        "simba_pp_since": None if not np.isfinite(pp_since) else int(pp_since),
+        "simba_mtf": mtf,
+        "simba_rsi_d": None if not np.isfinite(rsi_d) else round(float(rsi_d), 1),
+        "simba_rsi_w": None if not np.isfinite(rsi_w) else round(float(rsi_w), 1),
+        "simba_rsi_m": None if not np.isfinite(rsi_m) else round(float(rsi_m), 1),
+        "simba_vcp": vcp,
+        "simba_vcp_s2_mtf3": vcp_s2_mtf3,
+        "simba_vcp_s4_trap": vcp_s4_trap,
+        "simba_dryup": dryup,
+        "simba_base_range": None if not np.isfinite(base_range) else round(float(base_range), 2),
+        "simba_m_pivot": None if not np.isfinite(m_pivot) else round(float(m_pivot), 2),
+        "simba_vol_x": None if not np.isfinite(vol_x) else round(float(vol_x), 2),
+        "simba_vol_x_m": None if not np.isfinite(vol_x_m) else round(float(vol_x_m), 2),
+        "simba_mrs": None if not np.isfinite(mrs) else round(float(mrs), 2),
+        "simba_mrs_cross": mrs_cross,
+        "simba_ext_ma150": None if not np.isfinite(ext_ma150) else round(float(ext_ma150), 1),
+        "simba_dist_days": dist_days,
+        "simba_caution_v1": cau_v1,
+        "simba_caution_v2": cau_v2,
+        "simba_trail": None if not np.isfinite(trail) else int(trail),
+        "simba_tags": tags,
+    }
+
+
+def score_table_v2(df: pd.DataFrame, regime: Dict[str, Any], fund: Optional[pd.DataFrame] = None,
+                   ind: Optional[Dict[str, str]] = None) -> pd.DataFrame:
+    """
+    SIMBA v2 (Backtested 2019-2026) 100-point score, grade, and hard gates.
+    Uses only existing `simba_*` snapshot columns -- no snapshot rebuild required.
+
+    Weighting (max 100):
+      Top-down /20     : regime + industry stage (same as v1)
+      Trend & G-Core/24: G-Core (G2-G6) 16 else Stage-2 8; VCP+S2+MTF3 +6; MRS>0 +2; VCP+S4 -10 (floor 0)
+      MTF RSI /18      : 3/3 -> 18, 2/3 -> 10, 1/3 -> 3, 0/3 -> 0
+      Machayega /13    : m_since<=10 & stage!=4 -> 10, +3 if vol_x_m>=3 or dryup
+      Quality /21      : scaled from v1's 25-pt earnings+quality block (max 21)
+      Float /4         : promoters >= 60% -> 4
+
+    Hard gates v2: liquidity < Rs 5 Cr/d, price < Rs 20, forensics (D/E>1 / CFO<60% / lender ROE<8%),
+                   bear contraction (unless RS>=90 + ER), Stage-4, Caution v2 L3 (< falling 150D),
+                   VCP + Stage-4 trap. Dropped: extended (G7) and stop > 15%.
+    """
+    if df is None or df.empty or "simba_stage" not in df.columns:
+        return pd.DataFrame()
+    x = df[df["simba_stage"].notna()].drop_duplicates(subset=["ticker"], keep="last").copy()
+    if x.empty:
+        return pd.DataFrame()
+    if fund is not None and not fund.empty:
+        f_dedup = fund.drop_duplicates(subset=["ticker"], keep="last")
+        x = x.merge(f_dedup, on="ticker", how="left", suffixes=("", "_f"))
+    ind = ind or {}
+    core_mask = (x["extended"] != True) if "extended" in x.columns else pd.Series(True, index=x.index)
+    r6 = pd.to_numeric(x["return_6m"] if "return_6m" in x.columns else pd.Series(np.nan, index=x.index), errors="coerce")
+    x["rs_rating"] = (r6.where(core_mask).rank(pct=True) * 98 + 1).round(0)
+    sec_pe = pd.to_numeric(x["pe"] if "pe" in x.columns else pd.Series(np.nan, index=x.index), errors="coerce")
+    sec_pe = sec_pe.replace([np.inf, -np.inf], np.nan).where(lambda s: (s > 0) & (s < 500))
+    sec_med = sec_pe.where(core_mask).groupby(x.get("sector", pd.Series("", index=x.index))).transform("median")
+    x["pe_vs_sector"] = sec_pe / sec_med
+
+    reg = regime.get("regime", "UNKNOWN")
+    rows = []
+    for _, r in x.iterrows():
+        fl = simba_flags_row(r)
+        stage = fl["simba_stage"]
+        g_core = fl["simba_g_core"]
+        mtf_n = fl["simba_mtf"] or 0
+        vcp_s2_mtf3 = fl["simba_vcp_s2_mtf3"]
+        vcp_s4_trap = fl["simba_vcp_s4_trap"]
+        mrs_v = _f(r.get("simba_mrs"))
+        m_recent = fl["simba_mach_10d"]
+        cau_v2 = fl["simba_caution_v2"] if fl["simba_caution_v2"] is not None else 0
+        istage = ind.get(r["ticker"], "NEUTRAL")
+        er = _b(r.get("er"))
+
+        top = REGIME_PTS.get(reg, 0) + INDUSTRY_PTS[istage]
+        trend = (16 if g_core else (8 if stage == 2 else 0)) + (6 if vcp_s2_mtf3 else 0) + (2 if (np.isfinite(mrs_v) and mrs_v > 0) else 0)
+        if vcp_s4_trap:
+            trend -= 10
+        trend = max(0, min(24, trend))
+        mtf_pts = {3: 18, 2: 10, 1: 3}.get(mtf_n, 0)
+        ma = 0
+        if m_recent:
+            ma = 10 + (3 if (_f(r.get("simba_vol_x_m")) >= 3 or _b(r.get("simba_dryup"))) else 0)
+
+        q_raw = 0
+        if er:
+            q_raw += 12 if _b(r.get("er_oplev")) else 10
+        is_lender = bool(r.get("lender_kind")) and pd.notna(r.get("lender_kind"))
+        roce_v, roe_v = _f(r.get("roce")), _f(r.get("roe"))
+        if np.isfinite(roce_v):
+            q_raw += 4 if roce_v >= 20 else 0
+        elif is_lender and np.isfinite(roe_v):
+            q_raw += 4 if roe_v >= 15 else 0
+        q_raw += 4 if _f(r.get("opm_cv")) <= 0.25 else 0
+        pe_rel = _f(r.get("pe_vs_sector"))
+        q_raw += 4 if (np.isfinite(pe_rel) and pe_rel <= 2.0) else 0
+        q_raw = min(q_raw, 25)
+        q = min(21, int(round(q_raw * 21.0 / 25.0)))
+        flow = 4 if _f(r.get("promoters")) >= 60 else 0
+
+        total = int(top + trend + mtf_pts + ma + q + flow)
+        # Pure technical sub-score (out of 55) used for apples-to-apples 2019-2026 shadow backtest
+        tech_score = int(trend + mtf_pts + ma)
+
+        px = _f(r.get("currentPrice"))
+        if not np.isfinite(px):
+            px = _f(r.get("price"))
+        adv = _f(r.get("averageVolume")) * px
+        base_low = _f(r.get("simba_base_low"))
+        stop_pct = (px - base_low) / px * 100 if np.isfinite(base_low) and np.isfinite(px) and px > 0 else np.nan
+
+        gates = []
+        if not (adv >= 5e7):
+            gates.append("liquidity < ₹5 cr/day")
+        if not (np.isfinite(px) and px >= 20):
+            gates.append("price < ₹20")
+        de_v, cfo_v = _f(r.get("de")), _f(r.get("cfo_ebitda"))
+        if is_lender:
+            if np.isfinite(roe_v) and roe_v < 8.0:
+                gates.append("lender ROE < 8%")
+        elif not np.isfinite(de_v) or not np.isfinite(cfo_v) or de_v > 1 or cfo_v < 0.6:
+            gates.append("forensics (D/E > 1, CFO/EBITDA < 60%, or missing)")
+        if reg == "BEAR CONTRACTION" and not (_f(r.get("rs_rating")) >= 90 and er):
+            gates.append("bear contraction")
+        if stage == 4:
+            gates.append("Stage-4 declining")
+        if cau_v2 == 3:
+            gates.append("Caution v2 L3 (< falling 150D)")
+        if vcp_s4_trap:
+            gates.append("VCP + Stage-4 trap")
+
+        grade = "A+" if total >= 75 else "A" if total >= 60 else "B" if total >= 45 else "—"
+        if gates and grade != "—":
+            grade = f"{grade} (gated)"
+        rows.append({
+            "ticker": r["ticker"],
+            "score": total,
+            "tech_score": tech_score,
+            "grade": grade,
+            "gates": "; ".join(gates),
+            "pts_topdown": top,
+            "pts_trend": trend,
+            "pts_mtf": mtf_pts,
+            "pts_machayega": ma,
+            "pts_quality": q,
+            "pts_float": flow,
+            "industry_stage": istage,
+            "stop_pct": stop_pct,
+            "g_core": g_core,
+            "g_core_bits": fl["simba_g_core_bits"],
+            "vcp_s2_mtf3": vcp_s2_mtf3,
+            "vcp_s4_trap": vcp_s4_trap,
+            "caution_v2": cau_v2,
+            "mach_10d": m_recent,
+            "si_10d": fl["simba_si_10d"],
+            "simba_tags_str": " · ".join(fl["simba_tags"]),
+        })
+    s = pd.DataFrame(rows)
+    return x.merge(s, on="ticker", how="left").sort_values(["score", "tech_score"], ascending=[False, False])

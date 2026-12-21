@@ -797,6 +797,14 @@ def _row_summary(r: pd.Series, ohlcv_extra: Optional[Dict[str, Any]] = None) -> 
         tags.append("HELD_V3LEAN")
     if bool(r.get("_hard_blocked")):
         tags.append("HARD_SURVEILLANCE")
+    # Compact SIMBA v1 + v2 flags (zero extra I/O)
+    sb_flags: Dict[str, Any] = {}
+    if pd.notna(r.get("simba_stage")):
+        try:
+            from utils import simba as _SB
+            sb_flags = _SB.simba_flags_row(r)
+        except Exception:
+            sb_flags = {}
     out = {
         "symbol": r["_sym"],
         "name": r.get("name", ""),
@@ -833,6 +841,10 @@ def _row_summary(r: pd.Series, ohlcv_extra: Optional[Dict[str, Any]] = None) -> 
         "fx_shakeout": r.get("fx_shakeout"),
         "val_rating": r["_val_rating"],
         "setup_tags": tags,
+        "simba_g_core": sb_flags.get("simba_g_core"),
+        "simba_mtf": sb_flags.get("simba_mtf"),
+        "simba_caution_v2": sb_flags.get("simba_caution_v2"),
+        "simba_tags": sb_flags.get("simba_tags") or [],
     }
     if ohlcv_extra is not None:
         out["dma100"] = ohlcv_extra.get("dma100")
@@ -1065,6 +1077,29 @@ def screen_stocks(
     })
 
 
+def _dossier_simba_flags(r: pd.Series, sym_exact: str, *, root: str = ".") -> dict:
+    """Full SIMBA v1 + v2 flags + 15-stock shadow book membership for `get_stock_dossier`."""
+    out: Dict[str, Any] = {}
+    if pd.notna(r.get("simba_stage")):
+        try:
+            from utils import simba as _SB
+            out = _SB.simba_flags_row(r)
+        except Exception:
+            out = {}
+    sb_snap = _load_json_cached(os.path.join(root, "data", "simba_books_snapshot.json")) or {}
+    v2_h = {_norm_sym(x.get("symbol")): x for x in ((sb_snap.get("v2_backtested") or {}).get("holdings") or [])}
+    v1_h = {_norm_sym(x.get("symbol")): x for x in ((sb_snap.get("v1_classic") or {}).get("holdings") or [])}
+    out["simba_v2_book_held"] = sym_exact in v2_h
+    out["simba_v1_book_held"] = sym_exact in v1_h
+    if sym_exact in v2_h:
+        out["simba_v2_book_rank"] = v2_h[sym_exact].get("rank")
+        out["simba_v2_book_tag"] = v2_h[sym_exact].get("reason_tag")
+    if sym_exact in v1_h:
+        out["simba_v1_book_rank"] = v1_h[sym_exact].get("rank")
+        out["simba_v1_book_tag"] = v1_h[sym_exact].get("reason_tag")
+    return out
+
+
 # ===================================================================== TOOL 2
 def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
     """Return full cross-engine telemetry for a single NSE stock."""
@@ -1196,6 +1231,7 @@ def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
             "simba_rsi_d": r.get("simba_rsi_d"),
             "simba_rsi_w": r.get("simba_rsi_w"),
             "simba_caution": r.get("simba_caution"),
+            "simba_flags": _dossier_simba_flags(r, sym_exact, root=root),
             "fx_gate1": r.get("fx_gate1"),
             "fx_state": r.get("fx_state"),
             "fx_action": r.get("fx_action"),
@@ -1414,6 +1450,42 @@ def get_model_books(book: str = "all", *, root: str = ".") -> dict:
             "action_queue": sh_snap.get("action_queue") or [],
             "top_15": (sh_snap.get("top_ranked") or [])[:15],
         }
+    sb_snap = _load_json_cached(os.path.join(root, "data", "simba_books_snapshot.json")) or {}
+    if sb_snap:
+        if b in ("all", "simba_v2", "simba"):
+            v2b = sb_snap.get("v2_backtested") or {}
+            out["simba_v2_book"] = {
+                "as_of": sb_snap.get("as_of"),
+                "inception_date": sb_snap.get("inception_date"),
+                "nav": v2b.get("nav"),
+                "return_pct": v2b.get("return_pct"),
+                "cagr_pct": v2b.get("cagr_pct"),
+                "max_dd_pct": v2b.get("max_dd_pct"),
+                "sharpe": v2b.get("sharpe"),
+                "win_rate_pct": v2b.get("win_rate_pct"),
+                "cash_pct": v2b.get("cash_pct"),
+                "holdings_count": v2b.get("holdings_count"),
+                "holdings": v2b.get("holdings") or [],
+                "nifty_50": sb_snap.get("nifty_50"),
+                "overlap_symbols": sb_snap.get("overlap_symbols") or [],
+            }
+        if b in ("all", "simba_v1", "simba"):
+            v1b = sb_snap.get("v1_classic") or {}
+            out["simba_v1_book"] = {
+                "as_of": sb_snap.get("as_of"),
+                "inception_date": sb_snap.get("inception_date"),
+                "nav": v1b.get("nav"),
+                "return_pct": v1b.get("return_pct"),
+                "cagr_pct": v1b.get("cagr_pct"),
+                "max_dd_pct": v1b.get("max_dd_pct"),
+                "sharpe": v1b.get("sharpe"),
+                "win_rate_pct": v1b.get("win_rate_pct"),
+                "cash_pct": v1b.get("cash_pct"),
+                "holdings_count": v1b.get("holdings_count"),
+                "holdings": v1b.get("holdings") or [],
+                "nifty_50": sb_snap.get("nifty_50"),
+                "overlap_symbols": sb_snap.get("overlap_symbols") or [],
+            }
     return _sanitize(out)
 
 
@@ -1502,9 +1574,38 @@ def get_scans_and_breakouts(
         ei_res = screen_stocks(stage=2, earnings_inflection=True, min_turn_cr=5.0, limit=lim, root=root)
         out["earnings_inflection"] = ei_res.get("results", [])
 
-    if st_q in ("all", "simba", "vcp"):
+    if st_q in ("all", "simba", "simba_v2", "vcp"):
         vcp_res = screen_stocks(stage=2, setup="vcp_dryup", min_turn_cr=5.0, limit=lim, root=root)
         out["simba_vcp_dryup"] = vcp_res.get("results", [])
+        # Also return live SIMBA v2 (G-Core + MTF3 + VCP+S2+MTF3) leaderboard
+        try:
+            from utils import simba as _SB
+            df_u, _asof = _enriched_universe(root=root)
+            if not df_u.empty and "simba_stage" in df_u.columns:
+                sb_df = _SB.score_table_v2(df_u, {"regime": "NORMAL BULL"})
+                if not sb_df.empty:
+                    sb_df = sb_df[sb_df["caution_v2"] < 3].sort_values(
+                        ["vcp_s2_mtf3", "g_core", "score"], ascending=[False, False, False]
+                    ).head(lim)
+                    out["simba_v2_top"] = [
+                        {
+                            "symbol": _norm_sym(rr.get("ticker")),
+                            "name": rr.get("name", ""),
+                            "score_v2": int(rr.get("score") or 0),
+                            "tech_score_v2": int(rr.get("tech_score") or 0),
+                            "grade_v2": rr.get("grade"),
+                            "g_core": bool(rr.get("g_core")),
+                            "vcp_s2_mtf3": bool(rr.get("vcp_s2_mtf3")),
+                            "mtf": int(rr.get("simba_mtf") or 0),
+                            "mach_10d": bool(rr.get("mach_10d")),
+                            "caution_v2": int(rr.get("caution_v2") or 0),
+                            "simba_tags": rr.get("simba_tags_str", ""),
+                            "gates": rr.get("gates", ""),
+                        }
+                        for _, rr in sb_df.iterrows()
+                    ]
+        except Exception:
+            pass
 
     return _sanitize(out)
 
@@ -2379,7 +2480,7 @@ OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "book": {"type": "string", "enum": ["all", "g4c", "tf_max_alpha", "v3_lean", "v3_cycle", "optcomp_v22", "wfv3_nextgen"]},
+                    "book": {"type": "string", "enum": ["all", "g4c", "tf_max_alpha", "v3_lean", "v3_cycle", "optcomp_v22", "wfv3_nextgen", "simba_v2", "simba_v1", "simba"]},
                 },
             },
         },
@@ -2407,7 +2508,7 @@ OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "scan_type": {"type": "string", "enum": ["all", "breakouts", "consensus", "earnings_inflection", "simba"]},
+                    "scan_type": {"type": "string", "enum": ["all", "breakouts", "consensus", "earnings_inflection", "simba", "simba_v2"]},
                     "max_sessions_ago": {"type": "integer", "description": "Max trading sessions since breakout (default 10)."},
                     "limit": {"type": "integer", "description": "Max rows per scan (default 15)."},
                 },

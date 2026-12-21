@@ -133,3 +133,88 @@ def test_agreement_log_adds_once_tracks_return_and_reentry(tmp_path, monkeypatch
     log, new = consensus.update_log(snap([120, 50, 10]), d3, nifty_close=25250)   # back after a month: new row
     assert len(log) == 2 and new.signal_price.iloc[0] == 120
     assert consensus.summary(log).stocks.sum() == 2
+
+
+# ---------------------------------------------------------------- SIMBA v2 + Books + X-Ray + MCP
+def test_simba_v2_gcore_ignores_g1_g7_and_dist_days():
+    assert simba.g_core_from_bits("0111110") is True          # G2-G6 pass, G1=0 & G7=0
+    assert simba.g_core_from_bits("1111011") is False         # G5 fails
+    assert simba.caution_v2(1, 60.0, 5.0) == 0                # dist_days >= 4 ignored
+    assert simba.caution_v2(0, 45.0, 5.0) == 2                # W-RSI < 50 warns
+    assert simba.caution_v2(0, 60.0, -2.0) == 2               # MRS < 0 warns
+    assert simba.caution_v2(3, 60.0, 5.0) == 3                # L3 stage breach exits
+
+
+def test_score_table_v2_vcp_bimodal_and_mach_suppression():
+    base_row = {
+        "ticker": "A.NS", "name": "A", "currentPrice": 500.0, "averageVolume": 1e6,
+        "return_6m": 30.0, "pe": 20.0, "sector": "X", "simba_full": True,
+        "simba_stage": 2, "simba_g": False, "simba_g_bits": "0111110", "simba_g_since": np.nan,
+        "simba_m": False, "simba_m_bits": "00000", "simba_m_since": 3.0, "simba_vol_x_m": 3.5,
+        "simba_dryup": True, "simba_vcp": True, "simba_mtf": 3, "simba_mrs": 12.0,
+        "simba_rsi_d": 65.0, "simba_rsi_w": 68.0, "simba_rsi_m": 60.0, "simba_caution": 1,
+        "simba_dist_days": 5, "simba_ext": False, "simba_ext_ma150": 35.0, "simba_base_low": 400.0,
+    }
+    trap_row = {
+        **base_row, "ticker": "B.NS", "name": "B", "simba_stage": 4, "simba_g_bits": "0000000",
+        "simba_mtf": 1, "simba_mrs": -8.0, "simba_caution": 3, "simba_rsi_w": 40.0,
+    }
+    fund = pd.DataFrame([
+        {"ticker": "A.NS", "er": True, "er_oplev": True, "roce": 25, "opm_cv": 0.1, "promoters": 65, "de": 0.1, "cfo_ebitda": 0.9},
+        {"ticker": "B.NS", "er": False, "roce": 10, "opm_cv": 0.4, "promoters": 40, "de": 0.2, "cfo_ebitda": 0.8},
+    ])
+    S = simba.score_table_v2(pd.DataFrame([base_row, trap_row]), {"regime": "NORMAL BULL"}, fund, {"A.NS": "LEADING"}).set_index("ticker")
+    # A passes cleanly despite G1=0, G7=0 (ext 35%), dist_days=5, stop=20%
+    assert S.at["A.NS", "g_core"] is True or bool(S.at["A.NS", "g_core"]) is True
+    assert bool(S.at["A.NS", "vcp_s2_mtf3"]) is True
+    assert S.at["A.NS", "caution_v2"] == 0
+    assert S.at["A.NS", "gates"] == ""
+    assert S.at["A.NS", "pts_trend"] == 24                    # 16 (G-Core) + 6 (VCP+S2+MTF3) + 2 (MRS>0)
+    assert S.at["A.NS", "pts_mtf"] == 18
+    assert S.at["A.NS", "pts_machayega"] == 13
+    # B is blocked as VCP+Stage-4 trap + Stage-4 + Caution L3, and Mach suppressed
+    assert bool(S.at["B.NS", "vcp_s4_trap"]) is True
+    assert S.at["B.NS", "pts_machayega"] == 0
+    assert "Stage-4" in S.at["B.NS", "gates"] and "VCP + Stage-4 trap" in S.at["B.NS", "gates"]
+    assert "Caution v2 L3" in S.at["B.NS", "gates"]
+
+
+def test_simba_books_rebalance_and_cost(tmp_path):
+    from utils import simba_books as sb
+    day = pd.DataFrame([
+        {
+            "date": "2026-01-01", "sym": f"S{i}", "px": 100.0, "ghoo": 1 if i < 3 else 0,
+            "g_since": 0.0 if i < 3 else np.nan, "g_core": 1, "sb_stage": 2, "mtf": 3,
+            "vcp": 1 if i == 0 else 0, "dry_up": 1, "mrs": 10.0, "mrs_cross": 1,
+            "m_since": 2.0, "ext150": 10.0, "ext_rsi": 0, "stop_pct": 8.0, "sb_cau": 0,
+            "rsi_w": 65.0, "rs63_pp": float(20 - i),
+        }
+        for i in range(20)
+    ])
+    c1, c2 = sb.score_candidates_from_panel_day(day)
+    assert len(c1) == 3 and len(c2) == 20
+    trades = []
+    pmap = {f"S{i}": 100.0 for i in range(20)}
+    h2, cash2 = sb._rebalance_book("v2_backtested", "2026-01-01", {}, sb.INIT_CAP, pmap, c2, trades)
+    assert len(h2) == sb.MAX_SLOTS
+    assert cash2 < 1000.0                                     # fully invested after costs
+    nav2, _ = sb._book_nav(h2, cash2)
+    assert nav2 < sb.INIT_CAP                                 # 20 bps entry cost deducted
+
+
+def test_simba_flags_in_xray_and_mcp_helper():
+    from utils import stock_report_xray as xr, agent_tools as at
+    row_df = pd.DataFrame([{
+        "ticker": "DEMO.NS", "name": "Demo", "simba_stage": 2, "simba_g": False,
+        "simba_g_bits": "0111110", "simba_m_bits": "11111", "simba_m_since": 2.0,
+        "simba_si_since": 2.0, "simba_mtf": 3, "simba_rsi_d": 64.0, "simba_rsi_w": 62.0,
+        "simba_rsi_m": 58.0, "simba_vcp": True, "simba_dryup": True, "simba_mrs": 9.5,
+        "simba_mrs_cross": True, "simba_ext_ma150": 18.0, "simba_dist_days": 5,
+        "simba_caution": 1, "simba_trail": 25,
+    }])
+    xray = xr.build_scanner_xray("DEMO", row_df, {"price": 100, "tech": {}, "plan": {}}, {}, root=".")
+    engines = [h["Engine / Scanner"] for h in xray["bullish"]]
+    assert any("G-Core" in e for e in engines)
+    assert any("VCP + Stage-2 + MTF 3/3" in e for e in engines)
+    sf = at._dossier_simba_flags(row_df.iloc[0], "DEMO", root=".")
+    assert sf["simba_g_core"] is True and sf["simba_vcp_s2_mtf3"] is True and sf["simba_caution_v2"] == 0

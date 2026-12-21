@@ -264,17 +264,79 @@ def build_scanner_xray(
         add_hit("Model Book", "🧪 WFv3 NextGen", "🟢 HELD",
                 f"P&L {f'{_pnl:+.1f}%' if _pnl is not None else '—'} · {wf_h.get('upgrade_tags', '')}")
 
-    # --- B. SIMBA & Trend Scanner / Agreement ---
+    # SIMBA 15-Stock Shadow Model Books (v2 Backtested vs v1 Classic)
+    sb_snap = _safe_json(os.path.join(root, "data", "simba_books_snapshot.json"))
+    sb_v2_h = _find_in_holdings((sb_snap.get("v2_backtested") or {}).get("holdings"), sym)
+    sb_v1_h = _find_in_holdings((sb_snap.get("v1_classic") or {}).get("holdings"), sym)
+    if sb_v2_h:
+        _pnl = _safe_float(sb_v2_h.get("pnl_pct"))
+        add_hit("Model Book", "🚀 SIMBA v2 (15-Stock Book)", "🟢 HELD",
+                f"Rank #{sb_v2_h.get('rank', '—')} · {sb_v2_h.get('reason_tag', '')} · P&L {f'{_pnl:+.1f}%' if _pnl is not None else '—'}")
+    if sb_v1_h:
+        _pnl = _safe_float(sb_v1_h.get("pnl_pct"))
+        add_hit("Model Book", "📦 SIMBA v1 (Classic Book)", "🟢 HELD",
+                f"Rank #{sb_v1_h.get('rank', '—')} · {sb_v1_h.get('reason_tag', '')} · P&L {f'{_pnl:+.1f}%' if _pnl is not None else '—'}")
+
+    # --- B. SIMBA v1 & v2 Flags + Trend Scanner / Agreement ---
     srow = R.get("simba") or {}
     if srow and srow.get("grade"):
         grd = str(srow.get("grade"))
         sc = _safe_float(srow.get("score"))
         if grd in ("A+", "A", "A-", "B+"):
-            add_hit("Trend & Quality", "🦁 SIMBA Grade", f"🟢 {grd}", f"Score {sc:.0f}/100" if sc is not None else f"Grade {grd}")
+            add_hit("Trend & Quality", "🦁 SIMBA v1 Grade", f"🟢 {grd}", f"Score {sc:.0f}/100" if sc is not None else f"Grade {grd}")
         elif grd in ("D", "F"):
-            add_warn("Trend & Quality", "🦁 SIMBA Grade", f"🔴 {grd}", f"Weak SIMBA score ({sc:.0f}/100)" if sc is not None else f"Grade {grd}")
+            add_warn("Trend & Quality", "🦁 SIMBA v1 Grade", f"🔴 {grd}", f"Weak SIMBA score ({sc:.0f}/100)" if sc is not None else f"Grade {grd}")
         else:
-            add_neu("Trend & Quality", "🦁 SIMBA Grade", f"⚪ {grd}", f"Score {sc:.0f}/100" if sc is not None else f"Grade {grd}")
+            add_neu("Trend & Quality", "🦁 SIMBA v1 Grade", f"⚪ {grd}", f"Score {sc:.0f}/100" if sc is not None else f"Grade {grd}")
+
+    # Live SIMBA v2 flags straight from master dataframe row (zero extra compute)
+    if df is not None and not df.empty and "ticker" in df.columns:
+        _srm = df[df["ticker"].astype(str).str.upper().isin([t_ns, sym])]
+        if not _srm.empty and "simba_stage" in _srm.columns:
+            try:
+                from utils import simba as _SB
+                _r0 = _srm.iloc[-1]
+                if pd.notna(_r0.get("simba_stage")):
+                    sf = _SB.simba_flags_row(_r0)
+                    _gcb = sf.get("simba_g_core_bits") or "—"
+                    if sf["simba_g_core"]:
+                        add_hit("SIMBA v2 Flags", "🚀 G-Core (G2–G6)", "🟢 PASS",
+                                f"Bits {_gcb} (G2–G6 all true; +3.10 pp 6M, 8/8 yrs positive) · MRS {sf['simba_mrs'] if sf['simba_mrs'] is not None else '—'}")
+                    elif _gcb != "—":
+                        add_neu("SIMBA v2 Flags", "🚀 G-Core (G2–G6)", "⚪ PARTIAL", f"Bits {_gcb} (ignores G1 dormancy & G7 ext cap)")
+
+                    if sf["simba_vcp_s2_mtf3"]:
+                        add_hit("SIMBA v2 Flags", "💎 VCP + Stage-2 + MTF 3/3", "🟢 #1 COMBO",
+                                "Highest-edge SIMBA cell (hist. +4.38 pp 4M / +5.09 pp 6M, −8.3% MAE)")
+                    elif sf["simba_vcp_s4_trap"]:
+                        add_warn("SIMBA v2 Flags", "🚨 VCP + Stage-4 Trap", "🔴 AVOID",
+                                 "Deadly coil in Stage-4 downtrend (hist. −2.42 pp 4M / −3.65 pp 6M, 11.2% crash rate)")
+
+                    if sf["simba_mtf"] == 3:
+                        add_hit("SIMBA v2 Flags", "📈 MTF RSI Aligned (D/W/M)", "🟢 3 / 3",
+                                f"RSI {sf['simba_rsi_d']:.0f} / {sf['simba_rsi_w']:.0f} / {sf['simba_rsi_m']:.0f} (8/8 yrs positive)")
+                    elif sf["simba_mtf"] == 0:
+                        add_warn("SIMBA v2 Flags", "📉 MTF RSI Aligned (D/W/M)", "🔴 0 / 3",
+                                 "Daily/Weekly/Monthly RSI all below threshold (hist. −1.57 pp 4M)")
+
+                    if sf["simba_si_10d"]:
+                        add_hit("SIMBA v2 Flags", "🎯 SI Opportunity (≤10d)", "🟢 ACTIVE",
+                                f"Fired {sf['simba_si_since']}d ago · hist. +2.04 pp 4M / +3.54 pp 6M")
+                    elif sf["simba_mach_10d"]:
+                        add_hit("SIMBA v2 Flags", "🔥 Machayega Breakout (≤10d)", "🟢 ACTIVE",
+                                f"Fired {sf['simba_m_since']}d ago · Pivot ₹{sf['simba_m_pivot'] if sf['simba_m_pivot'] is not None else '—'}")
+
+                    if sf["simba_caution_v2"] == 3:
+                        add_warn("SIMBA v2 Flags", "🛡️ Bachayega Caution v2", "🔴 L3 EXIT",
+                                 "Close below flat/falling 150-DMA (hist. −2.08 pp 6M, 7/8 yrs negative)")
+                    elif sf["simba_caution_v2"] == 2:
+                        add_warn("SIMBA v2 Flags", "🛡️ Bachayega Caution v2", "🟠 L2 WARN",
+                                 f"Weekly RSI <50 ({sf['simba_rsi_w']}) or MRS <0 ({sf['simba_mrs']})")
+                    elif sf["simba_caution_v1"] == 1 and sf["simba_caution_v2"] == 0:
+                        add_neu("SIMBA v2 Flags", "🛡️ Bachayega Caution v2", "⚪ CLEAN",
+                                f"Distribution days ({sf['simba_dist_days']}) ignored in v2 (tested +0.49 pp / 59.1% win)")
+            except Exception:
+                pass
 
     tech = R.get("tech") or {}
     scanner_sig = str(tech.get("scanner") or "").upper()
