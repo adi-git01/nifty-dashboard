@@ -1138,6 +1138,13 @@ def _table(df: pd.DataFrame, preset_id: str = "full_matrix"):
     v["fx_retention"] = pd.to_numeric(v.fx_retention, errors="coerce") * 100
     v["trigger"] = np.where(v.fx_supply == "NEAR OVERHANG", pd.to_numeric(v.fx_shelf_top, errors="coerce"), np.nan)
     v["state_l"] = v.fx_state.map(STATE_LABEL).fillna("")
+    # Dec-2026 audit: mute GO when Gate-1 fails (-1.38 pp 4M trap) and highlight proven A+ GO setups
+    _go_age = pd.to_numeric(v["fx_days"], errors="coerce") if "fx_days" in v else pd.Series(np.nan, index=v.index)
+    _go_vx = pd.to_numeric(v["fx_anchor_volx"], errors="coerce") if "fx_anchor_volx" in v else pd.Series(np.nan, index=v.index)
+    _go_rs = pd.to_numeric(v["rs_3m"], errors="coerce") if "rs_3m" in v else pd.Series(np.nan, index=v.index)
+    _a_plus_go = (v.fx_state == "GO") & v.fx_gate1 & (_go_age >= 20) & _go_vx.between(3.0, 8.0) & _go_rs.between(5.0, 25.0)
+    v["state_l"] = np.where((v.fx_state == "GO") & (~v.fx_gate1), "⚪ GO (No G1)", v["state_l"])
+    v["state_l"] = np.where(_a_plus_go, "🏆 A+ GO", v["state_l"])
     v["supply_l"] = v.fx_supply.map(SUPPLY_LABEL).fillna("")
     v["flags"] = (np.where(v.fx_signature == "ABSORPTION", "⭐ ", "") + np.where(v.fx_shakeout, "🪤 ", "")
                   + np.where(v.fx_gap, "↗️ gap ", "") + np.where(v.fx_signature == "DISTRIBUTION", "dist. ", ""))

@@ -109,3 +109,28 @@ def test_xray_surfaces_lethal_combos_and_clears_reclaimed():
     R_s4 = {"price": 80, "tech": {"stage": 4, "ma50": 92, "ma200": 100, "rs_3m": -8.0}, "plan": {"state": "VETO", "action": "WATCH"}}
     xr_s4 = XRAY.build_scanner_xray("S4C", None, R_s4, {}, ck={"coil": {"volcomp": 0.68}, "d200_pct": -20.0}, val_card={"ok": False})
     assert any("S4 + COIL + VETO" in w.get("Signal", "") for w in xr_s4["warnings"])
+
+
+def test_forensics_uses_pure_max_volume_anchor_not_smaller_bull():
+    """Dec-2026 A/B test: bigger BEAR/MIXED spike must NOT be hidden by a smaller green spike."""
+    import pandas as pd
+    n = 220
+    idx = pd.bdate_range("2025-01-01", periods=n)
+    c = np.full(n, 1000.0)
+    h = np.full(n, 1010.0)
+    l = np.full(n, 990.0)
+    v = np.full(n, 100_000.0)  # Rs 10 cr/day normal turnover
+    # Day 190: HUGE BEAR spike (10x vol, closes at low -> CLV=0.0)
+    c[190], h[190], l[190], v[190] = 980.0, 1030.0, 980.0, 1_000_000.0
+    # Day 205: smaller BULL spike (4x vol, closes at high -> CLV=1.0)
+    c[205], h[205], l[205], v[205] = 1040.0, 1040.0, 1000.0, 400_000.0
+    df = pd.DataFrame({"Open": c, "High": h, "Low": l, "Close": c, "Volume": v}, index=idx)
+    r = FX.analyse(df)
+    assert r["anchor_date"] == idx[190]
+    assert r["state"] == "BEAR anchor"
+
+
+def test_stock_rating_does_not_reward_stage4_dead_cat_go():
+    r_up = SR.compute_stock_rating("UP", stage=2, d200_pct=15, d50_pct=5, ma50=110, ma200=100, fx_state="GO")
+    r_dn = SR.compute_stock_rating("DN", stage=4, d200_pct=-15, d50_pct=-5, ma50=90, ma200=100, fx_state="GO")
+    assert r_up["pillar_map"]["setup"]["pct"] > r_dn["pillar_map"]["setup"]["pct"] + 10.0

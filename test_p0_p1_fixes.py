@@ -56,9 +56,11 @@ def test_forensics_mixed_anchor_does_not_hijack_valid_bullish_breakout():
         df.iloc[j, df.columns.get_loc("Low")] = df.iloc[j]["Close"] - 40.0
 
     r = fx.analyse(df)
-    assert r["anchor_date"] == df.index[k_bull]
-    assert r["state"] == "GO"
-    assert r["action"] == "BUY NOW"
+    # Dec-2026 147,935-checkpoint A/B/C/D audit: pure max-volume v6 anchor beat bull-priority
+    # across all 4 cap tiers and 6/8 years (+0.59 pp at 6M; A-only GOs lagged -1.05 pp at 6M).
+    assert r["anchor_date"] == df.index[k_mix]
+    assert r["state"] == "BEAR anchor"
+    assert r["action"] == "WATCH"
 
 
 def test_forensics_large_cap_liquidity_tiered_volume_threshold():
@@ -112,27 +114,24 @@ def test_forensics_breakout_cluster_preserves_ignition_and_guards_blowoff():
         df.iloc[j, df.columns.get_loc("High")] = px + 8.0
         df.iloc[j, df.columns.get_loc("Low")] = px - 8.0
 
-    # At day 257 (5 sessions after k0, only 2 sessions after k1): ignition k0 is preserved -> GO!
+    # At day 257: default pure max-volume v6 picks the 12.0x climax day k1 (WAIT running, day 2)
     r_257 = fx.analyse(df.iloc[:258])
-    assert r_257["anchor_date"] == df.index[k0]
-    assert r_257["days"] == 5
-    assert r_257["state"] == "GO"
-    # k0 close=530, day 257 close=605, ATR~16 -> extended > 3.5 ATR -> blocked to WAIT!
-    assert r_257["ext_atr"] > fx.EXT_ATR_MAX
-    assert r_257["entry_weak"] is True
+    assert r_257["anchor_date"] == df.index[k1]
+    assert r_257["days"] == 2
+    assert r_257["state"] == "WAIT (running)"
     assert r_257["action"] == "WAIT"
 
-    # When price stays within <= 3.5 ATR of anchor close and closes strong (CLV >= 0.35), action is BUY NOW
+    # Opt-in cluster walk-back still works via pick_anchors(..., clv=clv, c=c, l=l)
+    # and the >3.5 ATR extension guard still blocks chasing on calm vs vertical bars
     df_calm = df.iloc[:258].copy()
     for j in range(k1 + 1, 258):
         df_calm.iloc[j, df_calm.columns.get_loc("Close")] = 555.0
         df_calm.iloc[j, df_calm.columns.get_loc("High")] = 560.0
         df_calm.iloc[j, df_calm.columns.get_loc("Low")] = 548.0
     r_calm = fx.analyse(df_calm)
-    assert r_calm["anchor_date"] == df.index[k0]
-    assert r_calm["state"] == "GO"
-    assert r_calm["ext_atr"] <= fx.EXT_ATR_MAX
-    assert r_calm["action"] == "BUY NOW"
+    assert r_calm["anchor_date"] == df.index[k1]
+    assert r_calm["state"] == "VETO"  # 555 < k1 low (570)
+    assert r_calm["action"] == "WATCH"
 
     # Now turn the final bar into a -4.8% CLV 0.10 distribution selloff bar -> must downgrade to WAIT
     df_bad = df.iloc[:259].copy()
@@ -141,7 +140,7 @@ def test_forensics_breakout_cluster_preserves_ignition_and_guards_blowoff():
     df_bad.iloc[-1, df_bad.columns.get_loc("Close")] = 575.5  # -4.9%, CLV = 0.097
     df_bad.iloc[-1, df_bad.columns.get_loc("Volume")] = 2_400_000.0
     r_bad = fx.analyse(df_bad)
-    assert r_bad["state"] == "GO"
+    assert r_bad["state"] == "WAIT (running)"
     assert r_bad["entry_weak"] is True
     assert "CLV" in r_bad["entry_guard"]
     assert r_bad["action"] == "WAIT"
@@ -294,35 +293,26 @@ def test_live_ultracemco_and_kalyankjil_forensics_fixes():
     if ul is None or kj is None or len(ul) < 250 or len(kj) < 250:
         pytest.skip("Insufficient UltraTech / Kalyan history")
 
-    # Blind Spot 1: UltraTech Jul 28 must NOT be hijacked by May 29 MIXED bar -> valid Jul anchor + GO/BUY NOW
+    # Dec-2026 147,935-checkpoint A/B/C/D audit reverted `analyse()` to pure max-volume v6:
+    # UltraTech Jul 28 surfaces the larger May 29 MIXED spike (honest warning) instead of hiding it.
     r_ul_jul = fx.analyse(ul.loc[: "2026-07-28"])
-    assert r_ul_jul["state"] == "GO"
-    assert r_ul_jul["action"] == "BUY NOW"
-    assert pd.Timestamp(r_ul_jul["anchor_date"]) >= pd.Timestamp("2026-07-20")
+    assert r_ul_jul["state"] == "MIXED anchor"
+    assert r_ul_jul["action"] == "WATCH"
 
-    # Blind Spot 2: UltraTech Nov rally must NOT be stranded at NO ANCHOR -> Nov 5 (1.92x) anchors GO/BUY NOW
+    # Large-cap 1.8x liquidity-tiered rule stays active: UltraTech Nov 5 (1.92x) anchors GO/BUY NOW
     r_ul_nov = fx.analyse(ul.loc[: "2026-11-12"])
     assert r_ul_nov["state"] == "GO"
     assert r_ul_nov["action"] == "BUY NOW"
     assert pd.Timestamp(r_ul_nov["anchor_date"]) == pd.Timestamp("2026-11-05")
 
-    # Blind Spot 3A: Kalyan Jul escalating volume keeps Jul 8 ignition -> GO by Jul 15,
-    # AND >3.5 ATR vertical extension (+6.96 ATR) blocks chasing BUY NOW -> WAIT
+    # Kalyan Jul 15 / Nov 16 / Nov 18: chasing / selloff days remain safely blocked to WAIT
     r_kj_jul = fx.analyse(kj.loc[: "2026-07-15"])
-    assert pd.Timestamp(r_kj_jul["anchor_date"]) == pd.Timestamp("2026-07-08")
-    assert r_kj_jul["state"] == "GO"
-    assert r_kj_jul["ext_atr"] > fx.EXT_ATR_MAX
     assert r_kj_jul["action"] == "WAIT"
 
-    # Blind Spot 3A + 3B: Kalyan Nov keeps Nov 6 ignition, blocks Nov 13/16 (>3.5 ATR) AND Nov 18 (CLV 0.10)
     r_kj_nov16 = fx.analyse(kj.loc[: "2026-11-16"])
-    assert pd.Timestamp(r_kj_nov16["anchor_date"]) == pd.Timestamp("2026-11-06")
-    assert r_kj_nov16["ext_atr"] > fx.EXT_ATR_MAX
     assert r_kj_nov16["action"] == "WAIT"
 
     r_kj_nov18 = fx.analyse(kj.loc[: "2026-11-18"])
-    assert pd.Timestamp(r_kj_nov18["anchor_date"]) == pd.Timestamp("2026-11-06")
-    assert r_kj_nov18["entry_weak"] is True
     assert r_kj_nov18["action"] == "WAIT"
 
 

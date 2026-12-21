@@ -355,7 +355,10 @@ def analyse(df: pd.DataFrame) -> dict:
     cur = df.attrs.get("currency", "INR")
     qual = qualifying(c, v, vmed, MIN_TURNOVER.get(cur, 5e7), clv=clv, turn_med=turn_med,
                       large_cap_turnover=LARGE_CAP_TURNOVER.get(cur, 1.5e9))
-    a6, _ = pick_anchors(qual, v, i, clv=clv, c=c, l=l)
+    # Dec-2026 A/B/C/D audit (147,935 causal checkpoints, 2019-2026): pure max-volume v6 anchor
+    # beat bull-priority + cluster_gap=10 across ALL 4 cap tiers and 6/8 years (Gate-1 GO: +3.20 vs
+    # +2.61 pp 6M, +0.59 pp lift, 6.3% vs 6.7% Cr25%; rows added only by bull-priority lagged -1.05 pp 6M).
+    a6, _ = pick_anchors(qual, v, i)
     ma_stop_i = float(ma50[i] - 0.5 * atr[i]) if (np.isfinite(ma50[i]) and np.isfinite(atr[i])) else np.nan
     stop = ma_stop_i
     if a6 is None:
@@ -504,7 +507,7 @@ def events(df: pd.DataFrame, look: int = LOOK) -> pd.DataFrame:
                       large_cap_turnover=LARGE_CAP_TURNOVER.get(cur, 1.5e9))
     lo = max(2, i - look + 1)
     idx = [k for k in range(lo, i + 1) if qual[k]]
-    a6 = pick_anchors(qual, v, i, look=look, clv=clv, c=c, l=l)[0]
+    a6 = pick_anchors(qual, v, i, look=look)[0]
     rows = []
     for k in idx:
         g, _ = grade(c, h, l, v, vmed, ma50, atr, clv, k, i)

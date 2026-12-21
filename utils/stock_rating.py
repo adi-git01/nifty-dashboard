@@ -272,7 +272,8 @@ def compute_stock_rating(
     elif fx_a == "BUY ON TRIGGER":
         s_anc = 76.0
     elif fx_s in ("GO", "WAIT (RUNNING)", "WAIT (40-80%)"):
-        s_anc = 70.0
+        # Dec-2026 audit: GO below 200-DMA / Stage-4 averaged -1.38 to -1.97 pp 4M (dead-cat bounce trap).
+        s_anc = 70.0 if (above200 and stage != 4) else 38.0
     elif fx_s == "FADE":
         s_anc = 30.0
     elif "BEAR" in fx_s:
