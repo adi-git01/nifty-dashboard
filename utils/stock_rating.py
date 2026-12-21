@@ -272,8 +272,10 @@ def compute_stock_rating(
     elif fx_a == "BUY ON TRIGGER":
         s_anc = 76.0
     elif fx_s in ("GO", "WAIT (RUNNING)", "WAIT (40-80%)"):
-        # Dec-2026 audit: GO below 200-DMA / Stage-4 averaged -1.38 to -1.97 pp 4M (dead-cat bounce trap).
-        s_anc = 70.0 if (above200 and stage != 4) else 38.0
+        # Dec-2026 audit: full GO credit requires true Gate-1 (above 50D & 200D, within 15% of 52WH, non-Stage-4).
+        # Stage-2 Dip / >15% off 52WH is neutral (52); below 200-DMA / Stage-4 is penalized (38, -1.38 to -1.97 pp 4M).
+        _g1_ok = bool(above200 and above50 and (d52 is None or d52 >= -15.0) and stage != 4)
+        s_anc = 70.0 if _g1_ok else (52.0 if (above200 and stage != 4) else 38.0)
     elif fx_s == "FADE":
         s_anc = 30.0
     elif "BEAR" in fx_s:

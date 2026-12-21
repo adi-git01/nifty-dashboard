@@ -131,6 +131,7 @@ def test_forensics_uses_pure_max_volume_anchor_not_smaller_bull():
 
 
 def test_stock_rating_does_not_reward_stage4_dead_cat_go():
-    r_up = SR.compute_stock_rating("UP", stage=2, d200_pct=15, d50_pct=5, ma50=110, ma200=100, fx_state="GO")
-    r_dn = SR.compute_stock_rating("DN", stage=4, d200_pct=-15, d50_pct=-5, ma50=90, ma200=100, fx_state="GO")
-    assert r_up["pillar_map"]["setup"]["pct"] > r_dn["pillar_map"]["setup"]["pct"] + 10.0
+    r_g1 = SR.compute_stock_rating("G1", stage=2, d200_pct=15, d50_pct=5, dist_52w=-4, ma50=110, ma200=100, fx_state="GO")
+    r_dip = SR.compute_stock_rating("DIP", stage=2, d200_pct=8, d50_pct=-4, dist_52w=-18, ma50=110, ma200=100, fx_state="GO")
+    r_dn = SR.compute_stock_rating("DN", stage=4, d200_pct=-15, d50_pct=-5, dist_52w=-30, ma50=90, ma200=100, fx_state="GO")
+    assert r_g1["pillar_map"]["setup"]["pct"] > r_dip["pillar_map"]["setup"]["pct"] > r_dn["pillar_map"]["setup"]["pct"]

@@ -1138,13 +1138,22 @@ def _table(df: pd.DataFrame, preset_id: str = "full_matrix"):
     v["fx_retention"] = pd.to_numeric(v.fx_retention, errors="coerce") * 100
     v["trigger"] = np.where(v.fx_supply == "NEAR OVERHANG", pd.to_numeric(v.fx_shelf_top, errors="coerce"), np.nan)
     v["state_l"] = v.fx_state.map(STATE_LABEL).fillna("")
-    # Dec-2026 audit: mute GO when Gate-1 fails (-1.38 pp 4M trap) and highlight proven A+ GO setups
+    # Dec-2026 audit: mute GO when Gate-1 fails (-1.38 pp 4M trap) and badge proven A+ GO setups
+    # (Gate-1 + CleanSec + age >= 20d + volx 3-8x + RS +5..+25; bonus tag if ABSORPTION / Shakeout).
     _go_age = pd.to_numeric(v["fx_days"], errors="coerce") if "fx_days" in v else pd.Series(np.nan, index=v.index)
     _go_vx = pd.to_numeric(v["fx_anchor_volx"], errors="coerce") if "fx_anchor_volx" in v else pd.Series(np.nan, index=v.index)
     _go_rs = pd.to_numeric(v["rs_3m"], errors="coerce") if "rs_3m" in v else pd.Series(np.nan, index=v.index)
-    _a_plus_go = (v.fx_state == "GO") & v.fx_gate1 & (_go_age >= 20) & _go_vx.between(3.0, 8.0) & _go_rs.between(5.0, 25.0)
+    try:
+        from utils.stock_compare_v2 import _load_v3_pulse_map as _lv3
+        _v3m = _lv3(".") or {}
+        _clean_sec = v["sub_industry"].map(lambda s: str((_v3m.get(s) or {}).get("v3_state") or "").upper() == "CLEAN_STAGE2")
+    except Exception:
+        _clean_sec = pd.Series(False, index=v.index)
+    _clean_ok = _clean_sec | ((~_clean_sec.any()) & (pd.to_numeric(v.get("ind_score"), errors="coerce") >= 70))
+    _a_plus_go = (v.fx_state == "GO") & v.fx_gate1 & _clean_ok & (_go_age >= 20) & _go_vx.between(3.0, 8.0) & _go_rs.between(5.0, 25.0)
+    _aplus_boost = np.where((v.fx_signature == "ABSORPTION") | v.fx_shakeout, "🏆 A+ GO★", "🏆 A+ GO")
     v["state_l"] = np.where((v.fx_state == "GO") & (~v.fx_gate1), "⚪ GO (No G1)", v["state_l"])
-    v["state_l"] = np.where(_a_plus_go, "🏆 A+ GO", v["state_l"])
+    v["state_l"] = np.where(_a_plus_go, _aplus_boost, v["state_l"])
     v["supply_l"] = v.fx_supply.map(SUPPLY_LABEL).fillna("")
     v["flags"] = (np.where(v.fx_signature == "ABSORPTION", "⭐ ", "") + np.where(v.fx_shakeout, "🪤 ", "")
                   + np.where(v.fx_gap, "↗️ gap ", "") + np.where(v.fx_signature == "DISTRIBUTION", "dist. ", ""))

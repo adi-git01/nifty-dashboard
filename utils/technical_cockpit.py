@@ -301,6 +301,33 @@ def build_cockpit(
             f"⚠️ **Exhaustion Crack Warning (Super RS +{rs_63_pp:.1f} pp 3M + Active VETO):** "
             f"Parabolic leader breaking anchor low — historically **−3.19 pp 3M** with **13.2% crash rate** (2019–26 study). Tighten stop / trim strength."
         )
+    # Dec-2026 GO quality badges: highlight proven A+ GO vs mute dead-cat GO (fails Gate-1)
+    _fx_g1 = bool(fx_r.get("gate1", False))
+    _fx_days = fx_r.get("days")
+    _fx_volx = fx_r.get("anchor_volx")
+    _fx_sig = str(fx_r.get("signature") or "").upper()
+    _fx_shk = bool(fx_r.get("shakeout", False))
+    if (
+        fx_st_u == "GO"
+        and _fx_g1
+        and sec_state == "CLEAN_STAGE2"
+        and _fx_days is not None and _fx_days >= 20
+        and _fx_volx is not None and 3.0 <= float(_fx_volx) <= 8.0
+        and rs_63_pp is not None and 5.0 <= rs_63_pp <= 25.0
+    ):
+        _boost = []
+        if _fx_sig == "ABSORPTION":
+            _boost.append("ABSORPTION")
+        if _fx_shk:
+            _boost.append("Shakeout")
+        _b_txt = f" + {' & '.join(_boost)} bonus" if _boost else ""
+        conflicts.append(
+            f"🏆 **A+ Proven GO{_b_txt}:** Gate-1 + CLEAN_STAGE2 + proven anchor ({int(_fx_days)}d old, {float(_fx_volx):.1f}× vol) + RS +{rs_63_pp:.1f} pp — historically **+3.02 to +3.28 pp 4M / +4.75 pp 6M** (~60% win, 4.4–5.3% crash)."
+        )
+    elif fx_st_u == "GO" and not _fx_g1:
+        conflicts.append(
+            "⚪ **GO (No Gate-1 — Do Not Treat as Breakout):** Anchor held, but stock fails Gate-1 (50D / 200D / 15% of 52WH) — historically **−1.38 pp 4M** (**−1.97 pp** in Stage-4)."
+        )
     if hidden_bull_div:
         conflicts.append("✨ **Hidden Bullish Divergence Detected:** Higher price low + lower RSI low in Stage-2 Bull Dip zone (trend continuation setup).")
     if deliv_info.get("silent_accum"):
