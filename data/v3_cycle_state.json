@@ -1,9 +1,9 @@
 {
   "rule_hash": "c5ba26258868",
   "inception_date": "2026-12-04",
-  "last_date": "2026-12-18",
-  "session_idx": 10,
-  "cycle_ew_nav": 994323.5592671977,
+  "last_date": "2026-12-21",
+  "session_idx": 11,
+  "cycle_ew_nav": 992272.3568090672,
   "cycle_ew_sectors": [
     "Aerospace & Defense",
     "Banks",
@@ -16,7 +16,7 @@
     {
       "id": 1,
       "offset": 0,
-      "cash": 266808.16984211584,
+      "cash": 266869.86991459166,
       "unsettled_cash": 0.0,
       "active_sectors": [
         "Aerospace & Defense",
@@ -137,7 +137,7 @@
     {
       "id": 2,
       "offset": 10,
-      "cash": 501157.4667948189,
+      "cash": 241707.5246951558,
       "unsettled_cash": 0.0,
       "active_sectors": [
         "Agricultural Food & other Products",
@@ -146,219 +146,114 @@
         "Textiles & Apparels",
         "Healthcare Services"
       ],
-      "positions": {},
-      "pending": [
-        {
-          "kind": "BUY",
-          "sym": "DBOL",
-          "sector": "Agricultural Food & other Products",
-          "val": 17304.38906980956,
-          "signal_date": "2026-12-18",
-          "reserves": [
-            "UTTAMSUGAR",
-            "LTFOODS",
-            "TATACONSUM",
-            "REGAAL"
-          ],
-          "reason": "V3-Cycle Agricultural Food & other Products (V3B #47)"
+      "positions": {
+        "DBOL": {
+          "sh": 109.95081469923412,
+          "cost": 17304.38906980956,
+          "avg_px": 157.38299999999998,
+          "entry_date": "2026-12-21",
+          "sector": "Agricultural Food & other Products"
         },
-        {
-          "kind": "BUY",
-          "sym": "AVADHSUGAR",
-          "sector": "Agricultural Food & other Products",
-          "val": 17304.38906980956,
-          "signal_date": "2026-12-18",
-          "reserves": [
-            "UTTAMSUGAR",
-            "LTFOODS",
-            "TATACONSUM",
-            "REGAAL"
-          ],
-          "reason": "V3-Cycle Agricultural Food & other Products (V3B #88)"
+        "AVADHSUGAR": {
+          "sh": 20.49797331178579,
+          "cost": 17304.38906980956,
+          "avg_px": 844.1999999999999,
+          "entry_date": "2026-12-21",
+          "sector": "Agricultural Food & other Products"
         },
-        {
-          "kind": "BUY",
-          "sym": "TRIVENI",
-          "sector": "Agricultural Food & other Products",
-          "val": 17304.38906980956,
-          "signal_date": "2026-12-18",
-          "reserves": [
-            "UTTAMSUGAR",
-            "LTFOODS",
-            "TATACONSUM",
-            "REGAAL"
-          ],
-          "reason": "V3-Cycle Agricultural Food & other Products (V3B #161)"
+        "TRIVENI": {
+          "sh": 67.52273561529435,
+          "cost": 17304.38906980956,
+          "avg_px": 256.275,
+          "entry_date": "2026-12-21",
+          "sector": "Agricultural Food & other Products"
         },
-        {
-          "kind": "BUY",
-          "sym": "CYIENTDLM",
-          "sector": "Aerospace & Defense",
-          "val": 17304.38906980956,
-          "signal_date": "2026-12-18",
-          "reserves": [
-            "BEL",
-            "JAYKAY",
-            "APOLLO",
-            "HAL"
-          ],
-          "reason": "V3-Cycle Aerospace & Defense (V3B #65)"
+        "CYIENTDLM": {
+          "sh": 20.138359744912353,
+          "cost": 17304.38906980956,
+          "avg_px": 859.2749999999999,
+          "entry_date": "2026-12-21",
+          "sector": "Aerospace & Defense"
         },
-        {
-          "kind": "BUY",
-          "sym": "UNIMECH",
-          "sector": "Aerospace & Defense",
-          "val": 17304.38906980956,
-          "signal_date": "2026-12-18",
-          "reserves": [
-            "BEL",
-            "JAYKAY",
-            "APOLLO",
-            "HAL"
-          ],
-          "reason": "V3-Cycle Aerospace & Defense (V3B #80)"
+        "UNIMECH": {
+          "sh": 8.39916955214637,
+          "cost": 17304.38906980956,
+          "avg_px": 2060.25,
+          "entry_date": "2026-12-21",
+          "sector": "Aerospace & Defense"
         },
-        {
-          "kind": "BUY",
-          "sym": "ROSSTECH",
-          "sector": "Aerospace & Defense",
-          "val": 17304.38906980956,
-          "signal_date": "2026-12-18",
-          "reserves": [
-            "BEL",
-            "JAYKAY",
-            "APOLLO",
-            "HAL"
-          ],
-          "reason": "V3-Cycle Aerospace & Defense (V3B #89)"
+        "ROSSTECH": {
+          "sh": 10.467050201762955,
+          "cost": 17304.38906980956,
+          "avg_px": 1653.225,
+          "entry_date": "2026-12-21",
+          "sector": "Aerospace & Defense"
         },
-        {
-          "kind": "BUY",
-          "sym": "THELEELA",
-          "sector": "Leisure Services",
-          "val": 17304.38906980956,
-          "signal_date": "2026-12-18",
-          "reserves": [
-            "ITCHOTELS",
-            "EIHOTEL",
-            "LEMONTREE",
-            "RBA"
-          ],
-          "reason": "V3-Cycle Leisure Services (V3B #32)"
+        "THELEELA": {
+          "sh": 21.389189542732996,
+          "cost": 17304.38906980956,
+          "avg_px": 809.0249999999999,
+          "entry_date": "2026-12-21",
+          "sector": "Leisure Services"
         },
-        {
-          "kind": "BUY",
-          "sym": "INDHOTEL",
-          "sector": "Leisure Services",
-          "val": 17304.38906980956,
-          "signal_date": "2026-12-18",
-          "reserves": [
-            "ITCHOTELS",
-            "EIHOTEL",
-            "LEMONTREE",
-            "RBA"
-          ],
-          "reason": "V3-Cycle Leisure Services (V3B #64)"
+        "INDHOTEL": {
+          "sh": 19.046789360508917,
+          "cost": 17304.38906980956,
+          "avg_px": 908.5199999999999,
+          "entry_date": "2026-12-21",
+          "sector": "Leisure Services"
         },
-        {
-          "kind": "BUY",
-          "sym": "CHALET",
-          "sector": "Leisure Services",
-          "val": 17304.38906980956,
-          "signal_date": "2026-12-18",
-          "reserves": [
-            "ITCHOTELS",
-            "EIHOTEL",
-            "LEMONTREE",
-            "RBA"
-          ],
-          "reason": "V3-Cycle Leisure Services (V3B #155)"
+        "CHALET": {
+          "sh": 18.838399980197003,
+          "cost": 17304.38906980956,
+          "avg_px": 918.5699999999999,
+          "entry_date": "2026-12-21",
+          "sector": "Leisure Services"
         },
-        {
-          "kind": "BUY",
-          "sym": "GHCLTEXTIL",
-          "sector": "Textiles & Apparels",
-          "val": 17304.38906980956,
-          "signal_date": "2026-12-18",
-          "reserves": [
-            "SBC",
-            "SPORTKING",
-            "NITINSPIN",
-            "ICIL"
-          ],
-          "reason": "V3-Cycle Textiles & Apparels (V3B #10)"
+        "GHCLTEXTIL": {
+          "sh": 121.2556167739441,
+          "cost": 17304.38906980956,
+          "avg_px": 142.70999999999998,
+          "entry_date": "2026-12-21",
+          "sector": "Textiles & Apparels"
         },
-        {
-          "kind": "BUY",
-          "sym": "WELSPUNLIV",
-          "sector": "Textiles & Apparels",
-          "val": 17304.38906980956,
-          "signal_date": "2026-12-18",
-          "reserves": [
-            "SBC",
-            "SPORTKING",
-            "NITINSPIN",
-            "ICIL"
-          ],
-          "reason": "V3-Cycle Textiles & Apparels (V3B #40)"
+        "WELSPUNLIV": {
+          "sh": 59.16940749793835,
+          "cost": 17304.38906980956,
+          "avg_px": 292.455,
+          "entry_date": "2026-12-21",
+          "sector": "Textiles & Apparels"
         },
-        {
-          "kind": "BUY",
-          "sym": "FILATEX",
-          "sector": "Textiles & Apparels",
-          "val": 17304.38906980956,
-          "signal_date": "2026-12-18",
-          "reserves": [
-            "SBC",
-            "SPORTKING",
-            "NITINSPIN",
-            "ICIL"
-          ],
-          "reason": "V3-Cycle Textiles & Apparels (V3B #53)"
+        "FILATEX": {
+          "sh": 159.0751809118631,
+          "cost": 17304.38906980956,
+          "avg_px": 108.78119999999998,
+          "entry_date": "2026-12-21",
+          "sector": "Textiles & Apparels"
         },
-        {
-          "kind": "BUY",
-          "sym": "SHILPAMED",
-          "sector": "Healthcare Services",
-          "val": 17304.38906980956,
-          "signal_date": "2026-12-18",
-          "reserves": [
-            "MEDANTA",
-            "LALPATHLAB",
-            "ARTEMISMED",
-            "YATHARTH"
-          ],
-          "reason": "V3-Cycle Healthcare Services (V3B #15)"
+        "SHILPAMED": {
+          "sh": 17.271840286789107,
+          "cost": 17304.38906980956,
+          "avg_px": 1001.8844999999999,
+          "entry_date": "2026-12-21",
+          "sector": "Healthcare Services"
         },
-        {
-          "kind": "BUY",
-          "sym": "METROPOLIS",
-          "sector": "Healthcare Services",
-          "val": 17304.38906980956,
-          "signal_date": "2026-12-18",
-          "reserves": [
-            "MEDANTA",
-            "LALPATHLAB",
-            "ARTEMISMED",
-            "YATHARTH"
-          ],
-          "reason": "V3-Cycle Healthcare Services (V3B #119)"
+        "METROPOLIS": {
+          "sh": 27.20110202511858,
+          "cost": 17304.38906980956,
+          "avg_px": 636.165,
+          "entry_date": "2026-12-21",
+          "sector": "Healthcare Services"
         },
-        {
-          "kind": "BUY",
-          "sym": "VIJAYA",
-          "sector": "Healthcare Services",
-          "val": 17304.38906980956,
-          "signal_date": "2026-12-18",
-          "reserves": [
-            "MEDANTA",
-            "LALPATHLAB",
-            "ARTEMISMED",
-            "YATHARTH"
-          ],
-          "reason": "V3-Cycle Healthcare Services (V3B #164)"
+        "VIJAYA": {
+          "sh": 10.948936526707403,
+          "cost": 17304.38906980956,
+          "avg_px": 1580.4629999999997,
+          "entry_date": "2026-12-21",
+          "sector": "Healthcare Services"
         }
-      ]
+      },
+      "pending": []
     }
   ]
 }

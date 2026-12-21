@@ -1,15 +1,15 @@
 {
   "rule_hash": "c35c7fe16dc4",
   "inception_date": "2026-11-30",
-  "last_date": "2026-12-18",
-  "session_idx": 14,
-  "ew_liquid_nav": 999367.0283175282,
+  "last_date": "2026-12-21",
+  "session_idx": 15,
+  "ew_liquid_nav": 990667.0019914772,
   "V3B": {
     "tranches": [
       {
         "id": 1,
         "offset": 0,
-        "cash": 104.77019197218146,
+        "cash": 104.79442034735385,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -91,7 +91,7 @@
       {
         "id": 2,
         "offset": 5,
-        "cash": 104.77019197218235,
+        "cash": 104.79442034735473,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -173,7 +173,7 @@
       {
         "id": 3,
         "offset": 10,
-        "cash": 104.77019197218063,
+        "cash": 104.79442034735301,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -255,10 +255,179 @@
       {
         "id": 4,
         "offset": 15,
-        "cash": 250810.60170708306,
+        "cash": 250868.60230096366,
         "unsettled_cash": 0.0,
         "positions": {},
-        "pending": [],
+        "pending": [
+          {
+            "kind": "BUY",
+            "sym": "CUPID",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "MENONBE",
+              "CPPLUS",
+              "GESHIP",
+              "LENSKART",
+              "RPEL"
+            ],
+            "reason": "V3-Lean Entry (Rank #1)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "SHREEJISPG",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "MENONBE",
+              "CPPLUS",
+              "GESHIP",
+              "LENSKART",
+              "RPEL"
+            ],
+            "reason": "V3-Lean Entry (Rank #2)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "SANSERA",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "MENONBE",
+              "CPPLUS",
+              "GESHIP",
+              "LENSKART",
+              "RPEL"
+            ],
+            "reason": "V3-Lean Entry (Rank #3)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "NRL",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "MENONBE",
+              "CPPLUS",
+              "GESHIP",
+              "LENSKART",
+              "RPEL"
+            ],
+            "reason": "V3-Lean Entry (Rank #5)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "NEOGEN",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "MENONBE",
+              "CPPLUS",
+              "GESHIP",
+              "LENSKART",
+              "RPEL"
+            ],
+            "reason": "V3-Lean Entry (Rank #7)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "MANAKSTEEL",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "MENONBE",
+              "CPPLUS",
+              "GESHIP",
+              "LENSKART",
+              "RPEL"
+            ],
+            "reason": "V3-Lean Entry (Rank #8)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "GHCLTEXTIL",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "MENONBE",
+              "CPPLUS",
+              "GESHIP",
+              "LENSKART",
+              "RPEL"
+            ],
+            "reason": "V3-Lean Entry (Rank #9)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "TFCILTD",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "MENONBE",
+              "CPPLUS",
+              "GESHIP",
+              "LENSKART",
+              "RPEL"
+            ],
+            "reason": "V3-Lean Entry (Rank #10)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "GCSL",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "MENONBE",
+              "CPPLUS",
+              "GESHIP",
+              "LENSKART",
+              "RPEL"
+            ],
+            "reason": "V3-Lean Entry (Rank #11)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "SPECTRUM",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "MENONBE",
+              "CPPLUS",
+              "GESHIP",
+              "LENSKART",
+              "RPEL"
+            ],
+            "reason": "V3-Lean Entry (Rank #12)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "SHILPAMED",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "MENONBE",
+              "CPPLUS",
+              "GESHIP",
+              "LENSKART",
+              "RPEL"
+            ],
+            "reason": "V3-Lean Entry (Rank #16)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "SKYGOLD",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "MENONBE",
+              "CPPLUS",
+              "GESHIP",
+              "LENSKART",
+              "RPEL"
+            ],
+            "reason": "V3-Lean Entry (Rank #17)"
+          }
+        ],
         "last_crisis_session": -999
       }
     ]
@@ -268,7 +437,7 @@
       {
         "id": 1,
         "offset": 0,
-        "cash": 104.77019197218146,
+        "cash": 104.79442034735385,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -350,7 +519,7 @@
       {
         "id": 2,
         "offset": 5,
-        "cash": 104.77019197218235,
+        "cash": 104.79442034735473,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -432,7 +601,7 @@
       {
         "id": 3,
         "offset": 10,
-        "cash": 104.77019197218063,
+        "cash": 104.79442034735301,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -514,10 +683,179 @@
       {
         "id": 4,
         "offset": 15,
-        "cash": 250810.60170708306,
+        "cash": 250868.60230096366,
         "unsettled_cash": 0.0,
         "positions": {},
-        "pending": [],
+        "pending": [
+          {
+            "kind": "BUY",
+            "sym": "CUPID",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "SHREEJISPG",
+              "NEOGEN",
+              "AEROFLEX",
+              "SBCL",
+              "LAURUSLABS"
+            ],
+            "reason": "V3-Lean Entry (Rank #1)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "SPECTRUM",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "SHREEJISPG",
+              "NEOGEN",
+              "AEROFLEX",
+              "SBCL",
+              "LAURUSLABS"
+            ],
+            "reason": "V3-Lean Entry (Rank #2)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "MENONBE",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "SHREEJISPG",
+              "NEOGEN",
+              "AEROFLEX",
+              "SBCL",
+              "LAURUSLABS"
+            ],
+            "reason": "V3-Lean Entry (Rank #4)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "RUBICON",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "SHREEJISPG",
+              "NEOGEN",
+              "AEROFLEX",
+              "SBCL",
+              "LAURUSLABS"
+            ],
+            "reason": "V3-Lean Entry (Rank #5)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "NRL",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "SHREEJISPG",
+              "NEOGEN",
+              "AEROFLEX",
+              "SBCL",
+              "LAURUSLABS"
+            ],
+            "reason": "V3-Lean Entry (Rank #6)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "SANSERA",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "SHREEJISPG",
+              "NEOGEN",
+              "AEROFLEX",
+              "SBCL",
+              "LAURUSLABS"
+            ],
+            "reason": "V3-Lean Entry (Rank #7)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "WELCORP",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "SHREEJISPG",
+              "NEOGEN",
+              "AEROFLEX",
+              "SBCL",
+              "LAURUSLABS"
+            ],
+            "reason": "V3-Lean Entry (Rank #8)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "ATHERENERG",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "SHREEJISPG",
+              "NEOGEN",
+              "AEROFLEX",
+              "SBCL",
+              "LAURUSLABS"
+            ],
+            "reason": "V3-Lean Entry (Rank #9)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "MTARTECH",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "SHREEJISPG",
+              "NEOGEN",
+              "AEROFLEX",
+              "SBCL",
+              "LAURUSLABS"
+            ],
+            "reason": "V3-Lean Entry (Rank #10)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "RATNAVEER",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "SHREEJISPG",
+              "NEOGEN",
+              "AEROFLEX",
+              "SBCL",
+              "LAURUSLABS"
+            ],
+            "reason": "V3-Lean Entry (Rank #11)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "SKYGOLD",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "SHREEJISPG",
+              "NEOGEN",
+              "AEROFLEX",
+              "SBCL",
+              "LAURUSLABS"
+            ],
+            "reason": "V3-Lean Entry (Rank #12)"
+          },
+          {
+            "kind": "BUY",
+            "sym": "SPORTKING",
+            "val": 20905.716858413638,
+            "signal_date": "2026-12-21",
+            "reserves": [
+              "SHREEJISPG",
+              "NEOGEN",
+              "AEROFLEX",
+              "SBCL",
+              "LAURUSLABS"
+            ],
+            "reason": "V3-Lean Entry (Rank #13)"
+          }
+        ],
         "last_crisis_session": -999
       }
     ]

@@ -14,3 +14,18 @@ Exec_Date,Signal_Date,Tranche,Action,Symbol,Sector,Price,Shares,Amount,Cost_Bps,
 2026-12-07,2026-12-04,T1,BUY,TI,Diversified FMCG,551.64,28.2624,15590.81,50.0,,V3-Cycle Diversified FMCG (V3B #140),
 2026-12-07,2026-12-04,T1,BUY,KRBL,Diversified FMCG,418.08,37.2914,15590.81,50.0,,V3-Cycle Diversified FMCG (V3B #564),
 2026-12-07,2026-12-04,T1,BUY,ITC,Diversified FMCG,304.51,51.1988,15590.81,50.0,,V3-Cycle Diversified FMCG (V3B #939),
+2026-12-21,2026-12-18,T2,BUY,DBOL,Agricultural Food & other Products,157.38,109.9508,17304.39,50.0,,V3-Cycle Agricultural Food & other Products (V3B #47),
+2026-12-21,2026-12-18,T2,BUY,AVADHSUGAR,Agricultural Food & other Products,844.2,20.498,17304.39,50.0,,V3-Cycle Agricultural Food & other Products (V3B #88),ASM long-term Stage I
+2026-12-21,2026-12-18,T2,BUY,TRIVENI,Agricultural Food & other Products,256.27,67.5227,17304.39,50.0,,V3-Cycle Agricultural Food & other Products (V3B #161),
+2026-12-21,2026-12-18,T2,BUY,CYIENTDLM,Aerospace & Defense,859.27,20.1384,17304.39,50.0,,V3-Cycle Aerospace & Defense (V3B #65),
+2026-12-21,2026-12-18,T2,BUY,UNIMECH,Aerospace & Defense,2060.25,8.3992,17304.39,50.0,,V3-Cycle Aerospace & Defense (V3B #80),
+2026-12-21,2026-12-18,T2,BUY,ROSSTECH,Aerospace & Defense,1653.22,10.4671,17304.39,50.0,,V3-Cycle Aerospace & Defense (V3B #89),
+2026-12-21,2026-12-18,T2,BUY,THELEELA,Leisure Services,809.02,21.3892,17304.39,50.0,,V3-Cycle Leisure Services (V3B #32),
+2026-12-21,2026-12-18,T2,BUY,INDHOTEL,Leisure Services,908.52,19.0468,17304.39,50.0,,V3-Cycle Leisure Services (V3B #64),
+2026-12-21,2026-12-18,T2,BUY,CHALET,Leisure Services,918.57,18.8384,17304.39,50.0,,V3-Cycle Leisure Services (V3B #155),
+2026-12-21,2026-12-18,T2,BUY,GHCLTEXTIL,Textiles & Apparels,142.71,121.2556,17304.39,50.0,,V3-Cycle Textiles & Apparels (V3B #10),
+2026-12-21,2026-12-18,T2,BUY,WELSPUNLIV,Textiles & Apparels,292.45,59.1694,17304.39,50.0,,V3-Cycle Textiles & Apparels (V3B #40),
+2026-12-21,2026-12-18,T2,BUY,FILATEX,Textiles & Apparels,108.78,159.0752,17304.39,50.0,,V3-Cycle Textiles & Apparels (V3B #53),ASM long-term Stage I
+2026-12-21,2026-12-18,T2,BUY,SHILPAMED,Healthcare Services,1001.88,17.2718,17304.39,50.0,,V3-Cycle Healthcare Services (V3B #15),ASM long-term Stage I
+2026-12-21,2026-12-18,T2,BUY,METROPOLIS,Healthcare Services,636.16,27.2011,17304.39,50.0,,V3-Cycle Healthcare Services (V3B #119),
+2026-12-21,2026-12-18,T2,BUY,VIJAYA,Healthcare Services,1580.46,10.9489,17304.39,50.0,,V3-Cycle Healthcare Services (V3B #164),
