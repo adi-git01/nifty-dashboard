@@ -37,6 +37,7 @@ STEPS: Tuple[str, ...] = (
     "run_daily_signals",
     "order_cards",
     "valuation_run",
+    "ladder_alert_daemon",
     "rs_alert_daemon",
     "industry_alert_daemon",
     "prune_snapshots",
@@ -201,6 +202,11 @@ def _run_step(name: str, keep_snapshots: int = 30, retry_sleep: int = 180) -> bo
             import valuation_run
             valuation_run.main()
         return True
+
+    if name == "ladder_alert_daemon":
+        with _argv(["ladder_alert_daemon.py"]):
+            import ladder_alert_daemon
+            return ladder_alert_daemon.main() == 0
 
     if name == "rs_alert_daemon":
         with _argv(["rs_alert_daemon.py"]):

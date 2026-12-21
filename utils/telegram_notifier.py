@@ -151,8 +151,8 @@ def disable_telegram() -> None:
 # workflow's last step (scripts/send_brief.py -> send_batch) sends them as one brief, in a fixed order.
 # ---------------------------------------------------------------------------------------------------
 BATCH_ORDER = ["run_daily_signals", "nse_daily", "dna3_current_portfolio", "dna3_morning_alert", "alert_daemon",
-               "eod_pipeline", "order_cards", "rs_alert_daemon", "industry_alert_daemon", "turnaround_screener",
-               "trading_engine"]
+               "eod_pipeline", "order_cards", "ladder_alert_daemon", "rs_alert_daemon", "industry_alert_daemon",
+               "turnaround_screener", "trading_engine"]
 TG_LIMIT = 4000                                   # Telegram allows 4096 characters per message
 
 
@@ -305,6 +305,10 @@ def replay_queued_commits(batch_path: str) -> int:
                 from utils.rs_alerts import check_rs_alerts
                 df = pd.read_parquet(sp["snapshot"])
                 check_rs_alerts(df, persist=True)
+            elif kind == "ladder_persist":
+                from utils.ladder_alerts import check_ladder_alerts
+                df = pd.read_parquet(sp["snapshot"])
+                check_ladder_alerts(df, persist=True, today=sp.get("today"), streak_map=sp.get("streak_map"))
             elif kind == "industry_persist":
                 from utils.industry_alerts import check_industry_alerts
                 df = pd.read_parquet(sp["snapshot"])

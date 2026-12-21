@@ -583,6 +583,18 @@ if triggered_positions and 'pos_alerts_notified' not in st.session_state:
     
     st.session_state['pos_alerts_notified'] = True
 
+# Lightweight once-per-session check for Execution Ladder Alert Watch hits (zero network calls)
+if 'ladder_alerts_notified' not in st.session_state:
+    try:
+        from utils.ladder_alerts import check_ladder_alerts as _chk_lad
+        _lad_hits = _chk_lad(df, persist=False)
+        if _lad_hits:
+            _l_msgs = [f"{h['symbol']} {h['status_text']} (₹{h['price']:,.0f})" for h in _lad_hits[:4]]
+            st.toast(f"🎯 {len(_lad_hits)} Ladder Alert(s): {' | '.join(_l_msgs)}", icon="🔔")
+    except Exception:
+        pass
+    st.session_state['ladder_alerts_notified'] = True
+
 # === COMPOSITE-RS CROSSING ALERTS ===
 # Read-only here. The EOD workflow (rs_alert_daemon.py) is the one evaluator
 # that advances last_value and sends Telegram, inside an atomic update of

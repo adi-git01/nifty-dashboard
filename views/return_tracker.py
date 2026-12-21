@@ -610,6 +610,65 @@ def render(df: pd.DataFrame, *, alert_sync_banner, rerun_fragment, rs_fired) -> 
                                     unsafe_allow_html=True)
 
             # ============================================================
+            # EXECUTION LADDER ALERTS (1-CLICK FROM COCKPIT / STOCK REPORT)
+            # ============================================================
+            st.markdown("---")
+            st.markdown("### 🎯 Execution Ladder Alerts")
+            st.caption(
+                "One-click watches created from the **Single-Stock Cockpit** or **Stock Report** execution ladder. "
+                "Checks **Breakout Trigger**, **Calm Pullback Zone** (when active), **Swing Stop**, **Disaster GTT**, "
+                "and **Core Exit DMA streak** (`3d<200D` / `5d<100D`) every EOD run and pushes hits to Telegram."
+            )
+            from utils import ladder_alerts as _lad_alerts
+            alert_sync_banner(_lad_alerts.storage_status(), _lad_alerts.sync_ladder_alerts, "ladder")
+            _la_rows = _lad_alerts.get_ladder_alerts_with_status(df)
+            if not _la_rows:
+                st.info("No execution ladders watched yet. Open any stock in **Technical & Valuation Cockpit** or **Stock Report** and click **🔔 Watch Ladder Alerts**.")
+            else:
+                for _la in _la_rows:
+                    _lv = _la.get("levels") or {}
+                    _fired = _la.get("fired_levels") or {}
+                    _sym = _la["symbol"]
+                    _cmp = _la.get("cmp")
+                    _c_info, _c_rearm, _c_del = st.columns([5.2, 0.9, 0.7])
+                    with _c_info:
+                        _cmp_s = f"CMP **₹{_cmp:,.1f}**" if _cmp is not None else "CMP n/a"
+                        _badge = f" · :red[🚨 {len(_fired)} HIT]" if _fired else " · :green[Armed]"
+                        st.markdown(f"**{_sym}** · {_cmp_s}{_badge} · _{_lv.get('archetype', 'Compounder')}_")
+                        _bits = []
+                        if _lv.get("breakout_trigger"):
+                            _d = _la.get("bo_dist_pct")
+                            _tag = " ✅HIT" if "breakout_trigger" in _fired else ""
+                            _bits.append(f"🟢 BO ₹{_lv['breakout_trigger']:,.1f}" + (f" ({_d:+.1f}%)" if _d is not None else "") + _tag)
+                        if _lv.get("pullback_lo") and _lv.get("pullback_hi"):
+                            _tag = " ✅HIT" if "pullback_zone" in _fired else ""
+                            _bits.append(f"🎯 PB ₹{_lv['pullback_lo']:,.0f}–{_lv['pullback_hi']:,.0f}" + _tag)
+                        if _lv.get("swing_stop"):
+                            _d = _la.get("sl_dist_pct")
+                            _tag = " 🚨HIT" if "swing_stop" in _fired else ""
+                            _bits.append(f"🔴 SL ₹{_lv['swing_stop']:,.1f}" + (f" ({_d:+.1f}%)" if _d is not None else "") + _tag)
+                        if _lv.get("disaster_gtt"):
+                            _d = _la.get("gtt_dist_pct")
+                            _tag = " 🚨HIT" if "disaster_gtt" in _fired else ""
+                            _bits.append(f"🛡️ GTT ₹{_lv['disaster_gtt']:,.1f}" + (f" ({_d:+.1f}%)" if _d is not None else "") + _tag)
+                        _dma = _lv.get("core_exit_dma") or 200
+                        _req = _lv.get("core_exit_days") or 3
+                        _stk = _la.get("last_streak") or 0
+                        _bits.append(f"📉 {_stk}/{_req}d < {_dma}D")
+                        st.caption("  ·  ".join(_bits))
+                        if _la.get("notes"):
+                            st.caption(f"📝 {_la['notes'][:90]}")
+                    with _c_rearm:
+                        if _fired and st.button("↺ Re-arm", key=f"rearm_lad_{_la['id']}", use_container_width=True):
+                            _lad_alerts.rearm_ladder_alert(_la["id"], background=True)
+                            rerun_fragment()
+                    with _c_del:
+                        if st.button("🗑️", key=f"del_lad_{_la['id']}", help=f"Remove {_sym} ladder watch"):
+                            _lad_alerts.remove_ladder_alert(_la["id"], _sym, background=True)
+                            rerun_fragment()
+                    st.markdown("<hr style='margin: 4px 0; opacity: 0.18;'>", unsafe_allow_html=True)
+
+            # ============================================================
             # INDUSTRY / BASKET STATUS ALERTS
             # ============================================================
             st.markdown("---")

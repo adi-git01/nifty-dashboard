@@ -335,6 +335,28 @@ def render_cockpit_inline(
                 st.session_state["nav_page"] = "📋 Stock Report"
                 st.rerun()
 
+            # 1-Click Execution Ladder Alert Watch (pushes ALL active levels to Alert Watch + EOD Telegram!)
+            try:
+                from utils import ladder_alerts as _la
+                _existing_la = next((a for a in _la.load_ladder_alerts() if a.get("symbol") == sym_clean), None)
+                _la_lbl = "🔔 Update Ladder Alert" if _existing_la else "🔔 Watch Ladder Alerts"
+                _la_help = (
+                    "Saves Breakout Trigger, Pullback Zone (if active), Swing Stop, Disaster GTT & Core Exit rule "
+                    "to Alert Watch. GitHub Actions EOD sends Telegram alerts whenever any level hits!"
+                )
+                if st.button(_la_lbl, key=f"{key_prefix}_la_{sym_clean}",
+                             type="secondary" if _existing_la else "primary",
+                             use_container_width=True, help=_la_help):
+                    _rec = _la.add_or_update_ladder_alert(sym_clean, ck, notes=hl)
+                    st.toast(f"Armed {sym_clean} ladder alert: {_la.format_armed_summary(_rec)}", icon="🔔")
+                    st.rerun()
+                if _existing_la:
+                    _nf = len(_existing_la.get("fired_levels") or {})
+                    _f_tag = f" · 🚨 {_nf} hit" if _nf else " · 🟢 Armed"
+                    st.caption(f"🔔 **Watching:** {_la.format_armed_summary(_existing_la)}{_f_tag}")
+            except Exception as _la_e:
+                st.caption(f"Ladder alerts unavailable ({type(_la_e).__name__}).")
+
     # ---- Zone 2: Interactive 3-Pane Institutional Master Chart ----
     ct1, ct2, ct3, ct4 = st.columns([1.2, 1.2, 1.2, 2.4])
     show_ma = ct1.checkbox("Show 20D/100D", value=True, key=f"{key_prefix}_ma_{sym_clean}")
