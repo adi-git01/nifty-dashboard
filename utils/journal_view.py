@@ -126,18 +126,29 @@ def render(df: pd.DataFrame):
     edits = []
     if len(C):
         st.markdown("#### ✅ Closed trades")
+        _ss = pd.to_numeric(C["since_sell_pct"], errors="coerce").dropna() if "since_sell_pct" in C.columns else pd.Series(dtype=float)
+        if len(_ss):
+            _dodged = int((_ss <= 0).sum())
+            st.caption(
+                f"Post-sale check: sold stocks averaged **{_ss.mean():+.1f}%** since exit "
+                f"(median {_ss.median():+.1f}% · fell or flat after sale on **{_dodged} of {len(_ss)}**)."
+            )
         Cd = _show(C, {"Stock": "ticker", "Bought": "entry_date", "Sold": "exit_date", "Days": "days", "Qty": "qty",
                        "Entry": "entry_price", "Sold at": "exit_price", "Return %": "return_pct", "P&L": "pnl",
+                       "Since sell %": "since_sell_pct", "Now ₹": "current_price",
                        "Stages at entry": "entry_stages_passed", "Technicals at entry": "entry_technicals",
                        "Industry at entry": "entry_ind_group", "Status when sold": "exit_status", "Why I bought": "entry_note",
                        "Why I sold / lesson": "exit_note", "Tag": "tags"})
         Cd.insert(7, "≈", np.where(C.exit_estimated, "≈", ""))
         ok = ["Sold at", "Why I bought", "Why I sold / lesson", "Tag"]
-        Ce = st.data_editor(Cd, key=f"journal_c_{ver}", hide_index=True, use_container_width=True,
+        Ce = st.data_editor(Cd, key=f"journal_c_{ver}", hide_index=True, width="stretch",
                             disabled=[c for c in Cd.columns if c not in ok], column_config={
             "Entry": st.column_config.NumberColumn(format="₹%.2f"), "Sold at": st.column_config.NumberColumn(format="₹%.2f", min_value=0.0),
             "≈": st.column_config.TextColumn("≈", help="Sale price is the day's close, not your fill", width="small"),
             "Return %": st.column_config.NumberColumn(format="%+.1f%%"), "P&L": st.column_config.NumberColumn(format="₹%.0f"),
+            "Since sell %": st.column_config.NumberColumn(format="%+.1f%%",
+                                                          help="% change from your sell price to current price (negative = stock fell further after you sold; positive = moved higher)"),
+            "Now ₹": st.column_config.NumberColumn(format="₹%.2f", help="Latest price used for Since sell %"),
             "Stages at entry": st.column_config.NumberColumn(format="%d / 4"),
             "Tag": st.column_config.SelectboxColumn("Tag", options=_tag_opts, help="Pick 1 of the 15 fixed Workflow-v3 Reason Codes (zero typos!)")})
         for i in range(len(C)):

@@ -174,20 +174,45 @@ def open_entry(ticker: str, evs: Optional[List[Dict[str, Any]]] = None) -> Optio
 def trades(evs: Optional[List[Dict[str, Any]]] = None, prices: Optional[Dict[str, float]] = None) -> pd.DataFrame:
     """Round trips, one row each, with entry_* and exit_* metric columns. Open trades have status 'open'."""
     evs = events() if evs is None else sorted(evs, key=lambda e: (str(e.get("date")), str(e.get("ts"))))
+    # Build bare-symbol lookup fallback so "CUB" matches "CUB.NS" (and vice versa)
+    norm_prices: Dict[str, float] = {}
+    for k, v in (prices or {}).items():
+        if v is None:
+            continue
+        try:
+            fv = float(v)
+        except (TypeError, ValueError):
+            continue
+        if np.isfinite(fv) and fv > 0:
+            ku = str(k).strip().upper()
+            norm_prices[ku] = fv
+            norm_prices.setdefault(ku.replace(".NS", "").replace(".BO", ""), fv)
+
+    def _lookup_px(tk: Any) -> float:
+        if not tk or not norm_prices:
+            return np.nan
+        tu = str(tk).strip().upper()
+        if tu in norm_prices:
+            return norm_prices[tu]
+        return norm_prices.get(tu.replace(".NS", "").replace(".BO", ""), np.nan)
+
     rows, cur = [], {}
 
     def close(t, c, status):
         sold_q = c["sold_qty"]
         avg_in = c["cost"] / c["bought"] if c["bought"] else np.nan
         avg_out = c["proceeds"] / sold_q if sold_q else np.nan
-        px = (prices or {}).get(t)
-        ret = (avg_out / avg_in - 1) * 100 if status == "closed" and avg_in else (px / avg_in - 1) * 100 if px and avg_in else np.nan
+        px = _lookup_px(t)
+        has_px = np.isfinite(px) and px > 0
+        ret = (avg_out / avg_in - 1) * 100 if status == "closed" and avg_in else (px / avg_in - 1) * 100 if has_px and avg_in else np.nan
+        since_sell = ((px / avg_out - 1) * 100) if (status == "closed" and has_px and np.isfinite(avg_out) and avg_out > 0) else np.nan
         end = pd.Timestamp(c["exit_date"]) if status == "closed" else pd.Timestamp.today().normalize()
         row = dict(trade_id=c["first"]["id"], ticker=t, status=status, entry_date=c["first"]["date"],
                    exit_date=c["exit_date"] if status == "closed" else None,
                    days=int(max((end - pd.Timestamp(c["first"]["date"])).days, 0)) if c["first"].get("date") else None,
                    qty=c["bought"], open_qty=c["qty"], entry_price=avg_in, exit_price=avg_out if sold_q else np.nan,
-                   return_pct=ret, pnl=(avg_out - avg_in) * sold_q if sold_q and avg_in else ((px - avg_in) * c["qty"] if px and avg_in else np.nan),
+                   current_price=px if has_px else np.nan, since_sell_pct=since_sell,
+                   return_pct=ret, pnl=(avg_out - avg_in) * sold_q if sold_q and avg_in else ((px - avg_in) * c["qty"] if has_px and avg_in else np.nan),
                    adds=c["adds"], partial_exits=c["reduces"], source=c["first"].get("source", ""),
                    entry_estimated=bool(c["first"].get("estimated")), exit_estimated=bool(c["last_sell"].get("estimated")) if c["last_sell"] else False,
                    entry_note=c["first"].get("notes", ""), exit_note=(c["last_sell"] or {}).get("notes", ""),

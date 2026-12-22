@@ -707,6 +707,13 @@ def test_trade_journal_folds_events_into_round_trips():
     assert list(T.status) == ["closed", "closed", "open"] and "CCC.NS" not in set(T.ticker) and "ZZZ.NS" not in set(T.ticker)
     a = T[(T.ticker == "AAA.NS") & (T.status == "closed")].iloc[0]
     assert a.entry_price == 110.0 and round(a.exit_price, 2) == 139.75 and round(a.return_pct, 2) == 27.05     # 5 @130 + 15 @143
+    assert a.current_price == 165.0 and round(a.since_sell_pct, 2) == round((165.0 / 139.75 - 1) * 100, 2)
+    b = T[(T.ticker == "BBB.NS") & (T.status == "closed")].iloc[0]
+    assert np.isnan(b.since_sell_pct)
+    # bare-symbol fallback: "BBB" in prices matches "BBB.NS" in journal
+    T2 = tj.trades(evs, {"BBB": 36.0})
+    b2 = T2[(T2.ticker == "BBB.NS") & (T2.status == "closed")].iloc[0]
+    assert b2.current_price == 36.0 and round(b2.since_sell_pct, 1) == -20.0
     assert (a.days, a.adds, a.partial_exits, a.entry_note) == (60, 1, 1, "breakout") and a.exit_estimated
     assert a.entry_stages_passed == 4 and a.exit_status == "🔴 stop hit"                   # entry and exit readings side by side
     o = T[T.status == "open"].iloc[0]
