@@ -141,7 +141,7 @@ def build_mcp_server(root: str = REPO_ROOT):
         max_sessions_ago: int = 10,
         limit: int = 15,
     ) -> dict:
-        """Fetch latest Breakout Log hits, Consensus Agreement hits, Earnings Inflection leaders, and SIMBA v1/v2 setups ('all', 'breakouts', 'consensus', 'earnings_inflection', 'simba', 'simba_v2')."""
+        """Fetch latest Breakout Log hits, Consensus Agreement hits, Earnings Inflection leaders, SIMBA v1/v2 setups, and 50-DMA Base Huggers ('all', 'breakouts', 'consensus', 'earnings_inflection', 'simba', 'simba_v2', 'dma50_huggers')."""
         return at.get_scans_and_breakouts(scan_type=scan_type, max_sessions_ago=max_sessions_ago, limit=limit, root=root)
 
     @mcp.tool()

@@ -645,12 +645,12 @@ def _render_setup_radar_tab(df: pd.DataFrame):
     )
 
     buckets = SS.build_setup_buckets(df, my_tickers=my_tks, warnings_only_mine=only_mine)
-    b_labels = [f"{title} ({len(buckets[k])})" for k, title, _ in SS.BUCKET_META]
+    b_labels = [f"{title} ({len(buckets[k])})" for k, title, _ in SS.BUCKET_META] + ["🧲 50-DMA Base Huggers"]
     sub_tabs = st.tabs(b_labels)
     disp_cols = ["Symbol", "Price ₹", "Setup Signal", "Sector Weather", "RSI Zone",
                  "Vol & Deliv %", "Entry / Trigger ₹", "Swing Stop", "PIT PAT & Flows", "Valuation v5"]
 
-    for tab, (k, title, desc) in zip(sub_tabs, SS.BUCKET_META):
+    for tab, (k, title, desc) in zip(sub_tabs[:-1], SS.BUCKET_META):
         with tab:
             st.caption(desc)
             dfb = buckets[k]
@@ -678,6 +678,125 @@ def _render_setup_radar_tab(df: pd.DataFrame):
                     st.session_state["val_lab_ticker"] = picked_sym
                     st.session_state["tv_next_view"] = "💰 Valuation Lab"
                     st.rerun()
+
+    with sub_tabs[-1]:
+        _render_dma50_hugger_subtab(my_tks)
+
+
+@st.cache_data(ttl=3600, show_spinner="Scanning corporate-action-adjusted daily bars for 50-DMA Base Huggers…")
+def _cached_hugger_scan(min_turn_cr: float, min_price: float, box_window: int) -> pd.DataFrame:
+    from utils import dma50_hugger as dh
+    return dh.scan_dma50_huggers(
+        root=".", min_turn_cr=min_turn_cr, min_price=min_price,
+        min_hug_pct=35.0, max_box_rng=40.0, min_slope_200=1.0, min_ret_1y=5.0,
+        box_window=box_window,
+    )
+
+
+def _render_dma50_hugger_subtab(my_tks: list) -> None:
+    from utils import dma50_hugger as dh
+
+    st.caption(
+        "Finds **Stage-2 consolidation bases hugging the 50-DMA above a rising 200-DMA** "
+        "(including optional brief 200-DMA shakeouts & reclaims). Click any row to preview its "
+        "Price / 50D / 200D chart with the shaded base box, or jump straight into Cockpit / Valuation Lab."
+    )
+    f1, f2, f3, f4, f5 = st.columns([1.4, 1.4, 1.2, 1.2, 1.2])
+    pat_sel = f1.selectbox("Pattern", list(dh.PATTERN_OPTIONS), index=0, key="hug_pat")
+    clean_only = f2.toggle("Clean Sectors Only", value=True, key="hug_clean")
+    min_hug = f3.slider("Min 50D Hug %", 35, 90, 50, 5, key="hug_min_pct")
+    max_box = f4.slider("Max Box Range %", 10, 40, 32, 2, key="hug_max_box")
+    min_turn = f5.number_input("Min Liq ₹ Cr/d", min_value=1.0, max_value=100.0, value=5.0, step=1.0, key="hug_turn")
+
+    run_key = "hug_scan_enabled"
+    if not st.session_state.get(run_key):
+        if st.button("🧲 Run 50-DMA Base Hugger Scan (Live Adjusted Bars)", key="hug_run_btn", type="primary"):
+            st.session_state[run_key] = True
+            st.rerun()
+        st.caption("Click once to load (cached for 1 hour so the other 5 Setup Radar tabs stay instant).")
+        return
+
+    base = _cached_hugger_scan(float(min_turn), 50.0, 65)
+    if base is None or base.empty:
+        st.info("No stocks matched the base 50-DMA hugger criteria.")
+        return
+
+    out = base[
+        (base["hug_5_pct"] >= float(min_hug))
+        & (base["box_rng"] <= float(max_box))
+        & (base["slope_200_60d"] >= 2.0)
+        & (base["ret_1y"] >= 10.0)
+    ].copy()
+    if clean_only:
+        out = out[out["v3_state"].isin(["CLEAN_STAGE2", "START_v3"])]
+    if pat_sel != "All":
+        out = out[out["pattern"] == pat_sel]
+
+    my_set = {str(x).replace(".NS", "").replace(".BO", "").upper().strip() for x in (my_tks or []) if x}
+    out["Symbol"] = out["sym"].map(lambda s: f"⭐ {s}" if s in my_set else s)
+    out = out.sort_values("sim_score", ascending=False).reset_index(drop=True)
+
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Matches", len(out))
+    m2.metric("💎 Shakeout + Reclaim", int((out["pattern"] == "💎 Shakeout + Reclaim").sum()))
+    m3.metric("🚀 Launch Edge", int((out["pattern"] == "🚀 Launch Edge").sum()))
+    m4.metric("🌀 Coiling on 50D", int((out["pattern"] == "🌀 Coiling on 50D").sum()))
+
+    if out.empty:
+        st.info("No matches at these slider thresholds — try relaxing **Clean Sectors Only** or **Min 50D Hug %**.")
+        return
+
+    cols = [
+        "Symbol", "pattern", "sim_score", "px", "d50", "d200", "spread_50_200",
+        "slope_200_60d", "hug_5_pct", "crosses_50", "box_rng", "undercut_200",
+        "vol_ratio", "industry", "v3_state", "fx_state", "simba_tags",
+        "sales_yoy", "pat_yoy", "ei_grade", "val_rating",
+    ]
+    ev = st.dataframe(
+        out[[c for c in cols if c in out.columns]],
+        hide_index=True,
+        width="stretch",
+        height=min(480, 42 + 35 * len(out)),
+        on_select="rerun",
+        selection_mode="single-row",
+        key="sr_tbl_huggers",
+        column_config={
+            "pattern": "Pattern",
+            "sim_score": st.column_config.ProgressColumn("Match", min_value=0, max_value=100, format="%.0f"),
+            "px": st.column_config.NumberColumn("Price ₹", format="₹%.1f"),
+            "d50": st.column_config.NumberColumn("vs 50D", format="%+.1f%%"),
+            "d200": st.column_config.NumberColumn("vs 200D", format="%+.1f%%"),
+            "spread_50_200": st.column_config.NumberColumn("50D–200D", format="%+.1f%%"),
+            "slope_200_60d": st.column_config.NumberColumn("200D 60d", format="%+.1f%%"),
+            "hug_5_pct": st.column_config.NumberColumn("Hug ±5%", format="%.0f%%"),
+            "crosses_50": "50D Cross",
+            "box_rng": st.column_config.NumberColumn("Box %", format="%.1f%%"),
+            "undercut_200": "u200?",
+            "vol_ratio": st.column_config.NumberColumn("Vol20/60", format="%.2f×"),
+            "industry": "Industry",
+            "v3_state": "Sector",
+            "fx_state": "Forensics",
+            "simba_tags": "SIMBA v2",
+            "sales_yoy": st.column_config.NumberColumn("Sales YoY", format="%+.1f%%"),
+            "pat_yoy": st.column_config.NumberColumn("PAT YoY", format="%+.1f%%"),
+            "ei_grade": "EI",
+            "val_rating": "Val v5",
+        },
+    )
+    sel_rows = getattr(getattr(ev, "selection", None), "rows", None) or []
+    picked_sym = str(out.iloc[sel_rows[0]]["sym"]) if sel_rows else str(out.iloc[0]["sym"])
+    fig = dh.build_hugger_figure(picked_sym, root=".", box_window=65)
+    if fig is not None:
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+    b1, b2, _ = st.columns([1.6, 1.8, 2.6])
+    if b1.button(f"🎛️ Open {picked_sym} in Cockpit →", key=f"hug_go_{picked_sym}", type="primary", width="stretch"):
+        st.session_state["cockpit_ticker"] = picked_sym
+        st.session_state["tv_next_view"] = "🎛️ Single-Stock Cockpit"
+        st.rerun()
+    if b2.button(f"💰 Open {picked_sym} in Valuation Lab →", key=f"hug_val_{picked_sym}", width="stretch"):
+        st.session_state["val_lab_ticker"] = picked_sym
+        st.session_state["tv_next_view"] = "💰 Valuation Lab"
+        st.rerun()
 
 
 def _render_sweet_spot_tab(df: pd.DataFrame):

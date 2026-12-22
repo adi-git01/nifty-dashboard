@@ -1607,6 +1607,24 @@ def get_scans_and_breakouts(
         except Exception:
             pass
 
+    if st_q in ("dma50_huggers", "huggers", "50dma_hug"):
+        try:
+            from utils import dma50_hugger as _DH
+            hdf = _DH.scan_dma50_huggers(root=root, clean_only=False)
+            if not hdf.empty:
+                cols_h = [
+                    "sym", "name", "pattern", "sim_score", "px", "d50", "d200", "d52wh",
+                    "spread_50_200", "slope_200_60d", "hug_5_pct", "crosses_50", "box_rng",
+                    "undercut_200", "min_vs_200", "vol_ratio", "industry", "v3_state",
+                    "fx_state", "simba_g_core", "simba_mtf", "simba_tags",
+                    "sales_yoy", "pat_yoy", "ei_grade", "val_rating",
+                ]
+                out["dma50_huggers"] = hdf[[c for c in cols_h if c in hdf.columns]].head(lim).to_dict("records")
+            else:
+                out["dma50_huggers"] = []
+        except Exception:
+            out["dma50_huggers"] = []
+
     return _sanitize(out)
 
 
@@ -2508,7 +2526,7 @@ OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "scan_type": {"type": "string", "enum": ["all", "breakouts", "consensus", "earnings_inflection", "simba", "simba_v2"]},
+                    "scan_type": {"type": "string", "enum": ["all", "breakouts", "consensus", "earnings_inflection", "simba", "simba_v2", "dma50_huggers"]},
                     "max_sessions_ago": {"type": "integer", "description": "Max trading sessions since breakout (default 10)."},
                     "limit": {"type": "integer", "description": "Max rows per scan (default 15)."},
                 },
