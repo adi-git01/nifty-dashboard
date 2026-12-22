@@ -80,7 +80,7 @@
     "ticker": "AXISCADES.NS",
     "name": "AXISCADES Technologies Limited",
     "sector": "Unknown",
-    "status": "active",
+    "status": "closed",
     "entry_price": 1927.15,
     "entry_date": "2026-11-15",
     "stop_loss": null,
@@ -90,12 +90,12 @@
     "alerts_enabled": true,
     "entry_signal": "N/A",
     "entry_score": 0,
-    "exit_price": null,
-    "exit_date": null,
+    "exit_price": 1766.5545454545456,
+    "exit_date": "2026-12-22",
     "created_at": "2026-11-15T15:31:01.124769",
     "source": "Zerodha sync",
     "synced_at": "2026-12-02",
-    "updated_at": "2026-12-02T09:21:31.948294+05:30",
+    "updated_at": "2026-12-22T20:08:00.898076+05:30",
     "lots": {
       "Zerodha": {
         "qty": 22,
@@ -450,7 +450,7 @@
     "name": "Manorama Industries Limited",
     "sector": "Unknown",
     "status": "active",
-    "entry_price": 1796.29,
+    "entry_price": 1830.97,
     "entry_date": "2026-11-15",
     "stop_loss": null,
     "target": null,
@@ -463,15 +463,15 @@
     "exit_date": null,
     "created_at": "2026-11-15T15:31:01.217931",
     "source": "Zerodha sync",
-    "synced_at": "2026-12-21",
-    "updated_at": "2026-12-21T17:23:52.782816+05:30",
+    "synced_at": "2026-12-22",
+    "updated_at": "2026-12-22T20:08:00.881299+05:30",
     "lots": {
       "Zerodha": {
         "qty": 17,
-        "avg": 1796.29
+        "avg": 1830.97
       }
     },
-    "price_basis_date": "2026-12-21"
+    "price_basis_date": "2026-12-22"
   },
   {
     "id": "6b263ba2-7887-4fe4-8b63-89a8dc422eb0",
@@ -872,11 +872,11 @@
     "name": "Global Health Limited",
     "sector": "Unknown",
     "status": "active",
-    "entry_price": 1514.72,
+    "entry_price": 1515.0,
     "entry_date": "2026-11-25",
     "stop_loss": null,
     "target": null,
-    "quantity": 20,
+    "quantity": 21,
     "notes": "",
     "alerts_enabled": true,
     "entry_signal": "N/A",
@@ -885,15 +885,15 @@
     "exit_date": null,
     "created_at": "2026-11-25T19:35:41.743331+05:30",
     "source": "Zerodha sync",
-    "synced_at": "2026-12-02",
-    "price_basis_date": "2026-12-02",
+    "synced_at": "2026-12-22",
+    "price_basis_date": "2026-12-22",
     "lots": {
       "Zerodha": {
-        "qty": 20,
-        "avg": 1514.72
+        "qty": 21,
+        "avg": 1515.0
       }
     },
-    "updated_at": "2026-12-02T09:21:31.958859+05:30"
+    "updated_at": "2026-12-22T20:08:00.889863+05:30"
   },
   {
     "id": "5ce6c4f3-ddfa-40ee-9b64-eb9dcac3df1f",
@@ -987,7 +987,7 @@
     "ticker": "KOTAKBANK.NS",
     "name": "Kotak Mahindra Bank Limited",
     "sector": "Unknown",
-    "status": "active",
+    "status": "closed",
     "entry_price": 516.4,
     "entry_date": "2026-12-15",
     "stop_loss": null,
@@ -997,8 +997,8 @@
     "alerts_enabled": true,
     "entry_signal": "N/A",
     "entry_score": 0,
-    "exit_price": null,
-    "exit_date": null,
+    "exit_price": 513.55,
+    "exit_date": "2026-12-22",
     "created_at": "2026-12-15T08:39:55.201260+05:30",
     "source": "Zerodha sync",
     "synced_at": "2026-12-15",
@@ -1009,14 +1009,14 @@
         "avg": 516.4
       }
     },
-    "updated_at": "2026-12-15T08:39:55.205803+05:30"
+    "updated_at": "2026-12-22T20:08:00.919279+05:30"
   },
   {
     "id": "b7423f8a-0a6a-4a6e-afdc-398ce6a9fb74",
     "ticker": "DELHIVERY.NS",
     "name": "Delhivery Limited",
     "sector": "Unknown",
-    "status": "active",
+    "status": "closed",
     "entry_price": 469.5,
     "entry_date": "2026-12-18",
     "stop_loss": null,
@@ -1026,8 +1026,8 @@
     "alerts_enabled": true,
     "entry_signal": "N/A",
     "entry_score": 0,
-    "exit_price": null,
-    "exit_date": null,
+    "exit_price": 456.6,
+    "exit_date": "2026-12-22",
     "created_at": "2026-12-18T17:29:14.081396+05:30",
     "source": "Zerodha sync",
     "synced_at": "2026-12-18",
@@ -1038,7 +1038,7 @@
         "avg": 469.5
       }
     },
-    "updated_at": "2026-12-18T17:29:14.085639+05:30"
+    "updated_at": "2026-12-22T20:08:00.924769+05:30"
   },
   {
     "id": "6abe1f74-59ea-4415-a4be-239f9093e9bb",
@@ -1249,11 +1249,11 @@
     "name": "Gland Pharma Limited",
     "sector": "Unknown",
     "status": "active",
-    "entry_price": 3291.99,
+    "entry_price": 3299.06,
     "entry_date": "2026-12-21",
     "stop_loss": null,
     "target": null,
-    "quantity": 11,
+    "quantity": 14,
     "notes": "",
     "alerts_enabled": true,
     "entry_signal": "N/A",
@@ -1262,14 +1262,159 @@
     "exit_date": null,
     "created_at": "2026-12-21T17:23:52.770629+05:30",
     "source": "Zerodha sync",
-    "synced_at": "2026-12-21",
-    "price_basis_date": "2026-12-21",
+    "synced_at": "2026-12-22",
+    "price_basis_date": "2026-12-22",
     "lots": {
       "Zerodha": {
-        "qty": 11,
-        "avg": 3291.99
+        "qty": 14,
+        "avg": 3299.06
       }
     },
-    "updated_at": "2026-12-21T17:23:52.776418+05:30"
+    "updated_at": "2026-12-22T20:08:00.873662+05:30"
+  },
+  {
+    "id": "17355ffd-9012-4948-a8bb-7913d0f18509",
+    "ticker": "HAPPYFORGE.NS",
+    "name": "Happy Forgings Limited",
+    "sector": "Unknown",
+    "status": "active",
+    "entry_price": 1759.0,
+    "entry_date": "2026-12-22",
+    "stop_loss": null,
+    "target": null,
+    "quantity": 1,
+    "notes": "",
+    "alerts_enabled": true,
+    "entry_signal": "N/A",
+    "entry_score": 0,
+    "exit_price": null,
+    "exit_date": null,
+    "created_at": "2026-12-22T20:08:00.806756+05:30",
+    "source": "Zerodha sync",
+    "synced_at": "2026-12-22",
+    "price_basis_date": "2026-12-22",
+    "lots": {
+      "Zerodha": {
+        "qty": 1,
+        "avg": 1759.0
+      }
+    },
+    "updated_at": "2026-12-22T20:08:00.814059+05:30"
+  },
+  {
+    "id": "df749969-aedd-4eba-a37d-77ffee9f2dce",
+    "ticker": "LENSKART.NS",
+    "name": "Lenskart Solutions Limited",
+    "sector": "Unknown",
+    "status": "active",
+    "entry_price": 699.8,
+    "entry_date": "2026-12-22",
+    "stop_loss": null,
+    "target": null,
+    "quantity": 1,
+    "notes": "",
+    "alerts_enabled": true,
+    "entry_signal": "N/A",
+    "entry_score": 0,
+    "exit_price": null,
+    "exit_date": null,
+    "created_at": "2026-12-22T20:08:00.821012+05:30",
+    "source": "Zerodha sync",
+    "synced_at": "2026-12-22",
+    "price_basis_date": "2026-12-22",
+    "lots": {
+      "Zerodha": {
+        "qty": 1,
+        "avg": 699.8
+      }
+    },
+    "updated_at": "2026-12-22T20:08:00.826824+05:30"
+  },
+  {
+    "id": "88a250d5-df8c-41b6-8d81-26b07ac237de",
+    "ticker": "PROTEAN.NS",
+    "name": "Protean eGov Technologies Limited",
+    "sector": "Unknown",
+    "status": "active",
+    "entry_price": 711.7,
+    "entry_date": "2026-12-22",
+    "stop_loss": null,
+    "target": null,
+    "quantity": 1,
+    "notes": "",
+    "alerts_enabled": true,
+    "entry_signal": "N/A",
+    "entry_score": 0,
+    "exit_price": null,
+    "exit_date": null,
+    "created_at": "2026-12-22T20:08:00.831754+05:30",
+    "source": "Zerodha sync",
+    "synced_at": "2026-12-22",
+    "price_basis_date": "2026-12-22",
+    "lots": {
+      "Zerodha": {
+        "qty": 1,
+        "avg": 711.7
+      }
+    },
+    "updated_at": "2026-12-22T20:08:00.837307+05:30"
+  },
+  {
+    "id": "693b84f2-514c-4675-be93-fdad47ab25d0",
+    "ticker": "SOLARINDS.NS",
+    "name": "Solar Industries India Limited",
+    "sector": "Unknown",
+    "status": "active",
+    "entry_price": 19705.0,
+    "entry_date": "2026-12-22",
+    "stop_loss": null,
+    "target": null,
+    "quantity": 2,
+    "notes": "",
+    "alerts_enabled": true,
+    "entry_signal": "N/A",
+    "entry_score": 0,
+    "exit_price": null,
+    "exit_date": null,
+    "created_at": "2026-12-22T20:08:00.841632+05:30",
+    "source": "Zerodha sync",
+    "synced_at": "2026-12-22",
+    "price_basis_date": "2026-12-22",
+    "lots": {
+      "Zerodha": {
+        "qty": 2,
+        "avg": 19705.0
+      }
+    },
+    "updated_at": "2026-12-22T20:08:00.847693+05:30"
+  },
+  {
+    "id": "05fe3d2e-426b-44e7-99ac-2d7ea26c2711",
+    "ticker": "TFCILTD.NS",
+    "name": "Tourism Finance Corporation of India Limited",
+    "sector": "Unknown",
+    "status": "active",
+    "entry_price": 169.97,
+    "entry_date": "2026-12-22",
+    "stop_loss": null,
+    "target": null,
+    "quantity": 235,
+    "notes": "",
+    "alerts_enabled": true,
+    "entry_signal": "N/A",
+    "entry_score": 0,
+    "exit_price": null,
+    "exit_date": null,
+    "created_at": "2026-12-22T20:08:00.854951+05:30",
+    "source": "Zerodha sync",
+    "synced_at": "2026-12-22",
+    "price_basis_date": "2026-12-22",
+    "lots": {
+      "Zerodha": {
+        "qty": 235,
+        "avg": 169.97
+      }
+    },
+    "updated_at": "2026-12-22T20:08:00.862400+05:30"
   }
 ]
