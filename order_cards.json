@@ -49,18 +49,18 @@
       }
     ],
     "last_eval": {
-      "ts": "2026-12-21T21:25:33+05:30",
+      "ts": "2026-12-22T19:59:11+05:30",
       "all_pass": false,
       "results": [
         {
           "label": "Composite RS >= 0",
           "passed": false,
-          "value": -20.88
+          "value": -20.22
         },
         {
           "label": "Price \u20b9 <= 50",
           "passed": false,
-          "value": 50.77
+          "value": 50.11
         },
         {
           "label": "Chart event state is GO",
@@ -68,7 +68,7 @@
           "value": "WAIT (running)"
         }
       ],
-      "price": 50.77
+      "price": 50.11
     }
   },
   {
@@ -95,10 +95,10 @@
       }
     ],
     "last_eval": {
-      "ts": "2026-12-21T21:25:33+05:30",
+      "ts": "2026-12-22T19:59:11+05:30",
       "all_pass": true,
       "results": [],
-      "price": 200.15
+      "price": 197.72
     }
   }
 ]
