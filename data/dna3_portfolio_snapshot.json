@@ -1,6 +1,6 @@
 {
     "strategy": "OptComp-V22",
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "cash": 212.038767277234,
     "holdings": {
         "ATHERENERG.NS": {
@@ -25,7 +25,7 @@
             "entry_price": 1928.800048828125,
             "entry_date": "2026-11-13",
             "shares": 38,
-            "peak_price": 2157.0
+            "peak_price": 2217.9
         },
         "EIMCOELECO.NS": {
             "entry_price": 2714.60009765625,
@@ -49,13 +49,13 @@
             "entry_price": 4039.10009765625,
             "entry_date": "2026-11-13",
             "shares": 18,
-            "peak_price": 4443.5
+            "peak_price": 4525.0
         },
         "APLLTD.NS": {
             "entry_price": 1030.1500244140625,
             "entry_date": "2026-11-13",
             "shares": 71,
-            "peak_price": 1178.8
+            "peak_price": 1198.9
         },
         "CUPID.NS": {
             "entry_price": 429.15,
@@ -73,19 +73,19 @@
             "entry_price": 30.7,
             "entry_date": "2026-12-22",
             "shares": 2056,
-            "peak_price": 30.7
+            "peak_price": 31.26
         },
         "MENONBE.NS": {
             "entry_price": 374.75,
             "entry_date": "2026-12-22",
             "shares": 168,
-            "peak_price": 374.75
+            "peak_price": 381.95
         },
         "LAURUSLABS.NS": {
             "entry_price": 2860.0,
             "entry_date": "2026-12-22",
             "shares": 22,
-            "peak_price": 2860.0
+            "peak_price": 2881.3
         },
         "STYLEBAAZA.NS": {
             "entry_price": 634.05,
@@ -94,189 +94,189 @@
             "peak_price": 634.05
         }
     },
-    "equity": 1100094.9787672772,
+    "equity": 1117717.5387672773,
     "cash_pct": 0.0,
     "count": 15,
     "portfolio": [
         {
             "Ticker": "SETL.NS",
             "Sector": "Industrial Manufacturing",
-            "Price": 564.35,
-            "RS_Score": 43.6,
+            "Price": 561.25,
+            "RS_Score": 45.5,
             "Entry": 564.35,
-            "PnL%": 0.0,
-            "Dist_MA50": 44.40668771717938,
-            "MA50": 390.81,
+            "PnL%": -0.549304509612833,
+            "Dist_MA50": 42.288892719879115,
+            "MA50": 394.44,
             "Trail_Stop": 479.7,
-            "Danger": ""
-        },
-        {
-            "Ticker": "SYNCOMF.NS",
-            "Sector": "Pharmaceuticals & Biotechnology",
-            "Price": 30.7,
-            "RS_Score": 39.7,
-            "Entry": 30.7,
-            "PnL%": 0.0,
-            "Dist_MA50": 28.804343265672582,
-            "MA50": 23.83,
-            "Trail_Stop": 26.09,
             "Danger": ""
         },
         {
             "Ticker": "DCMSRIND.NS",
             "Sector": "Food Products",
-            "Price": 67.22,
-            "RS_Score": 37.5,
+            "Price": 66.62,
+            "RS_Score": 36.3,
             "Entry": 61.15999984741211,
-            "PnL%": 9.908437161064363,
-            "Dist_MA50": 13.735960664480599,
-            "MA50": 59.1,
+            "PnL%": 8.92740380348272,
+            "Dist_MA50": 11.753022800166404,
+            "MA50": 59.61,
             "Trail_Stop": 62.0,
+            "Danger": ""
+        },
+        {
+            "Ticker": "SYNCOMF.NS",
+            "Sector": "Pharmaceuticals & Biotechnology",
+            "Price": 31.26,
+            "RS_Score": 36.0,
+            "Entry": 30.7,
+            "PnL%": 1.8241042345276948,
+            "Dist_MA50": 30.277141071056473,
+            "MA50": 24.0,
+            "Trail_Stop": 26.57,
             "Danger": ""
         },
         {
             "Ticker": "STYLEBAAZA.NS",
             "Sector": "Retailing",
-            "Price": 634.05,
-            "RS_Score": 34.1,
+            "Price": 633.75,
+            "RS_Score": 35.3,
             "Entry": 634.05,
-            "PnL%": 0.0,
-            "Dist_MA50": 30.011933908293432,
-            "MA50": 487.69,
+            "PnL%": -0.047314880529919494,
+            "Dist_MA50": 28.60839125361474,
+            "MA50": 492.77,
             "Trail_Stop": 538.94,
-            "Danger": ""
-        },
-        {
-            "Ticker": "ICIL.NS",
-            "Sector": "Textiles & Apparels",
-            "Price": 672.45,
-            "RS_Score": 26.8,
-            "Entry": 547.4000244140625,
-            "PnL%": 22.844349654494657,
-            "Dist_MA50": 20.526520494616683,
-            "MA50": 557.93,
-            "Trail_Stop": 601.71,
             "Danger": ""
         },
         {
             "Ticker": "LAURUSLABS.NS",
             "Sector": "Pharmaceuticals & Biotechnology",
-            "Price": 2860.0,
-            "RS_Score": 26.5,
+            "Price": 2881.3,
+            "RS_Score": 25.0,
             "Entry": 2860.0,
-            "PnL%": 0.0,
-            "Dist_MA50": 18.98907547152542,
-            "MA50": 2403.58,
-            "Trail_Stop": 2431.0,
+            "PnL%": 0.7447552447552511,
+            "Dist_MA50": 19.07064315421287,
+            "MA50": 2419.82,
+            "Trail_Stop": 2449.11,
             "Danger": ""
         },
         {
             "Ticker": "CUPID.NS",
             "Sector": "Personal Products",
-            "Price": 402.9,
-            "RS_Score": 25.6,
+            "Price": 408.25,
+            "RS_Score": 24.7,
             "Entry": 429.15,
-            "PnL%": -6.11674239776302,
-            "Dist_MA50": 6.212747111377062,
-            "MA50": 379.33,
+            "PnL%": -4.870092042409409,
+            "Dist_MA50": 7.360188501612062,
+            "MA50": 380.26,
             "Trail_Stop": 399.59,
-            "Danger": "\u26a0\ufe0f 0.8% to trail"
+            "Danger": "\u26a0\ufe0f 2.2% to trail"
         },
         {
-            "Ticker": "DIVISLAB.NS",
-            "Sector": "Pharmaceuticals & Biotechnology",
-            "Price": 12924.0,
-            "RS_Score": 20.0,
-            "Entry": 11442.0,
-            "PnL%": 12.952281069743051,
-            "Dist_MA50": 16.574317029104797,
-            "MA50": 11086.49,
-            "Trail_Stop": 10985.4,
+            "Ticker": "ICIL.NS",
+            "Sector": "Textiles & Apparels",
+            "Price": 681.2,
+            "RS_Score": 24.1,
+            "Entry": 547.4000244140625,
+            "PnL%": 24.442815056348813,
+            "Dist_MA50": 21.106312924347677,
+            "MA50": 562.48,
+            "Trail_Stop": 601.71,
             "Danger": ""
         },
         {
             "Ticker": "SAILIFE.NS",
             "Sector": "Pharmaceuticals & Biotechnology",
-            "Price": 2118.1,
-            "RS_Score": 19.0,
+            "Price": 2217.9,
+            "RS_Score": 23.4,
             "Entry": 1928.800048828125,
-            "PnL%": 9.814389588329142,
-            "Dist_MA50": 20.691521792395303,
-            "MA50": 1754.97,
-            "Trail_Stop": 1833.45,
+            "PnL%": 14.988591033452256,
+            "Dist_MA50": 25.312022925563127,
+            "MA50": 1769.9,
+            "Trail_Stop": 1885.21,
             "Danger": ""
         },
         {
             "Ticker": "APLLTD.NS",
             "Sector": "Pharmaceuticals & Biotechnology",
-            "Price": 1167.3,
-            "RS_Score": 19.0,
+            "Price": 1198.9,
+            "RS_Score": 23.0,
             "Entry": 1030.1500244140625,
-            "PnL%": 13.313592422030643,
-            "Dist_MA50": 21.58222501825349,
-            "MA50": 960.09,
-            "Trail_Stop": 1001.98,
-            "Danger": ""
-        },
-        {
-            "Ticker": "ATHERENERG.NS",
-            "Sector": "Automobiles",
-            "Price": 2160.0,
-            "RS_Score": 17.8,
-            "Entry": 1945.0,
-            "PnL%": 11.053984575835475,
-            "Dist_MA50": 17.553707350045546,
-            "MA50": 1837.46,
-            "Trail_Stop": 1874.25,
+            "PnL%": 16.381106788976744,
+            "Dist_MA50": 23.816467827753733,
+            "MA50": 968.29,
+            "Trail_Stop": 1019.07,
             "Danger": ""
         },
         {
             "Ticker": "ACUTAAS.NS",
             "Sector": "Chemicals & Petrochemicals",
-            "Price": 4443.5,
-            "RS_Score": 17.8,
+            "Price": 4525.0,
+            "RS_Score": 21.4,
             "Entry": 4039.10009765625,
-            "PnL%": 10.012128755571304,
-            "Dist_MA50": 14.422398000936298,
-            "MA50": 3883.42,
-            "Trail_Stop": 3776.97,
+            "PnL%": 12.029904944066647,
+            "Dist_MA50": 15.698244659471314,
+            "MA50": 3911.04,
+            "Trail_Stop": 3846.25,
             "Danger": ""
         },
         {
             "Ticker": "MENONBE.NS",
             "Sector": "Auto Components",
-            "Price": 374.75,
-            "RS_Score": 17.2,
+            "Price": 381.95,
+            "RS_Score": 20.4,
             "Entry": 374.75,
-            "PnL%": 0.0,
-            "Dist_MA50": 15.68000395117827,
-            "MA50": 323.95,
-            "Trail_Stop": 318.54,
+            "PnL%": 1.9212808539025987,
+            "Dist_MA50": 17.16149851381734,
+            "MA50": 326.0,
+            "Trail_Stop": 324.66,
+            "Danger": ""
+        },
+        {
+            "Ticker": "DIVISLAB.NS",
+            "Sector": "Pharmaceuticals & Biotechnology",
+            "Price": 12887.0,
+            "RS_Score": 18.8,
+            "Entry": 11442.0,
+            "PnL%": 12.62891102954029,
+            "Dist_MA50": 15.519317013439762,
+            "MA50": 11155.71,
+            "Trail_Stop": 10985.4,
+            "Danger": ""
+        },
+        {
+            "Ticker": "ATHERENERG.NS",
+            "Sector": "Automobiles",
+            "Price": 2159.9,
+            "RS_Score": 17.0,
+            "Entry": 1945.0,
+            "PnL%": 11.048843187660673,
+            "Dist_MA50": 16.72384238093076,
+            "MA50": 1850.44,
+            "Trail_Stop": 1874.25,
             "Danger": ""
         },
         {
             "Ticker": "EIMCOELECO.NS",
             "Sector": "Agricultural, Commercial & Construction Vehicles",
-            "Price": 2744.7,
-            "RS_Score": 10.4,
+            "Price": 2864.6,
+            "RS_Score": 16.6,
             "Entry": 2714.60009765625,
-            "PnL%": 1.108815341520752,
-            "Dist_MA50": 8.646860296929274,
-            "MA50": 2526.26,
+            "PnL%": 5.52567217813253,
+            "Dist_MA50": 12.871602346481048,
+            "MA50": 2537.93,
             "Trail_Stop": 2474.09,
             "Danger": ""
         },
         {
             "Ticker": "WELSPUNLIV.NS",
             "Sector": "Textiles & Apparels",
-            "Price": 261.2,
-            "RS_Score": 3.3,
+            "Price": 272.65,
+            "RS_Score": 5.1,
             "Entry": 250.13999938964844,
-            "PnL%": 4.421524201382583,
-            "Dist_MA50": 1.9364013640432935,
-            "MA50": 256.24,
+            "PnL%": 8.998960848035836,
+            "Dist_MA50": 6.024641736649796,
+            "MA50": 257.16,
             "Trail_Stop": 248.46,
-            "Danger": "\u26a0\ufe0f 1.9% to MA50"
+            "Danger": ""
         }
     ],
     "last_rebalance_date": "2026-12-22",
@@ -286,7 +286,7 @@
     "recently_exited": {
         "RATNAVEER.NS": "2026-12-22"
     },
-    "last_dd_alert_date": "2026-12-22",
+    "last_dd_alert_date": "2026-12-23",
     "config": {
         "initial_capital": 1000000,
         "rs_weights": [
