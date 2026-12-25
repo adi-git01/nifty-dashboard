@@ -1,10 +1,4 @@
 symbol,date,purpose
-BEDMUTHA,2026-12-24,Other business matters
-IRCON,2026-12-24,Dividend
-MATANGI,2026-12-24,Financial Results
-RVNL,2026-12-24,Dividend
-SPANDANA,2026-12-24,Fund Raising
-SUDARSCHEM,2026-12-24,Buyback
 BFUTILITIE,2026-12-25,Financial Results
 GRASIM,2026-12-25,Board Meeting Intimation
 MEHTAHITEC,2026-12-25,Financial Results/Other business matters
@@ -13,8 +7,11 @@ HIMATSEIDE,2026-12-28,Fund Raising
 IRCTC,2026-12-28,Dividend
 SILGO,2026-12-28,Other business matters
 VIVIMEDLAB,2026-12-28,Financial Results
+GTECJAINX,2026-12-29,Other business matters
 MILEGEARS,2026-12-30,Financial Results/Other business matters
 MMP,2026-12-30,Financial Results
+MONEYBOXX,2026-12-30,Other business matters
+MONOMARK,2026-12-30,Financial Results
 SUPREMEINF,2026-12-30,Other business matters
 TECILCHEM,2026-12-30,Other business matters
 UJINPHARMA,2026-12-30,Financial Results
@@ -53,6 +50,7 @@ CAMS,2027-01-25,Financial Results/Dividend
 SHREDIGCEM,2027-01-27,Financial Results
 BIKAJI,2027-01-28,Financial Results/Other business matters
 MAHLIFE,2027-01-28,Financial Results/Other business matters
+MEDPLUS,2027-01-28,Financial Results
 NAVINFLUOR,2027-01-28,Financial Results
 TTKPRESTIG,2027-01-28,Financial Results
 BBL,2027-01-29,Financial Results
@@ -62,4 +60,5 @@ LALPATHLAB,2027-02-02,Financial Results/Other business matters
 M&M,2027-02-02,Financial Results/Other business matters
 BOSCHLTD,2027-02-03,Financial Results/Other business matters
 FRACTAL,2027-02-03,Financial Results
+ARE&M,2027-02-05,Financial Results
 TVTODAY,2027-02-05,Financial Results
