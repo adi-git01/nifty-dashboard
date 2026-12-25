@@ -49,13 +49,13 @@
       }
     ],
     "last_eval": {
-      "ts": "2026-12-24T19:45:13+05:30",
+      "ts": "2026-12-25T19:46:12+05:30",
       "all_pass": false,
       "results": [
         {
           "label": "Composite RS >= 0",
           "passed": false,
-          "value": -15.62
+          "value": -15.2
         },
         {
           "label": "Price \u20b9 <= 50",
@@ -95,10 +95,10 @@
       }
     ],
     "last_eval": {
-      "ts": "2026-12-24T19:45:13+05:30",
+      "ts": "2026-12-25T19:46:12+05:30",
       "all_pass": true,
       "results": [],
-      "price": 204.28
+      "price": 204.27999877929688
     }
   }
 ]
