@@ -324,11 +324,12 @@ def compute_stock_rating(
         else:
             s_eg = _lin(_sf(val_exp_gap), [(-15, 5), (-5, 30), (0, 50), (5, 72), (12, 92), (20, 100)])
         s_cf = _lin(_sf(val_cf_up), [(-25, 10), (-5, 35), (5, 55), (15, 78), (30, 100)])
-        p5_100 = _wavg([(s_fv, 0.45), (s_eg, 0.35), (s_cf, 0.20)], default=50.0)
-        # Mild ROIC > WACC economic bonus/malus (bounded +-6 pts)
+        # v6.0: under spot_mult, P50 sits closer to CMP, so emphasize Expectations Gap + zero-rerate compounding
+        p5_100 = _wavg([(s_fv, 0.25), (s_eg, 0.45), (s_cf, 0.30)], default=50.0)
+        # ROIC > WACC economic bonus/malus (bounded +-8 pts)
         if _sf(val_roic) is not None and _sf(val_wacc) is not None:
             spread = float(val_roic) - float(val_wacc)
-            p5_100 = float(np.clip(p5_100 + np.clip(spread * 0.5, -6.0, 6.0), 0.0, 100.0))
+            p5_100 = float(np.clip(p5_100 + np.clip(spread * 0.5, -8.0, 8.0), 0.0, 100.0))
         if traps and val_bucket in ("BUY", "ACCUMULATE", "HOLD") and not val_early_turn:
             p5_100 = min(p5_100, 28.0)
         up_s = f"{_sf(val_upside_p50):+.0f}% vs P50" if _sf(val_upside_p50) is not None else ""

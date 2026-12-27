@@ -65,7 +65,7 @@ def ctx(extended: bool = False):
     if extended:
         files = files + ("data/fundamentals_ext_annual.csv", "data/fundamentals_ext_quarterly.csv",
                          "data/fundamentals_annual_extra.csv")
-    return _ctx(_ctx_stamp(files) + ("v5",), extended=extended)
+    return _ctx(_ctx_stamp(files) + ("v6",), extended=extended)
 
 
 def _base_label(r: str) -> str:
@@ -242,7 +242,7 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
                  precomputed: dict | None = None, extended: bool = False, key_prefix: str = "val"):
     us = market == "US"
     cur = "$" if us else "₹"
-    st.markdown("#### 💰 Valuation — v5.0 Damodaran ROIC + Capital-Cycle + Expectations" + (" (SEC EDGAR filings)" if us else ""))
+    st.markdown("#### 💰 Valuation — v6.0 Quarterly Business-Path & Spot-Multiple Scenario Envelope" + (" (SEC EDGAR filings)" if us else ""))
     if precomputed is not None:
         res = precomputed
     else:
@@ -295,10 +295,38 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
                 delta_color="off")
     _roic_s = _fmt(snap.get("roic_op", np.nan) * 100 if np.isfinite(snap.get("roic_op", np.nan)) else np.nan, "{:.1f}%")
     _wacc_s = _fmt(snap.get("wacc", np.nan) * 100 if np.isfinite(snap.get("wacc", np.nan)) else np.nan, "{:.1f}%")
+    _iroic_v = snap.get("iroic_3y", np.nan)
+    _iroic_s = f" · iROIC {_iroic_v * 100:.0f}%" if np.isfinite(_iroic_v) else ""
     k[4].metric("Track & Quality", str(res.get("track", res["identity"])).replace("_", " "),
-                f"ROIC {_roic_s} vs WACC {_wacc_s}", delta_color="off")
+                f"ROIC {_roic_s} vs WACC {_wacc_s}{_iroic_s}", delta_color="off")
+    _cap_y = exp.get("implied_cap_years", np.nan)
+    _cap_s = f" · CAP {_cap_y:.1f}y" if np.isfinite(_cap_y) else ""
     k[5].metric(f"Multiple ({m['kind']})", _fmt(m['spot'], "{:.1f}× spot"), f"bear {m['bear']:.1f} · base {m['base']:.1f} · "
-                f"bull {m['bull']:.1f}", delta_color="off")
+                f"bull {m['bull']:.1f}{_cap_s}", delta_color="off")
+
+    # v6.0 Quarterly Business-Path Tracker (primary OOS-validated anchor!)
+    bp = res.get("business_path") or {}
+    if bp.get("base"):
+        bp_metric = bp.get("metric", "EPS")
+        bp_ttm = bp.get("ttm", np.nan)
+        bp_df = pd.DataFrame(
+            {
+                "Current TTM": [_fmt(bp_ttm, "{:,.1f}"), _fmt(bp_ttm, "{:,.1f}"), _fmt(bp_ttm, "{:,.1f}")],
+                "Y1": [_fmt(bp["bear"][0], "{:,.1f}"), _fmt(bp["base"][0], "{:,.1f}"), _fmt(bp["bull"][0], "{:,.1f}")],
+                "Y2": [_fmt(bp["bear"][1], "{:,.1f}"), _fmt(bp["base"][1], "{:,.1f}"), _fmt(bp["bull"][1], "{:,.1f}")],
+                "Y3": [_fmt(bp["bear"][2], "{:,.1f}"), _fmt(bp["base"][2], "{:,.1f}"), _fmt(bp["bull"][2], "{:,.1f}")],
+            },
+            index=[f"Bear {bp_metric}", f"Base {bp_metric}", f"Bull {bp_metric}"],
+        )
+        _pg_note = " · ⚠️ **Cyclical peak-margin guard active**" if m.get("cyclical_peak_guard") else ""
+        st.markdown(f"**📋 Quarterly Business-Path Checkpoints ({bp_metric}/share)**{_pg_note}")
+        st.dataframe(bp_df, width="stretch")
+        st.caption(
+            "9Y OOS study: track quarterly earnings against Bear/Base/Bull "
+            "(3Y earnings→price r = 0.52; beating Bull returned +117% median vs +2% below Bear). "
+            "The P10–P90 distribution below is an 'At Today's Multiple' 80% scenario envelope, "
+            "not a 1Y Buy/Sell price trigger."
+        )
 
     # Tier 3: Trap & Re-Rating Guardrails Banner
     _traps = res.get("trap_flags") or []
@@ -323,7 +351,7 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
         box(f"**Valuation reliability: {qa['icon']} {qa['grade']}**" + (f" — overall the verdict {qa['lean']}" if qa["lean"] else "")
             + "\n\n" + "\n".join(lines))
     else:
-        st.success("**Valuation reliability: ✅ Clean** — every v5.0 sanity gate passes.")
+        st.success("**Valuation reliability: ✅ Clean** — every v6.0 sanity gate passes.")
     bd = res.get("band")
     if bd:
         same = bd["bucket_lo"] == bd["bucket_hi"]
@@ -335,7 +363,7 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
         with st.expander("What moves the percentile (one assumption changed at a time)"):
             R = pd.DataFrame([{"Assumption changed": k_, "CMP percentile": v_, "vs point": v_ - d["cmp_pct"]}
                               for k_, v_ in sorted(bd["runs"].items(), key=lambda kv: kv[1])])
-            st.dataframe(R, hide_index=True, use_container_width=True,
+            st.dataframe(R, hide_index=True, width="stretch",
                          column_config={"CMP percentile": st.column_config.NumberColumn(format="P%.0f"),
                                         "vs point": st.column_config.NumberColumn(format="%+.0f")})
             st.caption("Lower percentile = cheaper. 'Peer multiple ± 1 s.e.' moves the peer-median multiple by "
@@ -348,7 +376,7 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
         st.caption(f"Gate D near-trigger: {res['gates']['D']['detail']}")
     if res.get("cycle", {}).get("statement"):
         st.info(f"**Cycle position (outside the simulation):** {res['cycle']['statement']}")
-    st.plotly_chart(_hist(res, cur), use_container_width=True, config={"displayModeBar": False},
+    st.plotly_chart(_hist(res, cur), width="stretch", config={"displayModeBar": False},
                     key=f"{key_prefix}_hist_{res.get('ticker', ticker)}_{market}")
 
     c1, c2 = st.columns(2)
@@ -361,7 +389,7 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
                           index=[f"{kind} Y1", f"{kind} Y2", f"{kind} Y3", "Multiple", "Blend (PV)", "3y CAGR at CMP",
                                  "Probability"])
         st.markdown("**Scenario build**")
-        st.dataframe(sc, use_container_width=True)
+        st.dataframe(sc, width="stretch")
         si = res["scenario_inputs"]
         if "growth" in si:
             st.caption(f"Revenue growth bear/base/bull {si['growth']['bear']:+.0%} / {si['growth']['base']:+.0%} / "
@@ -377,7 +405,7 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
                                  f"peers median ({m['peers']})", "sector median", "Track-Native Anchor",
                                  "modifiers + cycle regime (%)", "sector / track ceiling", "spot"])
         st.markdown("**Multiple model**")
-        st.dataframe(mm.round(2), use_container_width=True)
+        st.dataframe(mm.round(2), width="stretch")
         flags = []
         if m["capped"]:
             flags.append("BASE capped")
@@ -397,7 +425,7 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
         st.markdown("**1C probability scorecard**")
         scd = pd.DataFrame([(k_, v["score"], v["evidence"]) for k_, v in res["scorecard"].items()],
                            columns=["row", "score", "evidence"])
-        st.dataframe(scd, hide_index=True, use_container_width=True, height=280)
+        st.dataframe(scd, hide_index=True, width="stretch", height=280)
         st.caption(f"Total {res['score_total']:+.1f} → probabilities bear/base/bull "
                    f"{' / '.join(f'{p:.0%}' for p in res['probs'])}")
         st.markdown("**Gates**")
@@ -406,11 +434,11 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
                             f"base Y1 ÷ TTM = {_fmt(res['sanity_1f']['ratio'], '{:.2f}')}" +
                             (" (1.5-2.5x: explain)" if res["sanity_1f"]["flag"] else ""))],
                           columns=["gate", "", "detail"])
-        st.dataframe(gt, hide_index=True, use_container_width=True)
+        st.dataframe(gt, hide_index=True, width="stretch")
         rg = pd.DataFrame({s: [f"{v['share']:.0%}", f"{cur}{v['mean']:,.0f}" if np.isfinite(v['mean']) else "—"]
                            for s, v in res["regimes"].items()},
                           index=["trial share", "conditional mean"])
-        st.dataframe(rg, use_container_width=True)
+        st.dataframe(rg, width="stretch")
         if res.get("sensitivity"):
             st.caption("P4 knob sensitivity (CMP percentile): " +
                        " · ".join(f"{k_} P{v:.0f}" for k_, v in res["sensitivity"].items()) +
@@ -487,12 +515,12 @@ def render_reference(df: pd.DataFrame):
         files = ("data/fundamentals_annual.csv", "data/fundamentals_quarterly.csv",
                  "data/monthly_prices.csv", "data/fundamentals_cache.csv",
                  "data/valuation_overrides.csv", "data/sub_industry_cycle_pulse.csv")
-        T = _reference_eval(os.path.getmtime(REFERENCE), _ctx_stamp(files) + ("v5",))
+        T = _reference_eval(os.path.getmtime(REFERENCE), _ctx_stamp(files) + ("v6",))
         if "pct_gap" in T:
             ok = T.dropna(subset=["pct_gap"])
             if len(ok):
                 st.markdown(f"**Agreement:** same verdict bucket {ok.same_bucket.mean():.0%} of {len(ok)} runs · median "
                             f"percentile gap {ok.pct_gap.median():+.0f} · mean absolute gap {ok.pct_gap.abs().mean():.0f} points")
-        st.dataframe(T, hide_index=True, use_container_width=True)
+        st.dataframe(T, hide_index=True, width="stretch")
         st.caption("Note: the mechanical run uses the price you logged, but today's fundamentals files -- a run logged "
                    "before a results season is not compared like-for-like.")

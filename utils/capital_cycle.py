@@ -383,7 +383,8 @@ def bfsi_terminal_pb(roe_sust: float, ke: float, alpha: float = 0.55, us: bool =
     ke_eff = max(ke, g_inf + 0.025)
     r_s = float(np.clip(roe_sust, -0.05, 0.30))
     roe_term = alpha * r_s + (1.0 - alpha) * ke_eff
-    return float(np.clip((roe_term - g_inf) / (ke_eff - g_inf), 0.55, 5.50))
+    pb_cap = 7.50 if r_s >= 0.18 else 5.50
+    return float(np.clip((roe_term - g_inf) / (ke_eff - g_inf), 0.55, pb_cap))
 
 
 def solve_implied_roe_bfsi(
@@ -455,3 +456,114 @@ def justified_ev_ebitda(
     tv = nopat11 * (1.0 - rr_inf) / (r - g_inf)
     pv += tv / ((1.0 + r) ** 10)
     return float(np.clip(pv, 3.0, 45.0))
+
+
+def _pv_pe_for_cap(cap_years: float, g5: float, ke: float, roic_op: float, us: bool = False) -> float:
+    """
+    Theoretical P/E when excess-return growth `g5` persists for `T = cap_years` (0..20y,
+    fractional interpolation allowed) followed by a 5Y linear fade to `g_inf` and `r_inf`.
+    """
+    g_inf = 0.040 if us else 0.080
+    ke_eff = max(ke, g_inf + 0.025)
+    r5 = float(np.clip(roic_op if np.isfinite(roic_op) and roic_op > 0.05 else ke_eff + 0.05, 0.09, 0.48))
+    r_inf = float(np.clip(0.60 * r5 + 0.40 * ke_eff, ke_eff + 0.01, 0.28))
+
+    def _pe_int(t_full: int) -> float:
+        e = 1.0
+        pv = 0.0
+        for t in range(1, t_full + 1):
+            e *= (1.0 + g5)
+            rr = float(np.clip(max(g5, 0.0) / r5, 0.0, 0.92))
+            pv += e * (1.0 - rr) / ((1.0 + ke_eff) ** t)
+        for k in range(1, 6):
+            t = t_full + k
+            frac = k / 5.0
+            gt = g5 + (g_inf - g5) * frac
+            rt = r5 + (r_inf - r5) * frac
+            e *= (1.0 + gt)
+            rr = float(np.clip(max(gt, 0.0) / max(rt, 0.08), 0.0, 0.92))
+            pv += e * (1.0 - rr) / ((1.0 + ke_eff) ** t)
+        e_term = e * (1.0 + g_inf)
+        rr_inf = float(np.clip(g_inf / r_inf, 0.0, 0.85))
+        tv = e_term * (1.0 - rr_inf) / (ke_eff - g_inf)
+        pv += tv / ((1.0 + ke_eff) ** (t_full + 5))
+        return float(pv)
+
+    t_c = float(np.clip(cap_years, 0.0, 20.0))
+    t0 = int(np.floor(t_c))
+    if t0 >= 20 or abs(t_c - t0) < 1e-9:
+        return _pe_int(t0)
+    frac = t_c - t0
+    return (1.0 - frac) * _pe_int(t0) + frac * _pe_int(t0 + 1)
+
+
+def solve_implied_cap_years(
+    spot_pe: float,
+    ke: float,
+    g_base: float,
+    roic_op: float,
+    us: bool = False,
+) -> float:
+    """
+    Bisection solver: how many years of Competitive Advantage Period (CAP, 0..20y)
+    at `g_base` and `roic_op` today's `spot_pe` prices in before a 5Y fade to `g_inf`.
+    Returns NaN when `spot_pe <= 0` or `g_base <= g_inf`.
+    """
+    g_inf = 0.040 if us else 0.080
+    if not (np.isfinite(spot_pe) and spot_pe > 0 and np.isfinite(ke) and np.isfinite(g_base)):
+        return np.nan
+    if g_base <= g_inf:
+        return np.nan
+    g_eff = float(np.clip(g_base, g_inf + 0.005, 0.45))
+    lo, hi = 0.0, 20.0
+    if _pv_pe_for_cap(lo, g_eff, ke, roic_op, us) >= spot_pe:
+        return lo
+    if _pv_pe_for_cap(hi, g_eff, ke, roic_op, us) <= spot_pe:
+        return hi
+    for _ in range(32):
+        mid = 0.5 * (lo + hi)
+        if _pv_pe_for_cap(mid, g_eff, ke, roic_op, us) < spot_pe:
+            lo = mid
+        else:
+            hi = mid
+    return float(0.5 * (lo + hi))
+
+
+def compute_incremental_roic(
+    a_op,
+    a_dep,
+    a_fa,
+    a_cwip,
+    a_book,
+    a_borr,
+    a_inv,
+    tax_eff: float = 0.25,
+) -> float:
+    """
+    3-year Incremental ROIC: (NOPAT_t - NOPAT_{t-3}) / (IC_op_t - IC_op_{t-3}).
+    All inputs are PIT-sliced annual Series indexed by period. Returns NaN if <4
+    aligned years or ΔIC_op <= 5% of IC_op_{t-3}. Clips result to [-0.50, 1.00].
+    """
+    import pandas as pd
+
+    if a_op is None or a_book is None:
+        return np.nan
+    op_s = pd.to_numeric(a_op, errors="coerce").dropna()
+    bk_s = pd.to_numeric(a_book, errors="coerce").dropna()
+    idx = op_s.index.intersection(bk_s.index).sort_values()
+    if len(idx) < 4:
+        return np.nan
+    dep_s = pd.to_numeric(a_dep, errors="coerce").reindex(idx).fillna(0.0) if a_dep is not None else pd.Series(0.0, index=idx)
+    borr_s = pd.to_numeric(a_borr, errors="coerce").reindex(idx).fillna(0.0).clip(lower=0.0) if a_borr is not None else pd.Series(0.0, index=idx)
+    inv_s = pd.to_numeric(a_inv, errors="coerce").reindex(idx).fillna(0.0).clip(lower=0.0) if a_inv is not None else pd.Series(0.0, index=idx)
+    tax = float(np.clip(tax_eff if np.isfinite(tax_eff) else 0.25, 0.15, 0.35))
+
+    i0, i1 = idx[-4], idx[-1]
+    nopat0 = (float(op_s.loc[i0]) - float(dep_s.loc[i0])) * (1.0 - tax)
+    nopat1 = (float(op_s.loc[i1]) - float(dep_s.loc[i1])) * (1.0 - tax)
+    ic0 = max(float(bk_s.loc[i0]) + float(borr_s.loc[i0]) - 0.85 * float(inv_s.loc[i0]), 0.1)
+    ic1 = max(float(bk_s.loc[i1]) + float(borr_s.loc[i1]) - 0.85 * float(inv_s.loc[i1]), 0.1)
+    d_ic = ic1 - ic0
+    if not (np.isfinite(d_ic) and d_ic > 0.05 * ic0):
+        return np.nan
+    return float(np.clip((nopat1 - nopat0) / d_ic, -0.50, 1.00))

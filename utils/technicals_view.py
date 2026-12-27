@@ -645,7 +645,11 @@ def _render_setup_radar_tab(df: pd.DataFrame):
     )
 
     buckets = SS.build_setup_buckets(df, my_tickers=my_tks, warnings_only_mine=only_mine)
-    b_labels = [f"{title} ({len(buckets[k])})" for k, title, _ in SS.BUCKET_META] + ["🧲 50-DMA Base Huggers"]
+    b_labels = [f"{title} ({len(buckets[k])})" for k, title, _ in SS.BUCKET_META] + [
+        "🧲 50-DMA Base Huggers",
+        "✨ Smooth-Leader Core",
+        "📊 Back-to-Back Vol",
+    ]
     sub_tabs = st.tabs(b_labels)
     disp_cols = ["Symbol", "Price ₹", "Setup Signal", "Sector Weather", "RSI Zone",
                  "Vol & Deliv %", "Entry / Trigger ₹", "Swing Stop", "PIT PAT & Flows", "Valuation v5"]
@@ -679,8 +683,12 @@ def _render_setup_radar_tab(df: pd.DataFrame):
                     st.session_state["tv_next_view"] = "💰 Valuation Lab"
                     st.rerun()
 
-    with sub_tabs[-1]:
+    with sub_tabs[-3]:
         _render_dma50_hugger_subtab(my_tks)
+    with sub_tabs[-2]:
+        _render_smooth_core_subtab(my_tks)
+    with sub_tabs[-1]:
+        _render_b2b_volume_subtab(my_tks)
 
 
 @st.cache_data(ttl=3600, show_spinner="Scanning corporate-action-adjusted daily bars for 50-DMA Base Huggers…")
@@ -794,6 +802,220 @@ def _render_dma50_hugger_subtab(my_tks: list) -> None:
         st.session_state["tv_next_view"] = "🎛️ Single-Stock Cockpit"
         st.rerun()
     if b2.button(f"💰 Open {picked_sym} in Valuation Lab →", key=f"hug_val_{picked_sym}", width="stretch"):
+        st.session_state["val_lab_ticker"] = picked_sym
+        st.session_state["tv_next_view"] = "💰 Valuation Lab"
+        st.rerun()
+
+
+@st.cache_data(ttl=3600, show_spinner="Scanning universe for Smooth-Leader Core Score (Report 11)…")
+def _cached_smooth_core_scan(min_turn_cr: float, min_price: float) -> pd.DataFrame:
+    from utils import smooth_core as sc
+    return sc.scan_smooth_core(
+        root=".", clean_only=False, skip_far_overhang=False,
+        min_turn_cr=min_turn_cr, min_price=min_price,
+    )
+
+
+def _render_smooth_core_subtab(my_tks: list) -> None:
+    from utils import smooth_core as sc
+
+    st.caption(
+        "**Report 11 OOS-Validated Second Engine** (`Sharpe 1.35`, `Max DD −25%` vs V3B `−30%`): "
+        "ranks liquid NSE stocks across 5 signals that held in **both 2018–21 & 2022–26** — "
+        "**Trend Efficiency** (+9.1%), **Residual Momentum** (+9.6%), **Dist from 3Y High** (0.73× crash), "
+        "**50d CLV** (0.65× crash), and **Days Since 52WH** (freshness) — paired with **3Y CFO/PAT** cash conversion."
+    )
+    f1, f2, f3, f4 = st.columns([1.4, 1.4, 1.3, 1.2])
+    clean_only = f1.toggle("Clean Sectors Only", value=True, key="sc_clean")
+    skip_far = f2.toggle("Skip FAR OVERHANG", value=True, key="sc_skip_far")
+    min_cfo = f3.number_input("Min CFO/PAT (0=all)", min_value=0.0, max_value=2.0, value=0.0, step=0.2, key="sc_cfo")
+    min_turn = f4.number_input("Min Liq ₹ Cr/d", min_value=1.0, max_value=100.0, value=5.0, step=1.0, key="sc_turn")
+
+    run_key = "sc_scan_enabled"
+    if not st.session_state.get(run_key):
+        if st.button("✨ Run Smooth-Leader Core Scan (3Y Adjusted Bars)", key="sc_run_btn", type="primary"):
+            st.session_state[run_key] = True
+            st.rerun()
+        st.caption("Click once to load (cached for 1 hour so the rest of Setup Radar stays instant).")
+        return
+
+    base = _cached_smooth_core_scan(float(min_turn), 50.0)
+    if base is None or base.empty:
+        st.info("No stocks available for Smooth-Leader Core scoring.")
+        return
+
+    out = base.copy()
+    if clean_only:
+        out = out[out["v3_state"].isin(["CLEAN_STAGE2", "START_v3"])]
+    if skip_far:
+        out = out[~out["far_overhang"].fillna(False)]
+    if float(min_cfo) > 0:
+        out = out[out["cfo_pat"].notna() & (out["cfo_pat"] >= float(min_cfo))]
+
+    my_set = {str(x).replace(".NS", "").replace(".BO", "").upper().strip() for x in (my_tks or []) if x}
+    out["Symbol"] = out["sym"].map(lambda s: f"⭐ {s}" if s in my_set else s)
+    out = out.sort_values("core_score", ascending=False).reset_index(drop=True)
+
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Ranked Stocks", len(out))
+    m2.metric("Top Score ≥80", int((out["core_score"] >= 80).sum()))
+    m3.metric("CFO/PAT ≥ 0.75", int((out["cfo_pat"].fillna(-1) >= 0.75).sum()))
+    m4.metric("Median Trend Eff", f"{out['trend_eff'].median():.2f}" if len(out) else "—")
+
+    if out.empty:
+        st.info("No matches at these filters — try turning off **Clean Sectors Only** or lowering **Min CFO/PAT**.")
+        return
+
+    show = out.head(120)
+    cols = [
+        "Symbol", "core_score", "px", "ret_6m", "trend_eff", "resid_mom",
+        "dist_3yh_pct", "clv_50d", "days_since_52wh", "cfo_pat",
+        "industry", "v3_state", "fx_supply", "simba_tags", "ei_grade", "val_rating",
+    ]
+    ev = st.dataframe(
+        show[[c for c in cols if c in show.columns]],
+        hide_index=True,
+        width="stretch",
+        height=min(480, 42 + 35 * len(show)),
+        on_select="rerun",
+        selection_mode="single-row",
+        key="sr_tbl_smooth_core",
+        column_config={
+            "core_score": st.column_config.ProgressColumn("Core Score", min_value=0, max_value=100, format="%.1f"),
+            "px": st.column_config.NumberColumn("Price ₹", format="₹%.1f"),
+            "ret_6m": st.column_config.NumberColumn("6M Ret", format="%+.1f%%"),
+            "trend_eff": st.column_config.NumberColumn("Trend Eff", format="%.2f"),
+            "resid_mom": st.column_config.NumberColumn("Resid Mom", format="%+.1f%%"),
+            "dist_3yh_pct": st.column_config.NumberColumn("vs 3Y High", format="%+.1f%%"),
+            "clv_50d": st.column_config.NumberColumn("50d CLV", format="%.2f"),
+            "days_since_52wh": "Days >52WH",
+            "cfo_pat": st.column_config.NumberColumn("CFO/PAT", format="%.2f×"),
+            "industry": "Industry",
+            "v3_state": "Sector",
+            "fx_supply": "Supply",
+            "simba_tags": "SIMBA v2",
+            "ei_grade": "EI",
+            "val_rating": "Val v6",
+        },
+    )
+    sel_rows = getattr(getattr(ev, "selection", None), "rows", None) or []
+    picked_sym = str(show.iloc[sel_rows[0]]["sym"]) if sel_rows else str(show.iloc[0]["sym"])
+    fig = sc.build_smooth_core_figure(picked_sym, root=".")
+    if fig is not None:
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+    b1, b2, _ = st.columns([1.6, 1.8, 2.6])
+    if b1.button(f"🎛️ Open {picked_sym} in Cockpit →", key=f"sc_go_{picked_sym}", type="primary", width="stretch"):
+        st.session_state["cockpit_ticker"] = picked_sym
+        st.session_state["tv_next_view"] = "🎛️ Single-Stock Cockpit"
+        st.rerun()
+    if b2.button(f"💰 Open {picked_sym} in Valuation Lab →", key=f"sc_val_{picked_sym}", width="stretch"):
+        st.session_state["val_lab_ticker"] = picked_sym
+        st.session_state["tv_next_view"] = "💰 Valuation Lab"
+        st.rerun()
+
+
+@st.cache_data(ttl=3600, show_spinner="Scanning universe for Back-to-Back Institutional Volume (Report 12)…")
+def _cached_b2b_scan(lookback_bars: int, min_turn_cr: float, min_price: float) -> pd.DataFrame:
+    from utils import b2b_volume as b2b
+    return b2b.scan_b2b_volume(
+        root=".", qualified_only=False, include_single_day=True,
+        lookback_bars=lookback_bars, min_turn_cr=min_turn_cr, min_price=min_price,
+    )
+
+
+def _render_b2b_volume_subtab(my_tks: list) -> None:
+    from utils import b2b_volume as b2b
+
+    st.caption(
+        "**Report 12 Back-to-Back Institutional Volume Scanner:** finds **2–4 consecutive ≥2× volume up-days** "
+        "closing in the upper half (`CLV ≥ 0.50`). Context rules: `✅ Qualified B2B` (`>200D`, `≤10%` from 52WH, "
+        "run `<25%`, `≤20×` vol — **10/10 & 9/10 yrs+**, sweet spot **`4–8×` avg vol**); flags `<200D` relief rallies "
+        "(−5.3%, 1/10) and lone 1-day spikes (−0.9%, 0/10 yrs)."
+    )
+    f1, f2, f3, f4 = st.columns([1.4, 1.4, 1.2, 1.2])
+    qual_only = f1.toggle("Qualified Only", value=True, key="b2b_qual")
+    bucket_sel = f2.selectbox("Bucket", list(b2b.BUCKET_OPTIONS), index=0, disabled=qual_only, key="b2b_bucket")
+    lookback = f3.slider("Lookback Sessions", 1, 15, 5, 1, key="b2b_lb")
+    min_turn = f4.number_input("Min Liq ₹ Cr/d", min_value=1.0, max_value=100.0, value=5.0, step=1.0, key="b2b_turn")
+
+    run_key = "b2b_scan_enabled"
+    if not st.session_state.get(run_key):
+        if st.button("📊 Run Back-to-Back Volume Scan", key="b2b_run_btn", type="primary"):
+            st.session_state[run_key] = True
+            st.rerun()
+        st.caption("Click once to load (cached for 1 hour so the rest of Setup Radar stays instant).")
+        return
+
+    base = _cached_b2b_scan(int(lookback), float(min_turn), 50.0)
+    if base is None or base.empty:
+        st.info("No qualifying volume bursts detected in the selected window.")
+        return
+
+    out = base.copy()
+    if qual_only:
+        out = out[out["bucket"] == "✅ Qualified B2B"]
+    elif bucket_sel == "All (2–4d runs)":
+        out = out[out["run_len"] >= 2]
+    else:
+        out = out[out["bucket"] == bucket_sel]
+
+    my_set = {str(x).replace(".NS", "").replace(".BO", "").upper().strip() for x in (my_tks or []) if x}
+    out["Symbol"] = out["sym"].map(lambda s: f"⭐ {s}" if s in my_set else s)
+    out = out.sort_values(["rank_score", "avg_vol_mult"], ascending=[False, False]).reset_index(drop=True)
+
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Matches", len(out))
+    m2.metric("✅ Qualified B2B", int((base["bucket"] == "✅ Qualified B2B").sum()))
+    m3.metric("🎯 4–8× Sweet Spot", int(base["sweet_spot"].fillna(False).sum()))
+    m4.metric("⚠️ Relief / Stretched", int(base["bucket"].isin(["❌ Downtrend Relief (<200D)", "⚠️ Stretched / Speculative"]).sum()))
+
+    if out.empty:
+        st.info("No matches for this filter — try turning off **Qualified Only** or widening **Lookback Sessions**.")
+        return
+
+    cols = [
+        "Symbol", "bucket", "sweet_spot", "run_len", "sessions_ago", "run_gain_pct",
+        "avg_vol_mult", "avg_clv", "px", "d50", "d200", "d52wh",
+        "industry", "v3_state", "simba_tags", "ei_grade", "val_rating",
+    ]
+    ev = st.dataframe(
+        out[[c for c in cols if c in out.columns]],
+        hide_index=True,
+        width="stretch",
+        height=min(480, 42 + 35 * len(out)),
+        on_select="rerun",
+        selection_mode="single-row",
+        key="sr_tbl_b2b",
+        column_config={
+            "bucket": "Status",
+            "sweet_spot": "4–8×?",
+            "run_len": "Days",
+            "sessions_ago": "Ago",
+            "run_gain_pct": st.column_config.NumberColumn("Run Gain", format="%+.1f%%"),
+            "avg_vol_mult": st.column_config.NumberColumn("Avg Vol", format="%.1f×"),
+            "avg_clv": st.column_config.NumberColumn("Avg CLV", format="%.2f"),
+            "px": st.column_config.NumberColumn("Price ₹", format="₹%.1f"),
+            "d50": st.column_config.NumberColumn("vs 50D", format="%+.1f%%"),
+            "d200": st.column_config.NumberColumn("vs 200D", format="%+.1f%%"),
+            "d52wh": st.column_config.NumberColumn("vs 52WH", format="%+.1f%%"),
+            "industry": "Industry",
+            "v3_state": "Sector",
+            "simba_tags": "SIMBA v2",
+            "ei_grade": "EI",
+            "val_rating": "Val v6",
+        },
+    )
+    sel_rows = getattr(getattr(ev, "selection", None), "rows", None) or []
+    picked_sym = str(out.iloc[sel_rows[0]]["sym"]) if sel_rows else str(out.iloc[0]["sym"])
+    fig = b2b.build_b2b_figure(picked_sym, root=".", lookback_bars=int(lookback))
+    if fig is not None:
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+    b1, b2, _ = st.columns([1.6, 1.8, 2.6])
+    if b1.button(f"🎛️ Open {picked_sym} in Cockpit →", key=f"b2b_go_{picked_sym}", type="primary", width="stretch"):
+        st.session_state["cockpit_ticker"] = picked_sym
+        st.session_state["tv_next_view"] = "🎛️ Single-Stock Cockpit"
+        st.rerun()
+    if b2.button(f"💰 Open {picked_sym} in Valuation Lab →", key=f"b2b_val_{picked_sym}", width="stretch"):
         st.session_state["val_lab_ticker"] = picked_sym
         st.session_state["tv_next_view"] = "💰 Valuation Lab"
         st.rerun()

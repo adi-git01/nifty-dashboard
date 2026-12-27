@@ -1625,6 +1625,39 @@ def get_scans_and_breakouts(
         except Exception:
             out["dma50_huggers"] = []
 
+    if st_q in ("smooth_core", "smooth", "core_score"):
+        try:
+            from utils import smooth_core as _SC
+            sdf = _SC.scan_smooth_core(root=root, clean_only=False, skip_far_overhang=False)
+            if not sdf.empty:
+                cols_s = [
+                    "sym", "name", "core_score", "px", "ret_6m", "trend_eff", "resid_mom",
+                    "dist_3yh_pct", "clv_50d", "days_since_52wh", "cfo_pat",
+                    "industry", "v3_state", "fx_supply", "skip_reason", "simba_tags",
+                    "sales_yoy", "pat_yoy", "ei_grade", "val_rating",
+                ]
+                out["smooth_core"] = sdf[[c for c in cols_s if c in sdf.columns]].head(lim).to_dict("records")
+            else:
+                out["smooth_core"] = []
+        except Exception:
+            out["smooth_core"] = []
+
+    if st_q in ("b2b_volume", "b2b", "back_to_back_volume"):
+        try:
+            from utils import b2b_volume as _B2B
+            bdf = _B2B.scan_b2b_volume(root=root, qualified_only=False, include_single_day=True)
+            if not bdf.empty:
+                cols_b = [
+                    "sym", "name", "bucket", "sweet_spot", "run_len", "sessions_ago", "run_gain_pct",
+                    "avg_vol_mult", "max_vol_mult", "avg_clv", "px", "d50", "d200", "d52wh",
+                    "industry", "v3_state", "simba_tags", "sales_yoy", "pat_yoy", "ei_grade", "val_rating",
+                ]
+                out["b2b_volume"] = bdf[[c for c in cols_b if c in bdf.columns]].head(lim).to_dict("records")
+            else:
+                out["b2b_volume"] = []
+        except Exception:
+            out["b2b_volume"] = []
+
     return _sanitize(out)
 
 
@@ -2526,7 +2559,7 @@ OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "scan_type": {"type": "string", "enum": ["all", "breakouts", "consensus", "earnings_inflection", "simba", "simba_v2", "dma50_huggers"]},
+                    "scan_type": {"type": "string", "enum": ["all", "breakouts", "consensus", "earnings_inflection", "simba", "simba_v2", "dma50_huggers", "smooth_core", "b2b_volume"]},
                     "max_sessions_ago": {"type": "integer", "description": "Max trading sessions since breakout (default 10)."},
                     "limit": {"type": "integer", "description": "Max rows per scan (default 15)."},
                 },

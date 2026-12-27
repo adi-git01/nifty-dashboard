@@ -51,7 +51,7 @@ def ndtr(x):
     y = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * np.exp(-z * z)
     return 0.5 * (1.0 + np.sign(x) * y)
 
-ENGINE = "v5.0 Damodaran ROIC + Capital-Cycle + Expectations MC (mechanical)"
+ENGINE = "v6.0 Spot-Multiple Scenario + Business-Path + Expectations MC (OOS-calibrated)"
 N_DEFAULT = 10_000
 SEED = 41
 H = np.array([1, 2, 3])
@@ -925,6 +925,19 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
                 ident = "INDUSTRIAL"
                 note(f"commodity sub-industry but stable margins (5Y range {fx_.opm_range:.0f}pp) -- valued as an "
                      "operating business (converter / brand), not a commodity price-taker")
+        # Data-driven cyclicality classifier (PIT-safe: uses only PIT-sliced a_opm and a_np)
+        if ident == "INDUSTRIAL" and "identity" not in ov:
+            _opm_5 = a_opm.dropna().iloc[-5:]
+            if len(_opm_5) >= 4:
+                _opm_rng = float(_opm_5.max() - _opm_5.min())
+                _opm_cv5 = float(_opm_5.std() / max(abs(float(_opm_5.mean())), 1.0))
+                _np_yoy = a_np.dropna().pct_change().dropna().iloc[-5:]
+                _min_np_drop = float(_np_yoy.min()) if len(_np_yoy) else 0.0
+                if _opm_rng >= 10.0 or (_opm_cv5 > 0.25 and _min_np_drop <= -0.40):
+                    ident = "COMMODITY"
+                    out["auto_cyclical"] = True
+                    note(f"auto-classified cyclical/commodity (5Y OPM range {_opm_rng:.1f}pp, CV {_opm_cv5:.2f}, "
+                         f"worst PAT {_min_np_drop:+.0%}) -- valued on mid-cycle margins")
     if gran in MIXED_GRAN and "identity" not in ov:
         note("Diversified group: may need a mini-SOTP (>10% PAT from a different multiple class) -- "
              "set it via overrides; run as INDUSTRIAL")
@@ -1468,15 +1481,10 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     r = _ov(ov, "hurdle", r)
 
     # ---- Phase 2C Cycle-Aware & Native-Track Multiple Model ----
-    # Regime-conditional anchor weight: shrink 2021-24 bubble own_med inside HARD_EXIT!
+    # Historical/fundamental anchor weight (no pro-cyclical HARD_EXIT slashing of own history!)
     w_own = 0.50
     own_med_eff = own_med
-    if v3_state == "HARD_EXIT" and np.isfinite(peer_med):
-        w_own = 0.25
-        if np.isfinite(own_med_eff) and own_med_eff > 1.35 * peer_med:
-            own_med_eff = 1.25 * peer_med
-            note(f"HARD_EXIT bubble-anchor shrinkage: own 5Y median ({own_med:.1f}x) capped at 1.25x current peers ({own_med_eff:.1f}x)")
-    elif np.isfinite(out.get("peer_fit", np.nan)) and out["peer_fit"] > PEER_FIT_WEAK and np.isfinite(own_med_eff):
+    if np.isfinite(out.get("peer_fit", np.nan)) and out["peer_fit"] > PEER_FIT_WEAK and np.isfinite(own_med_eff):
         w_own = 0.70
 
     # Compute Native Anchor Multiple per Track
@@ -1538,14 +1546,8 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     if len(a_np) >= 5:
         ups = int((a_np.diff().dropna().iloc[-4:] > 0).sum())
         mods["earnings predictability"] = 0.03 if ups == 4 else -0.03 if ups <= 1 else 0.0
-    # V3-Cycle & Capital-Cycle Regime Multiple Factor
+    # Fundamental Capital-Cycle Regime Multiple Factor (chart-stage HARD_EXIT/SOFT_TRIM/CLEAN_STAGE2 cuts removed)
     cyc_mod = 0.0
-    if v3_state == "HARD_EXIT":
-        cyc_mod = -0.14 if v3_crash_shield else -0.08
-    elif v3_state == "SOFT_TRIM_50%":
-        cyc_mod = -0.05
-    elif v3_state == "CLEAN_STAGE2" and qtr_ei:
-        cyc_mod = +0.06
     if cap_cycle_state == "CAPITAL_GLUT" or capex_info["inv_trap"]:
         cyc_mod -= 0.07
     elif cap_cycle_state == "CAPITAL_SCARCITY":
@@ -1556,7 +1558,7 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     mods_sum = float(np.clip(sum(mods.values()) + _ov(ov, "modifier_pct", 0.0) / 100, -0.35, 0.25))
     base_m_ = neutral * (1 + mods_sum)
 
-    # Sector ceiling (no bubble own_p10 hack!)
+    # Sector ceiling (recorded with historical_anchor for reference)
     if ev_ebitda_mode:
         ceiling = max(base_m_ * 1.15, 38.0)
     else:
@@ -1567,24 +1569,45 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
             ceiling = max(ceiling, 1.65 * sector_med)
     capped = base_m_ > ceiling
     base_m_ = min(base_m_, ceiling)
+    historical_base_mult = float(base_m_)
 
-    # Spot multiple for current track
+    # Spot multiple for current track (locked OOS anchor from exitpe formula.py)
     spot_mult = (spot_pb if ident == "BFSI"
                  else (roic_info["ev_ebitda"] if ev_ebitda_mode else spot_pe_clean))
 
-    # Bear / Bull multiple bands (tight & calibrated, never bear > spot in HARD_EXIT!)
-    if ident == "BFSI":
-        bear_m = min(just_pb_bear if np.isfinite(just_pb_bear) else 0.78 * base_m_, 0.85 * base_m_)
-        bull_m = max(just_pb_bull if np.isfinite(just_pb_bull) else 1.18 * base_m_, 1.12 * base_m_)
-    elif ev_ebitda_mode:
-        bear_m = 0.80 * base_m_
-        bull_m = 1.18 * base_m_
-    else:
-        bear_m = min(own_p10, 0.85 * base_m_) if np.isfinite(own_p10) else 0.78 * base_m_
-        bear_m = max(bear_m, 0.55 * base_m_)
-        bull_m = 1.18 * base_m_
+    # Weights chosen before band sizing so sd_h matches weighted horizon
+    wkey = str(ov.get("weights", "")).upper()
+    if wkey not in WEIGHTS:
+        wkey = "BACK" if (ident == "COMMODITY" and np.isfinite(m_ttm) and m_ttm > out.get("cycle", {}).get("mid_margin", np.inf)) else "BALANCED"
+    w = WEIGHTS[wkey]
+    h_w = float(sum(w[j] * H[j] for j in range(len(H))))
 
-    # Upgraded Durable Re-Rating Test (rerate_v2: requires current PIT growth, quality, no capital glut, no smart-money exit)
+    # Base multiple: keep today's spot multiple (fall back to historical_base_mult if spot missing/invalid)
+    mult_base_v6 = float(spot_mult) if (np.isfinite(spot_mult) and spot_mult > 0) else float(base_m_)
+
+    # Cyclical peak-margin inversion guard: never multiply peak cyclical earnings by a rich multiple
+    cyclical_peak_guard = False
+    if ident == "COMMODITY" and len(a_opm.dropna()) >= 3 and np.isfinite(opm_ttm_val):
+        opm_7y_med = float((a_opm / 100.0).dropna().iloc[-7:].median())
+        if opm_7y_med > 0 and opm_ttm_val > 1.25 * opm_7y_med:
+            cap_m = (sector_med * 1.15) if (np.isfinite(sector_med) and sector_med > 0) else float(base_m_)
+            if np.isfinite(cap_m) and cap_m > 0 and mult_base_v6 > cap_m:
+                mult_base_v6 = float(cap_m)
+                cyclical_peak_guard = True
+                note(f"cyclical peak-margin guard: TTM OPM {opm_ttm_val:.1%} > 1.25x 7Y median {opm_7y_med:.1%} -- "
+                     f"exit multiple capped at {cap_m:.1f}x on mid-cycle earnings")
+
+    # Cap-scaled 80% log-spread band (from locked OOS study formula.py: SD_KEEP * CAP_F)
+    if us:
+        cap_tier, cap_f = (("Large", 0.75) if mcap >= 5e10 else ("Mid", 0.92) if mcap >= 1e10 else ("Small", 1.21))
+    else:
+        cap_tier, cap_f = (("Large", 0.75) if mcap >= 1e12 else ("Mid", 0.92) if mcap >= 2.5e11 else ("Small", 1.21))
+    sd_h = float(np.interp(h_w, (0.5, 1.0, 2.0, 3.0), (0.32, 0.52, 0.77, 0.82))) * cap_f
+    half_log = 0.55 * 1.2816 * sd_h
+    bear_m = float(np.clip(mult_base_v6 * np.exp(-half_log), 0.25 * mult_base_v6, 0.90 * mult_base_v6))
+    bull_m = float(np.clip(mult_base_v6 * np.exp(+half_log), 1.10 * mult_base_v6, 2.75 * mult_base_v6))
+
+    # Durable Re-Rating Test retained strictly as informational badge
     peer_g = ctx.peer_cagr3.get(t)
     peers_g = [ctx.peer_cagr3[x] for x in pool.index if x in ctx.peer_cagr3]
     share_gain = (peer_g is not None and len(peers_g) >= 3 and peer_g > float(np.median(peers_g)))
@@ -1600,27 +1623,17 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
                       and (not np.isfinite(cfo_pat) or cfo_pat >= 0.75 or capex_info["cwip_inflect"]))
     rerate = bool(_ov(ov, "rerating_pass", float(rerate)))
 
-    # CRITICAL INVARIANT: In HARD_EXIT / SOFT_TRIM_50%, Bear multiple can NEVER exceed 0.85x spot multiple!
-    if v3_state in ("HARD_EXIT", "SOFT_TRIM_50%") and np.isfinite(spot_mult) and spot_mult > 0:
-        if bear_m > 0.85 * spot_mult:
-            bear_m = 0.85 * spot_mult
-        if v3_crash_shield:
-            bull_m = min(bull_m, max(spot_mult, base_m_ * 1.08))
-
     precedence, indeterminate = False, False
-    out["ceiling_applies"] = bool(np.isfinite(spot_mult) and spot_mult >= base_m_)
-    if not rerate and out["ceiling_applies"] and bull_m >= spot_mult:
-        bull_m = max(0.98 * spot_mult, base_m_ * 1.05)
-        precedence = True
-    bear_m = min(bear_m, 0.90 * base_m_)
-    bull_m = max(bull_m, 1.08 * base_m_)
-    mult = {"bear": _ov(ov, "mult_bear", bear_m), "base": _ov(ov, "mult_base", base_m_),
+    out["ceiling_applies"] = bool(cyclical_peak_guard)
+    mult = {"bear": _ov(ov, "mult_bear", bear_m), "base": _ov(ov, "mult_base", mult_base_v6),
             "bull": _ov(ov, "mult_bull", bull_m)}
 
     mult_kind = "P/B" if ident == "BFSI" else ("EV/EBITDA" if ev_ebitda_mode else "PE")
     out["multiple"] = dict(kind=mult_kind, own_5y_median=own_med, own_5y_p10=own_p10,
                            own_5y_min=own_min, own_months=int(len(own)), peer_median=peer_med,
                            peers=int(len(peer_vals)), peer_names=out.get("peers", []), sector_median=sector_med, neutral=neutral,
+                           historical_anchor=historical_base_mult, sd_h=round(sd_h, 3), cap_tier=cap_tier,
+                           cyclical_peak_guard=cyclical_peak_guard,
                            modifiers=mods, modifiers_sum=mods_sum, ceiling=ceiling, capped=capped,
                            spot=spot_mult, rerating_test=rerate, share_gain=share_gain,
                            precedence=precedence, indeterminate=indeterminate, anchor_divergence=diverge, **mult)
@@ -1628,10 +1641,6 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     # ---- Scenario Fair Values (with Interim Dividends + Excess Cash Credit!) ----
     rho = 0.25 if ident in ("BFSI", "COMMODITY") else (0.50 if (np.isfinite(fcf_pat) and fcf_pat >= 0.5 and np.isfinite(roce_eff) and roce_eff >= 0.20) else 0.35)
     rho = _ov(ov, "rho", rho)
-    wkey = str(ov.get("weights", "")).upper()
-    if wkey not in WEIGHTS:
-        wkey = "BACK" if (ident == "COMMODITY" and np.isfinite(m_ttm) and m_ttm > out.get("cycle", {}).get("mid_margin", np.inf)) else "BALANCED"
-    w = WEIGHTS[wkey]
     out.update(rho=rho, hurdle=r, weights=wkey)
 
     pay_rate = float(np.clip((a_pay.dropna().iloc[-3:].median() / 100.0) if len(a_pay.dropna()) else 0.15, 0.0, 0.80))
@@ -1698,17 +1707,32 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
         delivered_metric = roe["base"]
         exp_gap_pp = (delivered_metric - implied_metric) * 100.0 if (np.isfinite(delivered_metric) and np.isfinite(implied_metric)) else np.nan
         exp_label = "ROE"
+        implied_cap_years = np.nan
+        iroic_3y = np.nan
     else:
         implied_metric = _cc.solve_implied_growth_5y(spot_pe_clean, r, roic_op, us=us)
         deliv_parts = [x for x in (ttm_yoy, _cagr(a_np, 3), q2_sales_yoy) if np.isfinite(x)]
         delivered_metric = float(np.clip(np.median(deliv_parts), -0.10, 0.55)) if deliv_parts else base_g
         exp_gap_pp = (delivered_metric - implied_metric) * 100.0 if (np.isfinite(delivered_metric) and np.isfinite(implied_metric)) else np.nan
         exp_label = "5Y EPS CAGR"
+        implied_cap_years = _cc.solve_implied_cap_years(spot_pe_clean, r, g["base"], roic_op, us=us)
+        iroic_3y = _cc.compute_incremental_roic(a_op, a_dep, a_fa, a_cwip, a_book, a_borr, a_inv, tax_eff=tax_eff)
     out["expectations"] = dict(
         metric_kind=exp_label,
         implied=float(implied_metric) if np.isfinite(implied_metric) else np.nan,
         delivered=float(delivered_metric) if np.isfinite(delivered_metric) else np.nan,
         gap_pp=round(float(exp_gap_pp), 1) if np.isfinite(exp_gap_pp) else np.nan,
+        implied_cap_years=round(float(implied_cap_years), 1) if np.isfinite(implied_cap_years) else np.nan,
+    )
+    if isinstance(out.get("snapshot"), dict):
+        out["snapshot"]["iroic_3y"] = float(iroic_3y) if np.isfinite(iroic_3y) else np.nan
+    out["valuation_mode"] = "SPOT_MULTIPLE_BUSINESS_PATH_V6"
+    out["business_path"] = dict(
+        metric="BVPS" if ident == "BFSI" else "EPS",
+        ttm=float(lev0) if np.isfinite(lev0) else np.nan,
+        bear=[float(x) for x in lever["bear"]],
+        base=[float(x) for x in lever["base"]],
+        bull=[float(x) for x in lever["bull"]],
     )
 
     # Zero-rerating Counterfactual Value (base path at today's spot multiple)
@@ -1877,6 +1901,13 @@ def quality_profile(out, gates, Q, bl, mass, target, indeterminate, conf, ident)
     if out.get("uncertainty") == "WIDE":
         add(1, "UNC", "Wide fundamental uncertainty",
             "Margin volatility, low cash conversion, leverage, or short history makes the fair-value range wider.")
+    _sn_px = float((out.get("snapshot") or {}).get("price", np.nan))
+    if np.isfinite(_sn_px) and _sn_px > 0 and np.isfinite(Q.get("P50", np.nan)):
+        _p50_rat = float(Q["P50"]) / _sn_px
+        if _p50_rat > 4.0 or _p50_rat < 0.25:
+            add(2, "EXTREME", "Extreme P50 vs CMP ratio (>4x or <0.25x)",
+                f"Median scenario P50 ({Q['P50']:,.0f}) sits {_p50_rat:.2f}x CMP ({_sn_px:,.0f}) -- check units, splits, or one-off earnings.",
+                "optimistic" if _p50_rat > 4.0 else "pessimistic")
     if out.get("early_turnaround"):
         add(0, "TURN", "Early turnaround in weak sector",
             "PIT sales/PAT acceleration + institutional accumulation in a depressed sector — wait for Stage-2 trend confirmation.")
@@ -1984,6 +2015,10 @@ def summary_row(res: dict) -> dict:
                band_k_hi=round(res.get("band", {}).get("k_hi", 1.0), 4),
                band_lo_why=(res.get("band", {}).get("widest") or [None, None])[0],
                band_hi_why=(res.get("band", {}).get("widest") or [None, None])[1],
+               hist_base_mult=round(float(m["historical_anchor"]), 2) if np.isfinite(m.get("historical_anchor", np.nan)) else np.nan,
+               implied_cap_yrs=exp.get("implied_cap_years", np.nan),
+               iroic_3y=round(float(sn["iroic_3y"]) * 100, 1) if np.isfinite(sn.get("iroic_3y", np.nan)) else np.nan,
+               cyclical_peak_guard=bool(m.get("cyclical_peak_guard", False)),
                grid=json.dumps([round(x, 2) for x in res["grid"]]))
     return row
 
