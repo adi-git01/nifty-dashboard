@@ -1,0 +1,97 @@
+== Q3 added R2 over start P/E (rank, within date; median over dates), common sample
+      h     y        vel   n  R2_startPE  add_start  add_end  ic_start  ic_end end_pos
+0   0.5  lpeh    eps_yoy  12       0.757      0.009    0.033    -0.207  -0.391    0/12
+1   0.5  lpeh   core_yoy  12       0.757      0.014    0.018    -0.267  -0.289    0/12
+2   0.5  lpeh  eps_accel  11       0.744      0.006    0.003    -0.121   0.030    6/11
+3   0.5     r    eps_yoy  12       0.015      0.024    0.099     0.122   0.314   12/12
+4   0.5     r   core_yoy  12       0.015      0.028    0.099     0.149   0.315   12/12
+5   0.5     r  eps_accel  11       0.010      0.011    0.010     0.039   0.047    6/11
+6   1.0  lpeh    eps_yoy  10       0.590      0.002    0.006    -0.037  -0.130    1/10
+7   1.0  lpeh   core_yoy  10       0.590      0.002    0.002    -0.077  -0.052    3/10
+8   1.0  lpeh  eps_accel   9       0.601      0.002    0.010    -0.087   0.169     9/9
+9   1.0     r    eps_yoy  10       0.003      0.008    0.164     0.021   0.405   10/10
+10  1.0     r   core_yoy  10       0.003      0.010    0.206     0.090   0.456   10/10
+11  1.0     r  eps_accel   9       0.002      0.013    0.006     0.087   0.047     6/9
+12  2.0  lpeh    eps_yoy   6       0.496      0.003    0.006    -0.057  -0.102     1/6
+13  2.0  lpeh   core_yoy   6       0.496      0.002    0.003    -0.025  -0.071     2/6
+14  2.0  lpeh  eps_accel   5       0.518      0.001    0.003    -0.046  -0.010     2/5
+15  2.0     r    eps_yoy   6       0.024      0.002    0.034     0.010   0.188     5/6
+16  2.0     r   core_yoy   6       0.024      0.005    0.037     0.057   0.187     5/6
+17  2.0     r  eps_accel   5       0.043      0.010    0.012    -0.041  -0.117     2/5
+18  3.0  lpeh    eps_yoy   2       0.593      0.009    0.021     0.014  -0.227     0/2
+19  3.0  lpeh   core_yoy   2       0.593      0.002    0.005    -0.055  -0.044     1/2
+20  3.0  lpeh  eps_accel   1       0.660      0.009    0.000     0.167   0.001     1/1
+21  3.0     r    eps_yoy   2       0.003      0.025    0.030     0.119   0.144     2/2
+22  3.0     r   core_yoy   2       0.003      0.002    0.051     0.045   0.164     2/2
+23  3.0     r  eps_accel   1       0.000      0.000    0.032     0.021  -0.178     0/1
+
+== persistence start->end
+         eps_yoy     core_yoy   eps_accel
+0.5  +0.16 12/12  +0.21 12/12  -0.10 9/11
+1.0   -0.17 8/10   -0.19 7/10   -0.15 9/9
+2.0    -0.10 5/6    -0.17 6/6   -0.06 3/5
+3.0    -0.05 1/2    -0.03 1/2   +0.10 1/1
+
+== by date, h=1: IC with r and exit P/E|start P/E
+                  2019-06-01  2019-09-01  2019-12-01  2020-03-01  2020-06-01  2020-09-01  2020-12-01  2021-03-01  2021-06-01  2021-09-01
+eps_yoy     r           0.09        0.18        0.17       -0.15       -0.05       -0.09        0.00        0.07        0.01        0.21
+            lpeh       -0.20        0.08        0.11       -0.19       -0.18        0.03       -0.08       -0.05       -0.02        0.04
+core_yoy    r           0.14        0.14        0.10       -0.16       -0.00       -0.09        0.07        0.09        0.02        0.22
+            lpeh       -0.26       -0.05       -0.04       -0.29       -0.29       -0.02       -0.15       -0.07       -0.08        0.04
+core_accel  r            NaN        0.04       -0.03       -0.14        0.00       -0.01        0.21        0.06        0.05        0.20
+            lpeh         NaN       -0.12       -0.16       -0.21       -0.19        0.01       -0.22       -0.21       -0.19        0.00
+sales_yoy   r           0.24        0.13        0.10       -0.15       -0.02       -0.06        0.01        0.08        0.01        0.22
+            lpeh        0.13       -0.15       -0.02       -0.29       -0.17        0.05        0.05        0.07        0.03        0.05
+sales_accel r            NaN        0.03       -0.14       -0.11        0.04       -0.02        0.20        0.06        0.12        0.23
+            lpeh         NaN       -0.16       -0.04       -0.10        0.00        0.03       -0.21       -0.19       -0.13        0.02
+eps_ttm_g   r            NaN         NaN         NaN       -0.18       -0.10       -0.18       -0.15       -0.02       -0.20        0.00
+            lpeh         NaN         NaN         NaN       -0.30       -0.13        0.16        0.20        0.28        0.08        0.17
+core_sue    r            NaN         NaN         NaN         NaN         NaN        0.02        0.13        0.14        0.12        0.24
+            lpeh         NaN         NaN         NaN         NaN         NaN        0.02       -0.15       -0.21       -0.24       -0.09
+
+== common-sample contest: quarterly yoy vs trailing-year growth (and each controlling for the other), target r and exit P/E|pe0
+eps 0.5 | r: yoy +0.14 6/9 accel +0.06 7/9 ttm_g +0.01 5/9 | yoy given ttm +0.15 7/9 ttm given yoy -0.09 7/9 | exitPE: yoy -0.17 8/9 ttm +0.03 5/9
+eps 1 | r: yoy -0.01 4/7 accel +0.08 5/7 ttm_g -0.15 6/7 | yoy given ttm +0.08 7/7 ttm given yoy -0.14 7/7 | exitPE: yoy -0.06 5/7 ttm +0.16 5/7
+eps 2 | r: yoy -0.07 3/3 accel -0.12 2/3 ttm_g -0.14 3/3 | yoy given ttm -0.00 3/3 ttm given yoy -0.07 3/3 | exitPE: yoy +0.03 3/3 ttm +0.07 3/3
+core 0.5 | r: yoy +0.16 7/9 accel +0.05 7/9 ttm_g +0.06 6/9 | yoy given ttm +0.14 7/9 ttm given yoy +0.02 5/9 | exitPE: yoy -0.22 8/9 ttm -0.03 6/9
+core 1 | r: yoy +0.07 5/7 accel +0.12 5/7 ttm_g -0.00 6/7 | yoy given ttm +0.12 5/7 ttm given yoy -0.06 5/7 | exitPE: yoy -0.08 6/7 ttm +0.10 5/7
+core 2 | r: yoy -0.05 3/3 accel -0.04 2/3 ttm_g -0.11 3/3 | yoy given ttm -0.03 2/3 ttm given yoy -0.02 3/3 | exitPE: yoy -0.04 3/3 ttm +0.13 2/3
+ebitda 0.5 | r: yoy +0.14 7/9 accel +0.06 7/9 ttm_g +0.02 5/9 | yoy given ttm +0.13 7/9 ttm given yoy +0.01 5/9 | exitPE: yoy -0.19 8/9 ttm -0.07 6/9
+ebitda 1 | r: yoy +0.02 5/7 accel +0.14 5/7 ttm_g -0.03 6/7 | yoy given ttm +0.11 5/7 ttm given yoy -0.06 5/7 | exitPE: yoy -0.08 5/7 ttm +0.12 5/7
+ebitda 2 | r: yoy -0.07 2/3 accel -0.02 2/3 ttm_g -0.08 3/3 | yoy given ttm -0.05 2/3 ttm given yoy -0.02 2/3 | exitPE: yoy -0.04 3/3 ttm +0.11 2/3
+sales 0.5 | r: yoy +0.09 7/9 accel +0.00 5/9 ttm_g -0.05 5/9 | yoy given ttm +0.15 7/9 ttm given yoy -0.10 6/9 | exitPE: yoy -0.12 8/9 ttm -0.00 5/9
+sales 1 | r: yoy +0.02 4/7 accel +0.15 5/7 ttm_g -0.08 6/7 | yoy given ttm +0.13 6/7 ttm given yoy -0.15 6/7 | exitPE: yoy +0.00 4/7 ttm +0.11 5/7
+sales 2 | r: yoy -0.07 2/3 accel -0.04 2/3 ttm_g -0.11 3/3 | yoy given ttm -0.04 2/3 ttm given yoy -0.03 2/3 | exitPE: yoy -0.11 3/3 ttm -0.02 3/3
+
+== placebo A: outcomes shuffled within date, 95% band of |median IC| (h: r | exitPE)
+core_yoy 0.5 ['0.038', '0.043']
+core_yoy 1 ['0.045', '0.057']
+core_yoy 2 ['0.074', '0.094']
+sales_yoy 0.5 ['0.041', '0.044']
+sales_yoy 1 ['0.054', '0.056']
+sales_yoy 2 ['0.070', '0.102']
+eps_yoy 0.5 ['0.040', '0.043']
+eps_yoy 1 ['0.047', '0.061']
+eps_yoy 2 ['0.078', '0.095']
+
+== placebo B: EPS at horizon swapped with another company's (same date). IC of velocity with re-rating: real vs swapped vs price only
+eps_yoy 0.5 real -0.185 swapped 0.065 price 0.127 EPS growth 0.238
+eps_yoy 1 real -0.011 swapped 0.021 price 0.046 EPS growth 0.112
+eps_yoy 2 real -0.06 swapped -0.037 price -0.034 EPS growth 0.019
+core_yoy 0.5 real -0.198 swapped 0.074 price 0.164 EPS growth 0.354
+core_yoy 1 real -0.064 swapped 0.048 price 0.066 EPS growth 0.156
+core_yoy 2 real 0.026 swapped 0.009 price 0.031 EPS growth 0.098
+eps_ttm_g 0.5 real -0.037 swapped 0.013 price 0.033 EPS growth 0.088
+eps_ttm_g 1 real 0.169 swapped -0.05 price -0.102 EPS growth -0.308
+eps_ttm_g 2 real 0.034 swapped -0.093 price -0.14 EPS growth -0.18
+sales_yoy 0.5 real -0.149 swapped 0.063 price 0.089 EPS growth 0.206
+sales_yoy 1 real 0.0 swapped 0.044 price 0.084 EPS growth 0.103
+sales_yoy 2 real 0.09 swapped 0.02 price 0.006 EPS growth 0.074
+runrate 0.5 real -0.399 swapped 0.02 price 0.025 EPS growth 0.416
+runrate 1 real -0.248 swapped 0.027 price 0.047 EPS growth 0.299
+runrate 2 real -0.21 swapped -0.022 price -0.057 EPS growth 0.206
+
+== placebo B for END velocity: exit P/E rebuilt with someone else's EPS growth
+0.5 real -0.375 swapped 0.18 price 0.3
+1 real -0.136 swapped 0.208 price 0.388
+2 real -0.018 swapped 0.128 price 0.246

@@ -1,0 +1,185 @@
+rows 18814 scored on all variants 18814
+
+===== NEW companies, NEW dates (primary)
+rows by horizon {0.5: 1610, 1.0: 1307, 2.0: 734, 3.0: 456} companies 396
+                         miss_0.5  miss_1  miss_2  miss_3  bias_0.5  bias_1  bias_2  bias_3  rank_0.5  rank_1  rank_2  rank_3
+variant                                                                                                                      
+Engine as is                 55.3    57.9    74.9    69.5      29.6    30.8    18.6    10.3     0.031   0.049   0.065   0.097
+Price unchanged              20.7    26.4    44.9    59.5      -1.3     5.9    13.9    28.8       NaN     NaN     NaN     NaN
+Price +12%/yr                21.3    28.5    47.1    54.4      -6.7    -5.4    -9.2    -8.3       NaN     NaN     NaN     NaN
+Today's multiple kept        22.8    29.9    53.2    65.3      -7.0    -7.4   -13.2   -13.3    -0.014  -0.008  -0.054  -0.034
+75% today's                  22.3    29.1    52.4    60.9       0.6     1.4    -6.7    -9.3     0.036   0.033  -0.008   0.016
+NEW multiple (primary)       22.8    29.9    53.2    65.3      -7.0    -7.4   -13.2   -13.3    -0.014  -0.008  -0.054  -0.034
+NEW multiple simple          22.8    29.9    53.2    65.3      -7.0    -7.4   -13.2   -13.3    -0.014  -0.008  -0.054  -0.034
+NEW multiple rich            21.3    28.0    46.9    52.8      -4.3    -0.7     0.1     7.0    -0.013  -0.008  -0.054  -0.034
+NEW + velocity               22.8    29.9    53.2    65.3      -7.0    -7.4   -13.2   -13.3    -0.006  -0.001  -0.054  -0.034
+NEW + sector                 22.8    29.1    54.4    64.5      -7.4    -7.2   -12.1   -13.3     0.012   0.018  -0.044  -0.024
+NEW + velocity + sector      22.9    29.6    54.4    64.5      -7.3    -7.2   -12.1   -13.3     0.012   0.023  -0.044  -0.024
+Cycle approach               22.8    29.9    53.2    65.3      -7.0    -7.4   -13.2   -13.3    -0.014  -0.008  -0.054  -0.034
+-- 1y miss by date
+date                     2022-09-01  2023-09-01  2024-09-01  2025-03-01  2025-09-01
+Engine as is                   65.0        72.0        49.0        49.0        61.0
+Price unchanged                23.0        37.0        25.0        23.0        27.0
+Price +12%/yr                  24.0        31.0        36.0        25.0        30.0
+Today's multiple kept          28.0        30.0        38.0        24.0        32.0
+75% today's                    31.0        33.0        29.0        25.0        30.0
+NEW multiple (primary)         28.0        30.0        38.0        24.0        32.0
+NEW multiple simple            28.0        30.0        38.0        24.0        32.0
+NEW multiple rich              24.0        33.0        31.0        24.0        27.0
+NEW + velocity                 28.0        30.0        38.0        27.0        32.0
+NEW + sector                   26.0        29.0        38.0        25.0        31.0
+NEW + velocity + sector        27.0        28.0        37.0        27.0        31.0
+Cycle approach                 28.0        30.0        38.0        24.0        32.0
+-- 1y: chance (resampling companies) that a variant beats price-unchanged: {'Engine as is': 0.0, 'Price +12%/yr': 0.01, "Today's multiple kept": 0.0, "75% today's": 0.02, 'NEW multiple (primary)': 0.0, 'NEW multiple simple': 0.0, 'NEW multiple rich': 0.02, 'NEW + velocity': 0.0, 'NEW + sector': 0.02, 'NEW + velocity + sector': 0.01, 'Cycle approach': 0.0}
+-- 2y: chance (resampling companies) that a variant beats price-unchanged: {'Engine as is': 0.0, 'Price +12%/yr': 0.19, "Today's multiple kept": 0.02, "75% today's": 0.01, 'NEW multiple (primary)': 0.02, 'NEW multiple simple': 0.02, 'NEW multiple rich': 0.26, 'NEW + velocity': 0.02, 'NEW + sector': 0.03, 'NEW + velocity + sector': 0.03, 'Cycle approach': 0.02}
+-- 3y: chance (resampling companies) that a variant beats price-unchanged: {'Engine as is': 0.05, 'Price +12%/yr': 0.89, "Today's multiple kept": 0.22, "75% today's": 0.38, 'NEW multiple (primary)': 0.22, 'NEW multiple simple': 0.22, 'NEW multiple rich': 0.94, 'NEW + velocity': 0.22, 'NEW + sector': 0.24, 'NEW + velocity + sector': 0.24, 'Cycle approach': 0.22}
+-- 0.5y: dates won against price-unchanged: {'Engine as is': '0/6', 'Price +12%/yr': '2/6', "Today's multiple kept": '1/6', "75% today's": '2/6', 'NEW multiple (primary)': '1/6', 'NEW multiple simple': '1/6', 'NEW multiple rich': '2/6', 'NEW + velocity': '2/6', 'NEW + sector': '1/6', 'NEW + velocity + sector': '2/6', 'Cycle approach': '1/6'}
+-- 1y: dates won against price-unchanged: {'Engine as is': '0/5', 'Price +12%/yr': '1/5', "Today's multiple kept": '1/5', "75% today's": '1/5', 'NEW multiple (primary)': '1/5', 'NEW multiple simple': '1/5', 'NEW multiple rich': '1/5', 'NEW + velocity': '1/5', 'NEW + sector': '1/5', 'NEW + velocity + sector': '1/5', 'Cycle approach': '1/5'}
+-- 2y: dates won against price-unchanged: {'Engine as is': '0/3', 'Price +12%/yr': '1/3', "Today's multiple kept": '1/3', "75% today's": '1/3', 'NEW multiple (primary)': '1/3', 'NEW multiple simple': '1/3', 'NEW multiple rich': '1/3', 'NEW + velocity': '1/3', 'NEW + sector': '1/3', 'NEW + velocity + sector': '1/3', 'Cycle approach': '1/3'}
+-- 3y: dates won against price-unchanged: {'Engine as is': '0/2', 'Price +12%/yr': '2/2', "Today's multiple kept": '1/2', "75% today's": '1/2', 'NEW multiple (primary)': '1/2', 'NEW multiple simple': '1/2', 'NEW multiple rich': '2/2', 'NEW + velocity': '1/2', 'NEW + sector': '1/2', 'NEW + velocity + sector': '1/2', 'Cycle approach': '1/2'}
+80% band holds: {0.5: 86, 1: 92, 2: 91, 3: 88}
+ranking skill of velocity_score {0.5: (-0.024, [('2022-09', -0.16), ('2023-09', 0.07), ('2024-09', -0.04), ('2025-03', -0.07), ('2026-03', 0.08)]), 1: (0.017, [('2022-09', -0.1), ('2023-09', 0.16), ('2024-09', 0.03), ('2025-03', -0.02)]), 2: (-0.013, [('2022-09', -0.19), ('2023-09', 0.15), ('2024-09', 0.0)]), 3: (-0.045, [('2022-09', -0.19), ('2023-09', 0.1)])}
+ranking skill of sector_score {0.5: (0.048, [('2022-09', -0.04), ('2023-09', 0.13), ('2024-09', -0.03), ('2025-03', 0.05), ('2025-09', 0.11), ('2026-03', 0.07)]), 1: (0.104, [('2022-09', 0.05), ('2023-09', 0.18), ('2024-09', 0.06), ('2025-03', 0.08), ('2025-09', 0.15)]), 2: (0.027, [('2022-09', -0.07), ('2023-09', 0.15), ('2024-09', 0.0)]), 3: (0.06, [('2022-09', -0.07), ('2023-09', 0.19)])}
+
+===== Known companies, NEW dates
+rows by horizon {0.5: 3907, 1.0: 3179, 2.0: 1787, 3.0: 1097} companies 944
+                         miss_0.5  miss_1  miss_2  miss_3  bias_0.5  bias_1  bias_2  bias_3  rank_0.5  rank_1  rank_2  rank_3
+variant                                                                                                                      
+Engine as is                 54.7    59.1    65.5    79.5      32.3    33.2    16.5     4.1     0.000   0.012   0.020  -0.025
+Price unchanged              21.1    27.6    44.2    57.5       0.2     7.3    16.5    33.4       NaN     NaN     NaN     NaN
+Price +12%/yr                21.6    28.4    45.4    53.5      -5.4    -4.2    -7.1    -5.0       NaN     NaN     NaN     NaN
+Today's multiple kept        22.7    30.5    53.1    66.6      -5.9    -5.5   -12.9   -16.0    -0.030  -0.040  -0.056  -0.106
+75% today's                  24.9    29.5    49.6    69.7       2.1     2.9    -6.8   -11.4    -0.007  -0.006  -0.018  -0.081
+NEW multiple (primary)       22.7    30.5    53.1    66.6      -5.9    -5.5   -12.9   -16.0    -0.030  -0.040  -0.056  -0.106
+NEW multiple simple          22.7    30.5    53.1    66.6      -5.9    -5.5   -12.9   -16.0    -0.030  -0.040  -0.056  -0.106
+NEW multiple rich            21.2    28.4    44.5    57.8      -3.1     0.8     0.2     4.3    -0.030  -0.040  -0.055  -0.104
+NEW + velocity               22.8    30.2    53.1    66.6      -6.2    -5.1   -12.9   -16.0    -0.005  -0.026  -0.056  -0.106
+NEW + sector                 22.8    30.6    53.1    66.4      -6.3    -5.9   -12.9   -16.2    -0.013  -0.021  -0.042  -0.092
+NEW + velocity + sector      23.1    30.3    53.1    66.4      -6.8    -5.6   -12.9   -16.2     0.010  -0.009  -0.042  -0.092
+Cycle approach               22.7    30.5    53.1    66.6      -5.9    -5.5   -12.9   -16.0    -0.030  -0.040  -0.056  -0.106
+-- 1y miss by date
+date                     2022-09-01  2023-09-01  2024-09-01  2025-03-01  2025-09-01
+Engine as is                   70.0        73.0        47.0        58.0        59.0
+Price unchanged                32.0        38.0        27.0        22.0        26.0
+Price +12%/yr                  27.0        32.0        34.0        22.0        29.0
+Today's multiple kept          30.0        30.0        39.0        25.0        30.0
+75% today's                    31.0        36.0        31.0        25.0        29.0
+NEW multiple (primary)         30.0        30.0        39.0        25.0        30.0
+NEW multiple simple            30.0        30.0        39.0        25.0        30.0
+NEW multiple rich              29.0        33.0        31.0        23.0        28.0
+NEW + velocity                 29.0        29.0        39.0        25.0        30.0
+NEW + sector                   30.0        29.0        39.0        25.0        30.0
+NEW + velocity + sector        30.0        29.0        38.0        25.0        30.0
+Cycle approach                 30.0        30.0        39.0        25.0        30.0
+-- 1y: chance (resampling companies) that a variant beats price-unchanged: {'Engine as is': 0.0, 'Price +12%/yr': 0.1, "Today's multiple kept": 0.0, "75% today's": 0.0, 'NEW multiple (primary)': 0.0, 'NEW multiple simple': 0.0, 'NEW multiple rich': 0.09, 'NEW + velocity': 0.0, 'NEW + sector': 0.0, 'NEW + velocity + sector': 0.0, 'Cycle approach': 0.0}
+-- 2y: chance (resampling companies) that a variant beats price-unchanged: {'Engine as is': 0.0, 'Price +12%/yr': 0.22, "Today's multiple kept": 0.0, "75% today's": 0.0, 'NEW multiple (primary)': 0.0, 'NEW multiple simple': 0.0, 'NEW multiple rich': 0.41, 'NEW + velocity': 0.0, 'NEW + sector': 0.0, 'NEW + velocity + sector': 0.0, 'Cycle approach': 0.0}
+-- 3y: chance (resampling companies) that a variant beats price-unchanged: {'Engine as is': 0.0, 'Price +12%/yr': 0.87, "Today's multiple kept": 0.0, "75% today's": 0.0, 'NEW multiple (primary)': 0.0, 'NEW multiple simple': 0.0, 'NEW multiple rich': 0.54, 'NEW + velocity': 0.0, 'NEW + sector': 0.0, 'NEW + velocity + sector': 0.0, 'Cycle approach': 0.0}
+-- 0.5y: dates won against price-unchanged: {'Engine as is': '0/6', 'Price +12%/yr': '2/6', "Today's multiple kept": '2/6', "75% today's": '1/6', 'NEW multiple (primary)': '2/6', 'NEW multiple simple': '2/6', 'NEW multiple rich': '3/6', 'NEW + velocity': '2/6', 'NEW + sector': '2/6', 'NEW + velocity + sector': '2/6', 'Cycle approach': '2/6'}
+-- 1y: dates won against price-unchanged: {'Engine as is': '0/5', 'Price +12%/yr': '2/5', "Today's multiple kept": '2/5', "75% today's": '2/5', 'NEW multiple (primary)': '2/5', 'NEW multiple simple': '2/5', 'NEW multiple rich': '2/5', 'NEW + velocity': '2/5', 'NEW + sector': '2/5', 'NEW + velocity + sector': '2/5', 'Cycle approach': '2/5'}
+-- 2y: dates won against price-unchanged: {'Engine as is': '0/3', 'Price +12%/yr': '2/3', "Today's multiple kept": '1/3', "75% today's": '1/3', 'NEW multiple (primary)': '1/3', 'NEW multiple simple': '1/3', 'NEW multiple rich': '2/3', 'NEW + velocity': '1/3', 'NEW + sector': '1/3', 'NEW + velocity + sector': '1/3', 'Cycle approach': '1/3'}
+-- 3y: dates won against price-unchanged: {'Engine as is': '0/2', 'Price +12%/yr': '1/2', "Today's multiple kept": '0/2', "75% today's": '0/2', 'NEW multiple (primary)': '0/2', 'NEW multiple simple': '0/2', 'NEW multiple rich': '1/2', 'NEW + velocity': '0/2', 'NEW + sector': '0/2', 'NEW + velocity + sector': '0/2', 'Cycle approach': '0/2'}
+80% band holds: {0.5: 85, 1: 92, 2: 91, 3: 87}
+ranking skill of velocity_score {0.5: (0.08, [('2022-09', 0.05), ('2023-09', 0.12), ('2024-09', 0.07), ('2025-03', 0.05), ('2026-03', 0.11)]), 1: (0.065, [('2022-09', 0.03), ('2023-09', 0.16), ('2024-09', 0.06), ('2025-03', 0.01)]), 2: (0.05, [('2022-09', -0.02), ('2023-09', 0.14), ('2024-09', 0.03)]), 3: (0.045, [('2022-09', -0.05), ('2023-09', 0.14)])}
+ranking skill of sector_score {0.5: (0.055, [('2022-09', 0.07), ('2023-09', 0.21), ('2024-09', -0.12), ('2025-03', 0.03), ('2025-09', 0.09), ('2026-03', 0.05)]), 1: (0.088, [('2022-09', 0.1), ('2023-09', 0.24), ('2024-09', -0.06), ('2025-03', 0.03), ('2025-09', 0.13)]), 2: (0.093, [('2022-09', 0.08), ('2023-09', 0.22), ('2024-09', -0.02)]), 3: (0.13, [('2022-09', 0.04), ('2023-09', 0.22)])}
+
+===== NEW companies, old dates
+rows by horizon {0.5: 779, 1.0: 778, 2.0: 773, 3.0: 769} companies 247
+                         miss_0.5  miss_1  miss_2  miss_3  bias_0.5  bias_1  bias_2  bias_3  rank_0.5  rank_1  rank_2  rank_3
+variant                                                                                                                      
+Engine as is                 66.2    78.3    90.2   110.8      41.6    41.9    47.1    60.9    -0.035  -0.024   0.043   0.112
+Price unchanged              24.3    40.2    60.7    86.6       6.4    12.6    26.1    61.2       NaN     NaN     NaN     NaN
+Price +12%/yr                24.5    38.7    58.2    64.8       0.6     0.6     0.5    14.7       NaN     NaN     NaN     NaN
+Today's multiple kept        24.5    40.3    58.3    67.8       3.1     6.0     9.7    20.7    -0.009  -0.025  -0.015   0.031
+75% today's                  29.1    43.2    60.1    74.8      11.5    13.2    19.6    29.7    -0.009  -0.017   0.013   0.076
+NEW multiple (primary)       24.5    40.3    58.3    67.8       3.1     6.0     9.7    20.7    -0.009  -0.025  -0.015   0.031
+NEW multiple simple          24.5    40.3    58.3    67.8       3.1     6.0     9.7    20.7    -0.009  -0.025  -0.015   0.031
+NEW multiple rich            23.4    39.9    59.7    76.3       4.5     8.8    17.6    41.4    -0.009  -0.025  -0.015   0.030
+NEW + velocity               24.5    40.1    58.3    67.8       2.8     5.4     9.7    20.7    -0.004  -0.019  -0.015   0.031
+NEW + sector                 24.4    41.2    59.2    70.2       2.7     5.3     8.9    20.3    -0.013  -0.026  -0.021   0.025
+NEW + velocity + sector      24.5    40.9    59.2    70.2       2.7     4.5     8.9    20.3    -0.008  -0.021  -0.021   0.025
+Cycle approach               24.5    40.3    58.3    67.8       3.1     6.0     9.7    20.7    -0.009  -0.025  -0.015   0.031
+-- 1y miss by date
+date                     2017-09-01  2018-09-01  2019-09-01  2020-03-31  2020-09-01  2021-09-01
+Engine as is                   72.0        70.0        61.0       143.0       108.0        55.0
+Price unchanged                34.0        48.0        17.0       105.0        67.0        23.0
+Price +12%/yr                  32.0        63.0        18.0        83.0        49.0        25.0
+Today's multiple kept          31.0        62.0        27.0        80.0        52.0        30.0
+75% today's                    35.0        56.0        31.0        80.0        67.0        27.0
+NEW multiple (primary)         31.0        62.0        27.0        80.0        52.0        30.0
+NEW multiple simple            31.0        62.0        27.0        80.0        52.0        30.0
+NEW multiple rich              33.0        58.0        21.0        93.0        58.0        26.0
+NEW + velocity                 31.0        62.0        27.0        80.0        54.0        29.0
+NEW + sector                   31.0        62.0        27.0        80.0        53.0        29.0
+NEW + velocity + sector        31.0        62.0        27.0        80.0        55.0        28.0
+Cycle approach                 31.0        62.0        27.0        80.0        52.0        30.0
+-- 1y: chance (resampling companies) that a variant beats price-unchanged: {'Engine as is': 0.0, 'Price +12%/yr': 0.63, "Today's multiple kept": 0.46, "75% today's": 0.08, 'NEW multiple (primary)': 0.46, 'NEW multiple simple': 0.46, 'NEW multiple rich': 0.62, 'NEW + velocity': 0.46, 'NEW + sector': 0.32, 'NEW + velocity + sector': 0.38, 'Cycle approach': 0.46}
+-- 2y: chance (resampling companies) that a variant beats price-unchanged: {'Engine as is': 0.0, 'Price +12%/yr': 0.91, "Today's multiple kept": 0.82, "75% today's": 0.53, 'NEW multiple (primary)': 0.82, 'NEW multiple simple': 0.82, 'NEW multiple rich': 0.74, 'NEW + velocity': 0.82, 'NEW + sector': 0.75, 'NEW + velocity + sector': 0.75, 'Cycle approach': 0.82}
+-- 3y: chance (resampling companies) that a variant beats price-unchanged: {'Engine as is': 0.0, 'Price +12%/yr': 1.0, "Today's multiple kept": 1.0, "75% today's": 0.97, 'NEW multiple (primary)': 1.0, 'NEW multiple simple': 1.0, 'NEW multiple rich': 0.99, 'NEW + velocity': 1.0, 'NEW + sector': 1.0, 'NEW + velocity + sector': 1.0, 'Cycle approach': 1.0}
+-- 0.5y: dates won against price-unchanged: {'Engine as is': '0/6', 'Price +12%/yr': '2/6', "Today's multiple kept": '3/6', "75% today's": '1/6', 'NEW multiple (primary)': '3/6', 'NEW multiple simple': '3/6', 'NEW multiple rich': '3/6', 'NEW + velocity': '4/6', 'NEW + sector': '3/6', 'NEW + velocity + sector': '4/6', 'Cycle approach': '3/6'}
+-- 1y: dates won against price-unchanged: {'Engine as is': '0/6', 'Price +12%/yr': '3/6', "Today's multiple kept": '3/6', "75% today's": '1/6', 'NEW multiple (primary)': '3/6', 'NEW multiple simple': '3/6', 'NEW multiple rich': '3/6', 'NEW + velocity': '3/6', 'NEW + sector': '3/6', 'NEW + velocity + sector': '3/6', 'Cycle approach': '3/6'}
+-- 2y: dates won against price-unchanged: {'Engine as is': '1/6', 'Price +12%/yr': '4/6', "Today's multiple kept": '3/6', "75% today's": '2/6', 'NEW multiple (primary)': '3/6', 'NEW multiple simple': '3/6', 'NEW multiple rich': '2/6', 'NEW + velocity': '3/6', 'NEW + sector': '3/6', 'NEW + velocity + sector': '3/6', 'Cycle approach': '3/6'}
+-- 3y: dates won against price-unchanged: {'Engine as is': '2/6', 'Price +12%/yr': '5/6', "Today's multiple kept": '5/6', "75% today's": '4/6', 'NEW multiple (primary)': '5/6', 'NEW multiple simple': '5/6', 'NEW multiple rich': '5/6', 'NEW + velocity': '5/6', 'NEW + sector': '5/6', 'NEW + velocity + sector': '5/6', 'Cycle approach': '5/6'}
+80% band holds: {0.5: 80, 1: 80, 2: 82, 3: 80}
+ranking skill of velocity_score {0.5: (-0.055, [('2020-09', -0.35), ('2021-09', 0.24)]), 1: (0.08, [('2020-09', -0.03), ('2021-09', 0.19)]), 2: (0.05, [('2020-09', -0.1), ('2021-09', 0.2)]), 3: (-0.075, [('2020-09', -0.22), ('2021-09', 0.07)])}
+/usr/local/lib/python3.13/site-packages/pandas/core/nanops.py:1673: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  return spearmanr(a, b)[0]
+ranking skill of sector_score {0.5: (nan, [('2017-09', nan), ('2018-09', nan), ('2019-09', 0.24), ('2020-03', -0.09), ('2020-09', -0.28), ('2021-09', 0.12)]), 1: (nan, [('2017-09', nan), ('2018-09', nan), ('2019-09', 0.13), ('2020-03', -0.16), ('2020-09', -0.05), ('2021-09', 0.08)]), 2: (nan, [('2017-09', nan), ('2018-09', nan), ('2019-09', 0.15), ('2020-03', -0.16), ('2020-09', -0.11), ('2021-09', -0.04)]), 3: (nan, [('2017-09', nan), ('2018-09', nan), ('2019-09', 0.18), ('2020-03', -0.2), ('2020-09', -0.15), ('2021-09', -0.12)])}
+
+===== SECTOR CYCLES, NEW dates (fitted on the earlier cycles)
+rows by horizon {0.5: 871, 1.0: 716, 2.0: 409, 3.0: 249} companies 190
+                         miss_0.5  miss_1  miss_2  miss_3  bias_0.5  bias_1  bias_2  bias_3  rank_0.5  rank_1  rank_2  rank_3
+variant                                                                                                                      
+Engine as is                 61.5    65.1    67.0    70.0      44.8    49.0    42.5    54.4     0.126   0.157   0.197   0.218
+Price unchanged              19.0    29.1    44.4    66.8       4.5    17.4    26.7    56.5       NaN     NaN     NaN     NaN
+Price +12%/yr                19.6    26.7    38.7    50.1      -1.2     4.8     1.0    11.4       NaN     NaN     NaN     NaN
+Today's multiple kept        21.3    28.9    42.7    53.4      -0.6     5.1     4.2    16.3    -0.055  -0.001   0.034   0.014
+75% today's                  23.2    29.6    44.2    55.8       9.3    17.0    12.1    24.8     0.113   0.140   0.159   0.139
+NEW multiple (primary)       21.3    28.9    42.7    53.4      -0.6     5.1     4.2    16.3    -0.055  -0.001   0.034   0.014
+NEW multiple simple          21.3    28.9    42.7    53.4      -0.6     5.1     4.2    16.3    -0.055  -0.001   0.034   0.014
+NEW multiple rich            19.8    28.4    39.2    57.4       2.2    10.8    14.0    32.7    -0.054  -0.001   0.034   0.014
+NEW + velocity               21.3    29.5    42.7    53.4      -0.9     5.6     4.2    16.3    -0.049  -0.008   0.034   0.014
+NEW + sector                 22.0    28.8    42.0    51.8      -1.3     4.6     3.4    15.7    -0.043   0.025   0.066   0.037
+NEW + velocity + sector      21.7    29.3    42.0    51.8      -1.9     5.0     3.4    15.7    -0.033   0.016   0.066   0.037
+Cycle approach               21.3    28.9    42.7    53.4      -0.6     5.1     4.2    16.3    -0.055  -0.001   0.034   0.014
+-- 1y miss by date
+date                     2022-09-01  2023-09-01  2024-09-01  2025-03-01  2025-09-01
+Engine as is                   78.0        77.0        50.0        63.0        68.0
+Price unchanged                43.0        39.0        23.0        28.0        23.0
+Price +12%/yr                  29.0        33.0        26.0        23.0        24.0
+Today's multiple kept          37.0        31.0        27.0        26.0        26.0
+75% today's                    43.0        35.0        24.0        29.0        27.0
+NEW multiple (primary)         37.0        31.0        27.0        26.0        26.0
+NEW multiple simple            37.0        31.0        27.0        26.0        26.0
+NEW multiple rich              40.0        34.0        24.0        27.0        23.0
+NEW + velocity                 37.0        31.0        27.0        27.0        26.0
+NEW + sector                   37.0        30.0        29.0        26.0        26.0
+NEW + velocity + sector        37.0        30.0        28.0        28.0        26.0
+Cycle approach                 37.0        31.0        27.0        26.0        26.0
+-- 1y: chance (resampling companies) that a variant beats price-unchanged: {'Engine as is': 0.0, 'Price +12%/yr': 0.99, "Today's multiple kept": 0.57, "75% today's": 0.36, 'NEW multiple (primary)': 0.57, 'NEW multiple simple': 0.57, 'NEW multiple rich': 0.73, 'NEW + velocity': 0.5, 'NEW + sector': 0.58, 'NEW + velocity + sector': 0.47, 'Cycle approach': 0.57}
+-- 2y: chance (resampling companies) that a variant beats price-unchanged: {'Engine as is': 0.0, 'Price +12%/yr': 0.94, "Today's multiple kept": 0.72, "75% today's": 0.65, 'NEW multiple (primary)': 0.72, 'NEW multiple simple': 0.72, 'NEW multiple rich': 0.98, 'NEW + velocity': 0.72, 'NEW + sector': 0.73, 'NEW + velocity + sector': 0.73, 'Cycle approach': 0.72}
+-- 3y: chance (resampling companies) that a variant beats price-unchanged: {'Engine as is': 0.39, 'Price +12%/yr': 1.0, "Today's multiple kept": 0.96, "75% today's": 0.94, 'NEW multiple (primary)': 0.96, 'NEW multiple simple': 0.96, 'NEW multiple rich': 0.97, 'NEW + velocity': 0.96, 'NEW + sector': 0.98, 'NEW + velocity + sector': 0.98, 'Cycle approach': 0.96}
+-- 0.5y: dates won against price-unchanged: {'Engine as is': '0/6', 'Price +12%/yr': '3/6', "Today's multiple kept": '2/6', "75% today's": '1/6', 'NEW multiple (primary)': '2/6', 'NEW multiple simple': '2/6', 'NEW multiple rich': '3/6', 'NEW + velocity': '2/6', 'NEW + sector': '2/6', 'NEW + velocity + sector': '2/6', 'Cycle approach': '2/6'}
+-- 1y: dates won against price-unchanged: {'Engine as is': '0/5', 'Price +12%/yr': '3/5', "Today's multiple kept": '3/5', "75% today's": '2/5', 'NEW multiple (primary)': '3/5', 'NEW multiple simple': '3/5', 'NEW multiple rich': '3/5', 'NEW + velocity': '3/5', 'NEW + sector': '3/5', 'NEW + velocity + sector': '2/5', 'Cycle approach': '3/5'}
+-- 2y: dates won against price-unchanged: {'Engine as is': '1/3', 'Price +12%/yr': '2/3', "Today's multiple kept": '2/3', "75% today's": '2/3', 'NEW multiple (primary)': '2/3', 'NEW multiple simple': '2/3', 'NEW multiple rich': '3/3', 'NEW + velocity': '2/3', 'NEW + sector': '2/3', 'NEW + velocity + sector': '2/3', 'Cycle approach': '2/3'}
+-- 3y: dates won against price-unchanged: {'Engine as is': '1/2', 'Price +12%/yr': '2/2', "Today's multiple kept": '2/2', "75% today's": '2/2', 'NEW multiple (primary)': '2/2', 'NEW multiple simple': '2/2', 'NEW multiple rich': '2/2', 'NEW + velocity': '2/2', 'NEW + sector': '2/2', 'NEW + velocity + sector': '2/2', 'Cycle approach': '2/2'}
+80% band holds: {0.5: 83, 1: 89, 2: 89, 3: 88}
+ranking skill of velocity_score {0.5: (0.006, [('2022-09', -0.32), ('2023-09', 0.09), ('2024-09', 0.12), ('2025-03', -0.03), ('2026-03', 0.17)]), 1: (0.068, [('2022-09', -0.0), ('2023-09', 0.18), ('2024-09', 0.13), ('2025-03', -0.04)]), 2: (-0.017, [('2022-09', -0.18), ('2023-09', 0.04), ('2024-09', 0.09)]), 3: (-0.055, [('2022-09', -0.16), ('2023-09', 0.05)])}
+ranking skill of sector_score {0.5: (0.027, [('2022-09', 0.12), ('2023-09', 0.19), ('2024-09', 0.03), ('2025-03', -0.06), ('2025-09', -0.06), ('2026-03', -0.06)]), 1: (0.118, [('2022-09', 0.16), ('2023-09', 0.21), ('2024-09', 0.26), ('2025-03', 0.05), ('2025-09', -0.09)]), 2: (0.21, [('2022-09', 0.17), ('2023-09', 0.27), ('2024-09', 0.19)]), 3: (0.175, [('2022-09', 0.14), ('2023-09', 0.21)])}
+
+===== 1y miss by cycle group
+cyc                      Defence  MFI/small finance   NBFC  Other metals  PSU banks  Private banks  Steel  Sugar
+Engine as is               184.0               54.0   69.0          70.0       39.0           52.0   68.0   72.0
+Price unchanged             37.0               28.0   28.0          42.0       46.0           21.0   28.0   25.0
+Price +12%/yr               27.0               30.0   27.0          29.0       35.0           19.0   25.0   23.0
+Today's multiple kept       31.0               32.0   26.0          41.0       36.0           20.0   43.0   21.0
+75% today's                 46.0               32.0   26.0          56.0       29.0           23.0   42.0   22.0
+NEW multiple (primary)      31.0               32.0   26.0          41.0       36.0           20.0   43.0   21.0
+NEW multiple simple         31.0               32.0   26.0          41.0       36.0           20.0   43.0   21.0
+NEW multiple rich           28.0               30.0   26.0          41.0       38.0           20.0   30.0   23.0
+NEW + velocity              31.0               32.0   27.0          42.0       35.0           20.0   45.0   21.0
+NEW + sector                32.0               31.0   28.0          42.0       35.0           19.0   42.0   18.0
+NEW + velocity + sector     34.0               32.0   27.0          43.0       35.0           20.0   42.0   18.0
+Cycle approach              31.0               32.0   26.0          41.0       36.0           20.0   43.0   21.0
+rows                        63.0               46.0  251.0          48.0       64.0           95.0  106.0   43.0
+cos                         16.0               13.0   66.0          13.0       13.0           20.0   27.0   13.0
+cycle 80% band holds 89

@@ -1,0 +1,4 @@
+84a3decc64775ea514fc168792e3d3af5d2913cd478e4cdb48876e4bdf835510  agents/cycles/formula.py
+8e2317e0565f91e076fc9e6a6595b97390b71c7ab3fd7f0d083ca3fd0575419c  agents/multiple/formula.py
+e97c274794bb50215b707ee50fd14d59df1175003f0d739de4c7062e587e5fd7  agents/sector/formula.py
+9ceef5dc92cab701690aa352d9ec6558c3982549a0b3719cb877c89c8a01d771  agents/velocity/formula.py

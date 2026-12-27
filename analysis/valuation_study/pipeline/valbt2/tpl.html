@@ -1,0 +1,132 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Fair value backtest</title>
+<meta name="claude:search" content="A backtest of a stock valuation engine on NSE companies. Pick a stock and a past date to see the bear, base and bull fair value it would have forecast for 6 months to 3 years, against the price and business results that followed. Charts and tables cover hit rates, forecast error, company size, business type and market period. White page with teal charts; also known as a fair value accuracy study or scenario scorecard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#eceff0);--mut:light-dark(#555c63,#a3adb1);--rule:light-dark(#d9dddf,#2b363a);--teal:light-dark(#0b5d63,#4fb3ba);--wash:light-dark(#eef4f4,#132023);
+--z0:light-dark(#b3322f,#e06a62);--z1:light-dark(#e9a79f,#8f4640);--z2:light-dark(#c9ced1,#56646a);--z3:light-dark(#8dbfc3,#2c767c);--z4:light-dark(#0b5d63,#5cc0c7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main,header{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,48px);margin:36px 0 12px}h2{font-size:clamp(23px,2.6vw,31px);margin:0 0 10px}h3{font-size:16px;margin:0 0 8px}
+p{max-width:68ch;margin:0 0 14px}.mut{color:var(--mut);font-size:14px}
+section{border-top:1px solid var(--rule);padding:34px 0}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:36px}.half{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}
+@media(max-width:860px){.two,.half{grid-template-columns:minmax(0,1fr);gap:26px}}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:12px}label{font-size:14px;color:var(--mut);display:grid;gap:4px}
+input,select,button{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--mut);border-radius:4px;height:44px;padding:0 10px}input{width:190px}
+button{cursor:pointer}button:hover{background:var(--wash)}:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+svg{display:block;width:100%;height:380px;touch-action:pan-y}svg text{font:13px Inter,system-ui,sans-serif;fill:var(--mut)}
+.fig{border-top:1px solid var(--rule);padding:12px 0}.fig b{display:block;font-size:34px;font-weight:500;line-height:1.15}.fig span{font-size:14px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--rule);white-space:nowrap}th{font-weight:500;color:var(--mut);white-space:normal;vertical-align:bottom}th:first-child,td:first-child{text-align:left}.scroll{overflow-x:auto}
+td button{height:auto;padding:4px 0;border:0;background:none;color:var(--teal);text-decoration:underline;font-size:14px;min-height:32px}
+.row{display:grid;grid-template-columns:minmax(96px,150px) minmax(0,1fr) 62px;gap:10px;align-items:center;margin:9px 0;font-size:14px}.row>:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.st{display:flex;gap:2px;height:24px}.st i{display:flex;align-items:center;padding-left:6px;font:500 13px Inter;border-radius:3px;overflow:visible}.st i:hover,.bar i:hover{filter:brightness(1.12)}
+.bar{height:16px}.bar i{display:block;height:16px;border-radius:0 4px 4px 0;background:var(--z2)}.bar i.on{background:var(--teal)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:4px 0 14px}.key s{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;padding:7px 10px;border-radius:4px;max-width:260px;display:none;white-space:pre-line}
+ul{padding-left:20px;max-width:75ch;margin:0 0 14px}li{margin-bottom:8px}
+</style></head><body>
+<header><h1>The engine read the business about right. It got the multiple wrong.</h1>
+<p>We froze the valuation engine's bear, base and bull fair values for {{n_stocks}} NSE companies on {{cohorts}} past dates, {{n_dates}} forecasts in all, using only what was public that day. Then we compared them with what happened up to {{end}}.</p></header>
+<main>
+<section><div class="two"><div>
+<div class="ctl"><label for="q">Stock<input id="q" list="dl" autocomplete="off" spellcheck="false"></label><datalist id="dl"></datalist><label for="d">Forecast made on<select id="d"></select></label><button id="nx">Next example</button></div>
+<div id="nm" style="font-weight:600"></div><div id="sub" class="mut" style="min-height:22px">Loading prices…</div>
+<svg id="c" role="img" aria-label="Forecast fair value range against the actual share price"></svg>
+</div><div>
+<div class="fig"><b>{{m1}}%</b><span>typical miss of the base fair value after 1 year. Assuming the price wouldn't move missed by {{f1}}%.</span></div>
+<div class="fig"><b>{{a3}}%</b><span>of prices finished above the bull value after 3 years. The engine gave the whole bull case a {{pu}}% chance.</span></div>
+<div class="fig"><b>{{u1}}</b><span>link between forecast upside and the next year's return, where 0 is none and 1 is perfect.</span></div>
+<div class="fig"><b>{{b3}}</b><span>link between how the business actually grew and how the share price moved over 3 years.</span></div>
+</div></div>
+<div class="scroll"><table id="rt"></table></div></section>
+
+<section><h2>Which case came true</h2><p>Prices beat the bull case far more often than the engine allowed. Business results spread out much more evenly on both sides, with about a third below even the bear path. Failed companies are missing from the data, so the true share of prices below bear would be higher.</p>
+<div class="key" id="k1"></div><div class="half"><div><h3>Share price against its fair value cases</h3><div id="zp"></div></div><div><h3>Business against its own planned path</h3><div id="zb"></div><p class="mut">Earnings per share for most companies, operating profit per share for asset-heavy ones, book value for lenders.</p></div></div></section>
+
+<section><div class="half"><div><h2>How far off it was</h2><p>The engine missed by more than two forecasts that need no analysis at all. Keeping today's multiple in place of the engine's own cut the miss at every horizon, but it still didn't beat a flat 12% a year at 3 years.</p><div id="ms"></div><p class="mut">Typical miss: half of all forecasts were off by less than this, half by more.</p></div>
+<div><h2>Where the miss came from</h2><p>The base earnings path was about right for the typical company. The price the market paid for those earnings was {{me1}}% above the engine's after 1 year and {{me3}}% above after 3.</p><div id="sp"></div>
+<p>But "about right" is only true on average. For a single company the business forecast was off by {{bm1}}% after 1 year and {{bm3}}% after 3, and it could not tell which companies would grow faster (link {{pl1}} at 1 year, {{pl3}} at 3).</p></div></div></section>
+
+<section><h2>When the business delivered, the price followed</h2><p>Over 3 years, companies that beat their bull earnings path had a median gain of {{x4}}%. Those that fell short of the bear path gained {{x0}}%. The link held in every one of the 8 dates tested over 3 years, bull or bear market.</p>
+<div class="key" id="k2"></div><div class="half"><div><h3>After 1 year, by business result</h3><div id="x1"></div></div><div><h3>After 3 years, by business result</h3><div id="x3"></div></div></div><p class="mut">Bars show where the price landed. The figure at the right is the median price change.</p></section>
+
+<section><h2>How it did in 2025 and 2026</h2><p>Much the same as before. Over 1 year the base value missed by {{rm}} for the two 2025 dates, against {{rf}} for assuming no change. Prices again ended well above the base value, mostly because the engine's multiple was too low. The business forecast was within 2% for the typical company, though any single company was usually off by about 17% after a year.</p>
+<div class="key" id="k4"></div><div class="scroll"><table id="t25"></table></div>
+<p class="mut" style="margin-top:12px">Upside link: how closely forecast upside matched the later price change, from 0 to 1.</p>
+<p>Names rated Buy did worse than names rated Sell from all three dates to 24 December 2026: {{bs}}. There were only 46 to 61 Buy names on each date, so read this as no sign of skill, not as a reason to do the opposite.</p></section>
+
+<section><h2>Market period, company type and size</h2><p>The starting date mattered more than the type of company. Forecasts made during and after the 2020 crash were left far behind. The base value only came out clearly too high before the 2018 to 2020 mid and small cap fall: over 3 years from 2017, and over 1 year from 2018.</p>
+<div class="ctl"><label for="hz">Horizon<select id="hz"><option value="1">1 year</option><option value="3" selected>3 years</option></select></label></div><div class="key" id="k3"></div>
+<h3>By date the forecast was made</h3><div class="scroll"><table id="tc"></table></div><br><div class="half"><div><h3>By type of business</h3><div class="scroll"><table id="ty"></table></div></div><div><h3>By size, forecasts from 2021 on</h3><div class="scroll"><table id="ts"></table></div></div></div>
+<p class="mut" style="margin-top:12px">Business link: how closely price change tracked business growth across companies, from 0 to 1.</p></section>
+
+<section><h2>Twenty-four examples, picked by rule</h2><p>For each size and business type we took the most traded company and rotated the starting dates. Nobody looked at the outcome before choosing. Select a name to see its chart.</p><div class="scroll"><table id="pn"></table></div></section>
+
+<section><h2>The locked test: does a better exit multiple help?</h2><p>We tuned a new exit multiple on known companies and dates, wrote down the pass marks, then scored it once on companies and dates it had never seen. The best rule was the simplest: keep today's multiple.</p>
+<div class="scroll"><table id="tlock"></table></div><p class="mut" style="margin-top:12px">Typical miss 1 year ahead, on 1,307 forecasts for unseen companies.</p>
+<p>It cut the engine's miss on all 5 dates, but lost to assuming no price change on 4 of them. Earnings velocity added nothing. Sector strength did rank later returns, on 13 of 14 unseen dates.</p></section>
+<section><div class="half"><div><h2>What to do with this</h2><ul>
+<li><strong>Don't read the fair value as a price target.</strong> After 1 year the typical price was {{bi1}}% above it, and its range was too narrow: the price landed inside the 80% range only {{in1}}% of the time.</li>
+<li><strong>Use the business path as the thing to track.</strong> Set the bear, base and bull earnings on day one and check each result against them. That is what the price followed.</li>
+<li><strong>Ignore the rating for the next year.</strong> Buy names beat Sell names on only {{w1}} of the {{n1}} dates over 1 year. Over 3 years they did so on {{w3}} of {{n3}}, no better than chance.</li>
+<li><strong>Drop the engine's exit multiple.</strong> Keeping today's multiple beats it, as the locked test above shows. That does not turn the fair value into a price forecast.</li></ul></div>
+<div><h2>Limits</h2><ul>
+<li>Results before 2024 use annual accounts only, because quarterly data starts in late 2023. On September 2024, when both could be run, the annual version put fair values about 6% to 9% lower, so a small part of the shortfall on earlier dates is out-of-date earnings.</li>
+<li><strong>Every company here is still listed today.</strong> DHFL, Jet Airways and others that failed are missing, so later prices look better than an investor would really have seen. In a 2018 to 2024 price archive, at least 3% of actively traded 2018 names had vanished, and their median loss was 58%.</li>
+<li>Three year windows overlap. There are about three truly separate ones, so treat the 3 year figures as indicative.</li>
+<li>The March 2020 forecasts rest on accounts for the year to March 2019, so their fair values are about a year behind.</li>
+<li>Loss-making companies, property and insurance are outside the engine's scope. Stocks trading under ₹1 crore a day were left out.</li>
+{{audit}}</ul></div></div></section>
+</main><div id="tip" role="status"></div>
+<script>{
+const $=i=>document.getElementById(i),Z=['Below bear','Around bear','Around base','Around bull','Above bull'],ZK=['below bear','bear','base','bull','above bull'],tip=$('tip');
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const show=(e,t)=>{tip.textContent=t;tip.style.display='block';const w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX+12))+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-12)+'px'},hide=()=>tip.style.display='none';
+const hov=(e,t)=>{e.tabIndex=0;e.setAttribute('aria-label',t);e.onpointermove=v=>show(v,t);e.onpointerleave=e.onblur=hide;e.onfocus=()=>{const r=e.getBoundingClientRect();show({clientX:r.left,clientY:r.top},t)}};
+const pc=v=>v==null?'–':(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v))+'%',rs=v=>v==null?'–':'₹'+(v<100?v.toFixed(1):Math.round(v).toLocaleString('en-IN'));
+const mon=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'});
+const stack=(a,name)=>{const s=el('div','','st');a.forEach((v,i)=>{if(v<.5)return;const b=el('i');b.dataset.v=Math.round(v)+'%';b.style.cssText=`flex:${v} 0 0;background:var(--z${i});color:${i==0||i==4?'var(--bg)':'var(--ink)'}`;hov(b,`${name}\n${Z[i]}: ${Math.round(v)}%`);s.append(b)});return s};
+const fit=()=>document.querySelectorAll('.st i').forEach(b=>{b.textContent='';b.textContent=b.offsetWidth>=38?b.dataset.v:''});addEventListener('resize',fit);const row=(p,l,m,r)=>{const d=el('div','','row');d.append(el('span',l),m,el('span',r));p.append(d)};
+const table=(t,head,rows)=>{t.replaceChildren();const h=el('thead'),r=el('tr');head.forEach(x=>r.append(el('th',x)));h.append(r);const b=el('tbody');rows.forEach(w=>{const q=el('tr');w.forEach(x=>{const d=el('td');d.append(x instanceof Node?x:document.createTextNode(x));q.append(d)});b.append(q)});t.append(h,b)};
+for(const k of['k1','k2','k3','k4'])Z.forEach((z,i)=>{const e=el('span'),s=el('s');s.style.background=`var(--z${i})`;e.append(s,z);$(k).append(e)});
+const HN={'0.5':'6 months','1':'1 year','2':'2 years','3':'3 years'};
+const S=/*SUM*/;
+for(const h of['0.5','1','2','3'])row($('zp'),HN[h],stack(S.price[h],HN[h]),'');row($('zp'),'Engine expected',stack([0,S.said[0],S.said[1],S.said[2],0],'Engine\'s own odds'),'');
+for(const h of['1','2','3'])row($('zb'),HN[h],stack(S.biz[h],HN[h]),'');
+const bars=(p,rows,mx,f)=>rows.forEach(([l,v,on])=>{const b=el('div','','bar'),i=el('i','',on?'on':'');i.style.width=Math.max(1,100*Math.abs(v)/mx)+'%';hov(i,`${l}: ${f(v)}`);b.append(i);row(p,l,b,f(v))});
+for(const h of['1','3']){const v=S.var[h];$('ms').append(el('h3','After '+HN[h]));bars($('ms'),[['Fair value engine',v['Engine as is'],1],['Same path, today\'s multiple',v["Today's multiple kept"]],['Price up 12% a year',v['price +12%/yr']],['Price unchanged',v['price unchanged']]],100,x=>Math.round(x)+'%')}
+for(const h of['1','3']){const l=S.link[h];$('sp').append(el('h3','After '+HN[h]+', actual against forecast'));bars($('sp'),[['Business',l.biz_err],['Multiple paid',l.mult_err,1]],60,pc)}
+for(const[h,i]of[['1','x1'],['3','x3']])S.cross[h].forEach((c,j)=>row($(i),Z[j],stack(c.zones,`Business ${Z[j].toLowerCase()} (${c.n} forecasts)`),pc(c.px)));
+const cuts=()=>{const h=$('hz').value,hd=n=>[n,'Forecasts','Price change','Typical miss','Price against base','Business link','Where the price landed'];const mk=(t,n,a,f)=>table($(t),hd(n),a.map(x=>{const s=stack(x.zones,f(x.k));s.style.width='190px';return[f(x.k),x.n,pc(x.px),Math.round(x.miss)+'%',pc(x.bias),x.rho==null?'–':x.rho.toFixed(2),s]}));
+mk('tc','Date',S.coh[h],mon);mk('ty','Type',S.type[h],k=>k);mk('ts','Size',['Large','Mid','Small','Micro'].map(k=>S.cap[h].find(x=>x.k==k)).filter(Boolean),k=>k)};$('hz').onchange=()=>{cuts();fit()};cuts();fit();
+table($('tlock'),['Approach','Sep 2022','Sep 2023','Sep 2024','Mar 2025','Sep 2025','All'],[['Engine as is','65%','72%','49%','49%','61%','57.9%'],["Today's multiple kept",'28%','30%','38%','24%','32%','29.9%'],['Price unchanged','23%','37%','25%','23%','27%','26.4%']]);table($('t25'),['Forecast made','After','Forecasts','Price change','Typical miss','Miss if unchanged','Price against base','Business against plan','Business link','Upside link','Where the price landed'],S.recent.rows.map(x=>{const w=stack(x.zones,mon(x.d)+', '+HN[x.h]);w.style.width='190px';return[mon(x.d),HN[x.h],x.n,pc(x.px),x.miss+'%',x.flat+'%',pc(x.bias),pc(x.be),x.biz.toFixed(2),x.up.toFixed(2),w]}));fit();
+let ST={},PX={},DT=[],cur,ei=0;
+const pick=(t,d)=>{const s=ST[t];if(!s)return;cur={s,r:s.r.find(x=>x.d==d)||s.r[0]};$('q').value=t;$('d').replaceChildren(...s.r.map(x=>{const o=el('option',mon(x.d));o.value=x.d;return o}));$('d').value=cur.r.d;draw()};
+const ND=d=>+new Date(d+'T00:00');
+function draw(){if(!cur)return;const{s,r}=cur,sv=$('c'),W=sv.clientWidth,Hh=380,L=58,R=W<520?44:56,T=14,B=30,NS='http://www.w3.org/2000/svg';sv.replaceChildren();sv.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+$('nm').textContent=s.n;$('sub').textContent=`${r.c} cap · ${r.y} · rated ${r.v} at ${rs(r.p)}, ${r.sm==null?'–':r.sm.toFixed(1)}x ${r.mk} against ${r.bm.toFixed(1)}x assumed`;
+const t0=ND(r.d),yr=365.25*864e5,xs=[0,.5,1,2,3].map(h=>t0+h*yr),x0=t0-yr,x1=t0+3.05*yr,p=DT.map((d,i)=>[ND(d),PX[s.t][i]]).filter(q=>q[1]!=null&&q[0]>=x0&&q[0]<=x1);
+const all=[...p.map(q=>q[1]),...r.fv.flat().filter(v=>v>0)],lo=Math.min(...all),hi=Math.max(...all),a=Math.log(lo*.92),b=Math.log(hi*1.08),X=t=>L+(W-L-R)*(t-x0)/(x1-x0),Y=v=>T+(Hh-T-B)*(b-Math.log(Math.max(v,lo)))/(b-a);
+const add=(t,o,x)=>{const e=document.createElementNS(NS,t);for(const k in o)e.setAttribute(k,o[k]);if(x)e.textContent=x;sv.append(e);return e};
+const tk=[];for(let e=-1;e<7;e++)for(const m of[1,2,5]){const v=m*10**e;if(Math.log(v)>a&&Math.log(v)<b)tk.push(v)}if(tk.length<3)for(let i=0;i<4;i++)tk.push(+Math.exp(a+(b-a)*(i+.5)/4).toPrecision(2));
+tk.forEach(v=>{add('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--rule)'});add('text',{x:L-8,y:Y(v)+4,'text-anchor':'end'},rs(v).replace('.0',''))});
+for(let y=new Date(x0).getFullYear()+1;;y++){const t=+new Date(y,0,1);if(t>x1)break;add('text',{x:X(t),y:Hh-8,'text-anchor':'middle'},y)}
+const f=[0,1,2].map(j=>[[xs[0],r.p],...r.fv.map((v,i)=>[xs[i+1],v[j]])]),pt=q=>q.map(z=>X(z[0]).toFixed(1)+','+Y(z[1]).toFixed(1)).join(' ');
+add('polygon',{points:pt(f[2])+' '+pt([...f[0]].reverse()),fill:'var(--teal)',opacity:.13});
+[0,2,1].forEach(j=>add('polyline',{points:pt(f[j]),fill:'none',stroke:'var(--teal)','stroke-width':j==1?2.5:1.25,'stroke-linejoin':'round'}));
+add('line',{x1:X(t0),x2:X(t0),y1:T,y2:Hh-B,stroke:'var(--mut)','stroke-width':1.5,'stroke-dasharray':'6 4'});add('text',{x:X(t0)-6,y:T+12,'text-anchor':'end'},'Forecast made');
+add('polyline',{points:pt(p),fill:'none',stroke:'var(--ink)','stroke-width':2,'stroke-linejoin':'round'});
+if(1){const lb=['Bear','Base','Bull'].map((n,j)=>[n,Y(f[j][4][1])]);if(p.length)lb.push(['Price',Y(p[p.length-1][1])]);lb.sort((m,n)=>m[1]-n[1]);for(let i=1;i<lb.length;i++)lb[i][1]=Math.max(lb[i][1],lb[i-1][1]+15);const ov=Math.max(0,lb[lb.length-1][1]-(Hh-B));lb.forEach(z=>add('text',{x:W-R+6,y:z[1]-ov+4},z[0]))}
+const ch=add('line',{y1:T,y2:Hh-B,stroke:'var(--ink)',opacity:0});sv.onpointermove=e=>{const bx=sv.getBoundingClientRect(),t=x0+(e.clientX-bx.left-L)/(W-L-R)*(x1-x0),q=p.reduce((m,z)=>Math.abs(z[0]-t)<Math.abs(m[0]-t)?z:m,p[0]);if(!q)return;ch.setAttribute('x1',X(q[0]));ch.setAttribute('x2',X(q[0]));ch.setAttribute('opacity',.35);let x=new Date(q[0]).toLocaleDateString('en-GB',{month:'short',year:'numeric'})+'\nPrice '+rs(q[1]);if(q[0]>t0){let i=1;while(i<4&&xs[i]<q[0])i++;const w=Math.min(1,(q[0]-xs[i-1])/(xs[i]-xs[i-1]));['Bull','Base','Bear'].forEach((n,k)=>{const g=f[2-k];x+=`\n${n} ${rs(g[i-1][1]*(g[i][1]/g[i-1][1])**w)}`})}show(e,x)};sv.onpointerleave=()=>{hide();ch.setAttribute('opacity',0)};
+table($('rt'),['After','Bear','Base','Bull','Actual price','Price landed','Planned business growth','Actual business growth','Business landed'],['0.5','1','2','3'].map((h,i)=>{const o=r.o[h],z=k=>Z[ZK.indexOf(k)]||'–';return[HN[h],...r.fv[i].map(rs),o?rs(o[0]):'Not yet',o?z(o[1]):'–',o?pc(o[2]):'–',o?(o[3]!=null&&o[3]<=-100?'Loss':pc(o[3])):'–',o?z(o[4]):'–']}))}
+$('q').onchange=()=>{const v=$('q').value.trim().toUpperCase();if(ST[v])pick(v,cur&&cur.r.d);else $('sub').textContent='No forecast for "'+v+'". It may have been loss-making, thinly traded or out of scope on these dates.'};$('q').onfocus=()=>$('q').select();
+$('d').onchange=()=>pick(cur.s.t,$('d').value);$('nx').onclick=()=>{ei=(ei+1)%S.panel.length;pick(S.panel[ei].t,S.panel[ei].d)};
+const ro=new ResizeObserver(draw);ro.observe($('c'));
+Promise.all(['stocks.json','prices.json'].map(u=>fetch(u).then(r=>r.json()))).then(([a,b])=>{a.forEach(s=>ST[s.t]=s);b.forEach(p=>p.t=='_'?DT=p.v:PX[p.t]=p.v);$('dl').append(...a.map(s=>{const o=el('option',s.n);o.value=s.t;return o}));
+table($('pn'),['Company','Date','Size and type','Price then','Base for 3 years','Price after 3 years','Price landed','Planned growth','Actual growth','Business landed'],S.panel.filter(p=>ST[p.t]).map(p=>{const s=ST[p.t],r=s.r.find(x=>x.d==p.d),o=r.o['3']||[],z=k=>Z[ZK.indexOf(k)]||'–',bt=el('button',p.t);bt.onclick=()=>{pick(p.t,p.d);$('q').scrollIntoView({block:'center'})};return[bt,mon(r.d),r.c+', '+r.y.toLowerCase(),rs(r.p),rs(r.fv[3][1]),rs(o[0]),z(o[1]),pc(o[2]),o[3]!=null&&o[3]<=-100?'Loss':pc(o[3]),z(o[4])]}));
+pick(S.panel[0].t,S.panel[0].d)}).catch(()=>$('sub').textContent='The price files did not load. Reload the page to try again.');
+}</script></body></html>

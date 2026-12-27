@@ -1,0 +1,6 @@
+
+### 2024-09-01:Q {'kind': 'PE', 'own_5y_median': 19.27, 'own_5y_p10': 14.08, 'own_5y_min': 9.2, 'own_months': 61, 'peer_median': 21.11, 'peers': 8, 'sector_median': 21.11, 'neutral': 20.22, 'modifiers': {'earnings predictability': 0.0, 'cycle & capital regime': 0.04, 'management': 0.0, 'governance': 0.0, 'news flow': 0.0, 'analyst revisions': 0.0, 'policy/macro': 0.0}, 'modifiers_sum': 0.04, 'ceiling': 28.5, 'capped': False, 'spot': 31.96, 'rerating_test': False, 'share_gain': np.False_, 'precedence': False, 'indeterminate': False, 'anchor_divergence': 0.1, 'bear': 14.08, 'base': 21.03, 'bull': 24.81}
+peers ['BAJAJ-AUTO', 'LGBBROSLTD', 'ESCORTS', 'SHARDAMOTR', 'UNIPARTS', 'BANCOINDIA', 'FIEMIND', 'GNA']
+v3 {'state': 'CLEAN_STAGE2', 'crash_shield': False, 'b50': np.float64(58.333333333333336), 'b200': np.float64(75.0), 'mkt_regime': 'NORMAL', 'throttle_pct': nan}
+notes []
+growth {'bear': -0.01764678117914903, 'base': 0.04726434171547604, 'bull': 0.11217546461010111}

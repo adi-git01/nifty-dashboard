@@ -1,0 +1,6 @@
+
+### 2025-09-01:Q {'kind': 'PE', 'own_5y_median': 20.82, 'own_5y_p10': 16.98, 'own_5y_min': 15.3, 'own_months': 61, 'peer_median': 25.21, 'peers': 8, 'sector_median': 25.21, 'neutral': 22.86, 'modifiers': {'promoter trend': 0.0, 'FII/DII': 0.0, 'earnings predictability': 0.0, 'cycle & capital regime': 0.0, 'management': 0.0, 'governance': 0.0, 'news flow': 0.0, 'analyst revisions': 0.0, 'policy/macro': 0.0}, 'modifiers_sum': 0.0, 'ceiling': 34.03, 'capped': False, 'spot': 29.57, 'rerating_test': False, 'share_gain': np.False_, 'precedence': False, 'indeterminate': False, 'anchor_divergence': 0.21, 'bear': 16.98, 'base': 22.86, 'bull': 26.98}
+peers ['HYUNDAI', 'BANCOINDIA', 'BAJAJ-AUTO', 'FIEMIND', 'SHARDAMOTR', 'TALBROAUTO', 'BAJAJINDEF', 'JAMNAAUTO']
+v3 {'state': 'CLEAN_STAGE2', 'crash_shield': False, 'b50': np.float64(100.0), 'b200': np.float64(92.3076923076923), 'mkt_regime': 'NORMAL', 'throttle_pct': nan}
+notes []
+growth {'bear': 0.046065263389637595, 'base': 0.06660075997565991, 'bull': 0.08713625656168222}

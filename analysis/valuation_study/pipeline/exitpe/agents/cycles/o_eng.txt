@@ -1,0 +1,43 @@
+engine rows 324 with march match 312 breadth by date {Timestamp('2017-09-01 00:00:00'): 0.77, Timestamp('2018-09-01 00:00:00'): 0.5, Timestamp('2019-09-01 00:00:00'): 0.29, Timestamp('2020-03-31 00:00:00'): 0.0, Timestamp('2020-09-01 00:00:00'): 0.67, Timestamp('2021-09-01 00:00:00'): 0.89}
+companies 84 dates 6
+                                           miss    bias  miss_exmkt  mean_abs groups_won years_won dates_won  dates_lost   rank yrs_pos
+rule                                                                                                                                   
+A0 price unchanged                       38.146  11.241      22.617     0.409        0/8       0/5       0/6           0    NaN       -
+A1 today's multiple x forecast EPS       41.677   6.472      27.092     0.437        5/8       1/5       2/6           4  0.015     3/5
+A2 engine as is                          84.223  41.792      72.982     0.707        2/8       0/5       1/6           5 -0.174     0/5
+A1+B1 P/B to avg-ROE level               64.745   5.370      65.390     0.626        2/8       1/5       1/6           5 -0.121     1/5
+A1+B2 share of that                      41.206   6.754      28.103     0.436        5/8       1/5       2/6           4 -0.045     2/5
+A1+C1 through-cycle EPS x own normal PE  42.159 -11.442      48.841     0.477        3/8       1/5       2/6           4 -0.027     2/5
+A1+C2 share of that                      40.986   5.798      27.973     0.436        5/8       1/5       2/6           4  0.007     3/5
+A1+D1 sector state                       43.693   6.936      31.342     0.452        4/8       1/5       2/6           4  0.015     3/5
+A1+D2 state change                       41.147   5.688      28.125     0.435        5/8       1/5       2/6           4  0.015     3/5
+A1+E1 ROE and margin vs own avg          43.945   7.495      28.126     0.441        4/8       1/5       2/6           4  0.066     4/5
+A1+U1 upswing + EPS boom                 41.998   6.226      27.069     0.437        5/8       1/5       2/6           4  0.016     2/5
+
+miss by group
+cyc                                      Defence  MFI/small finance  NBFC  Other metals  PSU banks  Private banks  Steel  Sugar
+A0 price unchanged                          40.5               43.1  45.6          21.7       53.4           20.6   38.2   58.7
+A1 today's multiple x forecast EPS          46.4               35.2  43.8          37.6       46.0           14.3   76.2   47.7
+A2 engine as is                             39.4              123.8  75.8         113.4       41.5           98.8   97.8   83.2
+A1+B1 P/B to avg-ROE level                  47.8               35.2  92.4          38.1       47.6           59.3   83.2   71.0
+A1+B2 share of that                         46.4               35.2  43.2          37.6       46.0           14.3   76.2   47.7
+A1+C1 through-cycle EPS x own normal PE     46.4               75.0  43.1          37.5       37.9           28.5   59.4   41.2
+A1+C2 share of that                         46.4               35.2  44.0          38.1       46.0           14.6   76.1   48.5
+A1+D1 sector state                          40.6               26.8  48.1          34.5       47.8           14.9   84.1   46.8
+A1+D2 state change                          40.8               35.2  42.3          36.5       43.7           14.3   79.2   48.9
+A1+E1 ROE and margin vs own avg             45.7               32.3  46.3          37.2       49.3           14.9   82.0   47.6
+A1+U1 upswing + EPS boom                    41.4               35.2  42.3          36.5       44.7           15.0   87.6   48.2
+
+miss by date
+date                                     2017-09-01  2018-09-01  2019-09-01  2020-03-31  2020-09-01  2021-09-01
+A0 price unchanged                             20.1        39.3        31.4       108.1        56.9        14.6
+A1 today's multiple x forecast EPS             24.1        40.8        45.9        82.5        47.9        21.5
+A2 engine as is                                66.7        64.0        89.8        97.4        96.4        78.8
+A1+B1 P/B to avg-ROE level                     42.5        49.8        83.1        86.6        65.5        75.2
+A1+B2 share of that                            24.1        40.8        49.6        78.1        45.9        23.7
+A1+C1 through-cycle EPS x own normal PE        24.1        73.3        81.9        48.5        39.6        32.4
+A1+C2 share of that                            24.1        41.8        45.5        79.4        47.1        22.8
+A1+D1 sector state                             25.2        39.6        49.8        82.5        52.9        33.5
+A1+D2 state change                             24.1        43.5        45.2        82.5        44.0        22.2
+A1+E1 ROE and margin vs own avg                24.1        41.2        48.4        80.9        49.0        22.1
+A1+U1 upswing + EPS boom                       24.1        41.6        45.0        82.5        45.0        21.5

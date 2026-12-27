@@ -1,0 +1,43 @@
+== does P/E rise when EPS booms? groups by EPS growth over the window (date-relative fifths): median EPS chg, price chg, P/E chg
+0.5 n 2965
+q          0     1     2     3     4
+eg     -0.24  0.01  0.11  0.23  0.59
+r      -0.00  0.05  0.11  0.17  0.22
+rerate  0.29  0.05 -0.01 -0.08 -0.39
+  price log move per log point of EPS growth 0.16 by date [np.float64(0.31), np.float64(0.15), np.float64(-0.16), np.float64(0.19), np.float64(0.06), np.float64(0.16), np.float64(0.12), np.float64(0.09), np.float64(0.2), np.float64(0.22), np.float64(0.18), np.float64(0.22)]
+  same, start P/E 8-60 and |EPS growth|<1: 0.28
+1 n 1981
+q          0     1     2     3     4
+eg     -0.35  0.08  0.25  0.49  1.01
+r       0.04  0.11  0.26  0.39  0.46
+rerate  0.43  0.07  0.04 -0.10 -0.58
+  price log move per log point of EPS growth 0.23 by date [np.float64(0.25), np.float64(0.26), np.float64(0.15), np.float64(0.11), np.float64(0.13), np.float64(0.22), np.float64(0.23), np.float64(0.24), np.float64(0.27), np.float64(0.29)]
+  same, start P/E 8-60 and |EPS growth|<1: 0.35
+2 n 636
+q          0     1     2     3     4
+eg     -0.44  0.02  0.25  0.47  1.10
+r       0.28  0.34  0.59  0.78  0.92
+rerate  0.87  0.29  0.30  0.29 -0.37
+  price log move per log point of EPS growth 0.3 by date [np.float64(0.35), np.float64(0.33), np.float64(0.26), np.float64(0.35), np.float64(0.21), np.float64(0.3)]
+  same, start P/E 8-60 and |EPS growth|<1: 0.44
+
+== frozen formula on final engine_train
+engine nonzero 0.129 range -0.05 0.05 velocity nonzero 0.379
+0.5 n 387
+   w 1 FV miss mean 0.2438 -> 0.2469 median 0.1944 -> 0.1993 [0.0214, -0.0025]
+   w 0.5 FV miss mean 0.3793 -> 0.3714 median 0.3063 -> 0.304 [0.0087, -0.0131]
+   w 0 FV miss mean 0.6185 -> 0.6089 median 0.4954 -> 0.499 [0.0057, -0.0144]
+   score rank corr with price:  {Timestamp('2020-09-01 00:00:00'): -0.03, Timestamp('2021-09-01 00:00:00'): 0.249} | engine upside (today's multiple): {Timestamp('2020-09-01 00:00:00'): -0.025, Timestamp('2021-09-01 00:00:00'): -0.134}
+1 n 387
+   w 1 FV miss mean 0.3853 -> 0.3847 median 0.3147 -> 0.323 [0.0172, -0.0062]
+   w 0.5 FV miss mean 0.5017 -> 0.4934 median 0.3959 -> 0.4106 [0.0113, -0.0143]
+   w 0 FV miss mean 0.7076 -> 0.6974 median 0.6011 -> 0.5843 [0.0062, -0.0153]
+   score rank corr with price:  {Timestamp('2020-09-01 00:00:00'): 0.081, Timestamp('2021-09-01 00:00:00'): 0.258} | engine upside (today's multiple): {Timestamp('2020-09-01 00:00:00'): 0.157, Timestamp('2021-09-01 00:00:00'): -0.178}
+2 n 92
+   w 1 FV miss mean 0.512 -> 0.512 median 0.3994 -> 0.3994 [0.0]
+   w 0.5 FV miss mean 0.6058 -> 0.6058 median 0.4907 -> 0.4907 [0.0]
+   w 0 FV miss mean 0.7681 -> 0.7681 median 0.5641 -> 0.5641 [0.0]
+   score rank corr with price:  {Timestamp('2020-09-01 00:00:00'): -0.109} | engine upside (today's multiple): {Timestamp('2020-09-01 00:00:00'): 0.045}
+panel score IC price 0.5 [-0.081, 0.287, 0.185, 0.211, 0.215, 0.236, 0.12]
+panel score IC price 1 [0.017, 0.133, 0.14, 0.117, 0.244]
+panel score IC price 2 [-0.123]

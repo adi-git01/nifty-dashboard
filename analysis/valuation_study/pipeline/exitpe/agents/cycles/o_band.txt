@@ -1,0 +1,8 @@
+one width 0.5 rows 324 sd all-cycle 0.329 | held-out cover 0.793 width 0.42 | other agent's table covers 0.769 | by date {'1709': 0.86, '1809': 0.79, '1909': 0.82, '2003': 0.67, '2009': 0.71, '2109': 0.88}
+one width 1 rows 324 sd all-cycle 0.527 | held-out cover 0.784 width 0.68 | other agent's table covers 0.753 | by date {'1709': 0.84, '1809': 0.79, '1909': 0.73, '2003': 0.52, '2009': 0.82, '2109': 0.92}
+one width 2 rows 244 sd all-cycle 0.788 | held-out cover 0.799 width 1.01 | other agent's table covers 0.766 | by date {'1709': 0.82, '1809': 0.73, '1909': 0.86, '2003': 0.67, '2009': 0.91}
+one width 3 rows 136 sd all-cycle 0.896 | held-out cover 0.801 width 1.16 | other agent's table covers 0.699 | by date {'1709': 0.61, '1809': 0.92, '1909': 0.86}
+cap scaled 0.5 rows 324 sd all-cycle 0.352 | held-out cover 0.793 width 0.45 | other agent's table covers 0.769 | by date {'1709': 0.89, '1809': 0.75, '1909': 0.82, '2003': 0.71, '2009': 0.68, '2109': 0.89}
+cap scaled 1 rows 324 sd all-cycle 0.587 | held-out cover 0.784 width 0.72 | other agent's table covers 0.753 | by date {'1709': 0.84, '1809': 0.79, '1909': 0.75, '2003': 0.5, '2009': 0.84, '2109': 0.91}
+cap scaled 2 rows 244 sd all-cycle 0.824 | held-out cover 0.799 width 1.02 | other agent's table covers 0.766 | by date {'1709': 0.8, '1809': 0.67, '1909': 0.95, '2003': 0.71, '2009': 0.88}
+cap scaled 3 rows 136 sd all-cycle 0.969 | held-out cover 0.794 width 1.15 | other agent's table covers 0.699 | by date {'1709': 0.57, '1809': 0.88, '1909': 0.93}

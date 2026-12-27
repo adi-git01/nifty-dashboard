@@ -1,0 +1,121 @@
+== common sample (all definitions present): IC, median across dates
+                    r h0.5       r h1  lpeh h0.5    lpeh h1
+eps_yoy          +0.16 6/7  +0.03 3/5  -0.20 6/7  +0.01 3/5
+eps_accel        +0.08 6/7  +0.15 4/5  -0.12 6/7  -0.06 3/5
+eps_slope        +0.13 6/7  +0.07 4/5  -0.26 7/7  -0.11 4/5
+eps_sue          +0.15 7/7  +0.13 5/5  -0.18 7/7  -0.14 4/5
+eps_ttm_step     +0.14 6/7  +0.04 3/5  -0.21 7/7  -0.09 4/5
+eps_ttm_g        +0.08 6/7  -0.02 4/5  +0.12 5/7  +0.21 5/5
+core_yoy         +0.19 6/7  +0.06 5/5  -0.19 6/7  -0.07 3/5
+core_accel       +0.06 7/7  +0.16 5/5  -0.13 6/7  -0.15 3/5
+core_slope       +0.10 6/7  +0.09 4/5  -0.21 7/7  -0.09 4/5
+core_sue         +0.17 6/7  +0.17 5/5  -0.18 7/7  -0.15 4/5
+core_ttm_step    +0.17 6/7  +0.06 5/5  -0.27 7/7  -0.07 4/5
+core_ttm_g       +0.04 6/7  -0.03 4/5  -0.03 4/7  +0.13 5/5
+ebitda_yoy       +0.17 6/7  +0.07 5/5  -0.19 6/7  -0.08 3/5
+ebitda_accel     +0.06 6/7  +0.17 5/5  -0.13 6/7  -0.13 3/5
+ebitda_slope     +0.07 6/7  +0.07 4/5  -0.22 7/7  -0.10 4/5
+ebitda_sue       +0.16 6/7  +0.18 5/5  -0.18 7/7  -0.15 4/5
+ebitda_ttm_step  +0.16 6/7  +0.08 5/5  -0.24 7/7  -0.08 4/5
+ebitda_ttm_g     +0.03 6/7  -0.05 4/5  -0.03 4/7  +0.14 5/5
+sales_yoy        +0.11 6/7  +0.05 4/5  -0.13 6/7  -0.00 3/5
+sales_accel      +0.03 6/7  +0.12 4/5  -0.11 5/7  -0.14 4/5
+sales_slope      +0.07 6/7  +0.04 4/5  -0.17 7/7  -0.07 4/5
+sales_sue        +0.17 6/7  +0.07 5/5  -0.13 7/7  -0.13 4/5
+sales_ttm_step   +0.11 6/7  +0.04 4/5  -0.13 7/7  -0.02 3/5
+sales_ttm_g      +0.00 4/7  -0.06 3/5  -0.01 4/7  +0.18 5/5
+runrate          -0.01 4/7  +0.01 3/5  -0.44 7/7  -0.28 5/5
+margin_yoy       +0.14 6/7  +0.07 4/5  -0.20 7/7  -0.10 3/5
+mom12            +0.11 5/7  +0.03 4/5  -0.08 6/7  +0.01 3/5
+sec_core_yoy     +0.04 6/7  -0.00 3/5  -0.20 6/7  -0.09 3/5
+h             0.5    1.0   2.0
+date                          
+2020-06-01   15.0   15.0  15.0
+2020-09-01   95.0   95.0  95.0
+2020-12-01  126.0  126.0   NaN
+2021-03-01  180.0  180.0   NaN
+2021-06-01  189.0  189.0   NaN
+2021-09-01  336.0  336.0   NaN
+2021-12-01  392.0    NaN   NaN
+2022-03-01  425.0    NaN   NaN
+
+== core_sue: by date price IC; controls
+0.5 plain {Timestamp('2020-09-01 00:00:00'): -0.08, Timestamp('2020-12-01 00:00:00'): 0.29, Timestamp('2021-03-01 00:00:00'): 0.18, Timestamp('2021-06-01 00:00:00'): 0.21, Timestamp('2021-09-01 00:00:00'): 0.22, Timestamp('2021-12-01 00:00:00'): 0.24, Timestamp('2022-03-01 00:00:00'): 0.12}
+  within sector +0.19 7/7 | given mom12 +0.18 6/7 | given ttm_g +0.21 6/7 | given yoy +0.11 6/7 | yoy given sue +0.07 5/7 | non-overlap dates Sep only [-0.08, 0.22]
+  by company fold ['+0.23 4/5', '+0.16 6/6', '+0.19 5/5', '+0.16 6/6', '+0.28 5/6']
+  cycle groups: +0.23 2/2 others: +0.23 6/7
+  quintile median ln return less date median
+ q               0      1      2      3      4
+date                                         
+2020-06-01 -0.015  0.130 -0.253 -0.272  0.007
+2020-09-01  0.014 -0.053  0.000  0.080 -0.060
+2020-12-01 -0.074 -0.112 -0.037  0.003  0.187
+2021-03-01 -0.095 -0.048  0.041 -0.015  0.078
+2021-06-01 -0.145 -0.065  0.020  0.069 -0.003
+2021-09-01 -0.132  0.006  0.019  0.021  0.042
+2021-12-01 -0.107 -0.032  0.014  0.033  0.119
+2022-03-01 -0.015 -0.032 -0.021  0.032  0.053
+1 plain {Timestamp('2020-09-01 00:00:00'): 0.02, Timestamp('2020-12-01 00:00:00'): 0.13, Timestamp('2021-03-01 00:00:00'): 0.14, Timestamp('2021-06-01 00:00:00'): 0.12, Timestamp('2021-09-01 00:00:00'): 0.24}
+  within sector +0.11 5/5 | given mom12 +0.11 5/5 | given ttm_g +0.14 5/5 | given yoy +0.14 5/5 | yoy given sue -0.08 3/5 | non-overlap dates Sep only [0.02, 0.24]
+  by company fold ['+0.15 3/3', '+0.07 3/4', '+0.23 2/3', '+0.24 4/4', '+0.24 3/4']
+  cycle groups: - others: +0.13 4/5
+  quintile median ln return less date median
+ q               0      1      2      3      4
+date                                         
+2020-06-01  0.145  0.636 -0.045 -0.195  0.237
+2020-09-01 -0.030 -0.129 -0.021  0.110  0.000
+2020-12-01  0.070 -0.108 -0.051  0.005  0.164
+2021-03-01 -0.048 -0.022  0.024  0.034  0.116
+2021-06-01 -0.057 -0.078  0.051  0.062  0.045
+2021-09-01 -0.156  0.014 -0.006  0.079  0.080
+
+== selection placebo: max |median IC| over all definitions when outcomes are shuffled within date
+0.5 95% of best-of-26: 0.077 max 0.103
+1 95% of best-of-26: 0.097 max 0.123
+
+== fixed small add-on b*clip(core_sue/2,-1,1): change in mean |error| (raw) and de-meaned by date; engine and panel
+0.03 engine h0.5 w1 n 385 base 0.24 raw 0.0011 1/2 xs -0.0008 1/2
+0.03 engine h0.5 w0.5 n 385 base 0.367 raw -0.005 1/2 xs -0.0025 1/2
+0.03 engine h0.5 w0 n 385 base 0.595 raw -0.0057 1/2 xs -0.0039 2/2
+0.03 engine h1 w1 n 385 base 0.379 raw -0.0012 1/2 xs -0.0018 1/2
+0.03 engine h1 w0.5 n 385 base 0.485 raw -0.0054 1/2 xs -0.0032 1/2
+0.03 engine h1 w0 n 385 base 0.68 raw -0.0061 1/2 xs -0.0039 2/2
+0.03 engine h2 w1 n 92 base 0.512 raw 0.0092 0/1 xs 0.0045 0/1
+0.03 engine h2 w0.5 n 92 base 0.597 raw 0.0073 0/1 xs 0.0047 0/1
+0.03 engine h2 w0 n 92 base 0.745 raw 0.005 0/1 xs 0.002 0/1
+0.03 panel price h0.5 n 2111 base 0.23 raw -0.0022 5/8 xs -0.0021 7/8
+0.03 panel price h1 n 1146 base 0.364 raw -0.0026 4/6 xs -0.0024 6/6
+0.03 panel price h2 n 152 base 0.586 raw 0.0083 0/2 xs 0.0046 0/2
+0.03 panel exitPE h0.5 n 1526 base 0.297 raw 0.0044 1/8 xs 0.0039 0/8
+0.03 panel exitPE h1 n 751 base 0.429 raw 0.0045 1/6 xs 0.0017 1/6
+0.03 panel exitPE h2 n 81 base 0.621 raw 0.0067 0/2 xs 0.0005 1/2
+0.05 engine h0.5 w1 n 385 base 0.24 raw 0.0025 1/2 xs -0.0007 1/2
+0.05 engine h0.5 w0.5 n 385 base 0.367 raw -0.0079 1/2 xs -0.0036 1/2
+0.05 engine h0.5 w0 n 385 base 0.595 raw -0.0092 1/2 xs -0.006 2/2
+0.05 engine h1 w1 n 385 base 0.379 raw -0.0014 1/2 xs -0.0027 1/2
+0.05 engine h1 w0.5 n 385 base 0.485 raw -0.0086 1/2 xs -0.0047 1/2
+0.05 engine h1 w0 n 385 base 0.68 raw -0.01 1/2 xs -0.0065 2/2
+0.05 engine h2 w1 n 92 base 0.512 raw 0.0161 0/1 xs 0.0078 0/1
+0.05 engine h2 w0.5 n 92 base 0.597 raw 0.0121 0/1 xs 0.0088 0/1
+0.05 engine h2 w0 n 92 base 0.745 raw 0.0084 0/1 xs 0.0039 0/1
+0.05 panel price h0.5 n 2111 base 0.23 raw -0.003 5/8 xs -0.0025 7/8
+0.05 panel price h1 n 1146 base 0.364 raw -0.0039 4/6 xs -0.0035 5/6
+0.05 panel price h2 n 152 base 0.586 raw 0.0143 0/2 xs 0.0078 0/2
+0.05 panel exitPE h0.5 n 1526 base 0.297 raw 0.0079 1/8 xs 0.0069 0/8
+0.05 panel exitPE h1 n 751 base 0.429 raw 0.008 1/6 xs 0.0033 1/6
+0.05 panel exitPE h2 n 81 base 0.621 raw 0.0112 0/2 xs 0.0011 1/2
+0.08 engine h0.5 w1 n 385 base 0.24 raw 0.0059 1/2 xs 0.0004 1/2
+0.08 engine h0.5 w0.5 n 385 base 0.367 raw -0.0115 1/2 xs -0.0049 1/2
+0.08 engine h0.5 w0 n 385 base 0.595 raw -0.014 1/2 xs -0.0085 1/2
+0.08 engine h1 w1 n 385 base 0.379 raw -0.0012 1/2 xs -0.0035 1/2
+0.08 engine h1 w0.5 n 385 base 0.485 raw -0.0128 1/2 xs -0.0067 1/2
+0.08 engine h1 w0 n 385 base 0.68 raw -0.0154 1/2 xs -0.01 2/2
+0.08 engine h2 w1 n 92 base 0.512 raw 0.0271 0/1 xs 0.0131 0/1
+0.08 engine h2 w0.5 n 92 base 0.597 raw 0.0199 0/1 xs 0.0149 0/1
+0.08 engine h2 w0 n 92 base 0.745 raw 0.0139 0/1 xs 0.0075 0/1
+0.08 panel price h0.5 n 2111 base 0.23 raw -0.0032 5/8 xs -0.0021 6/8
+0.08 panel price h1 n 1146 base 0.364 raw -0.0051 4/6 xs -0.0045 5/6
+0.08 panel price h2 n 152 base 0.586 raw 0.0245 0/2 xs 0.0138 0/2
+0.08 panel exitPE h0.5 n 1526 base 0.297 raw 0.0142 1/8 xs 0.0122 0/8
+0.08 panel exitPE h1 n 751 base 0.429 raw 0.0137 0/6 xs 0.0063 1/6
+0.08 panel exitPE h2 n 81 base 0.621 raw 0.0179 0/2 xs 0.002 1/2

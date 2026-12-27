@@ -1,0 +1,953 @@
+cycle,sym,tool,near_peak,lead_w,price_vs_peak,false_alarms
+Last 12M stretch,CUPID,Close < 50 DMA,False,,,2
+Last 12M stretch,CUPID,Close < 200 DMA,False,,,0
+Last 12M stretch,CUPID,SIMBA Stage 3,False,,,0
+Last 12M stretch,CUPID,SIMBA Stage 4,False,,,0
+Last 12M stretch,CUPID,SIMBA caution,False,,,2
+Last 12M stretch,CUPID,RS 6M < 50%,False,,,0
+Last 12M stretch,CUPID,V3B < 50%,False,,,0
+Last 12M stretch,CUPID,Forensics WATCH,False,-7.0,65.87489341480276,4
+Last 12M stretch,CUPID,Gate-1 fail,False,-7.0,65.87489341480276,3
+Last 12M stretch,CUPID,Event VETO,False,,,1
+Last 12M stretch,CUPID,Event FADE,False,,,0
+Last 12M stretch,CUPID,DISTRIBUTION pullback,False,-11.0,58.03955135750082,2
+Last 12M stretch,CUPID,NEAR/FAR OVERHANG,False,,,0
+Last 12M stretch,CUPID,Industry SOFT_TRIM,False,,,1
+Last 12M stretch,CUPID,Industry HARD_EXIT,True,-13.0,60.1891643707416,2
+Last 12M stretch,CUPID,20% off 26w high,False,,,1
+Last 12M stretch,CUPID,FUNNEL exit (V3B<50|Stg4|<200),False,,,0
+Last 12M stretch,STLTECH,Close < 50 DMA,True,-12.0,51.26083709186723,2
+Last 12M stretch,STLTECH,Close < 200 DMA,False,,,0
+Last 12M stretch,STLTECH,SIMBA Stage 3,False,,,0
+Last 12M stretch,STLTECH,SIMBA Stage 4,False,,,0
+Last 12M stretch,STLTECH,SIMBA caution,False,,,0
+Last 12M stretch,STLTECH,RS 6M < 50%,False,9.0,57.61426491145303,0
+Last 12M stretch,STLTECH,V3B < 50%,False,,,0
+Last 12M stretch,STLTECH,Forensics WATCH,True,-13.0,53.491920928210526,2
+Last 12M stretch,STLTECH,Gate-1 fail,True,-13.0,53.491920928210526,2
+Last 12M stretch,STLTECH,Event VETO,True,1.0,85.29353959833071,0
+Last 12M stretch,STLTECH,Event FADE,False,,,0
+Last 12M stretch,STLTECH,DISTRIBUTION pullback,False,-13.0,53.491920928210526,2
+Last 12M stretch,STLTECH,NEAR/FAR OVERHANG,False,,,0
+Last 12M stretch,STLTECH,Industry SOFT_TRIM,False,,,0
+Last 12M stretch,STLTECH,Industry HARD_EXIT,False,,,1
+Last 12M stretch,STLTECH,20% off 26w high,True,-12.0,51.26083709186723,1
+Last 12M stretch,STLTECH,FUNNEL exit (V3B<50|Stg4|<200),False,,,0
+Last 12M stretch,MTARTECH,Close < 50 DMA,True,2.0,83.98710370768404,1
+Last 12M stretch,MTARTECH,Close < 200 DMA,False,20.0,65.0606006328736,0
+Last 12M stretch,MTARTECH,SIMBA Stage 3,False,,,0
+Last 12M stretch,MTARTECH,SIMBA Stage 4,False,,,0
+Last 12M stretch,MTARTECH,SIMBA caution,False,24.0,83.8139590423309,0
+Last 12M stretch,MTARTECH,RS 6M < 50%,False,20.0,65.0606006328736,0
+Last 12M stretch,MTARTECH,V3B < 50%,False,,,0
+Last 12M stretch,MTARTECH,Forensics WATCH,True,2.0,83.98710370768404,1
+Last 12M stretch,MTARTECH,Gate-1 fail,True,2.0,83.98710370768404,1
+Last 12M stretch,MTARTECH,Event VETO,False,6.0,68.37423129739089,0
+Last 12M stretch,MTARTECH,Event FADE,False,,,0
+Last 12M stretch,MTARTECH,DISTRIBUTION pullback,True,-6.0,77.25834378171831,2
+Last 12M stretch,MTARTECH,NEAR/FAR OVERHANG,False,5.0,69.31757119828049,0
+Last 12M stretch,MTARTECH,Industry SOFT_TRIM,False,,,0
+Last 12M stretch,MTARTECH,Industry HARD_EXIT,False,-13.0,42.09564808440056,1
+Last 12M stretch,MTARTECH,20% off 26w high,True,4.0,72.19535494656397,0
+Last 12M stretch,MTARTECH,FUNNEL exit (V3B<50|Stg4|<200),False,20.0,65.0606006328736,0
+Last 12M stretch,SANSERA,Close < 50 DMA,False,-7.0,73.61077567244271,3
+Last 12M stretch,SANSERA,Close < 200 DMA,False,,,0
+Last 12M stretch,SANSERA,SIMBA Stage 3,False,,,0
+Last 12M stretch,SANSERA,SIMBA Stage 4,False,,,0
+Last 12M stretch,SANSERA,SIMBA caution,False,,,1
+Last 12M stretch,SANSERA,RS 6M < 50%,False,,,0
+Last 12M stretch,SANSERA,V3B < 50%,False,,,0
+Last 12M stretch,SANSERA,Forensics WATCH,True,-7.0,73.61077567244271,3
+Last 12M stretch,SANSERA,Gate-1 fail,False,-7.0,73.61077567244271,3
+Last 12M stretch,SANSERA,Event VETO,True,-4.0,87.12643765399119,1
+Last 12M stretch,SANSERA,Event FADE,False,,,0
+Last 12M stretch,SANSERA,DISTRIBUTION pullback,False,-13.0,76.34463018485404,4
+Last 12M stretch,SANSERA,NEAR/FAR OVERHANG,False,-6.0,76.0829744704293,1
+Last 12M stretch,SANSERA,Industry SOFT_TRIM,False,,,0
+Last 12M stretch,SANSERA,Industry HARD_EXIT,False,,,2
+Last 12M stretch,SANSERA,20% off 26w high,False,,,0
+Last 12M stretch,SANSERA,FUNNEL exit (V3B<50|Stg4|<200),False,,,0
+Last 12M stretch,NEOGEN,Close < 50 DMA,True,-4.0,74.43668199157287,3
+Last 12M stretch,NEOGEN,Close < 200 DMA,False,,,2
+Last 12M stretch,NEOGEN,SIMBA Stage 3,False,,,0
+Last 12M stretch,NEOGEN,SIMBA Stage 4,False,,,1
+Last 12M stretch,NEOGEN,SIMBA caution,False,,,0
+Last 12M stretch,NEOGEN,RS 6M < 50%,False,,,3
+Last 12M stretch,NEOGEN,V3B < 50%,False,,,1
+Last 12M stretch,NEOGEN,Forensics WATCH,True,-4.0,74.43668199157287,1
+Last 12M stretch,NEOGEN,Gate-1 fail,True,-4.0,74.43668199157287,1
+Last 12M stretch,NEOGEN,Event VETO,True,-2.0,87.2748489922239,1
+Last 12M stretch,NEOGEN,Event FADE,False,,,0
+Last 12M stretch,NEOGEN,DISTRIBUTION pullback,True,-13.0,76.3680616034978,3
+Last 12M stretch,NEOGEN,NEAR/FAR OVERHANG,False,,,2
+Last 12M stretch,NEOGEN,Industry SOFT_TRIM,False,,,0
+Last 12M stretch,NEOGEN,Industry HARD_EXIT,False,,,2
+Last 12M stretch,NEOGEN,20% off 26w high,False,,,3
+Last 12M stretch,NEOGEN,FUNNEL exit (V3B<50|Stg4|<200),False,,,1
+Last 12M stretch,AVADHSUGAR,Close < 50 DMA,True,2.0,80.73638785443342,1
+Last 12M stretch,AVADHSUGAR,Close < 200 DMA,False,,,0
+Last 12M stretch,AVADHSUGAR,SIMBA Stage 3,False,,,0
+Last 12M stretch,AVADHSUGAR,SIMBA Stage 4,False,,,1
+Last 12M stretch,AVADHSUGAR,SIMBA caution,False,,,0
+Last 12M stretch,AVADHSUGAR,RS 6M < 50%,False,,,0
+Last 12M stretch,AVADHSUGAR,V3B < 50%,False,-9.0,65.61683829559239,3
+Last 12M stretch,AVADHSUGAR,Forensics WATCH,True,-13.0,53.6367300903313,2
+Last 12M stretch,AVADHSUGAR,Gate-1 fail,True,2.0,80.73638785443342,2
+Last 12M stretch,AVADHSUGAR,Event VETO,False,-13.0,53.6367300903313,2
+Last 12M stretch,AVADHSUGAR,Event FADE,False,,,0
+Last 12M stretch,AVADHSUGAR,DISTRIBUTION pullback,True,2.0,80.73638785443342,1
+Last 12M stretch,AVADHSUGAR,NEAR/FAR OVERHANG,False,5.0,85.50833871187496,0
+Last 12M stretch,AVADHSUGAR,Industry SOFT_TRIM,False,-13.0,53.6367300903313,1
+Last 12M stretch,AVADHSUGAR,Industry HARD_EXIT,False,,,1
+Last 12M stretch,AVADHSUGAR,20% off 26w high,False,,,0
+Last 12M stretch,AVADHSUGAR,FUNNEL exit (V3B<50|Stg4|<200),False,-9.0,65.61683829559239,3
+Last 12M stretch,MENONBE,Close < 50 DMA,True,-4.0,76.37182891693503,3
+Last 12M stretch,MENONBE,Close < 200 DMA,False,,,3
+Last 12M stretch,MENONBE,SIMBA Stage 3,False,,,1
+Last 12M stretch,MENONBE,SIMBA Stage 4,False,,,1
+Last 12M stretch,MENONBE,SIMBA caution,True,-4.0,76.37182891693503,1
+Last 12M stretch,MENONBE,RS 6M < 50%,False,,,0
+Last 12M stretch,MENONBE,V3B < 50%,False,,,0
+Last 12M stretch,MENONBE,Forensics WATCH,True,-10.0,87.74228900005815,2
+Last 12M stretch,MENONBE,Gate-1 fail,True,-4.0,76.37182891693503,3
+Last 12M stretch,MENONBE,Event VETO,False,-10.0,87.74228900005815,1
+Last 12M stretch,MENONBE,Event FADE,False,,,0
+Last 12M stretch,MENONBE,DISTRIBUTION pullback,True,-13.0,62.70270279277089,1
+Last 12M stretch,MENONBE,NEAR/FAR OVERHANG,False,,,2
+Last 12M stretch,MENONBE,Industry SOFT_TRIM,False,,,0
+Last 12M stretch,MENONBE,Industry HARD_EXIT,False,,,2
+Last 12M stretch,MENONBE,20% off 26w high,False,,,0
+Last 12M stretch,MENONBE,FUNNEL exit (V3B<50|Stg4|<200),False,,,2
+Last 12M stretch,DIACABS,Close < 50 DMA,False,-10.0,82.70406449666919,3
+Last 12M stretch,DIACABS,Close < 200 DMA,False,,,1
+Last 12M stretch,DIACABS,SIMBA Stage 3,False,,,0
+Last 12M stretch,DIACABS,SIMBA Stage 4,False,,,1
+Last 12M stretch,DIACABS,SIMBA caution,True,-3.0,87.03104233607144,0
+Last 12M stretch,DIACABS,RS 6M < 50%,False,,,1
+Last 12M stretch,DIACABS,V3B < 50%,False,,,0
+Last 12M stretch,DIACABS,Forensics WATCH,False,-10.0,82.70406449666919,3
+Last 12M stretch,DIACABS,Gate-1 fail,False,-10.0,82.70406449666919,3
+Last 12M stretch,DIACABS,Event VETO,False,,,1
+Last 12M stretch,DIACABS,Event FADE,False,,,0
+Last 12M stretch,DIACABS,DISTRIBUTION pullback,False,-13.0,88.46937389253526,1
+Last 12M stretch,DIACABS,NEAR/FAR OVERHANG,False,,,1
+Last 12M stretch,DIACABS,Industry SOFT_TRIM,False,,,0
+Last 12M stretch,DIACABS,Industry HARD_EXIT,False,,,1
+Last 12M stretch,DIACABS,20% off 26w high,False,,,1
+Last 12M stretch,DIACABS,FUNNEL exit (V3B<50|Stg4|<200),False,,,1
+Chemicals post-Covid,DEEPAKNTR,Close < 50 DMA,True,2.0,76.96699966662514,2
+Chemicals post-Covid,DEEPAKNTR,Close < 200 DMA,False,18.0,71.15569979572527,0
+Chemicals post-Covid,DEEPAKNTR,SIMBA Stage 3,False,21.0,70.76574221752577,0
+Chemicals post-Covid,DEEPAKNTR,SIMBA Stage 4,False,30.0,68.44502221025212,0
+Chemicals post-Covid,DEEPAKNTR,SIMBA caution,False,16.0,81.62571370165517,1
+Chemicals post-Covid,DEEPAKNTR,RS 6M < 50%,True,2.0,76.96699966662514,0
+Chemicals post-Covid,DEEPAKNTR,V3B < 50%,False,38.0,61.14810506485099,0
+Chemicals post-Covid,DEEPAKNTR,Forensics WATCH,True,1.0,84.11035660807265,4
+Chemicals post-Covid,DEEPAKNTR,Gate-1 fail,True,1.0,84.11035660807265,2
+Chemicals post-Covid,DEEPAKNTR,Event VETO,False,6.0,72.66200811861792,2
+Chemicals post-Covid,DEEPAKNTR,Event FADE,False,38.0,61.14810506485099,0
+Chemicals post-Covid,DEEPAKNTR,DISTRIBUTION pullback,True,-13.0,67.15501690527338,4
+Chemicals post-Covid,DEEPAKNTR,NEAR/FAR OVERHANG,False,5.0,79.01683006441957,3
+Chemicals post-Covid,DEEPAKNTR,Industry SOFT_TRIM,True,2.0,76.96699966662514,2
+Chemicals post-Covid,DEEPAKNTR,Industry HARD_EXIT,False,20.0,66.03974364048608,1
+Chemicals post-Covid,DEEPAKNTR,20% off 26w high,True,2.0,76.96699966662514,0
+Chemicals post-Covid,DEEPAKNTR,FUNNEL exit (V3B<50|Stg4|<200),False,18.0,71.15569979572527,0
+Chemicals post-Covid,AARTIIND,Close < 50 DMA,True,-13.0,76.78428251036424,4
+Chemicals post-Covid,AARTIIND,Close < 200 DMA,False,20.0,84.31444585610464,0
+Chemicals post-Covid,AARTIIND,SIMBA Stage 3,False,22.0,76.35139406967187,2
+Chemicals post-Covid,AARTIIND,SIMBA Stage 4,False,32.0,69.29169000299584,0
+Chemicals post-Covid,AARTIIND,SIMBA caution,False,16.0,89.49704895502022,4
+Chemicals post-Covid,AARTIIND,RS 6M < 50%,True,-13.0,76.78428251036424,2
+Chemicals post-Covid,AARTIIND,V3B < 50%,False,22.0,76.35139406967187,1
+Chemicals post-Covid,AARTIIND,Forensics WATCH,True,-13.0,76.78428251036424,6
+Chemicals post-Covid,AARTIIND,Gate-1 fail,True,-13.0,76.78428251036424,4
+Chemicals post-Covid,AARTIIND,Event VETO,False,-10.0,84.13285812487392,4
+Chemicals post-Covid,AARTIIND,Event FADE,True,-4.0,81.86484059844365,0
+Chemicals post-Covid,AARTIIND,DISTRIBUTION pullback,True,-13.0,76.78428251036424,3
+Chemicals post-Covid,AARTIIND,NEAR/FAR OVERHANG,False,24.0,83.39303040004147,2
+Chemicals post-Covid,AARTIIND,Industry SOFT_TRIM,True,3.0,86.91066506918463,2
+Chemicals post-Covid,AARTIIND,Industry HARD_EXIT,False,21.0,74.93764815823025,1
+Chemicals post-Covid,AARTIIND,20% off 26w high,False,21.0,74.93764815823025,0
+Chemicals post-Covid,AARTIIND,FUNNEL exit (V3B<50|Stg4|<200),False,20.0,84.31444585610464,1
+Chemicals post-Covid,NAVINFLUOR,Close < 50 DMA,True,-13.0,78.08346173487898,10
+Chemicals post-Covid,NAVINFLUOR,Close < 200 DMA,False,-13.0,78.08346173487898,3
+Chemicals post-Covid,NAVINFLUOR,SIMBA Stage 3,True,-13.0,78.08346173487898,1
+Chemicals post-Covid,NAVINFLUOR,SIMBA Stage 4,False,,,0
+Chemicals post-Covid,NAVINFLUOR,SIMBA caution,False,-11.0,82.43504791027753,5
+Chemicals post-Covid,NAVINFLUOR,RS 6M < 50%,False,-12.0,79.43387127160435,9
+Chemicals post-Covid,NAVINFLUOR,V3B < 50%,True,-13.0,78.08346173487898,3
+Chemicals post-Covid,NAVINFLUOR,Forensics WATCH,True,-13.0,78.08346173487898,11
+Chemicals post-Covid,NAVINFLUOR,Gate-1 fail,True,-13.0,78.08346173487898,10
+Chemicals post-Covid,NAVINFLUOR,Event VETO,False,-13.0,78.08346173487898,5
+Chemicals post-Covid,NAVINFLUOR,Event FADE,False,,,0
+Chemicals post-Covid,NAVINFLUOR,DISTRIBUTION pullback,False,8.0,92.98071075558455,8
+Chemicals post-Covid,NAVINFLUOR,NEAR/FAR OVERHANG,False,,,1
+Chemicals post-Covid,NAVINFLUOR,Industry SOFT_TRIM,True,1.0,97.03127148893681,4
+Chemicals post-Covid,NAVINFLUOR,Industry HARD_EXIT,True,-13.0,78.08346173487898,3
+Chemicals post-Covid,NAVINFLUOR,20% off 26w high,False,,,0
+Chemicals post-Covid,NAVINFLUOR,FUNNEL exit (V3B<50|Stg4|<200),True,-13.0,78.08346173487898,4
+Chemicals post-Covid,TATACHEM,Close < 50 DMA,True,-13.0,70.77762483478051,9
+Chemicals post-Covid,TATACHEM,Close < 200 DMA,False,-13.0,70.77762483478051,2
+Chemicals post-Covid,TATACHEM,SIMBA Stage 3,False,9.0,87.47249078465231,4
+Chemicals post-Covid,TATACHEM,SIMBA Stage 4,False,-13.0,70.77762483478051,2
+Chemicals post-Covid,TATACHEM,SIMBA caution,True,0.0,100.0,4
+Chemicals post-Covid,TATACHEM,RS 6M < 50%,False,-12.0,72.30495070096846,7
+Chemicals post-Covid,TATACHEM,V3B < 50%,False,7.0,87.33287176778693,0
+Chemicals post-Covid,TATACHEM,Forensics WATCH,True,-13.0,70.77762483478051,8
+Chemicals post-Covid,TATACHEM,Gate-1 fail,True,-13.0,70.77762483478051,10
+Chemicals post-Covid,TATACHEM,Event VETO,False,-13.0,70.77762483478051,7
+Chemicals post-Covid,TATACHEM,Event FADE,False,,,0
+Chemicals post-Covid,TATACHEM,DISTRIBUTION pullback,True,-1.0,93.48026807289087,3
+Chemicals post-Covid,TATACHEM,NEAR/FAR OVERHANG,False,9.0,87.47249078465231,3
+Chemicals post-Covid,TATACHEM,Industry SOFT_TRIM,True,-1.0,93.48026807289087,4
+Chemicals post-Covid,TATACHEM,Industry HARD_EXIT,True,-13.0,70.77762483478051,3
+Chemicals post-Covid,TATACHEM,20% off 26w high,False,11.0,75.45269454850954,3
+Chemicals post-Covid,TATACHEM,FUNNEL exit (V3B<50|Stg4|<200),False,-13.0,70.77762483478051,3
+Chemicals post-Covid,GNFC,Close < 50 DMA,False,5.0,70.06965300544155,9
+Chemicals post-Covid,GNFC,Close < 200 DMA,False,31.0,69.17180934767968,2
+Chemicals post-Covid,GNFC,SIMBA Stage 3,False,30.0,81.1310368251906,0
+Chemicals post-Covid,GNFC,SIMBA Stage 4,False,32.0,64.01032824909065,1
+Chemicals post-Covid,GNFC,SIMBA caution,True,-6.0,61.8764532903365,2
+Chemicals post-Covid,GNFC,RS 6M < 50%,False,23.0,82.13578066188354,9
+Chemicals post-Covid,GNFC,V3B < 50%,False,,,6
+Chemicals post-Covid,GNFC,Forensics WATCH,False,5.0,70.06965300544155,7
+Chemicals post-Covid,GNFC,Gate-1 fail,False,5.0,70.06965300544155,8
+Chemicals post-Covid,GNFC,Event VETO,False,8.0,74.89383433604044,4
+Chemicals post-Covid,GNFC,Event FADE,False,,,0
+Chemicals post-Covid,GNFC,DISTRIBUTION pullback,False,-10.0,52.59612298783256,6
+Chemicals post-Covid,GNFC,NEAR/FAR OVERHANG,False,-13.0,51.13526956860886,8
+Chemicals post-Covid,GNFC,Industry SOFT_TRIM,True,3.0,93.71497332177051,3
+Chemicals post-Covid,GNFC,Industry HARD_EXIT,True,-5.0,67.81043024174099,2
+Chemicals post-Covid,GNFC,20% off 26w high,False,5.0,70.06965300544155,2
+Chemicals post-Covid,GNFC,FUNNEL exit (V3B<50|Stg4|<200),False,31.0,69.17180934767968,5
+Chemicals post-Covid,NOCIL,Close < 50 DMA,True,-8.0,78.72478931360544,5
+Chemicals post-Covid,NOCIL,Close < 200 DMA,False,9.0,73.86141640721117,1
+Chemicals post-Covid,NOCIL,SIMBA Stage 3,False,17.0,71.77943228266666,0
+Chemicals post-Covid,NOCIL,SIMBA Stage 4,False,19.0,66.76968126027545,1
+Chemicals post-Covid,NOCIL,SIMBA caution,False,12.0,83.0188586210337,0
+Chemicals post-Covid,NOCIL,RS 6M < 50%,False,5.0,80.66037958539087,6
+Chemicals post-Covid,NOCIL,V3B < 50%,False,18.0,68.37995593916419,3
+Chemicals post-Covid,NOCIL,Forensics WATCH,True,-8.0,78.72478931360544,6
+Chemicals post-Covid,NOCIL,Gate-1 fail,True,-8.0,78.72478931360544,5
+Chemicals post-Covid,NOCIL,Event VETO,True,-1.0,99.3819124383473,4
+Chemicals post-Covid,NOCIL,Event FADE,False,,,0
+Chemicals post-Covid,NOCIL,DISTRIBUTION pullback,True,-2.0,93.21729814271585,2
+Chemicals post-Covid,NOCIL,NEAR/FAR OVERHANG,False,7.0,78.15549620581419,1
+Chemicals post-Covid,NOCIL,Industry SOFT_TRIM,True,2.0,86.82498338984755,2
+Chemicals post-Covid,NOCIL,Industry HARD_EXIT,False,20.0,68.10345053689112,1
+Chemicals post-Covid,NOCIL,20% off 26w high,False,6.0,77.00064866933612,1
+Chemicals post-Covid,NOCIL,FUNNEL exit (V3B<50|Stg4|<200),False,9.0,73.86141640721117,4
+Chemicals post-Covid,ATUL,Close < 50 DMA,True,-8.0,85.08286029843234,6
+Chemicals post-Covid,ATUL,Close < 200 DMA,False,7.0,78.73603896827697,0
+Chemicals post-Covid,ATUL,SIMBA Stage 3,False,10.0,80.68617675075183,0
+Chemicals post-Covid,ATUL,SIMBA Stage 4,False,32.0,77.96387711155941,0
+Chemicals post-Covid,ATUL,SIMBA caution,True,-5.0,87.49953241241565,3
+Chemicals post-Covid,ATUL,RS 6M < 50%,True,-10.0,85.9342853353576,5
+Chemicals post-Covid,ATUL,V3B < 50%,True,1.0,99.66159883592418,1
+Chemicals post-Covid,ATUL,Forensics WATCH,True,-8.0,85.08286029843234,6
+Chemicals post-Covid,ATUL,Gate-1 fail,True,-8.0,85.08286029843234,6
+Chemicals post-Covid,ATUL,Event VETO,True,-5.0,87.49953241241565,4
+Chemicals post-Covid,ATUL,Event FADE,False,,,0
+Chemicals post-Covid,ATUL,DISTRIBUTION pullback,False,-13.0,87.5086385625432,4
+Chemicals post-Covid,ATUL,NEAR/FAR OVERHANG,False,34.0,76.08018872023828,3
+Chemicals post-Covid,ATUL,Industry SOFT_TRIM,True,3.0,86.64667155098897,2
+Chemicals post-Covid,ATUL,Industry HARD_EXIT,False,21.0,81.11426026888459,1
+Chemicals post-Covid,ATUL,20% off 26w high,False,7.0,78.73603896827697,0
+Chemicals post-Covid,ATUL,FUNNEL exit (V3B<50|Stg4|<200),True,1.0,99.66159883592418,1
+Chemicals post-Covid,VINATIORGA,Close < 50 DMA,True,-13.0,85.91435625720302,12
+Chemicals post-Covid,VINATIORGA,Close < 200 DMA,False,-12.0,78.83304481416658,4
+Chemicals post-Covid,VINATIORGA,SIMBA Stage 3,False,-13.0,85.91435625720302,3
+Chemicals post-Covid,VINATIORGA,SIMBA Stage 4,False,,,1
+Chemicals post-Covid,VINATIORGA,SIMBA caution,False,-10.0,85.02254271649687,6
+Chemicals post-Covid,VINATIORGA,RS 6M < 50%,False,5.0,82.95160681552875,8
+Chemicals post-Covid,VINATIORGA,V3B < 50%,True,-13.0,85.91435625720302,2
+Chemicals post-Covid,VINATIORGA,Forensics WATCH,True,-13.0,85.91435625720302,12
+Chemicals post-Covid,VINATIORGA,Gate-1 fail,True,-13.0,85.91435625720302,14
+Chemicals post-Covid,VINATIORGA,Event VETO,True,-11.0,80.1867332145282,6
+Chemicals post-Covid,VINATIORGA,Event FADE,False,,,0
+Chemicals post-Covid,VINATIORGA,DISTRIBUTION pullback,False,-12.0,78.83304481416658,7
+Chemicals post-Covid,VINATIORGA,NEAR/FAR OVERHANG,False,6.0,85.73715187256106,5
+Chemicals post-Covid,VINATIORGA,Industry SOFT_TRIM,True,3.0,89.0712655613224,4
+Chemicals post-Covid,VINATIORGA,Industry HARD_EXIT,True,-13.0,85.91435625720302,3
+Chemicals post-Covid,VINATIORGA,20% off 26w high,False,,,0
+Chemicals post-Covid,VINATIORGA,FUNNEL exit (V3B<50|Stg4|<200),True,-13.0,85.91435625720302,3
+Chemicals post-Covid,GUJALKALI,Close < 50 DMA,True,-9.0,63.88329821514165,10
+Chemicals post-Covid,GUJALKALI,Close < 200 DMA,False,7.0,72.24346025214845,6
+Chemicals post-Covid,GUJALKALI,SIMBA Stage 3,False,6.0,77.0120737243497,3
+Chemicals post-Covid,GUJALKALI,SIMBA Stage 4,False,31.0,80.7762425278609,1
+Chemicals post-Covid,GUJALKALI,SIMBA caution,True,-8.0,64.57745676743582,1
+Chemicals post-Covid,GUJALKALI,RS 6M < 50%,False,22.0,86.33596564532796,6
+Chemicals post-Covid,GUJALKALI,V3B < 50%,False,23.0,92.4806536032447,4
+Chemicals post-Covid,GUJALKALI,Forensics WATCH,True,-13.0,69.81388813408397,8
+Chemicals post-Covid,GUJALKALI,Gate-1 fail,True,-13.0,69.81388813408397,8
+Chemicals post-Covid,GUJALKALI,Event VETO,True,-9.0,63.88329821514165,5
+Chemicals post-Covid,GUJALKALI,Event FADE,False,,,0
+Chemicals post-Covid,GUJALKALI,DISTRIBUTION pullback,False,-13.0,69.81388813408397,7
+Chemicals post-Covid,GUJALKALI,NEAR/FAR OVERHANG,False,8.0,67.76660055469168,9
+Chemicals post-Covid,GUJALKALI,Industry SOFT_TRIM,True,0.0,100.0,3
+Chemicals post-Covid,GUJALKALI,Industry HARD_EXIT,False,-8.0,64.57745676743582,2
+Chemicals post-Covid,GUJALKALI,20% off 26w high,True,-9.0,63.88329821514165,4
+Chemicals post-Covid,GUJALKALI,FUNNEL exit (V3B<50|Stg4|<200),False,7.0,72.24346025214845,2
+Chemicals post-Covid,DCMSHRIRAM,Close < 50 DMA,True,-13.0,80.00046855481361,7
+Chemicals post-Covid,DCMSHRIRAM,Close < 200 DMA,False,6.0,83.22287368535986,2
+Chemicals post-Covid,DCMSHRIRAM,SIMBA Stage 3,False,7.0,84.71603214028102,0
+Chemicals post-Covid,DCMSHRIRAM,SIMBA Stage 4,False,9.0,83.68842480469002,2
+Chemicals post-Covid,DCMSHRIRAM,SIMBA caution,False,18.0,87.60100257834108,0
+Chemicals post-Covid,DCMSHRIRAM,RS 6M < 50%,True,-13.0,80.00046855481361,8
+Chemicals post-Covid,DCMSHRIRAM,V3B < 50%,False,17.0,84.31296753387996,4
+Chemicals post-Covid,DCMSHRIRAM,Forensics WATCH,True,-13.0,80.00046855481361,6
+Chemicals post-Covid,DCMSHRIRAM,Gate-1 fail,True,-13.0,80.00046855481361,6
+Chemicals post-Covid,DCMSHRIRAM,Event VETO,True,-5.0,83.61293482101637,3
+Chemicals post-Covid,DCMSHRIRAM,Event FADE,False,30.0,90.61082782888894,0
+Chemicals post-Covid,DCMSHRIRAM,DISTRIBUTION pullback,True,-12.0,83.33521400058977,5
+Chemicals post-Covid,DCMSHRIRAM,NEAR/FAR OVERHANG,False,-13.0,80.00046855481361,7
+Chemicals post-Covid,DCMSHRIRAM,Industry SOFT_TRIM,False,-8.0,99.966438149475,2
+Chemicals post-Covid,DCMSHRIRAM,Industry HARD_EXIT,True,-4.0,85.12287420120002,2
+Chemicals post-Covid,DCMSHRIRAM,20% off 26w high,False,11.0,79.54866779979555,4
+Chemicals post-Covid,DCMSHRIRAM,FUNNEL exit (V3B<50|Stg4|<200),False,6.0,83.22287368535986,3
+Chemicals post-Covid,SRF,Close < 50 DMA,True,-7.0,86.72840179238102,6
+Chemicals post-Covid,SRF,Close < 200 DMA,False,5.0,81.21997326531374,0
+Chemicals post-Covid,SRF,SIMBA Stage 3,False,6.0,85.08151700330733,1
+Chemicals post-Covid,SRF,SIMBA Stage 4,False,33.0,83.05850109496149,0
+Chemicals post-Covid,SRF,SIMBA caution,False,7.0,85.9659117430947,2
+Chemicals post-Covid,SRF,RS 6M < 50%,False,14.0,82.30636501443517,8
+Chemicals post-Covid,SRF,V3B < 50%,False,34.0,87.42885814197714,1
+Chemicals post-Covid,SRF,Forensics WATCH,True,-7.0,86.72840179238102,6
+Chemicals post-Covid,SRF,Gate-1 fail,True,-7.0,86.72840179238102,7
+Chemicals post-Covid,SRF,Event VETO,True,-4.0,81.91694224684186,3
+Chemicals post-Covid,SRF,Event FADE,False,,,0
+Chemicals post-Covid,SRF,DISTRIBUTION pullback,False,6.0,85.08151700330733,2
+Chemicals post-Covid,SRF,NEAR/FAR OVERHANG,False,,,1
+Chemicals post-Covid,SRF,Industry SOFT_TRIM,True,3.0,91.45070366436777,3
+Chemicals post-Covid,SRF,Industry HARD_EXIT,True,-5.0,81.32006162999403,2
+Chemicals post-Covid,SRF,20% off 26w high,False,10.0,79.409290312488,0
+Chemicals post-Covid,SRF,FUNNEL exit (V3B<50|Stg4|<200),False,5.0,81.21997326531374,1
+Amines,ALKYLAMINE,Close < 50 DMA,False,7.0,90.13211151692632,1
+Amines,ALKYLAMINE,Close < 200 DMA,False,16.0,74.6879612657428,0
+Amines,ALKYLAMINE,SIMBA Stage 3,False,20.0,72.7421938242635,0
+Amines,ALKYLAMINE,SIMBA Stage 4,False,29.0,70.48296486708718,0
+Amines,ALKYLAMINE,SIMBA caution,False,7.0,90.13211151692632,0
+Amines,ALKYLAMINE,RS 6M < 50%,False,13.0,82.17351605034051,0
+Amines,ALKYLAMINE,V3B < 50%,False,-13.0,77.12741679346496,2
+Amines,ALKYLAMINE,Forensics WATCH,False,7.0,90.13211151692632,1
+Amines,ALKYLAMINE,Gate-1 fail,False,7.0,90.13211151692632,1
+Amines,ALKYLAMINE,Event VETO,False,12.0,84.82258143090381,0
+Amines,ALKYLAMINE,Event FADE,False,,,0
+Amines,ALKYLAMINE,DISTRIBUTION pullback,True,-1.0,91.75074166750895,4
+Amines,ALKYLAMINE,NEAR/FAR OVERHANG,False,5.0,94.19119883336475,2
+Amines,ALKYLAMINE,Industry SOFT_TRIM,False,13.0,82.17351605034051,2
+Amines,ALKYLAMINE,Industry HARD_EXIT,False,31.0,64.69696235024371,1
+Amines,ALKYLAMINE,20% off 26w high,False,14.0,76.9768296058736,0
+Amines,ALKYLAMINE,FUNNEL exit (V3B<50|Stg4|<200),False,-13.0,77.12741679346496,2
+Amines,BALAMINES,Close < 50 DMA,False,5.0,74.19028099094845,1
+Amines,BALAMINES,Close < 200 DMA,False,19.0,66.70222591013109,0
+Amines,BALAMINES,SIMBA Stage 3,False,24.0,58.13488835361764,1
+Amines,BALAMINES,SIMBA Stage 4,False,26.0,65.09689080181177,0
+Amines,BALAMINES,SIMBA caution,False,7.0,72.2241390437256,1
+Amines,BALAMINES,RS 6M < 50%,False,8.0,62.294103260659575,0
+Amines,BALAMINES,V3B < 50%,False,29.0,71.1971433279609,0
+Amines,BALAMINES,Forensics WATCH,False,5.0,74.19028099094845,5
+Amines,BALAMINES,Gate-1 fail,False,5.0,74.19028099094845,5
+Amines,BALAMINES,Event VETO,False,6.0,72.36845760219414,0
+Amines,BALAMINES,Event FADE,False,,,0
+Amines,BALAMINES,DISTRIBUTION pullback,False,5.0,74.19028099094845,1
+Amines,BALAMINES,NEAR/FAR OVERHANG,False,8.0,62.294103260659575,4
+Amines,BALAMINES,Industry SOFT_TRIM,False,6.0,72.36845760219414,2
+Amines,BALAMINES,Industry HARD_EXIT,False,24.0,58.13488835361764,1
+Amines,BALAMINES,20% off 26w high,False,5.0,74.19028099094845,1
+Amines,BALAMINES,FUNNEL exit (V3B<50|Stg4|<200),False,19.0,66.70222591013109,0
+Sugar,BALRAMCHIN,Close < 50 DMA,True,-6.0,76.68525719364516,4
+Sugar,BALRAMCHIN,Close < 200 DMA,False,10.0,71.40201705983286,2
+Sugar,BALRAMCHIN,SIMBA Stage 3,False,18.0,66.3927156241899,1
+Sugar,BALRAMCHIN,SIMBA Stage 4,False,20.0,68.66256835660235,1
+Sugar,BALRAMCHIN,SIMBA caution,False,16.0,77.31142218765817,3
+Sugar,BALRAMCHIN,RS 6M < 50%,False,13.0,69.09305756150552,6
+Sugar,BALRAMCHIN,V3B < 50%,False,-13.0,81.41607105383353,2
+Sugar,BALRAMCHIN,Forensics WATCH,True,-6.0,76.68525719364516,6
+Sugar,BALRAMCHIN,Gate-1 fail,True,-6.0,76.68525719364516,4
+Sugar,BALRAMCHIN,Event VETO,True,3.0,86.70384772062364,2
+Sugar,BALRAMCHIN,Event FADE,False,,,1
+Sugar,BALRAMCHIN,DISTRIBUTION pullback,True,-1.0,94.48195262254812,3
+Sugar,BALRAMCHIN,NEAR/FAR OVERHANG,False,7.0,78.17239442531077,3
+Sugar,BALRAMCHIN,Industry SOFT_TRIM,False,60.0,77.22940043698848,3
+Sugar,BALRAMCHIN,Industry HARD_EXIT,True,-5.0,82.31092841536125,4
+Sugar,BALRAMCHIN,20% off 26w high,False,5.0,76.86136725549014,1
+Sugar,BALRAMCHIN,FUNNEL exit (V3B<50|Stg4|<200),False,-13.0,81.41607105383353,2
+Sugar,TRIVENI,Close < 50 DMA,True,-13.0,78.92581933555111,16
+Sugar,TRIVENI,Close < 200 DMA,True,-13.0,78.92581933555111,9
+Sugar,TRIVENI,SIMBA Stage 3,True,-7.0,88.30314867990072,3
+Sugar,TRIVENI,SIMBA Stage 4,True,-3.0,81.41899841392562,2
+Sugar,TRIVENI,SIMBA caution,False,,,5
+Sugar,TRIVENI,RS 6M < 50%,True,-13.0,78.92581933555111,7
+Sugar,TRIVENI,V3B < 50%,True,-13.0,78.92581933555111,12
+Sugar,TRIVENI,Forensics WATCH,True,-13.0,78.92581933555111,13
+Sugar,TRIVENI,Gate-1 fail,True,-13.0,78.92581933555111,13
+Sugar,TRIVENI,Event VETO,True,-13.0,78.92581933555111,12
+Sugar,TRIVENI,Event FADE,False,,,2
+Sugar,TRIVENI,DISTRIBUTION pullback,True,-7.0,88.30314867990072,12
+Sugar,TRIVENI,NEAR/FAR OVERHANG,False,-13.0,78.92581933555111,14
+Sugar,TRIVENI,Industry SOFT_TRIM,False,,,4
+Sugar,TRIVENI,Industry HARD_EXIT,True,-13.0,78.92581933555111,8
+Sugar,TRIVENI,20% off 26w high,False,,,4
+Sugar,TRIVENI,FUNNEL exit (V3B<50|Stg4|<200),True,-13.0,78.92581933555111,13
+Sugar,DHAMPURSUG,Close < 50 DMA,True,2.0,86.75618938679844,7
+Sugar,DHAMPURSUG,Close < 200 DMA,True,3.0,53.19466441307965,4
+Sugar,DHAMPURSUG,SIMBA Stage 3,False,-13.0,66.8277230385489,2
+Sugar,DHAMPURSUG,SIMBA Stage 4,False,7.0,45.699490427227204,1
+Sugar,DHAMPURSUG,SIMBA caution,False,,,0
+Sugar,DHAMPURSUG,RS 6M < 50%,False,-13.0,66.8277230385489,5
+Sugar,DHAMPURSUG,V3B < 50%,False,6.0,46.46305369203718,4
+Sugar,DHAMPURSUG,Forensics WATCH,True,2.0,86.75618938679844,2
+Sugar,DHAMPURSUG,Gate-1 fail,True,2.0,86.75618938679844,2
+Sugar,DHAMPURSUG,Event VETO,True,3.0,53.19466441307965,2
+Sugar,DHAMPURSUG,Event FADE,False,90.0,48.11438705446055,0
+Sugar,DHAMPURSUG,DISTRIBUTION pullback,True,-5.0,90.74373158033234,6
+Sugar,DHAMPURSUG,NEAR/FAR OVERHANG,False,5.0,42.54871151934124,9
+Sugar,DHAMPURSUG,Industry SOFT_TRIM,False,58.0,45.59625235039301,3
+Sugar,DHAMPURSUG,Industry HARD_EXIT,True,-7.0,68.84097406786853,4
+Sugar,DHAMPURSUG,20% off 26w high,True,3.0,53.19466441307965,4
+Sugar,DHAMPURSUG,FUNNEL exit (V3B<50|Stg4|<200),True,3.0,53.19466441307965,5
+Sugar,EIDPARRY,Close < 50 DMA,False,-13.0,72.04286931117034,16
+Sugar,EIDPARRY,Close < 200 DMA,False,,,3
+Sugar,EIDPARRY,SIMBA Stage 3,False,,,3
+Sugar,EIDPARRY,SIMBA Stage 4,False,,,1
+Sugar,EIDPARRY,SIMBA caution,True,-2.0,90.0025474798135,1
+Sugar,EIDPARRY,RS 6M < 50%,False,-13.0,72.04286931117034,11
+Sugar,EIDPARRY,V3B < 50%,False,-12.0,69.63123691554478,12
+Sugar,EIDPARRY,Forensics WATCH,True,-13.0,72.04286931117034,14
+Sugar,EIDPARRY,Gate-1 fail,False,-13.0,72.04286931117034,14
+Sugar,EIDPARRY,Event VETO,False,-13.0,72.04286931117034,14
+Sugar,EIDPARRY,Event FADE,False,,,0
+Sugar,EIDPARRY,DISTRIBUTION pullback,True,-2.0,90.0025474798135,11
+Sugar,EIDPARRY,NEAR/FAR OVERHANG,False,,,5
+Sugar,EIDPARRY,Industry SOFT_TRIM,True,-3.0,85.24307482293224,6
+Sugar,EIDPARRY,Industry HARD_EXIT,False,-12.0,69.63123691554478,7
+Sugar,EIDPARRY,20% off 26w high,False,,,5
+Sugar,EIDPARRY,FUNNEL exit (V3B<50|Stg4|<200),False,-12.0,69.63123691554478,10
+Sugar,RENUKA,Close < 50 DMA,True,-9.0,70.70866382028174,10
+Sugar,RENUKA,Close < 200 DMA,False,10.0,79.92125984251969,2
+Sugar,RENUKA,SIMBA Stage 3,False,18.0,74.64567169429749,4
+Sugar,RENUKA,SIMBA Stage 4,False,29.0,73.70078620009535,1
+Sugar,RENUKA,SIMBA caution,False,11.0,91.57480555256521,8
+Sugar,RENUKA,RS 6M < 50%,True,2.0,88.34645428995448,1
+Sugar,RENUKA,V3B < 50%,False,21.0,75.66929013710323,1
+Sugar,RENUKA,Forensics WATCH,True,-13.0,76.0629909245048,4
+Sugar,RENUKA,Gate-1 fail,True,-13.0,76.0629909245048,7
+Sugar,RENUKA,Event VETO,False,-13.0,76.0629909245048,9
+Sugar,RENUKA,Event FADE,False,,,0
+Sugar,RENUKA,DISTRIBUTION pullback,True,-4.0,77.87401694951095,2
+Sugar,RENUKA,NEAR/FAR OVERHANG,False,-13.0,76.0629909245048,14
+Sugar,RENUKA,Industry SOFT_TRIM,False,68.0,78.26771773691252,2
+Sugar,RENUKA,Industry HARD_EXIT,False,72.0,73.14960750069204,3
+Sugar,RENUKA,20% off 26w high,False,-13.0,76.0629909245048,8
+Sugar,RENUKA,FUNNEL exit (V3B<50|Stg4|<200),False,10.0,79.92125984251969,4
+Sugar,DWARKESH,Close < 50 DMA,True,3.0,74.39285606198601,6
+Sugar,DWARKESH,Close < 200 DMA,False,18.0,68.49999926322641,2
+Sugar,DWARKESH,SIMBA Stage 3,False,21.0,73.10714648838409,1
+Sugar,DWARKESH,SIMBA Stage 4,False,28.0,64.85714697012067,1
+Sugar,DWARKESH,SIMBA caution,False,19.0,71.8928642798452,0
+Sugar,DWARKESH,RS 6M < 50%,False,20.0,74.35714521319903,4
+Sugar,DWARKESH,V3B < 50%,False,27.0,65.71428668585527,3
+Sugar,DWARKESH,Forensics WATCH,True,2.0,85.75000546912698,4
+Sugar,DWARKESH,Gate-1 fail,True,2.0,85.75000546912698,4
+Sugar,DWARKESH,Event VETO,False,7.0,74.67857685721634,5
+Sugar,DWARKESH,Event FADE,False,,,0
+Sugar,DWARKESH,DISTRIBUTION pullback,False,-13.0,65.36579278140981,7
+Sugar,DWARKESH,NEAR/FAR OVERHANG,False,6.0,77.39285640203536,7
+Sugar,DWARKESH,Industry SOFT_TRIM,False,58.0,65.52534960189857,3
+Sugar,DWARKESH,Industry HARD_EXIT,True,-7.0,66.91458153130795,4
+Sugar,DWARKESH,20% off 26w high,True,3.0,74.39285606198601,1
+Sugar,DWARKESH,FUNNEL exit (V3B<50|Stg4|<200),False,18.0,68.49999926322641,3
+Sugar,BAJAJHIND,Close < 50 DMA,True,-13.0,71.11059082581403,17
+Sugar,BAJAJHIND,Close < 200 DMA,False,,,6
+Sugar,BAJAJHIND,SIMBA Stage 3,False,,,4
+Sugar,BAJAJHIND,SIMBA Stage 4,False,,,3
+Sugar,BAJAJHIND,SIMBA caution,True,-11.0,78.37394686916858,9
+Sugar,BAJAJHIND,RS 6M < 50%,True,-12.0,68.06466501720637,3
+Sugar,BAJAJHIND,V3B < 50%,True,-5.0,77.31958707600597,4
+Sugar,BAJAJHIND,Forensics WATCH,True,-13.0,71.11059082581403,12
+Sugar,BAJAJHIND,Gate-1 fail,True,-13.0,71.11059082581403,12
+Sugar,BAJAJHIND,Event VETO,True,-6.0,74.85942018389558,6
+Sugar,BAJAJHIND,Event FADE,False,,,1
+Sugar,BAJAJHIND,DISTRIBUTION pullback,False,-13.0,71.11059082581403,9
+Sugar,BAJAJHIND,NEAR/FAR OVERHANG,True,-10.0,76.26522728284336,15
+Sugar,BAJAJHIND,Industry SOFT_TRIM,False,,,4
+Sugar,BAJAJHIND,Industry HARD_EXIT,True,-12.0,68.06466501720637,7
+Sugar,BAJAJHIND,20% off 26w high,False,-12.0,68.06466501720637,10
+Sugar,BAJAJHIND,FUNNEL exit (V3B<50|Stg4|<200),True,-5.0,77.31958707600597,10
+Oil & gas (last ~18M),CHENNPETRO,Close < 50 DMA,True,3.0,85.59984438278678,2
+Oil & gas (last ~18M),CHENNPETRO,Close < 200 DMA,False,13.0,75.9459506380937,0
+Oil & gas (last ~18M),CHENNPETRO,SIMBA Stage 3,False,,,0
+Oil & gas (last ~18M),CHENNPETRO,SIMBA Stage 4,False,,,0
+Oil & gas (last ~18M),CHENNPETRO,SIMBA caution,False,,,3
+Oil & gas (last ~18M),CHENNPETRO,RS 6M < 50%,False,,,0
+Oil & gas (last ~18M),CHENNPETRO,V3B < 50%,False,,,2
+Oil & gas (last ~18M),CHENNPETRO,Forensics WATCH,True,-11.0,67.14625492814146,4
+Oil & gas (last ~18M),CHENNPETRO,Gate-1 fail,True,2.0,87.50714955350801,4
+Oil & gas (last ~18M),CHENNPETRO,Event VETO,False,-11.0,67.14625492814146,4
+Oil & gas (last ~18M),CHENNPETRO,Event FADE,False,,,0
+Oil & gas (last ~18M),CHENNPETRO,DISTRIBUTION pullback,True,-13.0,69.30891595092218,5
+Oil & gas (last ~18M),CHENNPETRO,NEAR/FAR OVERHANG,False,8.0,93.20639324753868,3
+Oil & gas (last ~18M),CHENNPETRO,Industry SOFT_TRIM,False,-13.0,69.30891595092218,2
+Oil & gas (last ~18M),CHENNPETRO,Industry HARD_EXIT,False,,,2
+Oil & gas (last ~18M),CHENNPETRO,20% off 26w high,False,13.0,75.9459506380937,1
+Oil & gas (last ~18M),CHENNPETRO,FUNNEL exit (V3B<50|Stg4|<200),False,13.0,75.9459506380937,2
+Oil & gas (last ~18M),ANTELOPUS,Close < 50 DMA,True,-7.0,63.36292646001112,2
+Oil & gas (last ~18M),ANTELOPUS,Close < 200 DMA,False,11.0,61.36958213193192,2
+Oil & gas (last ~18M),ANTELOPUS,SIMBA Stage 3,False,,,0
+Oil & gas (last ~18M),ANTELOPUS,SIMBA Stage 4,False,,,1
+Oil & gas (last ~18M),ANTELOPUS,SIMBA caution,False,,,2
+Oil & gas (last ~18M),ANTELOPUS,RS 6M < 50%,False,10.0,66.35095956344551,0
+Oil & gas (last ~18M),ANTELOPUS,V3B < 50%,False,,,1
+Oil & gas (last ~18M),ANTELOPUS,Forensics WATCH,True,-13.0,64.0485065276708,1
+Oil & gas (last ~18M),ANTELOPUS,Gate-1 fail,True,-7.0,63.36292646001112,3
+Oil & gas (last ~18M),ANTELOPUS,Event VETO,True,-5.0,63.41444135293811,2
+Oil & gas (last ~18M),ANTELOPUS,Event FADE,False,,,0
+Oil & gas (last ~18M),ANTELOPUS,DISTRIBUTION pullback,False,,,1
+Oil & gas (last ~18M),ANTELOPUS,NEAR/FAR OVERHANG,False,5.0,79.06000147448017,0
+Oil & gas (last ~18M),ANTELOPUS,Industry SOFT_TRIM,False,,,0
+Oil & gas (last ~18M),ANTELOPUS,Industry HARD_EXIT,False,-12.0,63.59277218333168,2
+Oil & gas (last ~18M),ANTELOPUS,20% off 26w high,True,3.0,79.5038451617797,0
+Oil & gas (last ~18M),ANTELOPUS,FUNNEL exit (V3B<50|Stg4|<200),False,11.0,61.36958213193192,1
+Oil & gas (last ~18M),DEEPINDS,Close < 50 DMA,False,-10.0,60.14333347018288,1
+Oil & gas (last ~18M),DEEPINDS,Close < 200 DMA,False,,,1
+Oil & gas (last ~18M),DEEPINDS,SIMBA Stage 3,False,,,0
+Oil & gas (last ~18M),DEEPINDS,SIMBA Stage 4,False,,,1
+Oil & gas (last ~18M),DEEPINDS,SIMBA caution,False,,,0
+Oil & gas (last ~18M),DEEPINDS,RS 6M < 50%,False,-8.0,58.939960328119156,2
+Oil & gas (last ~18M),DEEPINDS,V3B < 50%,True,-13.0,67.42690856802578,2
+Oil & gas (last ~18M),DEEPINDS,Forensics WATCH,False,-10.0,60.14333347018288,3
+Oil & gas (last ~18M),DEEPINDS,Gate-1 fail,False,-10.0,60.14333347018288,3
+Oil & gas (last ~18M),DEEPINDS,Event VETO,False,-9.0,58.65495110396838,1
+Oil & gas (last ~18M),DEEPINDS,Event FADE,False,,,0
+Oil & gas (last ~18M),DEEPINDS,DISTRIBUTION pullback,True,-11.0,61.69505208185796,1
+Oil & gas (last ~18M),DEEPINDS,NEAR/FAR OVERHANG,False,12.0,78.61910842341021,1
+Oil & gas (last ~18M),DEEPINDS,Industry SOFT_TRIM,False,,,0
+Oil & gas (last ~18M),DEEPINDS,Industry HARD_EXIT,False,-9.0,58.65495110396838,2
+Oil & gas (last ~18M),DEEPINDS,20% off 26w high,False,12.0,78.61910842341021,0
+Oil & gas (last ~18M),DEEPINDS,FUNNEL exit (V3B<50|Stg4|<200),True,-13.0,67.42690856802578,2
+Oil & gas (last ~18M),SOTL,Close < 50 DMA,True,1.0,93.45580693098582,0
+Oil & gas (last ~18M),SOTL,Close < 200 DMA,False,,,1
+Oil & gas (last ~18M),SOTL,SIMBA Stage 3,False,,,0
+Oil & gas (last ~18M),SOTL,SIMBA Stage 4,False,,,1
+Oil & gas (last ~18M),SOTL,SIMBA caution,False,,,0
+Oil & gas (last ~18M),SOTL,RS 6M < 50%,False,,,0
+Oil & gas (last ~18M),SOTL,V3B < 50%,False,-13.0,78.84923510131253,2
+Oil & gas (last ~18M),SOTL,Forensics WATCH,True,1.0,93.45580693098582,1
+Oil & gas (last ~18M),SOTL,Gate-1 fail,True,1.0,93.45580693098582,1
+Oil & gas (last ~18M),SOTL,Event VETO,True,4.0,88.5133398289595,0
+Oil & gas (last ~18M),SOTL,Event FADE,False,,,0
+Oil & gas (last ~18M),SOTL,DISTRIBUTION pullback,False,-13.0,78.84923510131253,2
+Oil & gas (last ~18M),SOTL,NEAR/FAR OVERHANG,True,-5.0,96.85538857520496,2
+Oil & gas (last ~18M),SOTL,Industry SOFT_TRIM,False,-13.0,78.84923510131253,1
+Oil & gas (last ~18M),SOTL,Industry HARD_EXIT,False,,,1
+Oil & gas (last ~18M),SOTL,20% off 26w high,False,6.0,77.13128057394117,0
+Oil & gas (last ~18M),SOTL,FUNNEL exit (V3B<50|Stg4|<200),False,-13.0,78.84923510131253,3
+Oil & gas (last ~18M),AEGISLOG,Close < 50 DMA,True,2.0,89.58318141624805,0
+Oil & gas (last ~18M),AEGISLOG,Close < 200 DMA,False,,,1
+Oil & gas (last ~18M),AEGISLOG,SIMBA Stage 3,False,,,0
+Oil & gas (last ~18M),AEGISLOG,SIMBA Stage 4,False,-13.0,50.822362516365075,1
+Oil & gas (last ~18M),AEGISLOG,SIMBA caution,False,-13.0,50.822362516365075,1
+Oil & gas (last ~18M),AEGISLOG,RS 6M < 50%,False,-13.0,50.822362516365075,1
+Oil & gas (last ~18M),AEGISLOG,V3B < 50%,False,-13.0,50.822362516365075,1
+Oil & gas (last ~18M),AEGISLOG,Forensics WATCH,True,-13.0,50.822362516365075,1
+Oil & gas (last ~18M),AEGISLOG,Gate-1 fail,True,-13.0,50.822362516365075,1
+Oil & gas (last ~18M),AEGISLOG,Event VETO,False,7.0,97.95472180685067,0
+Oil & gas (last ~18M),AEGISLOG,Event FADE,False,,,0
+Oil & gas (last ~18M),AEGISLOG,DISTRIBUTION pullback,True,3.0,95.4651211142551,0
+Oil & gas (last ~18M),AEGISLOG,NEAR/FAR OVERHANG,False,-13.0,50.822362516365075,1
+Oil & gas (last ~18M),AEGISLOG,Industry SOFT_TRIM,True,-12.0,52.50603141319608,1
+Oil & gas (last ~18M),AEGISLOG,Industry HARD_EXIT,False,,,0
+Oil & gas (last ~18M),AEGISLOG,20% off 26w high,False,10.0,77.34677567447527,0
+Oil & gas (last ~18M),AEGISLOG,FUNNEL exit (V3B<50|Stg4|<200),False,-13.0,50.822362516365075,1
+Oil & gas (last ~18M),ASIANENE,Close < 50 DMA,True,-10.0,62.137916058264366,3
+Oil & gas (last ~18M),ASIANENE,Close < 200 DMA,False,10.0,67.85058924065332,2
+Oil & gas (last ~18M),ASIANENE,SIMBA Stage 3,False,,,0
+Oil & gas (last ~18M),ASIANENE,SIMBA Stage 4,False,,,1
+Oil & gas (last ~18M),ASIANENE,SIMBA caution,False,,,1
+Oil & gas (last ~18M),ASIANENE,RS 6M < 50%,False,10.0,67.85058924065332,3
+Oil & gas (last ~18M),ASIANENE,V3B < 50%,False,,,3
+Oil & gas (last ~18M),ASIANENE,Forensics WATCH,True,-10.0,62.137916058264366,2
+Oil & gas (last ~18M),ASIANENE,Gate-1 fail,True,-10.0,62.137916058264366,2
+Oil & gas (last ~18M),ASIANENE,Event VETO,False,9.0,74.25813036834387,0
+Oil & gas (last ~18M),ASIANENE,Event FADE,False,,,0
+Oil & gas (last ~18M),ASIANENE,DISTRIBUTION pullback,True,-4.0,69.96822947869381,2
+Oil & gas (last ~18M),ASIANENE,NEAR/FAR OVERHANG,False,12.0,62.67022637997306,2
+Oil & gas (last ~18M),ASIANENE,Industry SOFT_TRIM,False,,,0
+Oil & gas (last ~18M),ASIANENE,Industry HARD_EXIT,False,-10.0,62.137916058264366,2
+Oil & gas (last ~18M),ASIANENE,20% off 26w high,False,6.0,74.70778107328626,3
+Oil & gas (last ~18M),ASIANENE,FUNNEL exit (V3B<50|Stg4|<200),False,10.0,67.85058924065332,1
+Metals post-Covid,TATASTEEL,Close < 50 DMA,False,6.0,87.03177902739266,3
+Metals post-Covid,TATASTEEL,Close < 200 DMA,False,15.0,76.0989333751544,2
+Metals post-Covid,TATASTEEL,SIMBA Stage 3,False,19.0,76.31443857608467,0
+Metals post-Covid,TATASTEEL,SIMBA Stage 4,False,31.0,89.17662595387411,1
+Metals post-Covid,TATASTEEL,SIMBA caution,False,26.0,85.82423808857709,3
+Metals post-Covid,TATASTEEL,RS 6M < 50%,False,12.0,90.71255144684287,2
+Metals post-Covid,TATASTEEL,V3B < 50%,False,37.0,86.95995001325268,2
+Metals post-Covid,TATASTEEL,Forensics WATCH,True,2.0,94.69777550379425,4
+Metals post-Covid,TATASTEEL,Gate-1 fail,False,6.0,87.03177902739266,4
+Metals post-Covid,TATASTEEL,Event VETO,True,2.0,94.69777550379425,3
+Metals post-Covid,TATASTEEL,Event FADE,False,,,0
+Metals post-Covid,TATASTEEL,DISTRIBUTION pullback,True,1.0,94.11282330395427,2
+Metals post-Covid,TATASTEEL,NEAR/FAR OVERHANG,False,10.0,88.68402793771558,3
+Metals post-Covid,TATASTEEL,Industry SOFT_TRIM,True,-6.0,77.72039150474671,1
+Metals post-Covid,TATASTEEL,Industry HARD_EXIT,False,16.0,76.48890554360558,1
+Metals post-Covid,TATASTEEL,20% off 26w high,False,15.0,76.0989333751544,1
+Metals post-Covid,TATASTEEL,FUNNEL exit (V3B<50|Stg4|<200),False,15.0,76.0989333751544,1
+Metals post-Covid,SAIL,Close < 50 DMA,False,8.0,86.20451106836322,4
+Metals post-Covid,SAIL,Close < 200 DMA,False,29.0,75.41554782730357,4
+Metals post-Covid,SAIL,SIMBA Stage 3,False,32.0,81.7456546910239,0
+Metals post-Covid,SAIL,SIMBA Stage 4,False,34.0,77.99851900366559,1
+Metals post-Covid,SAIL,SIMBA caution,True,-13.0,45.095331916701134,2
+Metals post-Covid,SAIL,RS 6M < 50%,False,22.0,82.32678328875993,4
+Metals post-Covid,SAIL,V3B < 50%,False,35.0,81.49099389839202,1
+Metals post-Covid,SAIL,Forensics WATCH,True,-13.0,45.095331916701134,2
+Metals post-Covid,SAIL,Gate-1 fail,True,-13.0,45.095331916701134,2
+Metals post-Covid,SAIL,Event VETO,False,14.0,92.85962573996231,1
+Metals post-Covid,SAIL,Event FADE,False,,,0
+Metals post-Covid,SAIL,DISTRIBUTION pullback,False,25.0,81.05913293187758,2
+Metals post-Covid,SAIL,NEAR/FAR OVERHANG,False,19.0,79.82669646552067,3
+Metals post-Covid,SAIL,Industry SOFT_TRIM,False,8.0,86.20451106836322,0
+Metals post-Covid,SAIL,Industry HARD_EXIT,False,30.0,75.6702148326896,1
+Metals post-Covid,SAIL,20% off 26w high,False,19.0,79.82669646552067,3
+Metals post-Covid,SAIL,FUNNEL exit (V3B<50|Stg4|<200),False,29.0,75.41554782730357,2
+Metals post-Covid,JINDALSTEL,Close < 50 DMA,False,-10.0,67.83127824098372,10
+Metals post-Covid,JINDALSTEL,Close < 200 DMA,False,-10.0,67.83127824098372,5
+Metals post-Covid,JINDALSTEL,SIMBA Stage 3,True,-3.0,84.78144218737667,3
+Metals post-Covid,JINDALSTEL,SIMBA Stage 4,False,-13.0,72.08623846312322,2
+Metals post-Covid,JINDALSTEL,SIMBA caution,True,-9.0,75.24201688912791,10
+Metals post-Covid,JINDALSTEL,RS 6M < 50%,False,-13.0,72.08623846312322,2
+Metals post-Covid,JINDALSTEL,V3B < 50%,False,,,0
+Metals post-Covid,JINDALSTEL,Forensics WATCH,False,-13.0,72.08623846312322,11
+Metals post-Covid,JINDALSTEL,Gate-1 fail,False,-13.0,72.08623846312322,11
+Metals post-Covid,JINDALSTEL,Event VETO,False,-6.0,70.8718005827886,7
+Metals post-Covid,JINDALSTEL,Event FADE,False,,,0
+Metals post-Covid,JINDALSTEL,DISTRIBUTION pullback,False,-7.0,73.24749518098966,1
+Metals post-Covid,JINDALSTEL,NEAR/FAR OVERHANG,False,-13.0,72.08623846312322,6
+Metals post-Covid,JINDALSTEL,Industry SOFT_TRIM,False,,,1
+Metals post-Covid,JINDALSTEL,Industry HARD_EXIT,False,8.0,64.58777150976016,2
+Metals post-Covid,JINDALSTEL,20% off 26w high,False,7.0,70.4424265957042,5
+Metals post-Covid,JINDALSTEL,FUNNEL exit (V3B<50|Stg4|<200),False,-13.0,72.08623846312322,4
+Metals post-Covid,NMDC,Close < 50 DMA,True,4.0,87.38894360555014,7
+Metals post-Covid,NMDC,Close < 200 DMA,False,-13.0,75.59828331436678,5
+Metals post-Covid,NMDC,SIMBA Stage 3,False,8.0,72.71424124434192,1
+Metals post-Covid,NMDC,SIMBA Stage 4,False,-13.0,75.59828331436678,3
+Metals post-Covid,NMDC,SIMBA caution,False,-6.0,80.82544307737844,4
+Metals post-Covid,NMDC,RS 6M < 50%,False,-13.0,75.59828331436678,4
+Metals post-Covid,NMDC,V3B < 50%,False,-13.0,75.59828331436678,5
+Metals post-Covid,NMDC,Forensics WATCH,True,-13.0,75.59828331436678,6
+Metals post-Covid,NMDC,Gate-1 fail,True,-13.0,75.59828331436678,5
+Metals post-Covid,NMDC,Event VETO,False,-13.0,75.59828331436678,6
+Metals post-Covid,NMDC,Event FADE,False,,,0
+Metals post-Covid,NMDC,DISTRIBUTION pullback,False,-8.0,86.23056863935822,2
+Metals post-Covid,NMDC,NEAR/FAR OVERHANG,False,-13.0,75.59828331436678,9
+Metals post-Covid,NMDC,Industry SOFT_TRIM,False,-13.0,75.59828331436678,2
+Metals post-Covid,NMDC,Industry HARD_EXIT,True,-5.0,84.8953709704581,3
+Metals post-Covid,NMDC,20% off 26w high,False,5.0,78.01661572063544,4
+Metals post-Covid,NMDC,FUNNEL exit (V3B<50|Stg4|<200),False,-13.0,75.59828331436678,5
+Metals post-Covid,HINDALCO,Close < 50 DMA,True,-13.0,73.6951996740008,6
+Metals post-Covid,HINDALCO,Close < 200 DMA,False,5.0,77.50923919562396,1
+Metals post-Covid,HINDALCO,SIMBA Stage 3,False,7.0,62.30930867019765,0
+Metals post-Covid,HINDALCO,SIMBA Stage 4,False,9.0,65.70580620669942,1
+Metals post-Covid,HINDALCO,SIMBA caution,True,1.0,91.61716062527522,3
+Metals post-Covid,HINDALCO,RS 6M < 50%,True,4.0,82.56786419728427,2
+Metals post-Covid,HINDALCO,V3B < 50%,False,7.0,62.30930867019765,2
+Metals post-Covid,HINDALCO,Forensics WATCH,True,-13.0,73.6951996740008,6
+Metals post-Covid,HINDALCO,Gate-1 fail,True,-13.0,73.6951996740008,5
+Metals post-Covid,HINDALCO,Event VETO,False,5.0,77.50923919562396,4
+Metals post-Covid,HINDALCO,Event FADE,False,,,0
+Metals post-Covid,HINDALCO,DISTRIBUTION pullback,True,4.0,82.56786419728427,5
+Metals post-Covid,HINDALCO,NEAR/FAR OVERHANG,False,13.0,51.758471218697785,4
+Metals post-Covid,HINDALCO,Industry SOFT_TRIM,True,1.0,91.61716062527522,1
+Metals post-Covid,HINDALCO,Industry HARD_EXIT,False,10.0,65.32038049597666,2
+Metals post-Covid,HINDALCO,20% off 26w high,False,5.0,77.50923919562396,1
+Metals post-Covid,HINDALCO,FUNNEL exit (V3B<50|Stg4|<200),False,5.0,77.50923919562396,1
+Metals post-Covid,NATIONALUM,Close < 50 DMA,True,1.0,94.63934488997016,4
+Metals post-Covid,NATIONALUM,Close < 200 DMA,True,4.0,77.7296097549136,2
+Metals post-Covid,NATIONALUM,SIMBA Stage 3,False,7.0,73.27551400037933,0
+Metals post-Covid,NATIONALUM,SIMBA Stage 4,False,10.0,59.67679168950249,1
+Metals post-Covid,NATIONALUM,SIMBA caution,False,,,3
+Metals post-Covid,NATIONALUM,RS 6M < 50%,False,10.0,59.67679168950249,3
+Metals post-Covid,NATIONALUM,V3B < 50%,False,,,2
+Metals post-Covid,NATIONALUM,Forensics WATCH,True,-5.0,96.80725265189913,6
+Metals post-Covid,NATIONALUM,Gate-1 fail,True,1.0,94.63934488997016,4
+Metals post-Covid,NATIONALUM,Event VETO,True,-5.0,96.80725265189913,6
+Metals post-Covid,NATIONALUM,Event FADE,False,,,0
+Metals post-Covid,NATIONALUM,DISTRIBUTION pullback,False,,,5
+Metals post-Covid,NATIONALUM,NEAR/FAR OVERHANG,False,6.0,78.00552072773806,3
+Metals post-Covid,NATIONALUM,Industry SOFT_TRIM,True,-1.0,96.21599166719352,1
+Metals post-Covid,NATIONALUM,Industry HARD_EXIT,False,8.0,72.72368467743166,2
+Metals post-Covid,NATIONALUM,20% off 26w high,True,4.0,77.7296097549136,4
+Metals post-Covid,NATIONALUM,FUNNEL exit (V3B<50|Stg4|<200),True,4.0,77.7296097549136,1
+Metals post-Covid,VEDL,Close < 50 DMA,True,-11.0,72.5723661131523,8
+Metals post-Covid,VEDL,Close < 200 DMA,False,5.0,73.80644775787869,2
+Metals post-Covid,VEDL,SIMBA Stage 3,False,11.0,55.80211349762825,0
+Metals post-Covid,VEDL,SIMBA Stage 4,False,,,1
+Metals post-Covid,VEDL,SIMBA caution,False,,,2
+Metals post-Covid,VEDL,RS 6M < 50%,False,11.0,55.80211349762825,4
+Metals post-Covid,VEDL,V3B < 50%,False,,,3
+Metals post-Covid,VEDL,Forensics WATCH,True,-11.0,72.5723661131523,9
+Metals post-Covid,VEDL,Gate-1 fail,True,-11.0,72.5723661131523,9
+Metals post-Covid,VEDL,Event VETO,True,-6.0,81.394173197219,5
+Metals post-Covid,VEDL,Event FADE,False,,,0
+Metals post-Covid,VEDL,DISTRIBUTION pullback,True,4.0,90.81543489445536,1
+Metals post-Covid,VEDL,NEAR/FAR OVERHANG,False,,,4
+Metals post-Covid,VEDL,Industry SOFT_TRIM,False,-13.0,75.91703028976387,2
+Metals post-Covid,VEDL,Industry HARD_EXIT,True,-5.0,83.81849132682986,3
+Metals post-Covid,VEDL,20% off 26w high,False,5.0,73.80644775787869,2
+Metals post-Covid,VEDL,FUNNEL exit (V3B<50|Stg4|<200),False,5.0,73.80644775787869,2
+Defence,HAL,Close < 50 DMA,True,2.0,86.45983810143522,6
+Defence,HAL,Close < 200 DMA,False,19.0,73.81663430580412,0
+Defence,HAL,SIMBA Stage 3,False,,,0
+Defence,HAL,SIMBA Stage 4,False,,,0
+Defence,HAL,SIMBA caution,True,-13.0,64.59024052096277,7
+Defence,HAL,RS 6M < 50%,False,16.0,75.23534040319576,0
+Defence,HAL,V3B < 50%,False,,,1
+Defence,HAL,Forensics WATCH,True,2.0,86.45983810143522,7
+Defence,HAL,Gate-1 fail,True,2.0,86.45983810143522,6
+Defence,HAL,Event VETO,False,9.0,84.94950642855844,4
+Defence,HAL,Event FADE,False,,,0
+Defence,HAL,DISTRIBUTION pullback,False,-5.0,89.58663403025201,5
+Defence,HAL,NEAR/FAR OVERHANG,False,12.0,80.80808444645275,2
+Defence,HAL,Industry SOFT_TRIM,True,-1.0,94.81718018711969,2
+Defence,HAL,Industry HARD_EXIT,False,8.0,84.52506614601127,0
+Defence,HAL,20% off 26w high,False,11.0,78.26508075927751,0
+Defence,HAL,FUNNEL exit (V3B<50|Stg4|<200),False,19.0,73.81663430580412,1
+Defence,BEL,Close < 50 DMA,True,3.0,90.94867048963997,6
+Defence,BEL,Close < 200 DMA,False,,,2
+Defence,BEL,SIMBA Stage 3,False,,,1
+Defence,BEL,SIMBA Stage 4,False,,,0
+Defence,BEL,SIMBA caution,False,-13.0,70.09906838419587,6
+Defence,BEL,RS 6M < 50%,False,19.0,84.54239542308368,6
+Defence,BEL,V3B < 50%,False,,,0
+Defence,BEL,Forensics WATCH,True,3.0,90.94867048963997,7
+Defence,BEL,Gate-1 fail,True,3.0,90.94867048963997,6
+Defence,BEL,Event VETO,False,8.0,85.37021386186441,2
+Defence,BEL,Event FADE,False,,,0
+Defence,BEL,DISTRIBUTION pullback,False,,,3
+Defence,BEL,NEAR/FAR OVERHANG,False,11.0,88.33530087130012,2
+Defence,BEL,Industry SOFT_TRIM,True,-2.0,91.8342813796856,2
+Defence,BEL,Industry HARD_EXIT,False,7.0,90.09627140459865,0
+Defence,BEL,20% off 26w high,False,,,0
+Defence,BEL,FUNNEL exit (V3B<50|Stg4|<200),False,,,2
+Defence,BDL,Close < 50 DMA,True,3.0,81.56019894075125,6
+Defence,BDL,Close < 200 DMA,False,13.0,64.04540299605351,3
+Defence,BDL,SIMBA Stage 3,False,,,1
+Defence,BDL,SIMBA Stage 4,False,,,0
+Defence,BDL,SIMBA caution,False,21.0,66.45212801575467,3
+Defence,BDL,RS 6M < 50%,False,16.0,59.728913868401854,4
+Defence,BDL,V3B < 50%,False,,,2
+Defence,BDL,Forensics WATCH,True,-13.0,50.37388114309469,7
+Defence,BDL,Gate-1 fail,True,2.0,84.75042057319082,7
+Defence,BDL,Event VETO,False,-13.0,50.37388114309469,4
+Defence,BDL,Event FADE,False,,,0
+Defence,BDL,DISTRIBUTION pullback,False,6.0,76.14979300818484,4
+Defence,BDL,NEAR/FAR OVERHANG,False,5.0,82.80453117231765,2
+Defence,BDL,Industry SOFT_TRIM,True,-1.0,92.19043246994215,2
+Defence,BDL,Industry HARD_EXIT,False,8.0,75.23169733572766,0
+Defence,BDL,20% off 26w high,False,6.0,76.14979300818484,0
+Defence,BDL,FUNNEL exit (V3B<50|Stg4|<200),False,13.0,64.04540299605351,3
+Defence,MAZDOCK,Close < 50 DMA,False,7.0,77.58978192399131,6
+Defence,MAZDOCK,Close < 200 DMA,False,,,3
+Defence,MAZDOCK,SIMBA Stage 3,False,-13.0,38.70256032309323,4
+Defence,MAZDOCK,SIMBA Stage 4,False,,,1
+Defence,MAZDOCK,SIMBA caution,False,-13.0,38.70256032309323,4
+Defence,MAZDOCK,RS 6M < 50%,False,-13.0,38.70256032309323,3
+Defence,MAZDOCK,V3B < 50%,False,,,1
+Defence,MAZDOCK,Forensics WATCH,True,3.0,85.44355004161059,6
+Defence,MAZDOCK,Gate-1 fail,True,3.0,85.44355004161059,7
+Defence,MAZDOCK,Event VETO,False,16.0,71.65409493529053,4
+Defence,MAZDOCK,Event FADE,False,,,0
+Defence,MAZDOCK,DISTRIBUTION pullback,False,-12.0,38.947024780838575,7
+Defence,MAZDOCK,NEAR/FAR OVERHANG,False,-13.0,38.70256032309323,9
+Defence,MAZDOCK,Industry SOFT_TRIM,False,8.0,74.59725569949468,3
+Defence,MAZDOCK,Industry HARD_EXIT,False,13.0,71.8842858881329,2
+Defence,MAZDOCK,20% off 26w high,False,7.0,77.58978192399131,8
+Defence,MAZDOCK,FUNNEL exit (V3B<50|Stg4|<200),False,,,3
+Defence,COCHINSHIP,Close < 50 DMA,False,6.0,77.4756683803368,6
+Defence,COCHINSHIP,Close < 200 DMA,False,16.0,48.17684312850006,4
+Defence,COCHINSHIP,SIMBA Stage 3,False,,,2
+Defence,COCHINSHIP,SIMBA Stage 4,False,,,4
+Defence,COCHINSHIP,SIMBA caution,False,21.0,55.82511519334425,2
+Defence,COCHINSHIP,RS 6M < 50%,False,16.0,48.17684312850006,4
+Defence,COCHINSHIP,V3B < 50%,False,,,4
+Defence,COCHINSHIP,Forensics WATCH,False,5.0,83.86664200903911,5
+Defence,COCHINSHIP,Gate-1 fail,False,5.0,83.86664200903911,5
+Defence,COCHINSHIP,Event VETO,False,8.0,66.48752416190894,2
+Defence,COCHINSHIP,Event FADE,False,,,0
+Defence,COCHINSHIP,DISTRIBUTION pullback,True,-13.0,38.10261742932685,8
+Defence,COCHINSHIP,NEAR/FAR OVERHANG,False,6.0,77.4756683803368,5
+Defence,COCHINSHIP,Industry SOFT_TRIM,True,-1.0,78.06420594274485,2
+Defence,COCHINSHIP,Industry HARD_EXIT,False,8.0,66.48752416190894,0
+Defence,COCHINSHIP,20% off 26w high,False,6.0,77.4756683803368,4
+Defence,COCHINSHIP,FUNNEL exit (V3B<50|Stg4|<200),False,16.0,48.17684312850006,5
+PSU power/finance/rail,RECLTD,Close < 50 DMA,False,-13.0,68.26162185941176,5
+PSU power/finance/rail,RECLTD,Close < 200 DMA,False,15.0,80.18595811148376,2
+PSU power/finance/rail,RECLTD,SIMBA Stage 3,False,,,1
+PSU power/finance/rail,RECLTD,SIMBA Stage 4,False,,,0
+PSU power/finance/rail,RECLTD,SIMBA caution,False,20.0,84.70993158643493,2
+PSU power/finance/rail,RECLTD,RS 6M < 50%,True,-3.0,79.33421865928965,1
+PSU power/finance/rail,RECLTD,V3B < 50%,False,,,1
+PSU power/finance/rail,RECLTD,Forensics WATCH,True,-13.0,68.26162185941176,5
+PSU power/finance/rail,RECLTD,Gate-1 fail,True,-13.0,68.26162185941176,7
+PSU power/finance/rail,RECLTD,Event VETO,False,-13.0,68.26162185941176,2
+PSU power/finance/rail,RECLTD,Event FADE,False,,,0
+PSU power/finance/rail,RECLTD,DISTRIBUTION pullback,False,-9.0,79.85481840563293,3
+PSU power/finance/rail,RECLTD,NEAR/FAR OVERHANG,False,,,2
+PSU power/finance/rail,RECLTD,Industry SOFT_TRIM,True,-6.0,83.56900697427331,1
+PSU power/finance/rail,RECLTD,Industry HARD_EXIT,False,7.0,97.82529886986417,2
+PSU power/finance/rail,RECLTD,20% off 26w high,False,18.0,79.89867559124394,0
+PSU power/finance/rail,RECLTD,FUNNEL exit (V3B<50|Stg4|<200),False,15.0,80.18595811148376,2
+PSU power/finance/rail,PFC,Close < 50 DMA,True,-3.0,90.5678023868066,4
+PSU power/finance/rail,PFC,Close < 200 DMA,False,8.0,79.71976536943367,2
+PSU power/finance/rail,PFC,SIMBA Stage 3,False,,,1
+PSU power/finance/rail,PFC,SIMBA Stage 4,False,,,1
+PSU power/finance/rail,PFC,SIMBA caution,False,12.0,86.97114663575832,7
+PSU power/finance/rail,PFC,RS 6M < 50%,True,-10.0,86.8328543176094,2
+PSU power/finance/rail,PFC,V3B < 50%,False,,,3
+PSU power/finance/rail,PFC,Forensics WATCH,True,-3.0,90.5678023868066,6
+PSU power/finance/rail,PFC,Gate-1 fail,True,-3.0,90.5678023868066,5
+PSU power/finance/rail,PFC,Event VETO,True,1.0,99.2266405889672,4
+PSU power/finance/rail,PFC,Event FADE,False,,,0
+PSU power/finance/rail,PFC,DISTRIBUTION pullback,False,-13.0,88.66025082603518,5
+PSU power/finance/rail,PFC,NEAR/FAR OVERHANG,False,,,2
+PSU power/finance/rail,PFC,Industry SOFT_TRIM,False,-13.0,88.66025082603518,1
+PSU power/finance/rail,PFC,Industry HARD_EXIT,True,0.0,100.0,2
+PSU power/finance/rail,PFC,20% off 26w high,False,8.0,79.71976536943367,0
+PSU power/finance/rail,PFC,FUNNEL exit (V3B<50|Stg4|<200),False,8.0,79.71976536943367,3
+PSU power/finance/rail,NHPC,Close < 50 DMA,True,-12.0,77.11024584030662,8
+PSU power/finance/rail,NHPC,Close < 200 DMA,False,13.0,80.85946197915626,0
+PSU power/finance/rail,NHPC,SIMBA Stage 3,False,12.0,82.86048574851824,1
+PSU power/finance/rail,NHPC,SIMBA Stage 4,False,19.0,70.40072821579814,0
+PSU power/finance/rail,NHPC,SIMBA caution,False,,,1
+PSU power/finance/rail,NHPC,RS 6M < 50%,True,4.0,86.50680646106854,4
+PSU power/finance/rail,NHPC,V3B < 50%,False,19.0,70.40072821579814,9
+PSU power/finance/rail,NHPC,Forensics WATCH,True,-12.0,77.11024584030662,11
+PSU power/finance/rail,NHPC,Gate-1 fail,True,-12.0,77.11024584030662,8
+PSU power/finance/rail,NHPC,Event VETO,False,5.0,83.71426138279323,3
+PSU power/finance/rail,NHPC,Event FADE,False,,,0
+PSU power/finance/rail,NHPC,DISTRIBUTION pullback,True,-13.0,81.62270782095443,4
+PSU power/finance/rail,NHPC,NEAR/FAR OVERHANG,False,-13.0,81.62270782095443,4
+PSU power/finance/rail,NHPC,Industry SOFT_TRIM,False,7.0,85.48406697670481,2
+PSU power/finance/rail,NHPC,Industry HARD_EXIT,False,16.0,74.82077821386977,3
+PSU power/finance/rail,NHPC,20% off 26w high,False,14.0,74.82077821386977,0
+PSU power/finance/rail,NHPC,FUNNEL exit (V3B<50|Stg4|<200),False,13.0,80.85946197915626,9
+PSU power/finance/rail,IRFC,Close < 50 DMA,True,-13.0,66.82610845227308,4
+PSU power/finance/rail,IRFC,Close < 200 DMA,False,12.0,70.21200447675955,1
+PSU power/finance/rail,IRFC,SIMBA Stage 3,False,11.0,72.40049416628908,1
+PSU power/finance/rail,IRFC,SIMBA Stage 4,False,,,1
+PSU power/finance/rail,IRFC,SIMBA caution,False,,,1
+PSU power/finance/rail,IRFC,RS 6M < 50%,True,3.0,88.45605336004758,2
+PSU power/finance/rail,IRFC,V3B < 50%,False,19.0,65.98999779347908,4
+PSU power/finance/rail,IRFC,Forensics WATCH,True,-13.0,66.82610845227308,8
+PSU power/finance/rail,IRFC,Gate-1 fail,True,-13.0,66.82610845227308,7
+PSU power/finance/rail,IRFC,Event VETO,False,5.0,82.21956387583069,2
+PSU power/finance/rail,IRFC,Event FADE,False,,,0
+PSU power/finance/rail,IRFC,DISTRIBUTION pullback,True,-12.0,64.84844770663419,5
+PSU power/finance/rail,IRFC,NEAR/FAR OVERHANG,False,-13.0,66.82610845227308,9
+PSU power/finance/rail,IRFC,Industry SOFT_TRIM,True,-6.0,81.77345136450309,1
+PSU power/finance/rail,IRFC,Industry HARD_EXIT,False,7.0,82.47034913768691,2
+PSU power/finance/rail,IRFC,20% off 26w high,False,8.0,78.42116938528923,2
+PSU power/finance/rail,IRFC,FUNNEL exit (V3B<50|Stg4|<200),False,12.0,70.21200447675955,4
+PSU power/finance/rail,IRCON,Close < 50 DMA,True,-12.0,64.51900712640466,8
+PSU power/finance/rail,IRCON,Close < 200 DMA,False,10.0,69.41384176016034,2
+PSU power/finance/rail,IRCON,SIMBA Stage 3,False,11.0,67.84710421258713,0
+PSU power/finance/rail,IRCON,SIMBA Stage 4,False,19.0,55.97274465745027,1
+PSU power/finance/rail,IRCON,SIMBA caution,False,,,1
+PSU power/finance/rail,IRCON,RS 6M < 50%,True,3.0,84.91687551554872,1
+PSU power/finance/rail,IRCON,V3B < 50%,False,12.0,64.86582867930879,2
+PSU power/finance/rail,IRCON,Forensics WATCH,True,-12.0,64.51900712640466,9
+PSU power/finance/rail,IRCON,Gate-1 fail,True,-12.0,64.51900712640466,8
+PSU power/finance/rail,IRCON,Event VETO,False,8.0,73.45750920662968,1
+PSU power/finance/rail,IRCON,Event FADE,False,,,1
+PSU power/finance/rail,IRCON,DISTRIBUTION pullback,False,,,4
+PSU power/finance/rail,IRCON,NEAR/FAR OVERHANG,False,10.0,69.41384176016034,4
+PSU power/finance/rail,IRCON,Industry SOFT_TRIM,False,7.0,77.52375186499046,1
+PSU power/finance/rail,IRCON,Industry HARD_EXIT,False,12.0,64.86582867930879,1
+PSU power/finance/rail,IRCON,20% off 26w high,True,4.0,78.56294878093856,1
+PSU power/finance/rail,IRCON,FUNNEL exit (V3B<50|Stg4|<200),False,10.0,69.41384176016034,1
+PSU power/finance/rail,RVNL,Close < 50 DMA,False,9.0,88.59992624825423,7
+PSU power/finance/rail,RVNL,Close < 200 DMA,False,24.0,68.16214862232668,1
+PSU power/finance/rail,RVNL,SIMBA Stage 3,False,,,0
+PSU power/finance/rail,RVNL,SIMBA Stage 4,False,,,1
+PSU power/finance/rail,RVNL,SIMBA caution,False,21.0,74.43297041237787,0
+PSU power/finance/rail,RVNL,RS 6M < 50%,False,,,3
+PSU power/finance/rail,RVNL,V3B < 50%,False,,,3
+PSU power/finance/rail,RVNL,Forensics WATCH,True,-13.0,41.51575560977554,14
+PSU power/finance/rail,RVNL,Gate-1 fail,True,-13.0,41.51575560977554,14
+PSU power/finance/rail,RVNL,Event VETO,False,12.0,79.02996973093073,1
+PSU power/finance/rail,RVNL,Event FADE,False,,,0
+PSU power/finance/rail,RVNL,DISTRIBUTION pullback,False,5.0,91.04907161108602,4
+PSU power/finance/rail,RVNL,NEAR/FAR OVERHANG,False,-13.0,41.51575560977554,10
+PSU power/finance/rail,RVNL,Industry SOFT_TRIM,False,7.0,96.91264195702996,1
+PSU power/finance/rail,RVNL,Industry HARD_EXIT,False,12.0,79.02996973093073,1
+PSU power/finance/rail,RVNL,20% off 26w high,False,12.0,79.02996973093073,3
+PSU power/finance/rail,RVNL,FUNNEL exit (V3B<50|Stg4|<200),False,24.0,68.16214862232668,3
+Capital markets,BSE,Close < 50 DMA,False,-13.0,65.32262225591484,13
+Capital markets,BSE,Close < 200 DMA,False,17.0,78.0915967086971,4
+Capital markets,BSE,SIMBA Stage 3,False,,,2
+Capital markets,BSE,SIMBA Stage 4,False,,,1
+Capital markets,BSE,SIMBA caution,True,-9.0,66.91068197901225,3
+Capital markets,BSE,RS 6M < 50%,False,17.0,78.0915967086971,6
+Capital markets,BSE,V3B < 50%,False,,,1
+Capital markets,BSE,Forensics WATCH,False,-13.0,65.32262225591484,14
+Capital markets,BSE,Gate-1 fail,False,-13.0,65.32262225591484,15
+Capital markets,BSE,Event VETO,False,-12.0,64.55005139888311,8
+Capital markets,BSE,Event FADE,False,,,1
+Capital markets,BSE,DISTRIBUTION pullback,False,-13.0,65.32262225591484,9
+Capital markets,BSE,NEAR/FAR OVERHANG,False,10.0,87.17168277585255,6
+Capital markets,BSE,Industry SOFT_TRIM,True,1.0,98.86260563737068,2
+Capital markets,BSE,Industry HARD_EXIT,True,-13.0,65.32262225591484,3
+Capital markets,BSE,20% off 26w high,False,13.0,77.48434744664404,4
+Capital markets,BSE,FUNNEL exit (V3B<50|Stg4|<200),False,17.0,78.0915967086971,4
+Capital markets,CDSL,Close < 50 DMA,True,-10.0,70.68690475057025,6
+Capital markets,CDSL,Close < 200 DMA,False,7.0,67.3887324031861,1
+Capital markets,CDSL,SIMBA Stage 3,False,11.0,57.0054053010942,0
+Capital markets,CDSL,SIMBA Stage 4,False,15.0,62.775928924102196,1
+Capital markets,CDSL,SIMBA caution,False,-5.0,82.15847434672126,1
+Capital markets,CDSL,RS 6M < 50%,False,14.0,62.58297237181923,3
+Capital markets,CDSL,V3B < 50%,True,-9.0,76.05094610181693,3
+Capital markets,CDSL,Forensics WATCH,True,-10.0,70.68690475057025,8
+Capital markets,CDSL,Gate-1 fail,True,-10.0,70.68690475057025,8
+Capital markets,CDSL,Event VETO,True,4.0,82.04013294365869,1
+Capital markets,CDSL,Event FADE,False,,,0
+Capital markets,CDSL,DISTRIBUTION pullback,False,-13.0,71.08053049409389,6
+Capital markets,CDSL,NEAR/FAR OVERHANG,False,10.0,64.60767109166812,2
+Capital markets,CDSL,Industry SOFT_TRIM,False,33.0,76.0895348563037,0
+Capital markets,CDSL,Industry HARD_EXIT,False,7.0,67.3887324031861,1
+Capital markets,CDSL,20% off 26w high,False,6.0,77.19321540812736,1
+Capital markets,CDSL,FUNNEL exit (V3B<50|Stg4|<200),True,-9.0,76.05094610181693,3
+Capital markets,ANGELONE,Close < 50 DMA,False,-13.0,76.61277696395831,13
+Capital markets,ANGELONE,Close < 200 DMA,False,-9.0,70.73521462762443,11
+Capital markets,ANGELONE,SIMBA Stage 3,False,,,4
+Capital markets,ANGELONE,SIMBA Stage 4,False,,,5
+Capital markets,ANGELONE,SIMBA caution,True,-7.0,76.66389165284514,6
+Capital markets,ANGELONE,RS 6M < 50%,False,-7.0,76.66389165284514,10
+Capital markets,ANGELONE,V3B < 50%,False,-13.0,76.61277696395831,6
+Capital markets,ANGELONE,Forensics WATCH,False,-13.0,76.61277696395831,8
+Capital markets,ANGELONE,Gate-1 fail,False,-13.0,76.61277696395831,8
+Capital markets,ANGELONE,Event VETO,False,-9.0,70.73521462762443,12
+Capital markets,ANGELONE,Event FADE,False,,,0
+Capital markets,ANGELONE,DISTRIBUTION pullback,False,-7.0,76.66389165284514,10
+Capital markets,ANGELONE,NEAR/FAR OVERHANG,False,-13.0,76.61277696395831,16
+Capital markets,ANGELONE,Industry SOFT_TRIM,False,,,3
+Capital markets,ANGELONE,Industry HARD_EXIT,True,-9.0,70.73521462762443,4
+Capital markets,ANGELONE,20% off 26w high,False,-9.0,70.73521462762443,12
+Capital markets,ANGELONE,FUNNEL exit (V3B<50|Stg4|<200),False,-13.0,76.61277696395831,6
+Capital markets,MCX,Close < 50 DMA,False,-7.0,76.8912810392793,14
+Capital markets,MCX,Close < 200 DMA,False,,,2
+Capital markets,MCX,SIMBA Stage 3,False,,,3
+Capital markets,MCX,SIMBA Stage 4,False,,,0
+Capital markets,MCX,SIMBA caution,True,-1.0,94.83744340708074,7
+Capital markets,MCX,RS 6M < 50%,True,-2.0,85.96163139590524,4
+Capital markets,MCX,V3B < 50%,False,,,0
+Capital markets,MCX,Forensics WATCH,False,-7.0,76.8912810392793,16
+Capital markets,MCX,Gate-1 fail,False,-7.0,76.8912810392793,14
+Capital markets,MCX,Event VETO,False,,,8
+Capital markets,MCX,Event FADE,False,,,3
+Capital markets,MCX,DISTRIBUTION pullback,True,-2.0,85.96163139590524,7
+Capital markets,MCX,NEAR/FAR OVERHANG,False,,,2
+Capital markets,MCX,Industry SOFT_TRIM,False,,,3
+Capital markets,MCX,Industry HARD_EXIT,True,-9.0,77.91260735289403,3
+Capital markets,MCX,20% off 26w high,False,,,3
+Capital markets,MCX,FUNNEL exit (V3B<50|Stg4|<200),False,,,2

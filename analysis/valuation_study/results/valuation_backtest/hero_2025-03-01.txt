@@ -1,0 +1,6 @@
+
+### 2025-03-01:Q {'kind': 'PE', 'own_5y_median': 20.75, 'own_5y_p10': 15.29, 'own_5y_min': 9.2, 'own_months': 61, 'peer_median': 15.14, 'peers': 8, 'sector_median': 15.14, 'neutral': 17.14, 'modifiers': {'promoter trend': 0.0, 'FII/DII': 0.0, 'earnings predictability': 0.0, 'cycle & capital regime': -0.1, 'management': 0.0, 'governance': 0.0, 'news flow': 0.0, 'analyst revisions': 0.0, 'policy/macro': 0.0}, 'modifiers_sum': -0.1, 'ceiling': 20.44, 'capped': False, 'spot': 20.96, 'rerating_test': False, 'share_gain': np.False_, 'precedence': False, 'indeterminate': False, 'anchor_divergence': 0.37, 'bear': 13.11, 'base': 15.43, 'bull': 18.2}
+peers ['BAJAJ-AUTO', 'LGBBROSLTD', 'SHARDAMOTR', 'BANCOINDIA', 'ESCORTS', 'FIEMIND', 'UNIPARTS', 'GNA']
+v3 {'state': 'HARD_EXIT', 'crash_shield': True, 'b50': np.float64(7.6923076923076925), 'b200': np.float64(0.0), 'mkt_regime': 'CAPIT_FLUSH', 'throttle_pct': nan}
+notes ['HARD_EXIT bubble-anchor shrinkage: own 5Y median (20.8x) capped at 1.25x current peers (18.9x)', 'excess cash/investments credit: +Rs512/sh (liquid investments >15% of market cap)']
+growth {'bear': -0.01764678117914903, 'base': 0.04726434171547604, 'bull': 0.11217546461010111}

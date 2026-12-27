@@ -1,0 +1,21 @@
+per fiscal year (columns), quarter offset k (rows; k=0 ends 1 June after year end)
+    2016  2017  2018  2019  2020  2021  2022
+-4   NaN   NaN -0.27 -0.01  0.13  0.19  0.30
+-3   NaN   NaN  0.28  0.07  0.21 -0.09  0.13
+-2   NaN   NaN  0.09  0.02  0.25 -0.08 -0.07
+-1   NaN -0.01  0.50  0.05  0.17  0.33  0.45
+ 0   NaN -0.28  0.06  0.04  0.03  0.14 -0.02
+ 1   NaN  0.17 -0.02 -0.23  0.33 -0.12 -0.07
+ 2   NaN  0.18 -0.23 -0.05 -0.12  0.08   NaN
+ 3  0.18 -0.28 -0.20 -0.15 -0.20  0.11   NaN
+ 4  0.26 -0.27 -0.21  0.04  0.02 -0.29   NaN
+
+turning points, median company: P/B low and high dates against published annual EPS index
+Defence            n=1 P/B high 2017-12-01 vs reported-ROE high 2019-06-01 (P/B leads by 6q) | P/B low 2020-06-01 vs reported-ROE low 2018-06-01 (leads by -8q)
+Steel              n=9 P/B high 2018-03-01 vs reported-ROE high 2019-06-01 (P/B leads by 3q) | P/B low 2020-06-01 vs reported-ROE low 2019-12-01 (leads by -2q)
+Other metals       n=5 P/B high 2017-12-01 vs reported-ROE high 2018-06-01 (P/B leads by 1q) | P/B low 2020-06-01 vs reported-ROE low 2020-09-01 (leads by 1q)
+Sugar              n=5 P/B high 2017-06-01 vs reported-ROE high 2017-06-01 (P/B leads by 1q) | P/B low 2020-06-01 vs reported-ROE low 2019-06-01 (leads by -1q)
+PSU banks          n=5 P/B high 2017-12-01 vs reported-ROE high 2017-06-01 (P/B leads by -2q) | P/B low 2020-06-01 vs reported-ROE low 2018-06-01 (leads by -8q)
+Private banks      n=11 P/B high 2018-09-01 vs reported-ROE high 2016-12-01 (P/B leads by -3q) | P/B low 2020-06-01 vs reported-ROE low 2019-09-01 (leads by -4q)
+NBFC               n=17 P/B high 2017-12-01 vs reported-ROE high 2018-06-01 (P/B leads by 1q) | P/B low 2020-06-01 vs reported-ROE low 2021-06-01 (leads by 3q)
+MFI/small finance  n=1 P/B high 2018-09-01 vs reported-ROE high 2020-06-01 (P/B leads by 7q) | P/B low 2020-06-01 vs reported-ROE low 2021-06-01 (leads by 4q)

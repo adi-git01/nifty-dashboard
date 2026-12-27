@@ -1,0 +1,17 @@
+                n  frozen  price unchanged  engine  bias  in band
+set     h                                                        
+control 0.5  1588    23.4             22.6    61.2   2.5     81.4
+        1.0  1589    39.5             39.1    74.8   5.6     81.7
+        2.0  1144    65.8             69.5    93.3   7.0     82.5
+        3.0   635    65.0             59.1    94.5  -9.4     81.9
+cycles  0.5   324    24.0             22.5    69.2   2.8     79.9
+        1.0   324    41.7             38.1    84.2   6.5     79.9
+        2.0   244    72.9             77.2    90.1   7.3     79.9
+        3.0   136    75.1             73.7    92.7 -24.6     80.1
+
+1y, cycle names, by state: median miss, engine's cut to the multiple (m_base/m0-1)
+                 n  engine  frozen  price unch  engine cut %  engine bias
+st_state                                                                 
+CLEAN_STAGE2    82    71.2    47.9        33.3         -16.8         47.6
+HARD_EXIT      212    90.9    45.0        47.9         -20.5         39.5
+SOFT_TRIM_50%   29    89.6    19.3         8.7         -27.2         26.9

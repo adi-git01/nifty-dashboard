@@ -1,0 +1,141 @@
+
+######## NEW companies, NEW dates: rows 13418, companies 476, dates 16
+T3/T4 ranking skill: mean rank correlation within date, dates positive
+  velocity  h=0.5: +0.030  positive 8/14; non-overlapping September dates [-0.09, 0.12, 0.08]; top fifth vs median +1.9%, ahead 8/14
+  velocity  h=1: +0.034  positive 6/12; non-overlapping September dates [-0.06, 0.17, 0.11]; top fifth vs median -0.1%, ahead 7/12
+  velocity  h=2: +0.032  positive 7/10; non-overlapping September dates [-0.1, 0.11, 0.02]; top fifth vs median -3.4%, ahead 5/10
+  sector    h=0.5: +0.076  positive 13/16; non-overlapping September dates [-0.03, 0.14, 0.04, 0.1]; top fifth vs median +3.3%, ahead 13/16
+  sector    h=1: +0.095  positive 13/14; non-overlapping September dates [0.08, 0.2, 0.07, 0.12]; top fifth vs median +7.7%, ahead 12/14
+  sector    h=2: +0.070  positive 8/10; non-overlapping September dates [-0.01, 0.16, 0.01]; top fifth vs median +13.3%, ahead 10/10
+T5 sector states, h=0.5
+  START_v3                           rows   424 dates  7 | return vs date median   -4.5%  positive 3/7 | each sector-date once: median  +1.1% (n=59) | P/E change vs median   -3.5%
+  CLEAN_STAGE2                       rows  1892 dates 15 | return vs date median   +1.2%  positive 10/15 | each sector-date once: median  +0.7% (n=346) | P/E change vs median   -0.4%
+  SOFT_TRIM_50%                      rows   129 dates  4 | return vs date median   +3.4%  positive 2/4 | each sector-date once: median  -1.7% (n=22) | P/E change vs median   +2.0%
+  HARD_EXIT                          rows  2289 dates 15 | return vs date median   -0.6%  positive 7/15 | each sector-date once: median  -0.0% (n=368) | P/E change vs median   +3.3%
+  HARD_EXIT -> START_v3              rows   411 dates  7 | return vs date median   -4.5%  positive 3/7 | each sector-date once: median  +1.1% (n=55) | P/E change vs median   -3.7%
+  CLEAN held 6m+                     rows   400 dates  7 | return vs date median   -1.8%  positive 2/7 | each sector-date once: median  +0.1% (n=75) | P/E change vs median   -2.1%
+T6 upswing idea, h=0.5
+  healthy sector + EPS boom          rows  1129 dates 15 | return vs date median   +3.4%  positive 13/15 | each sector-date once: median  +1.7% (n=330) | P/E change vs median   -6.0%
+  healthy sector, no boom            rows  1085 dates 15 | return vs date median   -0.0%  positive 9/15 | each sector-date once: median  +0.0% (n=327) | P/E change vs median   +5.4%
+  HARD_EXIT + EPS falling            rows   961 dates 14 | return vs date median   -1.7%  positive 6/14 | each sector-date once: median  -1.4% (n=295) | P/E change vs median   +8.9%
+  HARD_EXIT + EPS boom               rows   945 dates 14 | return vs date median   +2.6%  positive 11/14 | each sector-date once: median  +1.7% (n=285) | P/E change vs median   -1.0%
+T7 HARD_EXIT by market health, h=0.5
+  healthy market                     rows  1904 dates 14 | return vs date median   -0.2%  positive 7/14 | each sector-date once: median  -0.2% (n=286) | P/E change vs median   +3.8%
+  washed-out market                  rows   337 dates  1 | return vs date median   -0.7%  positive 0/1 | each sector-date once: median  +0.6% (n=47) | P/E change vs median   -1.4%
+     by date: {'2022-09': (0.61, -1), '2022-12': (0.66, -3), '2023-03': (0.43, -4), '2023-06': (0.66, -10), '2023-12': (0.88, 6), '2024-03': (0.79, 2), '2024-06': (0.66, 2), '2024-09': (0.82, 4), '2024-12': (0.56, 2), '2025-03': (0.1, -1), '2025-06': (0.42, -1), '2025-09': (0.46, -2), '2025-12': (0.47, 1), '2026-03': (0.28, 2), '2026-06': (0.46, -4)}
+T5 sector states, h=1
+  START_v3                           rows   249 dates  5 | return vs date median   -0.5%  positive 3/5 | each sector-date once: median  +4.1% (n=45) | P/E change vs median  -10.2%
+  CLEAN_STAGE2                       rows  1780 dates 13 | return vs date median   +1.6%  positive 8/13 | each sector-date once: median  +2.0% (n=323) | P/E change vs median   +0.5%
+  SOFT_TRIM_50%                      rows   129 dates  4 | return vs date median   +7.9%  positive 3/4 | each sector-date once: median  +2.1% (n=22) | P/E change vs median   +1.4%
+  HARD_EXIT                          rows  1801 dates 13 | return vs date median   -3.0%  positive 3/13 | each sector-date once: median  -0.6% (n=297) | P/E change vs median   +3.6%
+  HARD_EXIT -> START_v3              rows   236 dates  5 | return vs date median   -2.1%  positive 3/5 | each sector-date once: median  +4.1% (n=41) | P/E change vs median  -10.6%
+  CLEAN held 6m+                     rows   398 dates  7 | return vs date median   +0.9%  positive 3/7 | each sector-date once: median  +2.6% (n=73) | P/E change vs median   -3.6%
+T6 upswing idea, h=1
+  healthy sector + EPS boom          rows   990 dates 13 | return vs date median   +3.0%  positive 10/13 | each sector-date once: median  +2.4% (n=298) | P/E change vs median   -6.1%
+  healthy sector, no boom            rows   937 dates 13 | return vs date median   +0.5%  positive 8/13 | each sector-date once: median  +1.2% (n=297) | P/E change vs median   +5.6%
+  HARD_EXIT + EPS falling            rows   758 dates 12 | return vs date median   -3.5%  positive 2/12 | each sector-date once: median  -3.3% (n=237) | P/E change vs median   +7.3%
+  HARD_EXIT + EPS boom               rows   743 dates 12 | return vs date median   -0.9%  positive 7/12 | each sector-date once: median  +4.4% (n=227) | P/E change vs median   -0.1%
+T7 HARD_EXIT by market health, h=1
+  healthy market                     rows  1424 dates 12 | return vs date median   -3.4%  positive 2/12 | each sector-date once: median  -1.5% (n=219) | P/E change vs median   +4.3%
+  washed-out market                  rows   337 dates  1 | return vs date median   -0.4%  positive 0/1 | each sector-date once: median  +0.2% (n=47) | P/E change vs median   +1.2%
+     by date: {'2022-09': (0.61, -5), '2022-12': (0.66, -11), '2023-03': (0.43, -8), '2023-06': (0.66, -18), '2023-12': (0.88, -7), '2024-03': (0.79, 0), '2024-06': (0.66, -1), '2024-09': (0.82, 14), '2024-12': (0.56, 4), '2025-03': (0.1, 0), '2025-06': (0.42, -2), '2025-09': (0.46, 0), '2025-12': (0.47, 0)}
+
+######## all NEW dates: rows 47370, companies 1640, dates 16
+T3/T4 ranking skill: mean rank correlation within date, dates positive
+  velocity  h=0.5: +0.065  positive 14/14; non-overlapping September dates [0.03, 0.12, 0.08]; top fifth vs median +2.5%, ahead 11/14
+  velocity  h=1: +0.050  positive 11/12; non-overlapping September dates [0.01, 0.15, 0.06]; top fifth vs median +2.2%, ahead 8/12
+  velocity  h=2: +0.044  positive 8/10; non-overlapping September dates [-0.04, 0.14, 0.03]; top fifth vs median -0.7%, ahead 4/10
+  sector    h=0.5: +0.080  positive 12/16; non-overlapping September dates [0.06, 0.17, -0.06, 0.08]; top fifth vs median +4.3%, ahead 14/16
+  sector    h=1: +0.089  positive 10/14; non-overlapping September dates [0.12, 0.2, -0.01, 0.11]; top fifth vs median +7.9%, ahead 13/14
+  sector    h=2: +0.079  positive 9/10; non-overlapping September dates [0.1, 0.17, 0.01]; top fifth vs median +13.6%, ahead 10/10
+T5 sector states, h=0.5
+  START_v3                           rows  1422 dates  8 | return vs date median   -3.2%  positive 3/8 | each sector-date once: median  +0.9% (n=61) | P/E change vs median   -2.7%
+  CLEAN_STAGE2                       rows  6626 dates 15 | return vs date median   +1.0%  positive 9/15 | each sector-date once: median  +1.1% (n=389) | P/E change vs median   -2.6%
+  SOFT_TRIM_50%                      rows   470 dates  7 | return vs date median   -2.9%  positive 4/7 | each sector-date once: median  -2.1% (n=23) | P/E change vs median   -4.1%
+  HARD_EXIT                          rows  7978 dates 16 | return vs date median   +0.6%  positive 8/16 | each sector-date once: median  -0.3% (n=418) | P/E change vs median   +3.6%
+  HARD_EXIT -> START_v3              rows  1366 dates  8 | return vs date median   -3.2%  positive 3/8 | each sector-date once: median  +0.9% (n=57) | P/E change vs median   -2.7%
+  CLEAN held 6m+                     rows  1421 dates 10 | return vs date median   +2.2%  positive 6/10 | each sector-date once: median  +0.5% (n=87) | P/E change vs median   -6.4%
+T6 upswing idea, h=0.5
+  healthy sector + EPS boom          rows  4024 dates 15 | return vs date median   +3.2%  positive 14/15 | each sector-date once: median  +2.9% (n=422) | P/E change vs median   -6.8%
+  healthy sector, no boom            rows  3652 dates 15 | return vs date median   -0.4%  positive 7/15 | each sector-date once: median  +0.8% (n=419) | P/E change vs median   +4.8%
+  HARD_EXIT + EPS falling            rows  3154 dates 15 | return vs date median   -3.1%  positive 2/15 | each sector-date once: median  -1.7% (n=378) | P/E change vs median  +11.1%
+  HARD_EXIT + EPS boom               rows  3457 dates 15 | return vs date median   +1.8%  positive 9/15 | each sector-date once: median  +1.6% (n=383) | P/E change vs median   -3.2%
+T7 HARD_EXIT by market health, h=0.5
+  healthy market                     rows  6656 dates 15 | return vs date median   +0.6%  positive 7/15 | each sector-date once: median  -0.3% (n=295) | P/E change vs median   +3.9%
+  washed-out market                  rows  1166 dates  1 | return vs date median   +0.6%  positive 1/1 | each sector-date once: median  +1.9% (n=48) | P/E change vs median   +0.0%
+     by date: {'2022-09': (0.61, -1), '2022-12': (0.66, -4), '2023-03': (0.43, -2), '2023-06': (0.66, -8), '2023-09': (0.89, 15), '2023-12': (0.88, 5), '2024-03': (0.79, 1), '2024-06': (0.66, 5), '2024-09': (0.82, 0), '2024-12': (0.56, 3), '2025-03': (0.1, 0), '2025-06': (0.42, -1), '2025-09': (0.46, 0), '2025-12': (0.47, 0), '2026-03': (0.28, 1), '2026-06': (0.46, -3)}
+T5 sector states, h=1
+  START_v3                           rows   881 dates  6 | return vs date median   +1.8%  positive 3/6 | each sector-date once: median  -0.7% (n=47) | P/E change vs median   +2.3%
+  CLEAN_STAGE2                       rows  6293 dates 13 | return vs date median   +2.5%  positive 9/13 | each sector-date once: median  +0.9% (n=366) | P/E change vs median   -2.8%
+  SOFT_TRIM_50%                      rows   468 dates  7 | return vs date median   +0.4%  positive 3/7 | each sector-date once: median  +0.3% (n=23) | P/E change vs median   +2.8%
+  HARD_EXIT                          rows  6274 dates 14 | return vs date median   -0.3%  positive 7/14 | each sector-date once: median  -0.2% (n=339) | P/E change vs median   +3.8%
+  HARD_EXIT -> START_v3              rows   825 dates  6 | return vs date median   +1.6%  positive 3/6 | each sector-date once: median  -0.6% (n=43) | P/E change vs median   +2.5%
+  CLEAN held 6m+                     rows  1412 dates  9 | return vs date median   +6.2%  positive 6/9 | each sector-date once: median  +2.3% (n=85) | P/E change vs median   -3.6%
+T6 upswing idea, h=1
+  healthy sector + EPS boom          rows  3543 dates 13 | return vs date median   +4.0%  positive 11/13 | each sector-date once: median  +4.6% (n=385) | P/E change vs median   -6.8%
+  healthy sector, no boom            rows  3262 dates 13 | return vs date median   +0.1%  positive 7/13 | each sector-date once: median  -0.4% (n=384) | P/E change vs median   +2.8%
+  HARD_EXIT + EPS falling            rows  2483 dates 13 | return vs date median   -3.8%  positive 4/13 | each sector-date once: median  -2.9% (n=305) | P/E change vs median  +13.7%
+  HARD_EXIT + EPS boom               rows  2690 dates 13 | return vs date median   +2.1%  positive 9/13 | each sector-date once: median  +4.5% (n=311) | P/E change vs median   -4.5%
+T7 HARD_EXIT by market health, h=1
+  healthy market                     rows  4977 dates 13 | return vs date median   -0.6%  positive 6/13 | each sector-date once: median  -0.5% (n=226) | P/E change vs median   +3.9%
+  washed-out market                  rows  1163 dates  1 | return vs date median   +1.7%  positive 1/1 | each sector-date once: median  +2.0% (n=48) | P/E change vs median   +0.1%
+     by date: {'2022-09': (0.61, -2), '2022-12': (0.66, -8), '2023-03': (0.43, -3), '2023-06': (0.66, -17), '2023-09': (0.89, 9), '2023-12': (0.88, -9), '2024-03': (0.79, 5), '2024-06': (0.66, 8), '2024-09': (0.82, 7), '2024-12': (0.56, 8), '2025-03': (0.1, 2), '2025-06': (0.42, -1), '2025-09': (0.46, 1), '2025-12': (0.47, 0)}
+
+######## NEW companies, old dates: rows 7788, companies 284, dates 13
+T3/T4 ranking skill: mean rank correlation within date, dates positive
+  velocity  h=0.5: +0.077  positive 6/8; non-overlapping September dates [-0.27, 0.14]; top fifth vs median +4.1%, ahead 5/8
+  velocity  h=1: +0.044  positive 6/8; non-overlapping September dates [-0.07, 0.15]; top fifth vs median +2.4%, ahead 4/8
+  velocity  h=2: +0.026  positive 6/8; non-overlapping September dates [-0.15, 0.15]; top fifth vs median +1.6%, ahead 6/8
+  sector    h=0.5: +0.035  positive 7/12; non-overlapping September dates [0.15, -0.3, 0.08]; top fifth vs median +1.8%, ahead 7/11
+  sector    h=1: -0.005  positive 8/12; non-overlapping September dates [0.04, -0.1, 0.08]; top fifth vs median -0.5%, ahead 5/11
+  sector    h=2: -0.023  positive 5/12; non-overlapping September dates [0.2, -0.2, 0.02]; top fifth vs median -4.4%, ahead 3/11
+T5 sector states, h=0.5
+  START_v3                           rows    51 dates  3 | return vs date median  +14.3%  positive 2/3 | each sector-date once: median  -2.3% (n=15) | P/E change vs median   +3.8%
+  CLEAN_STAGE2                       rows  1010 dates 13 | return vs date median   -2.5%  positive 7/13 | each sector-date once: median  +1.3% (n=261) | P/E change vs median   -5.6%
+  SOFT_TRIM_50%                      rows    61 dates  3 | return vs date median   +2.3%  positive 2/3 | each sector-date once: median  +5.7% (n=13) | P/E change vs median   +1.5%
+  HARD_EXIT                          rows   681 dates 11 | return vs date median   +0.4%  positive 5/11 | each sector-date once: median  +0.2% (n=184) | P/E change vs median   +1.2%
+  HARD_EXIT -> START_v3              rows    49 dates  3 | return vs date median  +13.5%  positive 2/3 | each sector-date once: median  -2.8% (n=13) | P/E change vs median   +3.8%
+  CLEAN held 6m+                     rows   258 dates  6 | return vs date median   +5.4%  positive 6/6 | each sector-date once: median  +2.4% (n=59) | P/E change vs median   +8.4%
+T6 upswing idea, h=0.5
+  healthy sector + EPS boom          rows   569 dates 11 | return vs date median   -0.7%  positive 6/11 | each sector-date once: median  +4.4% (n=214) | P/E change vs median   -3.8%
+  healthy sector, no boom            rows   448 dates 12 | return vs date median   +0.7%  positive 5/12 | each sector-date once: median  -0.1% (n=198) | P/E change vs median   -3.1%
+  HARD_EXIT + EPS falling            rows   231 dates 10 | return vs date median   -2.9%  positive 3/10 | each sector-date once: median  -1.1% (n=105) | P/E change vs median   +7.9%
+  HARD_EXIT + EPS boom               rows   319 dates  9 | return vs date median   +0.0%  positive 5/9 | each sector-date once: median  +1.8% (n=121) | P/E change vs median   -2.2%
+T7 HARD_EXIT by market health, h=0.5
+  healthy market                     rows   605 dates 10 | return vs date median   +0.8%  positive 4/10 | each sector-date once: median  -0.5% (n=140) | P/E change vs median   +0.9%
+  washed-out market                  rows    51 dates  1 | return vs date median   +4.1%  positive 1/1 | each sector-date once: median  +5.2% (n=22) | P/E change vs median  +15.7%
+     by date: {'2019-06': (0.56, 20), '2019-09': (0.3, -3), '2019-12': (0.53, -9), '2020-03': (0.41, -1), '2020-06': (0.26, 4), '2020-09': (0.7, -2), '2021-03': (0.91, 3), '2021-09': (0.85, 0), '2021-12': (0.63, -3), '2022-03': (0.41, 1), '2022-06': (0.34, -3)}
+T5 sector states, h=1
+  START_v3                           rows    51 dates  3 | return vs date median  +10.0%  positive 3/3 | each sector-date once: median  +6.8% (n=15) | P/E change vs median   +5.1%
+  CLEAN_STAGE2                       rows  1010 dates 13 | return vs date median   -4.9%  positive 8/13 | each sector-date once: median  +2.2% (n=261) | P/E change vs median   -9.3%
+  SOFT_TRIM_50%                      rows    61 dates  3 | return vs date median   +4.0%  positive 2/3 | each sector-date once: median +27.0% (n=13) | P/E change vs median   -3.6%
+  HARD_EXIT                          rows   681 dates 11 | return vs date median   +0.9%  positive 5/11 | each sector-date once: median  -1.8% (n=184) | P/E change vs median   +1.8%
+  HARD_EXIT -> START_v3              rows    49 dates  3 | return vs date median  +12.6%  positive 3/3 | each sector-date once: median  +9.0% (n=13) | P/E change vs median   +5.1%
+  CLEAN held 6m+                     rows   258 dates  6 | return vs date median   +9.2%  positive 5/6 | each sector-date once: median  +1.3% (n=59) | P/E change vs median  +13.5%
+T6 upswing idea, h=1
+  healthy sector + EPS boom          rows   569 dates 11 | return vs date median   -0.7%  positive 6/11 | each sector-date once: median  +3.8% (n=214) | P/E change vs median  -10.2%
+  healthy sector, no boom            rows   448 dates 12 | return vs date median   -2.3%  positive 7/12 | each sector-date once: median  +2.0% (n=198) | P/E change vs median   -1.4%
+  HARD_EXIT + EPS falling            rows   231 dates 10 | return vs date median   -2.2%  positive 3/10 | each sector-date once: median  -1.9% (n=105) | P/E change vs median  +10.5%
+  HARD_EXIT + EPS boom               rows   319 dates  9 | return vs date median   -0.6%  positive 5/9 | each sector-date once: median  -1.7% (n=121) | P/E change vs median   -0.3%
+T7 HARD_EXIT by market health, h=1
+  healthy market                     rows   605 dates 10 | return vs date median   +1.3%  positive 5/10 | each sector-date once: median  -1.7% (n=140) | P/E change vs median   -1.0%
+  washed-out market                  rows    51 dates  1 | return vs date median   +3.6%  positive 1/1 | each sector-date once: median  -0.7% (n=22) | P/E change vs median   +4.6%
+     by date: {'2019-06': (0.56, 39), '2019-09': (0.3, 1), '2019-12': (0.53, -7), '2020-03': (0.41, 2), '2020-06': (0.26, 2), '2020-09': (0.7, -7), '2021-03': (0.91, -5), '2021-09': (0.85, -4), '2021-12': (0.63, -5), '2022-03': (0.41, 1), '2022-06': (0.34, -1)}
+
+T8 cycle sectors, 1y miss: average-cycle earnings x own normal P/E vs price unchanged (= today's P/E on unchanged EPS)
+                    n  breadth  cycle  today
+w     date                                  
+False 2022-09-01   90     62.5   51.0   37.0
+      2022-12-01   93     76.5   56.0   38.0
+      2023-03-01   96     43.3   66.0   61.0
+      2023-06-01  103     70.0   68.0   47.0
+      2023-09-01  106     90.5   70.0   42.0
+      2023-12-01  111     90.9   57.0   28.0
+      2024-03-01  113     80.3   44.0   23.0
+      2024-06-01  119     75.0   44.0   22.0
+      2024-09-01  126     84.6   49.0   21.0
+      2024-12-01  129     57.1   47.0   24.0
+      2025-06-01  133     45.5   47.0   20.0
+      2025-09-01  135     44.4   46.0   27.0
+      2025-12-01  136     45.5   42.0   20.0
+True  2025-03-01  132      6.7   47.0   30.0

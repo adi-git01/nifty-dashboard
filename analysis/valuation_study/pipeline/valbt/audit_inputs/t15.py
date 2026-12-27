@@ -1,0 +1,18 @@
+from h import *
+np.seterr(all="ignore"); pd.set_option("display.width",220); pd.set_option("display.max_columns",40)
+Y=pd.read_parquet(B+"/data/scored.parquet"); X=pd.read_parquet(B+"/data/preds.parquet"); C=pd.read_parquet(B+"/data/close.parquet")
+S=pd.concat([pd.read_csv("/home/user/nifty-dashboard/data/"+f,usecols=["ticker","field","period"]) for f in("fundamentals_annual.csv","fundamentals_ext_annual.csv","fundamentals_annual_extra.csv")]); S["period"]=pd.to_datetime(S.period)
+al=set(S.ticker); print("companies in annual files",len(al),"with Yahoo price",len(al&set(C.columns)),"none",len(al-set(C.columns)),sorted(al-set(C.columns))[:40])
+L=C.ffill().index[-1]; lastd=C.apply(lambda s:s.last_valid_index()); print("price series ending >30d before end:",(lastd<L-pd.Timedelta(days=30)).sum(), lastd[lastd<L-pd.Timedelta(days=30)].dt.year.value_counts().to_dict())
+for y in (2017,2018,2020,2023):
+    z=set(S[(S.field=="np")&(S.period==f"{y}-03-31")].ticker); print("FY",y,"filers in file",len(z),"with price at Sep",sum(1 for t in z if t in C and C[t][:f"{y}-09-01"].last_valid_index() is not None))
+print({k:(k+".NS" in al,k+".NS" in C) for k in "DHFL RCOM JETAIRWAYS HDFC MINDTREE RELCAPITAL VAKRANGEE COX&KINGS PCJEWELLER YESBANK LAKSHVILAS SINTEX MANPASAND SREINFRA FRETAIL VIDEOIND ALBK SYNDIBANK ORIENTBANK GRUH ESSAROIL CAIRN TATAMTRDVR LTI MINDAIND SHRIRAMCIT INOXLEISURE".split()})
+print("delist rows",Y.delist.sum())
+seam={"SILVERTUC":"2026-01-01","TRENT":"2026-01-01","GENESYS":"2026-07-27","BANSALWIRE":"2026-10-06","SBCL":"2026-12-15","REDTAPE":"2025-01-01","CONCOR":"2025-01-01","IRISDOREME":"2025-07-01","PARAS":"2025-01-01","SHARDAMOTR":"2025-01-01","THYROCARE":"2020-11-17","IFGLEXPOR":"2020-11-17","INDIAMART":"2020-11-17","CGCL":"2024-01-01","GPIL":"2024-01-01","MOTILALOFS":"2024-01-01"}
+Y=Y[Y.gates&~Y.jump&~Y.delist&~((Y["mode"]=="A")&(Y.date=="2024-09-01"))]; Y["bad"]=[r.ticker in seam and r.date<pd.Timestamp(seam[r.ticker]) for r in Y.itertuples()]
+Y["err"]=np.log(Y.p_h/Y.fv_base.clip(lower=1)); f=lambda s:(np.exp(s)-1)*100
+def acc(g): return pd.Series(dict(n=len(g),bias=f(g.err.median()),miss=f(g.err.abs().median()),in25=100*(g.err.abs()<np.log(1.25)).mean(),abovebull=100*(g.zone=="above bull").mean()))
+print("as is"); print(Y[Y.ok_data].groupby("h").apply(acc).round(2)); print("without seam rows",(Y.bad&Y.ok_data).sum()); print(Y[Y.ok_data&~Y.bad].groupby("h").apply(acc).round(2)); print("Large as is"); print(Y[Y.ok_data&(Y.cap=="Large")].groupby("h").apply(acc).round(2)); print("the ok_data-rejected rows (minority cos), non-seam"); print(Y[~Y.ok_data&~Y.bad].groupby("h").apply(acc).round(2)); z=X[~X.ok_data]; r=X[X.ok_data].groupby("date").mcap.apply(lambda s:s.nlargest(100).min()); print("rejected preds",len(z),"of which top-100 size",sum(a.mcap>=r[a.date] for a in z.itertuples()))
+dem=["TMPV","TRIVENI","SANOFI","CHEMBOND","CPCAP","GOODYEAR","GRAUWEIL","POLICYBZR"]; dd=dict(TMPV="2025-10-14",TRIVENI="2026-07-22",SANOFI="2024-06-13",CHEMBOND="2025-05-09",CPCAP="2025-05-09",GOODYEAR="2026-04-20",GRAUWEIL="2026-04-20",POLICYBZR="2026-09-24"); print("sub-threshold demerger/unexplained drop rows inside horizon",sum(1 for r in Y[Y.ok_data].itertuples() if r.ticker in dd and r.date<pd.Timestamp(dd[r.ticker])<=r.dt_h))
+print("EV rows in main",Y.track.eq("CAPEX_EV_EBITDA").mean()); print("xc>0 preds",(X.xc>0).sum(),"tiny np<5cr",((X.ttm_eps*X.mcap/X.price)<5).sum(),len(X))
+for k in ("CAPEX_EV_EBITDA","COMPOUNDER_2STAGE","CYCLICAL_MIDCYCLE","BFSI_EXCESS_RETURN"): g=Y[(Y.track==k)&(Y.h==1)&(Y.bzone!="NA")&Y.ok_data]; print(k,g.bzone.value_counts(normalize=True).round(2).to_dict())
