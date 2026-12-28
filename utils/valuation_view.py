@@ -328,6 +328,64 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
             "not a 1Y Buy/Sell price trigger."
         )
 
+    # Read-Only Model A Business-Path Benchmark (Nifty 500 5-DOF Ridge — does NOT alter Valuation v6.0)
+    if not us and res.get("identity") != "BFSI":
+        try:
+            from utils import model_a_benchmark as _ma
+            _mab = _ma.score_stock_model_a(res.get("ticker", ticker), root=".")
+            if _mab.get("status") == "OK":
+                _univ_tag = "Nifty 500" if _mab.get("in_nifty500") else "Extended NSE"
+                st.markdown(f"**🧪 Model A Business-Path Benchmark** *(5-DOF Ridge · {_univ_tag} · Read-Only)*")
+                _mc = st.columns(4)
+                _mc[0].metric(
+                    "Model A EBIT (1Y / 2Y)",
+                    f"{_mab['model_a_1y_pct']:+.1f}% / {_mab['model_a_2y_pct']:+.1f}%",
+                    f"FY{_mab['fy']} base",
+                    delta_color="off",
+                )
+                _mc[1].metric(
+                    "Naive Trailing Pace (2Y)",
+                    f"{_mab['naive_2y_pct']:+.1f}%",
+                    f"1Y {_mab['naive_1y_pct']:+.1f}%",
+                    delta_color="off",
+                )
+                _mc[2].metric(
+                    "Shrinkage Gap (2Y)",
+                    f"{_mab['shrinkage_gap_2y_pp']:+.1f} pp",
+                    f"1Y {_mab['shrinkage_gap_1y_pp']:+.1f} pp vs trailing",
+                    delta_color="off",
+                )
+                _mc[3].metric(
+                    "Cycle Read",
+                    _mab["signal_label"],
+                    "Cyclical OPM" if _mab.get("is_cyc") else "Steady OPM",
+                    delta_color="off",
+                )
+                with st.expander("Model A 5-Driver Breakdown (vs Nifty 500 Peer Mean)", expanded=False):
+                    _drv_df = pd.DataFrame([
+                        {
+                            "Driver": d_["label"],
+                            "Stock Value": d_["value_str"],
+                            "Nifty 500 Mean": d_["peer_mean_str"],
+                            "2Y EBIT Impact (pp)": d_["impact_2y_pp"],
+                        }
+                        for d_ in (_mab.get("drivers") or [])
+                    ])
+                    st.dataframe(
+                        _drv_df,
+                        hide_index=True,
+                        width="stretch",
+                        column_config={
+                            "2Y EBIT Impact (pp)": st.column_config.NumberColumn(format="%+.1f pp"),
+                        },
+                    )
+                    st.caption(
+                        f"{_mab.get('oos_meta', '')}. Strictly a read-only sanity check alongside "
+                        "Valuation v6.0 — does not modify fair-value scenarios or ratings."
+                    )
+        except Exception:
+            pass
+
     # Tier 3: Trap & Re-Rating Guardrails Banner
     _traps = res.get("trap_flags") or []
     _rerates = res.get("rerate_flags") or []

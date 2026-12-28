@@ -1283,6 +1283,26 @@ def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
         },
         "recent_breakouts": bo_hits,
     }
+    try:
+        from utils import model_a_benchmark as _MA
+        _mab = _MA.score_stock_model_a(sym, root=root)
+        if _mab.get("status") == "OK":
+            out["model_a_benchmark"] = {
+                "status": "OK",
+                "fy": _mab.get("fy"),
+                "in_nifty500": bool(_mab.get("in_nifty500")),
+                "is_cyc": bool(_mab.get("is_cyc")),
+                "model_a_1y_pct": _mab.get("model_a_1y_pct"),
+                "model_a_2y_pct": _mab.get("model_a_2y_pct"),
+                "naive_2y_pct": _mab.get("naive_2y_pct"),
+                "shrinkage_gap_2y_pp": _mab.get("shrinkage_gap_2y_pp"),
+                "signal_label": _mab.get("signal_label"),
+                "oos_meta": _mab.get("oos_meta"),
+            }
+        else:
+            out["model_a_benchmark"] = {"status": _mab.get("status"), "reason": _mab.get("reason", "")}
+    except Exception:
+        pass
     return _sanitize(out)
 
 
