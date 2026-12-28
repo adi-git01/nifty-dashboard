@@ -433,6 +433,127 @@ def _format_val(feat: str, v: float) -> str:
     return f"{v:.2f}"
 
 
+def explain_model_a_driver(d: Dict[str, Any], is_cyc: bool) -> Dict[str, str]:
+    """Return plain-English headline, 1-line detail, and tone ('pos'|'neg'|'neutral') for a Model A driver."""
+    feat = str(d.get("feature", ""))
+    val = float(d.get("value", 0.0))
+    imp = float(d.get("impact_2y_pp", 0.0))
+    tone = "pos" if imp >= 0.5 else ("neg" if imp <= -0.5 else "neutral")
+
+    if feat == "g_firm":
+        pct = val * 100.0
+        if val >= 0.35:
+            return {
+                "headline": "Extreme base-effect & mean-reversion risk",
+                "detail": f"+{pct:.0f}%/yr EBIT spikes rarely sustain for 5 straight years; starting from a huge base creates a {imp:+.1f} pp downward pull.",
+                "tone": tone,
+            }
+        if val >= 0.15:
+            return {
+                "headline": "Strong trailing pace (modest mean-reversion)",
+                "detail": f"3Y EBIT growth of {pct:+.1f}%/yr sits above the Nifty 500 average, so Model A trims extrapolation ({imp:+.1f} pp).",
+                "tone": tone,
+            }
+        if val >= 0.0:
+            return {
+                "headline": "Measured / below-average trailing base",
+                "detail": f"Modest {pct:+.1f}%/yr trailing EBIT pace leaves room for steady compounding ({imp:+.1f} pp vs peers).",
+                "tone": tone,
+            }
+        return {
+            "headline": "Depressed trailing EBIT base (rebound tailwind)",
+            "detail": f"Shrinking 3Y EBIT ({pct:+.1f}%/yr) lowers the hurdle and creates statistical mean-reversion uplift ({imp:+.1f} pp).",
+            "tone": tone,
+        }
+
+    if feat == "z_cyc":
+        if not is_cyc:
+            return {
+                "headline": "Steady-margin business",
+                "detail": "Non-cyclical OPM history — zero peak/trough margin fade penalty applied.",
+                "tone": "neutral",
+            }
+        if val >= 0.8:
+            return {
+                "headline": "Peak-margin territory",
+                "detail": f"Operating margins sit {val:+.2f}σ above their 5Y median in a cyclical-OPM business — elevated reversion risk ({imp:+.1f} pp).",
+                "tone": tone,
+            }
+        if val <= -0.8:
+            return {
+                "headline": "Trough-margin recovery setup",
+                "detail": f"Operating margins sit {val:+.2f}σ below their 5Y median — cyclical normalization provides an upside tailwind ({imp:+.1f} pp).",
+                "tone": tone,
+            }
+        return {
+            "headline": "Mid-cycle margin zone",
+            "detail": f"Operating margins ({val:+.2f}σ) sit close to their 5Y norm ({imp:+.1f} pp impact).",
+            "tone": tone,
+        }
+
+    if feat == "capg_spr":
+        pp = val * 100.0
+        if val <= -0.10:
+            return {
+                "headline": "Under-investing vs. peers",
+                "detail": f"Fixed assets + CWIP grew {abs(pp):.1f} pp slower than peers — profit strength is pricing/utilization-led rather than backed by fresh capacity ({imp:+.1f} pp).",
+                "tone": tone,
+            }
+        if val >= 0.10:
+            return {
+                "headline": "Expanding capacity faster than peers",
+                "detail": f"Fixed assets + CWIP outpaced peers by {pp:+.1f} pp — fresh capacity buildout supports the next leg of volume/EBIT ({imp:+.1f} pp).",
+                "tone": tone,
+            }
+        return {
+            "headline": "Capex in line with peers",
+            "detail": f"Asset growth ({pp:+.1f} pp vs peers) tracks the sub-industry median ({imp:+.1f} pp impact).",
+            "tone": tone,
+        }
+
+    if feat == "cfo_pat":
+        if val < 0.65:
+            pct_cash = max(val * 100.0, 0.0)
+            return {
+                "headline": "Earnings-quality red flag",
+                "detail": f"Only {pct_cash:.0f}% of 3Y reported profit converted to operating cash flow (rest tied up in receivables/inventory/WC; aligns with F3_Cliff +4.8 pp 1Y crash lift).",
+                "tone": "neg",
+            }
+        if val >= 1.00:
+            return {
+                "headline": "Strong cash-backed earnings",
+                "detail": f"{val:.2f}× 3Y CFO/PAT confirms profits are backed by real cash, supporting durability ({imp:+.1f} pp).",
+                "tone": tone,
+            }
+        return {
+            "headline": "Healthy cash conversion",
+            "detail": f"{val * 100.0:.0f}% of 3Y reported profit is converting into operating cash flow ({imp:+.1f} pp).",
+            "tone": tone,
+        }
+
+    if feat == "g_ind":
+        pct = val * 100.0
+        if val < 0.08:
+            return {
+                "headline": "Sluggish sub-industry backdrop",
+                "detail": f"Sub-industry peers are barely growing ({pct:+.1f}%/yr), so there is no broad sector wave lifting all boats ({imp:+.1f} pp).",
+                "tone": tone,
+            }
+        if val >= 0.18:
+            return {
+                "headline": "Strong sector tailwind",
+                "detail": f"Sub-industry EBIT compounding at {pct:+.1f}%/yr provides broad demand support ({imp:+.1f} pp).",
+                "tone": tone,
+            }
+        return {
+            "headline": "Steady sector pace",
+            "detail": f"Sub-industry peers are growing near normal nominal pace ({pct:+.1f}%/yr; {imp:+.1f} pp impact).",
+            "tone": tone,
+        }
+
+    return {"headline": d.get("label", feat), "detail": f"2Y EBIT impact: {imp:+.1f} pp vs Nifty 500 peer mean.", "tone": tone}
+
+
 def score_stock_model_a(ticker: str, root: str = ".") -> Dict[str, Any]:
     """Score a single NSE ticker with the read-only Nifty 500 5-DOF Ridge benchmark."""
     sym, tk = _norm_ticker(ticker)
@@ -453,18 +574,21 @@ def score_stock_model_a(ticker: str, root: str = ".") -> Dict[str, Any]:
         r = r.iloc[-1]
 
     w2, mu2 = bundle["w2"], bundle["mu2"]
+    is_cyc_flag = bool(r["is_cyc"])
     drivers = []
     for j, f in enumerate(FEATS):
         xv = float(r[f])
         impact_pp = float(w2[j] * (xv - mu2[j]) * 100.0)
-        drivers.append({
+        d_item = {
             "feature": f,
             "label": _FEAT_LABELS[f],
             "value": round(xv, 4),
             "value_str": _format_val(f, xv),
             "peer_mean_str": _format_val(f, float(mu2[j])),
             "impact_2y_pp": round(impact_pp, 1),
-        })
+        }
+        d_item.update(explain_model_a_driver(d_item, is_cyc=is_cyc_flag))
+        drivers.append(d_item)
 
     return {
         "status": "OK",

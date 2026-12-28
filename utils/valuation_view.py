@@ -466,12 +466,19 @@ def _model_a_header_html(mab: dict) -> str:
 
 
 def _model_a_drivers_chart(mab: dict) -> go.Figure:
-    """Diverging horizontal bar chart of the 5 Model A drivers' 2Y EBIT impact (pp)."""
+    """Diverging horizontal bar chart of the 5 Model A drivers' 2Y EBIT impact (pp) with plain-English hover."""
+    from utils.model_a_benchmark import explain_model_a_driver
+
+    is_cyc = bool(mab.get("is_cyc", False))
     drivers = sorted(mab.get("drivers") or [], key=lambda x: abs(float(x.get("impact_2y_pp", 0.0))))
     labels = [f"{d_['label']} ({d_['value_str']})" for d_ in drivers]
     vals = [float(d_["impact_2y_pp"]) for d_ in drivers]
     colors = ["#16a34a" if v >= 0 else "#ef4444" for v in vals]
     texts = [f"{v:+.1f} pp" for v in vals]
+    custom = []
+    for d_ in drivers:
+        ex = d_ if "headline" in d_ else explain_model_a_driver(d_, is_cyc=is_cyc)
+        custom.append([ex.get("headline", ""), ex.get("detail", "")])
 
     max_abs = max([abs(v) for v in vals] + [5.0]) * 1.32
     fig = go.Figure(go.Bar(
@@ -482,7 +489,8 @@ def _model_a_drivers_chart(mab: dict) -> go.Figure:
         opacity=0.88,
         text=texts,
         textposition="outside",
-        hovertemplate="%{y}<br>2Y EBIT Impact vs Nifty 500 mean: %{x:+.1f} pp<extra></extra>",
+        customdata=custom,
+        hovertemplate="<b>%{y}</b> (%{x:+.1f} pp)<br><b>%{customdata[0]}</b><br>%{customdata[1]}<extra></extra>",
         showlegend=False,
     ))
     fig.add_vline(x=0.0, line=dict(color="#64748b", width=1.2))
@@ -494,6 +502,54 @@ def _model_a_drivers_chart(mab: dict) -> go.Figure:
         yaxis=dict(showgrid=False),
     )
     return fig
+
+
+def _model_a_drivers_explain_html(mab: dict) -> str:
+    """Plain-English 5-driver breakdown card explaining what each Model A bar means for this stock."""
+    import html as _html
+    from utils.model_a_benchmark import explain_model_a_driver
+
+    is_cyc = bool(mab.get("is_cyc", False))
+    drivers = sorted(mab.get("drivers") or [], key=lambda x: -abs(float(x.get("impact_2y_pp", 0.0))))
+    if not drivers:
+        return ""
+
+    rows_html = []
+    for d_ in drivers:
+        ex = d_ if "headline" in d_ else explain_model_a_driver(d_, is_cyc=is_cyc)
+        imp = float(d_.get("impact_2y_pp", 0.0))
+        tone = ex.get("tone", "neutral")
+        if tone == "pos":
+            pill_bg, pill_col = "rgba(22,163,74,0.14)", "#15803d"
+        elif tone == "neg":
+            pill_bg, pill_col = "rgba(239,68,68,0.13)", "#dc2626"
+        else:
+            pill_bg, pill_col = "rgba(100,116,139,0.13)", "#475569"
+
+        lbl = _html.escape(f"{d_.get('label', '')} ({d_.get('value_str', '')})")
+        hl = _html.escape(str(ex.get("headline", "")))
+        det = _html.escape(str(ex.get("detail", "")))
+        rows_html.append(
+            "<div style='display:flex;gap:10px;align-items:flex-start;padding:6px 0;"
+            "border-bottom:1px solid rgba(148,163,184,0.18);'>"
+            f"<span style='min-width:66px;text-align:center;padding:2px 7px;border-radius:999px;"
+            f"background:{pill_bg};color:{pill_col};font-weight:700;font-size:11.5px;margin-top:1px;'>"
+            f"{imp:+.1f} pp</span>"
+            "<div style='font-size:12.3px;line-height:1.42;'>"
+            f"<b>{lbl}</b> &mdash; <span style='color:{pill_col};font-weight:600;'>{hl}:</span> "
+            f"<span style='color:#334155;'>{det}</span>"
+            "</div></div>"
+        )
+
+    return (
+        "<div style='border:1px solid rgba(148,163,184,0.32);background:rgba(248,250,252,0.75);"
+        "border-radius:10px;padding:10px 14px 6px 14px;margin-top:8px;margin-bottom:6px;'>"
+        "<div style='font-size:12px;font-weight:700;color:#0f172a;margin-bottom:4px;'>"
+        "💡 Plain-English Driver Read <span style='font-weight:400;color:#64748b;'>"
+        "(sorted by largest impact vs. Nifty 500 peer mean)</span></div>"
+        + "".join(rows_html)
+        + "</div>"
+    )
 
 
 def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: float | None = None,
@@ -631,6 +687,7 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
                         config={"displayModeBar": False},
                         key=f"{key_prefix}_ma_{res.get('ticker', ticker)}_{market}",
                     )
+                st.markdown(_model_a_drivers_explain_html(_mab), unsafe_allow_html=True)
                 st.caption(
                     f"{_mab.get('oos_meta', '')}. Strictly a read-only sanity check alongside "
                     "Valuation v6.0 — does not modify fair-value scenarios or ratings."

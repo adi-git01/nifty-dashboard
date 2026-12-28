@@ -70,4 +70,31 @@ def test_visual_builders_live():
             assert "Model A 2Y EBIT" in html_ma
             fig_ma = vv._model_a_drivers_chart(mab)
             assert isinstance(fig_ma, go.Figure) and len(fig_ma.data) == 1
+            html_exp = vv._model_a_drivers_explain_html(mab)
+            assert "Plain-English Driver Read" in html_exp
+            for drv in mab["drivers"]:
+                assert drv.get("headline") and drv.get("detail") and drv.get("tone") in ("pos", "neg", "neutral")
+
+
+def test_explain_model_a_driver_edge_cases():
+    from utils import model_a_benchmark as ma
+
+    # Peak-cycle spike + weak cash conversion + under-investing vs peers
+    d_spike = ma.explain_model_a_driver({"feature": "g_firm", "value": 0.60, "impact_2y_pp": -18.8}, is_cyc=True)
+    assert "base-effect" in d_spike["headline"].lower() and d_spike["tone"] == "neg"
+
+    d_peak = ma.explain_model_a_driver({"feature": "z_cyc", "value": 1.22, "impact_2y_pp": -5.6}, is_cyc=True)
+    assert "peak-margin" in d_peak["headline"].lower() and d_peak["tone"] == "neg"
+
+    d_steady = ma.explain_model_a_driver({"feature": "z_cyc", "value": 0.0, "impact_2y_pp": 0.0}, is_cyc=False)
+    assert "steady-margin" in d_steady["headline"].lower() and d_steady["tone"] == "neutral"
+
+    d_cap = ma.explain_model_a_driver({"feature": "capg_spr", "value": -0.252, "impact_2y_pp": -4.8}, is_cyc=True)
+    assert "under-investing" in d_cap["headline"].lower()
+
+    d_cash = ma.explain_model_a_driver({"feature": "cfo_pat", "value": 0.12, "impact_2y_pp": -1.2}, is_cyc=True)
+    assert "red flag" in d_cash["headline"].lower() and "12%" in d_cash["detail"] and d_cash["tone"] == "neg"
+
+    d_trough = ma.explain_model_a_driver({"feature": "g_firm", "value": -0.15, "impact_2y_pp": 6.5}, is_cyc=True)
+    assert "rebound" in d_trough["headline"].lower() and d_trough["tone"] == "pos"
 
