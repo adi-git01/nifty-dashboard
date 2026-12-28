@@ -51,15 +51,20 @@ def render(df: pd.DataFrame) -> None:
             "comp_rs", "return_1m", "sector"]
     cols = [c for c in cols if c in t.columns]
     if len(t):
-        st.dataframe(t.sort_values(["votes", "simba_score", "comp_rs"], ascending=False)[cols], hide_index=True,
-                     use_container_width=True,
-                     column_config={"name": "Company", "ticker": "Ticker", "votes": "Votes", "simba": "SIMBA",
-                                    "scanner": "Scanner", "technicals": "Technicals", "simba_grade": "SIMBA grade",
-                                    "simba_score": st.column_config.NumberColumn("SIMBA score", format="%d"),
-                                    "currentPrice": st.column_config.NumberColumn("Price", format="₹%.2f"),
-                                    "comp_rs": st.column_config.NumberColumn("RS vs Nifty", format="%+.1f"),
-                                    "return_1m": st.column_config.NumberColumn("1-month", format="%+.1f%%"),
-                                    "sector": "Sector"})
+        t_disp = t.sort_values(["votes", "simba_score", "comp_rs"], ascending=False).reset_index(drop=True)
+        ev = st.dataframe(t_disp[cols], hide_index=True, width="stretch",
+                          on_select="rerun", selection_mode="single-row", key="agree_today_tbl",
+                          column_config={"name": "Company", "ticker": "Ticker", "votes": "Votes", "simba": "SIMBA",
+                                         "scanner": "Scanner", "technicals": "Technicals", "simba_grade": "SIMBA grade",
+                                         "simba_score": st.column_config.NumberColumn("SIMBA score", format="%d"),
+                                         "currentPrice": st.column_config.NumberColumn("Price", format="₹%.2f"),
+                                         "comp_rs": st.column_config.NumberColumn("RS vs Nifty", format="%+.1f"),
+                                         "return_1m": st.column_config.NumberColumn("1-month", format="%+.1f%%"),
+                                         "sector": "Sector"})
+        sel_c = getattr(getattr(ev, "selection", None), "rows", None) or []
+        picked_c = str(t_disp.iloc[sel_c[0]]["ticker"]) if sel_c else str(t_disp.iloc[0]["ticker"])
+        from utils.screener_chart import render_screener_chart
+        render_screener_chart(picked_c, context_label="Consensus Agreement", key=f"agree_ch_{picked_c}")
     else:
         st.info("No stock meets that today.")
 

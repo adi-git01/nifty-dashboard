@@ -664,7 +664,7 @@ def _render_setup_radar_tab(df: pd.DataFrame):
             ev = st.dataframe(
                 dfb[disp_cols],
                 hide_index=True,
-                use_container_width=True,
+                width="stretch",
                 height=min(480, 42 + 35 * len(dfb)),
                 on_select="rerun",
                 selection_mode="single-row",
@@ -672,16 +672,20 @@ def _render_setup_radar_tab(df: pd.DataFrame):
             )
             sel_rows = getattr(getattr(ev, "selection", None), "rows", None) or []
             if sel_rows:
+                from utils.screener_chart import render_screener_chart
                 picked_sym = str(dfb.iloc[sel_rows[0]]["_sym"])
+                render_screener_chart(picked_sym, context_label=title, key=f"sr_ch_{k}_{picked_sym}")
                 b_go1, b_go2, _ = st.columns([1.6, 1.8, 2.6])
-                if b_go1.button(f"🎛️ Open {picked_sym} in Cockpit →", key=f"sr_go_{k}_{picked_sym}", type="primary", use_container_width=True):
+                if b_go1.button(f"🎛️ Open {picked_sym} in Cockpit →", key=f"sr_go_{k}_{picked_sym}", type="primary", width="stretch"):
                     st.session_state["cockpit_ticker"] = picked_sym
                     st.session_state["tv_next_view"] = "🎛️ Single-Stock Cockpit"
                     st.rerun()
-                if b_go2.button(f"💰 Open {picked_sym} in Valuation Lab →", key=f"sr_val_{k}_{picked_sym}", use_container_width=True):
+                if b_go2.button(f"💰 Open {picked_sym} in Valuation Lab →", key=f"sr_val_{k}_{picked_sym}", width="stretch"):
                     st.session_state["val_lab_ticker"] = picked_sym
                     st.session_state["tv_next_view"] = "💰 Valuation Lab"
                     st.rerun()
+            else:
+                st.caption("👆 Click any row checkbox above to preview its 18M Price / 50D / 200D / Volume & 50d CLV chart.")
 
     with sub_tabs[-3]:
         _render_dma50_hugger_subtab(my_tks)
@@ -1184,7 +1188,7 @@ def _render_valuation_radar_tab(df: pd.DataFrame):
     ev = st.dataframe(
         sub[disp_cols],
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
         height=min(520, 44 + 35 * len(sub)),
         on_select="rerun",
         selection_mode="single-row",
@@ -1203,14 +1207,16 @@ def _render_valuation_radar_tab(df: pd.DataFrame):
         },
     )
     sel = getattr(getattr(ev, "selection", None), "rows", None) or []
-    if sel:
-        picked = str(sub.iloc[sel[0]]["sym"])
+    picked = str(sub.iloc[sel[0]]["sym"]) if sel else (str(sub.iloc[0]["sym"]) if len(sub) else "")
+    if picked:
+        from utils.screener_chart import render_screener_chart
+        render_screener_chart(picked, context_label="Valuation Radar", key=f"vr_ch_{pid}_{picked}")
         b1, b2, _ = st.columns([1.8, 1.8, 2.4])
-        if b1.button(f"💰 Full Monte Carlo Valuation ({picked}) →", key=f"vr_go_val_{picked}", type="primary", use_container_width=True):
+        if b1.button(f"💰 Full Monte Carlo Valuation ({picked}) →", key=f"vr_go_val_{picked}", type="primary", width="stretch"):
             st.session_state["val_lab_ticker"] = picked
             st.session_state["tv_next_view"] = "💰 Valuation Lab"
             st.rerun()
-        if b2.button(f"🎛️ Check {picked} Chart in Cockpit →", key=f"vr_go_ck_{picked}", use_container_width=True):
+        if b2.button(f"🎛️ Check {picked} Chart in Cockpit →", key=f"vr_go_ck_{picked}", width="stretch"):
             st.session_state["cockpit_ticker"] = picked
             st.session_state["tv_next_view"] = "🎛️ Single-Stock Cockpit"
             st.rerun()
@@ -1593,18 +1599,20 @@ def _table(df: pd.DataFrame, preset_id: str = "full_matrix"):
                                                                 "scenario plays out, incl. dividend yield; compare with "
                                                                 "the 12% hurdle"),
         },
-        height=520, use_container_width=True, hide_index=True,
+        height=520, width="stretch", hide_index=True,
         on_select="rerun", selection_mode="single-row", key=f"tx_tbl_{preset_id}",
     )
     sel = getattr(getattr(ev, "selection", None), "rows", None) or []
-    if sel:
-        picked = str(v.iloc[sel[0]]["_bare_tk"]).upper()
+    picked = str(v.iloc[sel[0]]["_bare_tk"]).upper() if sel else (str(v.iloc[0]["_bare_tk"]).upper() if len(v) else "")
+    if picked:
+        from utils.screener_chart import render_screener_chart
+        render_screener_chart(picked, context_label="Techno-Funda Sweet Spot", key=f"tx_ch_{preset_id}_{picked}")
         b1, b2, _ = st.columns([1.8, 2.0, 2.2])
-        if b1.button(f"🎛️ Open {picked} in Single-Stock Cockpit →", key=f"tx_go_ck_{preset_id}_{picked}", type="primary", use_container_width=True):
+        if b1.button(f"🎛️ Open {picked} in Single-Stock Cockpit →", key=f"tx_go_ck_{preset_id}_{picked}", type="primary", width="stretch"):
             st.session_state["cockpit_ticker"] = picked
             st.session_state["tv_next_view"] = "🎛️ Single-Stock Cockpit"
             st.rerun()
-        if b2.button(f"💰 Full Monte Carlo Valuation ({picked}) →", key=f"tx_go_val_{preset_id}_{picked}", use_container_width=True):
+        if b2.button(f"💰 Full Monte Carlo Valuation ({picked}) →", key=f"tx_go_val_{preset_id}_{picked}", width="stretch"):
             st.session_state["val_lab_ticker"] = picked
             st.session_state["tv_next_view"] = "💰 Valuation Lab"
             st.rerun()
