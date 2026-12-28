@@ -6,6 +6,7 @@ Regression tests for the 3 verified Valuation v6.1 surgical fixes:
 """
 from __future__ import annotations
 
+import dataclasses
 import os
 import sys
 
@@ -67,9 +68,9 @@ def test_f3_cliff_display_only_and_bfsi_exempt(ctx):
     assert "accrual_ratio" in row
     html = _executive_summary_html(manorama)
     if manorama["earnings_quality_cliff"]:
-        assert "Cash-Quality Watch" in html
+        assert any(tok in html for tok in ("Cash-Quality Watch", "Cash-Quality Yellow Flag", "Cash-Quality Red Trap"))
     else:
-        assert "Cash-Quality Watch" not in html
+        assert "Cash-Quality" not in html
 
 
 def test_a0_sanity_business_path_unit_alignment(ctx):
@@ -86,3 +87,76 @@ def test_a0_sanity_business_path_unit_alignment(ctx):
             assert "net_debt_ps" in bp
             break
     assert found_ev, "Expected at least one CAPEX_EV_EBITDA stock in test sample"
+
+
+def test_h2_clean_cyclical_gate_rescues_high_roce_franchises(ctx):
+    # High-ROCE franchises must stay INDUSTRIAL (not auto-COMMODITY), while true commodity remains COMMODITY
+    for sym in ("CDSL", "DIVISLAB"):
+        res = V.value_stock(sym, ctx, price=_px(ctx, sym), n=500, knobs=False)
+        assert res["status"] == "OK"
+        assert res["identity"] == "INDUSTRIAL", f"{sym} should be INDUSTRIAL under H2 (got {res['identity']})"
+        assert not res.get("auto_cyclical", False)
+
+    tata = V.value_stock("TATASTEEL", ctx, price=_px(ctx, "TATASTEEL"), n=500, knobs=False)
+    assert tata["status"] == "OK"
+    assert tata["identity"] == "COMMODITY"
+
+
+def test_pivot_stage_and_yellow_red_cash_flags(ctx):
+    # BFSI must always have empty pivot_stage / clean_pivot=False / empty pivot_cash_flag
+    hdfc = V.value_stock("HDFCBANK", ctx, price=_px(ctx, "HDFCBANK"), n=500, knobs=False)
+    assert hdfc["status"] == "OK"
+    assert hdfc["pivot_stage"] == ""
+    assert hdfc["clean_pivot"] is False
+    assert hdfc["pivot_cash_flag"] == ""
+
+    # Non-BFSI must export pivot fields in res, snapshot, and summary_row, and render cleanly in HTML
+    valid_stages = {
+        "", "Stage_1_Capex_JCurve", "Stage_2_Inflection",
+        "Stage_3_Breakout", "Stage_4A_Plateau", "Stage_4B_Rollover_Trap",
+    }
+    valid_flags = {"", "WATCH", "YELLOW_FLAG", "RED_TRAP"}
+    for sym in ("MANORAMA", "HEROMOTOCO"):
+        res = V.value_stock(sym, ctx, price=_px(ctx, sym), n=500, knobs=False)
+        assert res["status"] == "OK"
+        assert res["pivot_stage"] in valid_stages
+        assert isinstance(res["clean_pivot"], bool)
+        assert res["pivot_cash_flag"] in valid_flags
+        row = V.summary_row(res)
+        assert row["pivot_stage"] == res["pivot_stage"]
+        assert row["clean_pivot"] is res["clean_pivot"]
+        assert row["pivot_cash_flag"] == res["pivot_cash_flag"]
+        assert "EARNINGS_QUALITY_CLIFF" not in (res.get("trap_flags") or [])
+        html = _executive_summary_html(res)
+        if res["pivot_stage"]:
+            assert "Pivot Stage" in html
+
+    # Verify synthetic Yellow Flag & Red Trap HTML rendering
+    mock_y = {**hdfc, "pivot_stage": "Stage_3_Breakout", "clean_pivot": True,
+              "earnings_quality_cliff": True, "pivot_cash_flag": "YELLOW_FLAG", "accrual_ratio": 0.08}
+    html_y = _executive_summary_html(mock_y)
+    assert "Pivot Stage 3 Breakout" in html_y and "iROIC&gt;ROIC" in html_y
+    assert "Cash-Quality Yellow Flag" in html_y
+
+    mock_r = {**hdfc, "pivot_stage": "Stage_4B_Rollover_Trap", "clean_pivot": False,
+              "earnings_quality_cliff": True, "pivot_cash_flag": "RED_TRAP", "accrual_ratio": 0.09}
+    html_r = _executive_summary_html(mock_r)
+    assert "Pivot Stage 4B Rollover" in html_r
+    assert "Cash-Quality Red Trap" in html_r
+
+
+def test_verified_pivot_override_uses_clean_margin_without_mutating_ctx(ctx):
+    base_res = V.value_stock("MANORAMA", ctx, price=_px(ctx, "MANORAMA"), n=500, knobs=False)
+    assert base_res["status"] == "OK"
+    m_ttm = float((base_res.get("scenario_inputs") or {}).get("margin_ttm", np.nan))
+    assert np.isfinite(m_ttm) and m_ttm > 0.01
+
+    ov_before = dict(ctx.overrides)
+    ctx_piv = dataclasses.replace(ctx, overrides={**ctx.overrides, "MANORAMA": {"identity": "INDUSTRIAL", "m_base": m_ttm}})
+    piv_res = V.value_stock("MANORAMA", ctx_piv, price=_px(ctx, "MANORAMA"), n=500, knobs=False)
+    assert piv_res["status"] == "OK"
+    assert piv_res["identity"] == "INDUSTRIAL"
+    assert piv_res["label"] == "MECHANICAL + OVERRIDES"
+    assert np.isclose(piv_res["scenario_inputs"]["terminal_margin"]["base"], m_ttm, rtol=1e-4)
+    # Original ctx must remain untouched
+    assert ctx.overrides == ov_before

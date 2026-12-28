@@ -937,11 +937,16 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
                 _np_yoy = a_np.dropna().pct_change().dropna().iloc[-5:]
                 _min_np_drop = float(_np_yoy.min()) if len(_np_yoy) else 0.0
                 _had_bust = (_min_np_drop <= -0.25) or (_max_opm_drop >= 5.0)
-                if _had_bust and (_opm_rng >= 10.0 or _opm_cv5 > 0.25):
+                _roce_5 = a_roce.dropna().iloc[-5:]
+                _med_roce_5y = float(_roce_5.median()) / 100.0 if len(_roce_5) >= 3 else np.nan
+                _low_roce_cyclical = (not np.isfinite(_med_roce_5y)) or (_med_roce_5y < 0.20)
+                if _had_bust and _low_roce_cyclical and (_opm_rng >= 10.0 or _opm_cv5 > 0.25):
                     ident = "COMMODITY"
                     out["auto_cyclical"] = True
                     note(f"auto-classified cyclical/commodity (5Y OPM range {_opm_rng:.1f}pp, max OPM drop -{_max_opm_drop:.1f}pp, "
                          f"CV {_opm_cv5:.2f}, worst PAT {_min_np_drop:+.0%}) -- valued on mid-cycle margins")
+                elif _had_bust and not _low_roce_cyclical and (_opm_rng >= 10.0 or _opm_cv5 > 0.25):
+                    note(f"high-ROCE franchise (5Y med ROCE {_med_roce_5y:.0%} >= 20%): kept on INDUSTRIAL track despite margin swing")
     if gran in MIXED_GRAN and "identity" not in ov:
         note("Diversified group: may need a mini-SOTP (>10% PAT from a different multiple class) -- "
              "set it via overrides; run as INDUSTRIAL")
@@ -1027,6 +1032,87 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     capex_info = _cc.compute_stock_capex_profile(a_fa, a_cwip, a_roce, roic_info["roic_op"], cfo_pat)
     roic_op = roic_info["roic_op"]
     roce_eff = roic_op if (ident != "BFSI" and np.isfinite(roic_op) and roic_op > 0) else roce_now
+    iroic_3y = (
+        _cc.compute_incremental_roic(a_op, a_dep, a_fa, a_cwip, a_book, a_borr, a_inv, tax_eff=tax_eff)
+        if ident != "BFSI" else np.nan
+    )
+
+    # Strictly PIT Quantitative Pivot Stage classifier (Non-BFSI only; empirical PBO=0.00 on clean Stage 2/3)
+    pivot_stage = ""
+    if ident != "BFSI":
+        _opm_s = a_opm.dropna() / 100.0
+        if len(_opm_s) >= 3:
+            _opm_now = float(_opm_s.iloc[-1])
+            _opm_prev = _opm_s.iloc[:-1].iloc[-5:]
+            _opm_5y_med = float(_opm_prev.median()) if len(_opm_prev) else np.nan
+            _opm_5y_max_prev = float(_opm_prev.max()) if len(_opm_prev) else np.nan
+            _opm_1y_chg = float(_opm_s.iloc[-1] - _opm_s.iloc[-2]) if len(_opm_s) >= 2 else np.nan
+            _opm_3y_chg = float(_opm_s.iloc[-1] - _opm_s.iloc[-4]) if len(_opm_s) >= 4 else np.nan
+            _roce_s = a_roce.dropna() / 100.0
+            _roce_a_now = float(_roce_s.iloc[-1]) if len(_roce_s) else np.nan
+            _roce_3y_chg = float(_roce_s.iloc[-1] - _roce_s.iloc[-4]) if len(_roce_s) >= 4 else np.nan
+            _fa_cwip = a_fa.add(a_cwip.reindex(a_fa.index).fillna(0.0), fill_value=np.nan).dropna()
+            _fa_mult_3y = (
+                float(_fa_cwip.iloc[-1] / _fa_cwip.iloc[-4])
+                if (len(_fa_cwip) >= 4 and float(_fa_cwip.iloc[-4]) > 0) else np.nan
+            )
+            _sal_s = a_sales.dropna()
+            _s_1y = float(_sal_s.iloc[-1] / _sal_s.iloc[-2] - 1.0) if (len(_sal_s) >= 2 and float(_sal_s.iloc[-2]) > 0) else np.nan
+            _s_3y = (
+                float((_sal_s.iloc[-1] / _sal_s.iloc[-4]) ** (1.0 / 3.0) - 1.0)
+                if (len(_sal_s) >= 4 and float(_sal_s.iloc[-4]) > 0 and float(_sal_s.iloc[-1]) > 0) else np.nan
+            )
+
+            _is_4b = bool(
+                np.isfinite(_opm_now) and np.isfinite(_opm_5y_max_prev) and (_opm_now < _opm_5y_max_prev - 0.02)
+                and (earnings_quality_cliff or (np.isfinite(_roce_3y_chg) and _roce_3y_chg <= -0.03))
+            )
+            _is_s3 = bool(
+                (not _is_4b) and np.isfinite(_opm_now) and np.isfinite(_opm_5y_med) and _opm_5y_med > 0
+                and ((_opm_now - _opm_5y_med >= 0.04) or (_opm_now / _opm_5y_med >= 1.35))
+                and (np.isfinite(_opm_5y_max_prev) and _opm_now >= _opm_5y_max_prev)
+                and ((np.isfinite(_roce_a_now) and _roce_a_now >= 0.18) or (np.isfinite(_roce_3y_chg) and _roce_3y_chg >= 0.03))
+            )
+            _is_s2 = bool(
+                (not _is_4b) and (not _is_s3) and np.isfinite(_opm_now) and np.isfinite(_opm_5y_med) and _opm_5y_med > 0
+                and ((0.015 <= _opm_now - _opm_5y_med < 0.04) or (1.20 <= _opm_now / _opm_5y_med < 1.35))
+                and (np.isfinite(_opm_1y_chg) and _opm_1y_chg > 0)
+                and (not np.isfinite(_roce_3y_chg) or _roce_3y_chg >= 0)
+            )
+            _is_s1 = bool(
+                (not _is_4b) and (not _is_s3) and (not _is_s2)
+                and np.isfinite(_fa_mult_3y) and _fa_mult_3y >= 1.50
+                and (np.isfinite(_roce_a_now) and _roce_a_now >= 0.10)
+                and (not np.isfinite(_opm_1y_chg) or _opm_1y_chg >= -0.02)
+            )
+            _is_4a = bool(
+                (not _is_4b) and (not _is_s3) and (not _is_s2) and (not _is_s1)
+                and np.isfinite(_opm_3y_chg) and abs(_opm_3y_chg) < 0.015
+                and np.isfinite(_opm_now) and _opm_now >= 0.18
+                and np.isfinite(_s_1y) and np.isfinite(_s_3y) and (_s_1y < _s_3y - 0.05)
+            )
+            if _is_s3:
+                pivot_stage = "Stage_3_Breakout"
+            elif _is_s2:
+                pivot_stage = "Stage_2_Inflection"
+            elif _is_s1:
+                pivot_stage = "Stage_1_Capex_JCurve"
+            elif _is_4b:
+                pivot_stage = "Stage_4B_Rollover_Trap"
+            elif _is_4a:
+                pivot_stage = "Stage_4A_Plateau"
+
+    clean_pivot = bool(
+        ident != "BFSI"
+        and pivot_stage in ("Stage_2_Inflection", "Stage_3_Breakout")
+        and (gran not in COMMODITY_GRAN)
+        and np.isfinite(iroic_3y) and np.isfinite(roic_op) and iroic_3y > roic_op
+    )
+    pivot_cash_flag = (
+        "YELLOW_FLAG" if (earnings_quality_cliff and pivot_stage in ("Stage_2_Inflection", "Stage_3_Breakout"))
+        else ("RED_TRAP" if (earnings_quality_cliff and pivot_stage == "Stage_4B_Rollover_Trap")
+              else ("WATCH" if earnings_quality_cliff else ""))
+    )
 
     # Clean normalized EPS (operating EBIT minus current run-rate interest, after normal tax)
     # Prevents one-off other_income/demerger spikes AND reflects post-IPO debt cuts (THELEELA)
@@ -1460,6 +1546,9 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
             if np.isfinite(m_ttm) and m_ttm > base_m and (len(q_marg) >= 4 and (q_marg.iloc[-4:] > base_m).all() or (np.isfinite(q_d_opm) and q_d_opm >= 1.0)):
                 base_m = 0.50 * base_m + 0.50 * m_ttm
                 note("structural margin expansion: base terminal margin lifted halfway to clean TTM")
+            if clean_pivot and np.isfinite(m_ttm) and m_ttm > base_m and (not np.isfinite(q_d_opm) or q_d_opm > -1.5) and cap_cycle_state != "CAPITAL_GLUT":
+                base_m = m_ttm
+                note(f"clean {pivot_stage.replace('_', ' ')} (OPM breakout + iROIC > ROIC): base terminal margin held at clean TTM")
             # Symmetric margin-crack guard (catches DIXON margin compression)
             if np.isfinite(q_d_opm) and q_d_opm <= -1.5 and np.isfinite(m_ttm) and m_ttm < base_m:
                 base_m = 0.50 * base_m + 0.50 * m_ttm
@@ -1758,7 +1847,6 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
         exp_gap_pp = (delivered_metric - implied_metric) * 100.0 if (np.isfinite(delivered_metric) and np.isfinite(implied_metric)) else np.nan
         exp_label = "ROE"
         implied_cap_years = np.nan
-        iroic_3y = np.nan
     else:
         implied_metric = _cc.solve_implied_growth_5y(spot_pe_clean, r, roic_op, us=us)
         deliv_parts = [x for x in (ttm_yoy, _cagr(a_np, 3), q2_sales_yoy) if np.isfinite(x)]
@@ -1766,7 +1854,6 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
         exp_gap_pp = (delivered_metric - implied_metric) * 100.0 if (np.isfinite(delivered_metric) and np.isfinite(implied_metric)) else np.nan
         exp_label = "5Y EPS CAGR"
         implied_cap_years = _cc.solve_implied_cap_years(spot_pe_clean, r, g["base"], roic_op, us=us)
-        iroic_3y = _cc.compute_incremental_roic(a_op, a_dep, a_fa, a_cwip, a_book, a_borr, a_inv, tax_eff=tax_eff)
     out["expectations"] = dict(
         metric_kind=exp_label,
         implied=float(implied_metric) if np.isfinite(implied_metric) else np.nan,
@@ -1778,8 +1865,14 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
         out["snapshot"]["iroic_3y"] = float(iroic_3y) if np.isfinite(iroic_3y) else np.nan
         out["snapshot"]["earnings_quality_cliff"] = earnings_quality_cliff
         out["snapshot"]["accrual_ratio"] = round(accrual_ratio, 4) if np.isfinite(accrual_ratio) else np.nan
+        out["snapshot"]["pivot_stage"] = pivot_stage
+        out["snapshot"]["clean_pivot"] = clean_pivot
+        out["snapshot"]["pivot_cash_flag"] = pivot_cash_flag
     out["earnings_quality_cliff"] = earnings_quality_cliff
     out["accrual_ratio"] = round(accrual_ratio, 4) if np.isfinite(accrual_ratio) else np.nan
+    out["pivot_stage"] = pivot_stage
+    out["clean_pivot"] = clean_pivot
+    out["pivot_cash_flag"] = pivot_cash_flag
     out["valuation_mode"] = "RICH_HALF_GIVEBACK_V61"
     if ev_ebitda_mode:
         out["business_path"] = dict(
@@ -2086,6 +2179,9 @@ def summary_row(res: dict) -> dict:
                cyclical_peak_guard=bool(m.get("cyclical_peak_guard", False)),
                earnings_quality_cliff=bool(res.get("earnings_quality_cliff", False)),
                accrual_ratio=res.get("accrual_ratio", np.nan),
+               pivot_stage=res.get("pivot_stage", ""),
+               clean_pivot=bool(res.get("clean_pivot", False)),
+               pivot_cash_flag=res.get("pivot_cash_flag", ""),
                grid=json.dumps([round(x, 2) for x in res["grid"]]))
     return row
 

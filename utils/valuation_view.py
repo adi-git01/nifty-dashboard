@@ -12,6 +12,7 @@ Valuation panels for the Technicals tab (mechanical v4.1, utils/valuation.py).
 """
 from __future__ import annotations
 
+import dataclasses
 import json
 import os
 
@@ -290,14 +291,42 @@ def _executive_summary_html(
             "<span style='padding:4px 10px;border-radius:999px;background:rgba(245,158,11,0.16);"
             "color:#b45309;font-weight:700;font-size:12px;'>⚠️ Peak-Margin Watch (Mid-Cycle EPS)</span>"
         )
+    _p_stg = str(res.get("pivot_stage") or "")
+    if _p_stg:
+        _p_meta = {
+            "Stage_3_Breakout": ("🚀 Pivot Stage 3 Breakout", "rgba(22,163,74,0.14)", "#15803d"),
+            "Stage_2_Inflection": ("🌱 Pivot Stage 2 Inflection", "rgba(13,148,136,0.14)", "#0f766e"),
+            "Stage_1_Capex_JCurve": ("🏗️ Pivot Stage 1 Capex J-Curve", "rgba(37,99,235,0.12)", "#1d4ed8"),
+            "Stage_4A_Plateau": ("⏸️ Pivot Stage 4A Plateau", "rgba(100,116,139,0.14)", "#475569"),
+            "Stage_4B_Rollover_Trap": ("📉 Pivot Stage 4B Rollover", "rgba(239,68,68,0.14)", "#dc2626"),
+        }.get(_p_stg)
+        if _p_meta is not None:
+            _p_lbl, _p_bg, _p_col = _p_meta
+            if res.get("clean_pivot"):
+                _p_lbl += " · iROIC>ROIC"
+            pills.append(
+                f"<span title='Strictly PIT Quantitative Pivot Stage diagnostic.' "
+                f"style='padding:4px 10px;border-radius:999px;background:{_p_bg};"
+                f"color:{_p_col};font-weight:700;font-size:12px;'>{_html.escape(_p_lbl)}</span>"
+            )
     if res.get("earnings_quality_cliff"):
         _acc = res.get("accrual_ratio", np.nan)
         _acc_s = f" · Accrual {_acc:.1%}" if np.isfinite(_acc) else ""
+        _pcf = str(res.get("pivot_cash_flag") or "")
+        if _pcf == "YELLOW_FLAG":
+            _cq_lbl = f"🟡 Cash-Quality Yellow Flag (Expanding Pivot WC){_acc_s}"
+            _cq_bg, _cq_col = "rgba(245,158,11,0.16)", "#b45309"
+        elif _pcf == "RED_TRAP":
+            _cq_lbl = f"🔴 Cash-Quality Red Trap (Rollover + Weak Cash){_acc_s}"
+            _cq_bg, _cq_col = "rgba(239,68,68,0.16)", "#dc2626"
+        else:
+            _cq_lbl = f"⚠️ Cash-Quality Watch{_acc_s}"
+            _cq_bg, _cq_col = "rgba(245,158,11,0.16)", "#b45309"
         pills.append(
             "<span title='Display-only warning (zero FV/rating mutation): Non-BFSI stocks with CFO/PAT < 0.65 or "
             "Accrual > 5% had +4.8pp higher 1Y crash (<-25%) rate across 2018-2026.' "
-            "style='padding:4px 10px;border-radius:999px;background:rgba(245,158,11,0.16);"
-            f"color:#b45309;font-weight:700;font-size:12px;'>⚠️ Cash-Quality Watch{_acc_s}</span>"
+            f"style='padding:4px 10px;border-radius:999px;background:{_cq_bg};"
+            f"color:{_cq_col};font-weight:700;font-size:12px;'>{_html.escape(_cq_lbl)}</span>"
         )
 
     # Auto-generated 1-sentence plain-English takeaway
@@ -584,6 +613,33 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
         st.warning(f"**{res.get('status')}** — {res.get('reason', '')}. Being out of scope is a property of the "
                    "business, not a criticism of it.")
         return
+    if not us and res.get("identity") != "BFSI":
+        _piv_on = st.toggle(
+            "🚀 Apply Concall-Verified Pivot Override (Stage 2/3: Industrial + Hold Clean TTM Margin)",
+            value=False,
+            key=f"{key_prefix}_pivot_ov_{res.get('ticker', ticker)}",
+            help="Use ONLY after verifying a durable business-model pivot in concalls/filings. Forces INDUSTRIAL track and holds terminal base margin at clean TTM margin without mutating saved overrides.",
+        )
+        if _piv_on and price is not None and np.isfinite(float(price)) and float(price) > 0:
+            _m_ttm_ov = (res.get("scenario_inputs") or {}).get("margin_ttm", np.nan)
+            _sym_k = str(res.get("ticker", ticker)).replace(".NS", "")
+            _ov_piv = {"identity": "INDUSTRIAL"}
+            if np.isfinite(_m_ttm_ov) and float(_m_ttm_ov) > 0.005:
+                _ov_piv["m_base"] = float(_m_ttm_ov)
+            _c_base = ctx(extended=extended)
+            _norm_t = f"{_sym_k}.NS"
+            if not extended and _norm_t not in set(_c_base.annual["ticker"]):
+                _c_ext = ctx(extended=True)
+                if not _c_ext.annual.empty and _norm_t in set(_c_ext.annual["ticker"]):
+                    _c_base = _c_ext
+            _c_piv = dataclasses.replace(_c_base, overrides={**(_c_base.overrides or {}), _sym_k: _ov_piv})
+            _res_piv = value_stock(_sym_k, _c_piv, price=float(price), hi52=hi52, lo52=lo52)
+            if _res_piv.get("status") == "OK":
+                res = _res_piv
+                st.caption(
+                    f"ℹ️ **Concall-Verified Pivot Override active** (`{_res_piv.get('label', 'MECHANICAL + OVERRIDES')}`): "
+                    f"`identity=INDUSTRIAL`" + (f", `m_base={float(_m_ttm_ov):.1%}` (clean TTM margin)" if "m_base" in _ov_piv else "") + "."
+                )
     d, snap, m = res["dist"], res["snapshot"], res["multiple"]
     vb = val_bucket(d["cmp_pct"])
     qa = res["quality"]
