@@ -95,9 +95,11 @@ def test_valuation_v6_spot_mult_and_no_hard_exit_cut():
     r_clean = V.value_stock("SYNTH", ctx_clean, price=90.0, n=2000, knobs=True, as_of="2025-07-15")
     r_he = V.value_stock("SYNTH", ctx_he, price=90.0, n=2000, knobs=True, as_of="2025-07-15")
     assert r_clean["status"] == "OK" and r_he["status"] == "OK"
-    assert r_clean["valuation_mode"] == "SPOT_MULTIPLE_BUSINESS_PATH_V6"
-    # Base multiple stays anchored to spot (NOT slashed by HARD_EXIT!)
-    assert np.isclose(r_clean["multiple"]["base"], r_clean["multiple"]["spot"], rtol=0.01)
+    assert r_clean["valuation_mode"] == "RICH_HALF_GIVEBACK_V61"
+    # Base multiple uses OOS half give-back m0 * (E0/E_base)^0.5 (NOT slashed by HARD_EXIT!)
+    gb = r_clean["multiple"]["giveback_mult"]
+    assert 0.5 <= gb <= 1.5
+    assert np.isclose(r_clean["multiple"]["base"], r_clean["multiple"]["spot"] * gb, rtol=0.02)
     assert np.isclose(r_he["multiple"]["base"], r_clean["multiple"]["base"], rtol=0.01)
     assert np.isclose(r_he["multiple"]["historical_anchor"], r_clean["multiple"]["historical_anchor"], rtol=0.01)
     assert "business_path" in r_clean and len(r_clean["business_path"]["base"]) == 3
@@ -109,57 +111,66 @@ def test_valuation_v6_spot_mult_and_no_hard_exit_cut():
 def test_valuation_v6_auto_cyclical_and_peak_guard():
     from utils import valuation as V
 
-    # Non-commodity sub-industry (e.g., Chemicals) with wild 5Y OPM swing (10% -> 28%)
-    idx_a = pd.to_datetime(["2021-03-31", "2022-03-31", "2023-03-31", "2024-03-31", "2025-03-31"])
-    opms = [10.0, 12.0, 14.0, 13.0, 28.0]  # 18pp range -> auto-classified COMMODITY; TTM 28% > 1.25 * 13% med
-    rows_a = []
-    for dt, om in zip(idx_a, opms):
-        s = 2000.0
-        rows_a.extend([
-            ("CYC.NS", "sales", dt, s),
-            ("CYC.NS", "op", dt, s * om / 100.0),
-            ("CYC.NS", "opm", dt, om),
-            ("CYC.NS", "np", dt, s * om * 0.65 / 100.0),
-            ("CYC.NS", "dep", dt, 60.0),
-            ("CYC.NS", "interest", dt, 15.0),
-            ("CYC.NS", "pbt", dt, s * om / 100.0 - 75.0),
-            ("CYC.NS", "eq_cap", dt, 100.0),
-            ("CYC.NS", "reserves", dt, 900.0),
-            ("CYC.NS", "borrowings", dt, 50.0),
-            ("CYC.NS", "investments", dt, 0.0),
-            ("CYC.NS", "cfo", dt, 200.0),
-            ("CYC.NS", "cfi", dt, -50.0),
-            ("CYC.NS", "roce", dt, 22.0),
-            ("CYC.NS", "payout", dt, 10.0),
-        ])
-    A = pd.DataFrame(rows_a, columns=["ticker", "field", "period", "value"])
-    q_dts = pd.date_range("2023-06-30", "2025-03-31", freq="QE")
-    rows_q = []
-    for dt in q_dts:
-        rows_q.extend([
-            ("CYC.NS", "sales", dt, 500.0),
-            ("CYC.NS", "op", dt, 140.0),
-            ("CYC.NS", "opm", dt, 28.0),
-            ("CYC.NS", "np", dt, 90.0),
-            ("CYC.NS", "interest", dt, 4.0),
-        ])
-    Q = pd.DataFrame(rows_q, columns=["ticker", "field", "period", "value"])
-    m_dts = pd.date_range("2021-01-01", "2025-06-01", freq="MS")
-    M = pd.DataFrame({"CYC.NS": np.full(len(m_dts), 120.0)}, index=m_dts)
-    F = pd.DataFrame([
-        {"ticker": "CYC.NS", "name": "Cyc Chem", "sector": "Chemicals", "sector_granular": "Chemicals", "pe": 30.0, "pb": 3.0, "marketCap": 1e11, "beta": 1.1},
-        {"ticker": "P1.NS", "name": "P1", "sector": "Chemicals", "sector_granular": "Chemicals", "pe": 12.0, "pb": 2.0, "marketCap": 1e11, "beta": 1.1},
-        {"ticker": "P2.NS", "name": "P2", "sector": "Chemicals", "sector_granular": "Chemicals", "pe": 14.0, "pb": 2.2, "marketCap": 1e11, "beta": 1.1},
-        {"ticker": "P3.NS", "name": "P3", "sector": "Chemicals", "sector_granular": "Chemicals", "pe": 13.0, "pb": 2.1, "marketCap": 1e11, "beta": 1.1},
-    ]).set_index("ticker")
-    ctx = V.Context(A, Q, M, F, {})
-    ctx.peer_mult = pd.DataFrame({"pe": [30.0, 12.0, 14.0, 13.0], "pb": [3.0, 2.0, 2.2, 2.1]}, index=F.index)
-    res = V.value_stock("CYC", ctx, price=120.0, n=1000, knobs=False, as_of="2025-07-15")
-    assert res["status"] == "OK"
-    assert res["identity"] == "COMMODITY"
-    assert res.get("auto_cyclical") is True
-    assert res["multiple"]["cyclical_peak_guard"] is True
-    assert res["multiple"]["base"] < 20.0  # capped well below rich 30x spot!
+    def _run_case(opms, nps):
+        idx_a = pd.to_datetime(["2021-03-31", "2022-03-31", "2023-03-31", "2024-03-31", "2025-03-31"])
+        rows_a = []
+        for dt, om, npv in zip(idx_a, opms, nps):
+            s = 2000.0
+            rows_a.extend([
+                ("CYC.NS", "sales", dt, s),
+                ("CYC.NS", "op", dt, s * om / 100.0),
+                ("CYC.NS", "opm", dt, om),
+                ("CYC.NS", "np", dt, npv),
+                ("CYC.NS", "dep", dt, 60.0),
+                ("CYC.NS", "interest", dt, 15.0),
+                ("CYC.NS", "pbt", dt, s * om / 100.0 - 75.0),
+                ("CYC.NS", "eq_cap", dt, 100.0),
+                ("CYC.NS", "reserves", dt, 900.0),
+                ("CYC.NS", "borrowings", dt, 50.0),
+                ("CYC.NS", "investments", dt, 0.0),
+                ("CYC.NS", "cfo", dt, 200.0),
+                ("CYC.NS", "cfi", dt, -50.0),
+                ("CYC.NS", "roce", dt, 22.0),
+                ("CYC.NS", "payout", dt, 10.0),
+            ])
+        A = pd.DataFrame(rows_a, columns=["ticker", "field", "period", "value"])
+        q_dts = pd.date_range("2023-06-30", "2025-03-31", freq="QE")
+        rows_q = []
+        for dt in q_dts:
+            rows_q.extend([
+                ("CYC.NS", "sales", dt, 500.0),
+                ("CYC.NS", "op", dt, 140.0),
+                ("CYC.NS", "opm", dt, 28.0),
+                ("CYC.NS", "np", dt, 90.0),
+                ("CYC.NS", "interest", dt, 4.0),
+            ])
+        Q = pd.DataFrame(rows_q, columns=["ticker", "field", "period", "value"])
+        m_dts = pd.date_range("2021-01-01", "2025-06-01", freq="MS")
+        M = pd.DataFrame({"CYC.NS": np.full(len(m_dts), 120.0)}, index=m_dts)
+        F = pd.DataFrame([
+            {"ticker": "CYC.NS", "name": "Cyc Chem", "sector": "Chemicals", "sector_granular": "Chemicals", "pe": 30.0, "pb": 3.0, "marketCap": 1e11, "beta": 1.1},
+            {"ticker": "P1.NS", "name": "P1", "sector": "Chemicals", "sector_granular": "Chemicals", "pe": 12.0, "pb": 2.0, "marketCap": 1e11, "beta": 1.1},
+            {"ticker": "P2.NS", "name": "P2", "sector": "Chemicals", "sector_granular": "Chemicals", "pe": 14.0, "pb": 2.2, "marketCap": 1e11, "beta": 1.1},
+            {"ticker": "P3.NS", "name": "P3", "sector": "Chemicals", "sector_granular": "Chemicals", "pe": 13.0, "pb": 2.1, "marketCap": 1e11, "beta": 1.1},
+        ]).set_index("ticker")
+        ctx = V.Context(A, Q, M, F, {})
+        ctx.peer_mult = pd.DataFrame({"pe": [30.0, 12.0, 14.0, 13.0], "pb": [3.0, 2.0, 2.2, 2.1]}, index=F.index)
+        return V.value_stock("CYC", ctx, price=120.0, n=1000, knobs=False, as_of="2025-07-15")
+
+    # (a) Pure upward margin expander (zero down-years, like MANORAMA) stays INDUSTRIAL!
+    res_up = _run_case([10.0, 14.0, 18.0, 22.0, 28.0], [120.0, 170.0, 230.0, 290.0, 360.0])
+    assert res_up["status"] == "OK"
+    assert res_up["identity"] == "INDUSTRIAL"
+    assert not res_up.get("auto_cyclical")
+
+    # (b) True boom-bust cyclical (prior margin & PAT crash) auto-classifies COMMODITY + peak watch badge without 20x double-slash!
+    res_cyc = _run_case([24.0, 12.0, 10.0, 14.0, 28.0], [300.0, 140.0, 110.0, 160.0, 360.0])
+    assert res_cyc["status"] == "OK"
+    assert res_cyc["identity"] == "COMMODITY"
+    assert res_cyc.get("auto_cyclical") is True
+    assert res_cyc["multiple"]["cyclical_peak_guard"] is True
+    # No arbitrary 1.15x sector_med double-slash below spot on normalized mid-cycle earnings!
+    assert res_cyc["multiple"]["base"] >= res_cyc["multiple"]["spot"] * 0.90
 
 
 def test_smooth_core_metrics():

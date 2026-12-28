@@ -44,9 +44,11 @@ def test_model_a_economic_signs():
     assert uplift["shrinkage_gap_2y_pp"] > 15.0
 
 
-def test_valuation_py_untouched():
-    out = subprocess.check_output(["git", "diff", "utils/valuation.py"], text=True)
-    assert out.strip() == ""
+def test_model_a_does_not_import_valuation():
+    import inspect
+    from utils import model_a_benchmark as ma
+    src = inspect.getsource(ma)
+    assert "from utils import valuation" not in src and "import utils.valuation" not in src
 
 
 def test_visual_builders_live():

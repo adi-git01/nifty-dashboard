@@ -65,7 +65,7 @@ def ctx(extended: bool = False):
     if extended:
         files = files + ("data/fundamentals_ext_annual.csv", "data/fundamentals_ext_quarterly.csv",
                          "data/fundamentals_annual_extra.csv")
-    return _ctx(_ctx_stamp(files) + ("v6",), extended=extended)
+    return _ctx(_ctx_stamp(files) + ("v61",), extended=extended)
 
 
 def _base_label(r: str) -> str:
@@ -288,7 +288,7 @@ def _executive_summary_html(
     if m.get("cyclical_peak_guard"):
         pills.append(
             "<span style='padding:4px 10px;border-radius:999px;background:rgba(245,158,11,0.16);"
-            "color:#b45309;font-weight:700;font-size:12px;'>⚠️ Peak-Margin Guard Active</span>"
+            "color:#b45309;font-weight:700;font-size:12px;'>⚠️ Peak-Margin Watch (Mid-Cycle EPS)</span>"
         )
 
     # Auto-generated 1-sentence plain-English takeaway
@@ -304,8 +304,11 @@ def _executive_summary_html(
     else:
         pos_s = (f"<b>CMP {cur}{price:,.0f}</b> sits near the middle of the 'At Today's Multiple' "
                  f"80% scenario envelope (Bear <b>{cur}{p10:,.0f}</b> → Base <b>{cur}{p50:,.0f}</b> → Bull <b>{cur}{p90:,.0f}</b>).{imp_s}")
-    if m.get("cyclical_peak_guard"):
-        pos_s += f" Exit multiple capped at <b>{m['base']:.1f}×</b> (vs {m['spot']:.1f}× spot) on mid-cycle margins."
+    gb_m = m.get("giveback_mult", 1.0)
+    if np.isfinite(m.get("spot", np.nan)) and abs(float(gb_m) - 1.0) >= 0.03:
+        pos_s += f" OOS half give-back adjusts spot <b>{m['spot']:.1f}× → {m['base']:.1f}×</b> for forecast earnings change."
+    elif m.get("cyclical_peak_guard"):
+        pos_s += " Mid-cycle EPS normalization active."
 
     # Horizontal CMP-vs-Envelope Gauge
     lo_x = min(p10, price) * 0.90 if np.isfinite(price) else p10 * 0.90
@@ -489,7 +492,7 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
                  precomputed: dict | None = None, extended: bool = False, key_prefix: str = "val"):
     us = market == "US"
     cur = "$" if us else "₹"
-    st.markdown("#### 💰 Valuation — v6.0 Quarterly Business-Path & Spot-Multiple Scenario Envelope" + (" (SEC EDGAR filings)" if us else ""))
+    st.markdown("#### 💰 Valuation — v6.1 Quarterly Business-Path & Half-Giveback Scenario Envelope" + (" (SEC EDGAR filings)" if us else ""))
     if precomputed is not None:
         res = precomputed
     else:
@@ -813,7 +816,7 @@ def render_reference(df: pd.DataFrame):
         files = ("data/fundamentals_annual.csv", "data/fundamentals_quarterly.csv",
                  "data/monthly_prices.csv", "data/fundamentals_cache.csv",
                  "data/valuation_overrides.csv", "data/sub_industry_cycle_pulse.csv")
-        T = _reference_eval(os.path.getmtime(REFERENCE), _ctx_stamp(files) + ("v6",))
+        T = _reference_eval(os.path.getmtime(REFERENCE), _ctx_stamp(files) + ("v61",))
         if "pct_gap" in T:
             ok = T.dropna(subset=["pct_gap"])
             if len(ok):

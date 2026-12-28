@@ -51,7 +51,7 @@ def ndtr(x):
     y = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * np.exp(-z * z)
     return 0.5 * (1.0 + np.sign(x) * y)
 
-ENGINE = "v6.0 Spot-Multiple Scenario + Business-Path + Expectations MC (OOS-calibrated)"
+ENGINE = "v6.1 Rich Half-Giveback Scenario + Business-Path + Expectations MC (OOS-calibrated)"
 N_DEFAULT = 10_000
 SEED = 41
 H = np.array([1, 2, 3])
@@ -925,19 +925,23 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
                 ident = "INDUSTRIAL"
                 note(f"commodity sub-industry but stable margins (5Y range {fx_.opm_range:.0f}pp) -- valued as an "
                      "operating business (converter / brand), not a commodity price-taker")
-        # Data-driven cyclicality classifier (PIT-safe: uses only PIT-sliced a_opm and a_np)
+        # Data-driven cyclicality classifier (PIT-safe: requires an ACTUAL cyclical downturn, not pure upward expansion!)
         if ident == "INDUSTRIAL" and "identity" not in ov:
             _opm_5 = a_opm.dropna().iloc[-5:]
             if len(_opm_5) >= 4:
-                _opm_rng = float(_opm_5.max() - _opm_5.min())
+                _opm_vals = _opm_5.values.astype(float)
+                _opm_rng = float(_opm_vals.max() - _opm_vals.min())
                 _opm_cv5 = float(_opm_5.std() / max(abs(float(_opm_5.mean())), 1.0))
+                _run_max = np.maximum.accumulate(_opm_vals)
+                _max_opm_drop = float(np.max(_run_max - _opm_vals))
                 _np_yoy = a_np.dropna().pct_change().dropna().iloc[-5:]
                 _min_np_drop = float(_np_yoy.min()) if len(_np_yoy) else 0.0
-                if _opm_rng >= 10.0 or (_opm_cv5 > 0.25 and _min_np_drop <= -0.40):
+                _had_bust = (_min_np_drop <= -0.25) or (_max_opm_drop >= 5.0)
+                if _had_bust and (_opm_rng >= 10.0 or _opm_cv5 > 0.25):
                     ident = "COMMODITY"
                     out["auto_cyclical"] = True
-                    note(f"auto-classified cyclical/commodity (5Y OPM range {_opm_rng:.1f}pp, CV {_opm_cv5:.2f}, "
-                         f"worst PAT {_min_np_drop:+.0%}) -- valued on mid-cycle margins")
+                    note(f"auto-classified cyclical/commodity (5Y OPM range {_opm_rng:.1f}pp, max OPM drop -{_max_opm_drop:.1f}pp, "
+                         f"CV {_opm_cv5:.2f}, worst PAT {_min_np_drop:+.0%}) -- valued on mid-cycle margins")
     if gran in MIXED_GRAN and "identity" not in ov:
         note("Diversified group: may need a mini-SOTP (>10% PAT from a different multiple class) -- "
              "set it via overrides; run as INDUSTRIAL")
@@ -1582,27 +1586,42 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     w = WEIGHTS[wkey]
     h_w = float(sum(w[j] * H[j] for j in range(len(H))))
 
-    # Base multiple: keep today's spot multiple (fall back to historical_base_mult if spot missing/invalid)
-    mult_base_v6 = float(spot_mult) if (np.isfinite(spot_mult) and spot_mult > 0) else float(base_m_)
-
-    # Cyclical peak-margin inversion guard: never multiply peak cyclical earnings by a rich multiple
+    # Cyclical peak-margin informational watch badge (NEVER double-cuts exit P/E since COMMODITY EPS is already mid-cycle normalized!)
     cyclical_peak_guard = False
     if ident == "COMMODITY" and len(a_opm.dropna()) >= 3 and np.isfinite(opm_ttm_val):
         opm_7y_med = float((a_opm / 100.0).dropna().iloc[-7:].median())
         if opm_7y_med > 0 and opm_ttm_val > 1.25 * opm_7y_med:
-            cap_m = (sector_med * 1.15) if (np.isfinite(sector_med) and sector_med > 0) else float(base_m_)
-            if np.isfinite(cap_m) and cap_m > 0 and mult_base_v6 > cap_m:
-                mult_base_v6 = float(cap_m)
-                cyclical_peak_guard = True
-                note(f"cyclical peak-margin guard: TTM OPM {opm_ttm_val:.1%} > 1.25x 7Y median {opm_7y_med:.1%} -- "
-                     f"exit multiple capped at {cap_m:.1f}x on mid-cycle earnings")
+            cyclical_peak_guard = True
+            note(f"cyclical peak-margin watch: TTM OPM {opm_ttm_val:.1%} > 1.25x 7Y median {opm_7y_med:.1%} -- "
+                 f"earnings normalized to mid-cycle OPM (no artificial exit-multiple cap)")
 
-    # Cap-scaled 80% log-spread band (from locked OOS study formula.py: SD_KEEP * CAP_F)
+    # Base multiple: locked OOS `rich` half give-back from formula.py: m0 * (E0 / E_base)^0.5
+    # (beat keep_spot at every locked horizon 0.5Y/1Y/2Y/3Y & beat flat price at 3Y with near-zero bias!)
+    if ev_ebitda_mode:
+        e0_basis = float(ebitda_ttm / shares) if (np.isfinite(ebitda_ttm) and shares > 0) else np.nan
+        e_base_w = float(sum(w[j] * ebitda_ps_path["base"][j] for j in range(len(H))))
+    else:
+        e0_basis = float(lev0) if np.isfinite(lev0) else np.nan
+        e_base_w = float(sum(w[j] * lever["base"][j] for j in range(len(H))))
+
+    giveback_mult = 1.0
+    if np.isfinite(spot_mult) and spot_mult > 0:
+        if np.isfinite(e0_basis) and e0_basis > 0 and np.isfinite(e_base_w) and e_base_w > 0:
+            gb_ratio = float(np.clip(e0_basis / e_base_w, 0.25, 2.50))
+            giveback_mult = float(gb_ratio ** 0.5)
+        mult_base_v6 = float(spot_mult * giveback_mult)
+        if abs(giveback_mult - 1.0) >= 0.03:
+            note(f"OOS half give-back multiple: spot {spot_mult:.1f}x -> base {mult_base_v6:.1f}x "
+                 f"({(giveback_mult - 1.0) * 100:+.0f}% on forecast earnings change)")
+    else:
+        mult_base_v6 = float(base_m_)
+
+    # Cap-scaled 80% log-spread band (from locked OOS study formula.py: SD_RICH * CAP_F)
     if us:
         cap_tier, cap_f = (("Large", 0.75) if mcap >= 5e10 else ("Mid", 0.92) if mcap >= 1e10 else ("Small", 1.21))
     else:
         cap_tier, cap_f = (("Large", 0.75) if mcap >= 1e12 else ("Mid", 0.92) if mcap >= 2.5e11 else ("Small", 1.21))
-    sd_h = float(np.interp(h_w, (0.5, 1.0, 2.0, 3.0), (0.32, 0.52, 0.77, 0.82))) * cap_f
+    sd_h = float(np.interp(h_w, (0.5, 1.0, 2.0, 3.0), (0.32, 0.50, 0.75, 0.75))) * cap_f
     half_log = 0.55 * 1.2816 * sd_h
     bear_m = float(np.clip(mult_base_v6 * np.exp(-half_log), 0.25 * mult_base_v6, 0.90 * mult_base_v6))
     bull_m = float(np.clip(mult_base_v6 * np.exp(+half_log), 1.10 * mult_base_v6, 2.75 * mult_base_v6))
@@ -1633,7 +1652,7 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
                            own_5y_min=own_min, own_months=int(len(own)), peer_median=peer_med,
                            peers=int(len(peer_vals)), peer_names=out.get("peers", []), sector_median=sector_med, neutral=neutral,
                            historical_anchor=historical_base_mult, sd_h=round(sd_h, 3), cap_tier=cap_tier,
-                           cyclical_peak_guard=cyclical_peak_guard,
+                           cyclical_peak_guard=cyclical_peak_guard, giveback_mult=round(giveback_mult, 3),
                            modifiers=mods, modifiers_sum=mods_sum, ceiling=ceiling, capped=capped,
                            spot=spot_mult, rerating_test=rerate, share_gain=share_gain,
                            precedence=precedence, indeterminate=indeterminate, anchor_divergence=diverge, **mult)
@@ -1726,7 +1745,7 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     )
     if isinstance(out.get("snapshot"), dict):
         out["snapshot"]["iroic_3y"] = float(iroic_3y) if np.isfinite(iroic_3y) else np.nan
-    out["valuation_mode"] = "SPOT_MULTIPLE_BUSINESS_PATH_V6"
+    out["valuation_mode"] = "RICH_HALF_GIVEBACK_V61"
     out["business_path"] = dict(
         metric="BVPS" if ident == "BFSI" else "EPS",
         ttm=float(lev0) if np.isfinite(lev0) else np.nan,
