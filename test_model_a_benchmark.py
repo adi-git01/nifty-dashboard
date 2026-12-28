@@ -47,3 +47,25 @@ def test_model_a_economic_signs():
 def test_valuation_py_untouched():
     out = subprocess.check_output(["git", "diff", "utils/valuation.py"], text=True)
     assert out.strip() == ""
+
+
+def test_visual_builders_live():
+    import plotly.graph_objects as go
+    from utils import model_a_benchmark as ma, valuation as V, valuation_view as vv
+
+    ctx = V.load_context(root=".")
+    for sym, px in (("MANORAMA", 1651.2), ("HEROMOTOCO", 5316.0), ("HDFCBANK", 1750.0)):
+        res = V.value_stock(sym, ctx, price=px, n=1000, knobs=False)
+        assert res["status"] == "OK", f"{sym} failed"
+        html_exec = vv._executive_summary_html(res, cur="₹", combined_sig=("HOLD", "technical neutral x valuation HOLD"))
+        assert "CMP" in html_exec and "Bear" in html_exec and "Bull" in html_exec
+        fig_bp = vv._business_path_chart(res, cur="₹")
+        assert isinstance(fig_bp, go.Figure) and len(fig_bp.data) == 4
+        if res["identity"] != "BFSI":
+            mab = ma.score_stock_model_a(sym, root=".")
+            assert mab["status"] == "OK"
+            html_ma = vv._model_a_header_html(mab)
+            assert "Model A 2Y EBIT" in html_ma
+            fig_ma = vv._model_a_drivers_chart(mab)
+            assert isinstance(fig_ma, go.Figure) and len(fig_ma.data) == 1
+

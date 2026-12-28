@@ -237,6 +237,253 @@ def _fmt(v, fmt: str, default: str = "—") -> str:
     return fmt.format(fv) if np.isfinite(fv) else default
 
 
+def _executive_summary_html(
+    res: dict,
+    cur: str = "₹",
+    combined_sig: tuple[str, str] | None = None,
+) -> str:
+    """Executive banner with full-text pills, plain-English takeaway, and horizontal CMP-vs-Envelope gauge."""
+    import html as _html
+
+    d, snap, m = res["dist"], res["snapshot"], res["multiple"]
+    qa = res["quality"]
+    exp = res.get("expectations") or {}
+    vb = val_bucket(d["cmp_pct"])
+    price = float(snap.get("price", np.nan))
+    p10, p40, p50, p90 = float(d["P10"]), float(d["P40"]), float(d["P50"]), float(d["P90"])
+    pct = float(d["cmp_pct"])
+    disp_rating = str(res.get("rating", vb))
+    track_lbl = str(res.get("track", res.get("identity", ""))).replace("_", " ").strip()
+
+    # Accent tone based on where CMP sits in envelope
+    if pct >= 85:
+        border_col, bg_col = "rgba(239,68,68,0.45)", "rgba(239,68,68,0.06)"
+    elif pct <= 35 and not (res.get("trap_flags") or []):
+        border_col, bg_col = "rgba(22,163,74,0.45)", "rgba(22,163,74,0.06)"
+    else:
+        border_col, bg_col = "rgba(99,102,241,0.38)", "rgba(99,102,241,0.05)"
+
+    pills = []
+    if combined_sig is not None:
+        sig, basis = combined_sig
+        pills.append(
+            f"<span title='{_html.escape(basis)}' style='padding:4px 10px;border-radius:999px;"
+            f"background:rgba(15,23,42,0.08);border:1px solid rgba(100,116,139,0.35);font-weight:700;font-size:13px;'>"
+            f"Combined: {SIGNAL_ICON.get(sig, sig)}</span>"
+        )
+    rat_icon = RATING_ICON.get(vb, "⚪") if not disp_rating.startswith(("HOLD (Trap", "EARLY", "UNRATED")) else ""
+    pills.append(
+        f"<span style='padding:4px 10px;border-radius:999px;background:rgba(100,116,139,0.12);"
+        f"border:1px solid rgba(100,116,139,0.30);font-weight:600;font-size:12.5px;'>"
+        f"{rat_icon} {_html.escape(disp_rating)}</span>"
+    )
+    pills.append(
+        f"<span style='padding:4px 10px;border-radius:999px;background:rgba(100,116,139,0.10);"
+        f"font-size:12px;'>{qa['icon']} {_html.escape(qa['grade'])} · {_html.escape(str(res.get('uncertainty', 'MOD')))} band</span>"
+    )
+    pills.append(
+        f"<span style='padding:4px 10px;border-radius:999px;background:rgba(79,70,229,0.10);"
+        f"color:#4f46e5;font-weight:600;font-size:12px;'>{_html.escape(track_lbl)}</span>"
+    )
+    if m.get("cyclical_peak_guard"):
+        pills.append(
+            "<span style='padding:4px 10px;border-radius:999px;background:rgba(245,158,11,0.16);"
+            "color:#b45309;font-weight:700;font-size:12px;'>⚠️ Peak-Margin Guard Active</span>"
+        )
+
+    # Auto-generated 1-sentence plain-English takeaway
+    imp = exp.get("implied", np.nan)
+    imp_kind = exp.get("metric_kind", "5Y EPS CAGR")
+    imp_s = f" Market prices in <b>{imp:.1%}</b> {imp_kind}" if np.isfinite(imp) else ""
+    if np.isfinite(price) and price >= p90 * 0.92:
+        pos_s = (f"<b>CMP {cur}{price:,.0f}</b> sits near/above <b>Bull ({cur}{p90:,.0f})</b> — "
+                 f"upside requires beating Bull earnings or multiple expansion.{imp_s}")
+    elif np.isfinite(price) and price <= p40:
+        pos_s = (f"<b>CMP {cur}{price:,.0f}</b> sits in the lower half of the 80% envelope "
+                 f"(Base <b>{cur}{p50:,.0f}</b>) — modest expectations bar.{imp_s}")
+    else:
+        pos_s = (f"<b>CMP {cur}{price:,.0f}</b> sits near the middle of the 'At Today's Multiple' "
+                 f"80% scenario envelope (Bear <b>{cur}{p10:,.0f}</b> → Base <b>{cur}{p50:,.0f}</b> → Bull <b>{cur}{p90:,.0f}</b>).{imp_s}")
+    if m.get("cyclical_peak_guard"):
+        pos_s += f" Exit multiple capped at <b>{m['base']:.1f}×</b> (vs {m['spot']:.1f}× spot) on mid-cycle margins."
+
+    # Horizontal CMP-vs-Envelope Gauge
+    lo_x = min(p10, price) * 0.90 if np.isfinite(price) else p10 * 0.90
+    hi_x = max(p90, price) * 1.08 if np.isfinite(price) else p90 * 1.08
+    span = max(hi_x - lo_x, 1e-6)
+    pos = lambda x: float(np.clip((x - lo_x) / span * 100.0, 1.5, 98.5))
+    x10, x50, x90 = pos(p10), pos(p50), pos(p90)
+    xcmp = pos(price) if np.isfinite(price) else x50
+    cmp_col = "#dc2626" if pct >= 85 else ("#16a34a" if pct <= 35 else "#4f46e5")
+
+    return f"""
+<div style="border:1px solid {border_col};background:{bg_col};border-radius:12px;padding:14px 16px 12px 16px;margin-bottom:12px;">
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
+    {''.join(pills)}
+  </div>
+  <div style="font-size:13.5px;line-height:1.45;margin-bottom:14px;">{pos_s}</div>
+  <div style="position:relative;height:56px;margin:4px 8px 0 8px;">
+    <div style="position:absolute;top:22px;left:0;right:0;height:8px;border-radius:999px;background:rgba(148,163,184,0.22);"></div>
+    <div style="position:absolute;top:22px;left:{x10:.1f}%;width:{max(x90 - x10, 1.0):.1f}%;height:8px;border-radius:999px;
+                background:linear-gradient(90deg, rgba(22,163,74,0.55) 0%, rgba(99,102,241,0.50) 50%, rgba(239,68,68,0.55) 100%);"></div>
+    <div style="position:absolute;top:17px;left:{x10:.1f}%;transform:translateX(-50%);width:2px;height:18px;background:#64748b;"></div>
+    <div style="position:absolute;top:37px;left:{x10:.1f}%;transform:translateX(-50%);font-size:11px;color:#64748b;white-space:nowrap;">Bear {cur}{p10:,.0f}</div>
+    <div style="position:absolute;top:15px;left:{x50:.1f}%;transform:translateX(-50%);width:2px;height:22px;background:#4f46e5;"></div>
+    <div style="position:absolute;top:37px;left:{x50:.1f}%;transform:translateX(-50%);font-size:11px;font-weight:700;color:#4f46e5;white-space:nowrap;">Base {cur}{p50:,.0f}</div>
+    <div style="position:absolute;top:17px;left:{x90:.1f}%;transform:translateX(-50%);width:2px;height:18px;background:#64748b;"></div>
+    <div style="position:absolute;top:37px;left:{x90:.1f}%;transform:translateX(-50%);font-size:11px;color:#64748b;white-space:nowrap;">Bull {cur}{p90:,.0f}</div>
+    <div style="position:absolute;top:18px;left:{xcmp:.1f}%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;
+                background:{cmp_col};border:2.5px solid #ffffff;box-shadow:0 1px 4px rgba(0,0,0,0.35);"></div>
+    <div style="position:absolute;top:-2px;left:{xcmp:.1f}%;transform:translateX(-50%);font-size:11.5px;font-weight:700;
+                color:{cmp_col};white-space:nowrap;">CMP {cur}{price:,.0f} (P{pct:.0f})</div>
+  </div>
+</div>
+"""
+
+
+def _business_path_chart(res: dict, cur: str = "₹") -> go.Figure:
+    """Interactive Plotly fan chart of Bear / Base / Bull EPS or BVPS vs Current TTM."""
+    bp = res.get("business_path") or {}
+    metric = bp.get("metric", "EPS")
+    ttm = float(bp.get("ttm", np.nan))
+    xs = ["Current TTM", "Year 1", "Year 2", "Year 3"]
+    bear_y = [ttm] + [float(x) for x in bp["bear"]]
+    base_y = [ttm] + [float(x) for x in bp["base"]]
+    bull_y = [ttm] + [float(x) for x in bp["bull"]]
+
+    fig = go.Figure()
+    # Base line first so Bull and Bear fill cleanly toward Base
+    fig.add_trace(go.Scatter(
+        x=xs, y=base_y, name="Base", mode="lines+markers+text",
+        line=dict(color="#4f46e5", width=3.0), marker=dict(size=7),
+        text=["", f"{base_y[1]:,.1f}", f"{base_y[2]:,.1f}", f"{base_y[3]:,.1f}"],
+        textposition="middle right", textfont=dict(size=11, color="#4f46e5"),
+        hovertemplate="Base %{x}: " + cur + "%{y:,.1f}<extra></extra>",
+    ))
+    fig.add_trace(go.Scatter(
+        x=xs, y=bull_y, name="Bull", mode="lines+markers+text",
+        line=dict(color="#16a34a", width=2.2), marker=dict(size=6),
+        fill="tonexty", fillcolor="rgba(22,163,74,0.12)",
+        text=["", f"{bull_y[1]:,.1f}", f"{bull_y[2]:,.1f}", f"{bull_y[3]:,.1f}"],
+        textposition="top center", textfont=dict(size=11, color="#16a34a"),
+        hovertemplate="Bull %{x}: " + cur + "%{y:,.1f}<extra></extra>",
+    ))
+    fig.add_trace(go.Scatter(
+        x=xs, y=base_y, showlegend=False, mode="lines",
+        line=dict(color="rgba(0,0,0,0)", width=0), hoverinfo="skip",
+    ))
+    fig.add_trace(go.Scatter(
+        x=xs, y=bear_y, name="Bear", mode="lines+markers+text",
+        line=dict(color="#dc2626", width=2.0, dash="dash"), marker=dict(size=6),
+        fill="tonexty", fillcolor="rgba(220,38,38,0.10)",
+        text=["", f"{bear_y[1]:,.1f}", f"{bear_y[2]:,.1f}", f"{bear_y[3]:,.1f}"],
+        textposition="bottom center", textfont=dict(size=11, color="#dc2626"),
+        hovertemplate="Bear %{x}: " + cur + "%{y:,.1f}<extra></extra>",
+    ))
+    if np.isfinite(ttm):
+        fig.add_hline(
+            y=ttm, line=dict(color="#64748b", dash="dot", width=1.2),
+            annotation_text=f"TTM {cur}{ttm:,.1f}", annotation_position="top left",
+            annotation_font=dict(size=10.5, color="#64748b"),
+        )
+    fig.update_layout(
+        height=285,
+        margin=dict(l=12, r=24, t=34, b=16),
+        title=dict(text=f"<b>Quarterly Business-Path Trajectory ({metric}/share)</b>", x=0, font=dict(size=13.5)),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        yaxis=dict(title=f"{cur} / share", gridcolor="rgba(128,128,128,0.15)"),
+        xaxis=dict(showgrid=False),
+        hovermode="x unified",
+    )
+    return fig
+
+
+def _model_a_header_html(mab: dict) -> str:
+    """Compact styled Model A summary card with visual Model A vs Naive 2Y EBIT comparison."""
+    import html as _html
+
+    sig = str(mab.get("signal_label", ""))
+    univ = "Nifty 500" if mab.get("in_nifty500") else "Extended NSE"
+    cyc_s = "Cyclical OPM" if mab.get("is_cyc") else "Steady OPM"
+    m1, m2 = float(mab["model_a_1y_pct"]), float(mab["model_a_2y_pct"])
+    n2 = float(mab["naive_2y_pct"])
+    gap2 = float(mab["shrinkage_gap_2y_pp"])
+
+    if "Fade" in sig:
+        bd, bg, acc = "rgba(245,158,11,0.45)", "rgba(245,158,11,0.07)", "#b45309"
+        cue = "Trailing EBIT surge likely to cool — treat as momentum/delivery trade, honor stop, avoid averaging down."
+    elif "Uplift" in sig:
+        bd, bg, acc = "rgba(22,163,74,0.45)", "rgba(22,163,74,0.07)", "#15803d"
+        cue = "Depressed trailing base with rebound potential — wait for Stage-2 / 50D reclaim or B2B Volume confirmation."
+    else:
+        bd, bg, acc = "rgba(99,102,241,0.38)", "rgba(99,102,241,0.05)", "#4f46e5"
+        cue = "Business pace aligned with trailing record — trust Base Business-Path and let chart trend lead."
+
+    scale = max(abs(m2), abs(n2), 40.0)
+    w_m = min(abs(m2) / scale * 100.0, 100.0)
+    w_n = min(abs(n2) / scale * 100.0, 100.0)
+    col_m = "#16a34a" if m2 >= 0 else "#dc2626"
+    col_n = "#64748b"
+
+    return f"""
+<div style="border:1px solid {bd};background:{bg};border-radius:12px;padding:14px 16px;height:100%;">
+  <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;">
+    <span style="font-weight:700;font-size:14px;color:{acc};">{_html.escape(sig)}</span>
+    <span style="padding:2px 8px;border-radius:999px;background:rgba(100,116,139,0.14);font-size:11.5px;">{_html.escape(univ)} · {_html.escape(cyc_s)} · FY{mab['fy']}</span>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;">
+    <div>
+      <div style="font-size:11.5px;color:#64748b;">Model A 2Y EBIT (1Y: {m1:+.1f}%)</div>
+      <div style="font-size:20px;font-weight:700;color:{col_m};">{m2:+.1f}%</div>
+      <div style="height:6px;border-radius:999px;background:rgba(148,163,184,0.2);margin-top:4px;">
+        <div style="height:6px;border-radius:999px;width:{w_m:.0f}%;background:{col_m};"></div>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:11.5px;color:#64748b;">Naive Trailing 2Y Pace</div>
+      <div style="font-size:20px;font-weight:700;color:{col_n};">{n2:+.1f}%</div>
+      <div style="height:6px;border-radius:999px;background:rgba(148,163,184,0.2);margin-top:4px;">
+        <div style="height:6px;border-radius:999px;width:{w_n:.0f}%;background:{col_n};"></div>
+      </div>
+    </div>
+  </div>
+  <div style="font-size:12.5px;margin-top:6px;"><b>2Y Shrinkage Gap:</b> <span style="color:{acc};font-weight:700;">{gap2:+.1f} pp</span> vs trailing</div>
+  <div style="font-size:12px;color:#475569;margin-top:6px;line-height:1.4;">{cue}</div>
+</div>
+"""
+
+
+def _model_a_drivers_chart(mab: dict) -> go.Figure:
+    """Diverging horizontal bar chart of the 5 Model A drivers' 2Y EBIT impact (pp)."""
+    drivers = sorted(mab.get("drivers") or [], key=lambda x: abs(float(x.get("impact_2y_pp", 0.0))))
+    labels = [f"{d_['label']} ({d_['value_str']})" for d_ in drivers]
+    vals = [float(d_["impact_2y_pp"]) for d_ in drivers]
+    colors = ["#16a34a" if v >= 0 else "#ef4444" for v in vals]
+    texts = [f"{v:+.1f} pp" for v in vals]
+
+    max_abs = max([abs(v) for v in vals] + [5.0]) * 1.32
+    fig = go.Figure(go.Bar(
+        y=labels,
+        x=vals,
+        orientation="h",
+        marker_color=colors,
+        opacity=0.88,
+        text=texts,
+        textposition="outside",
+        hovertemplate="%{y}<br>2Y EBIT Impact vs Nifty 500 mean: %{x:+.1f} pp<extra></extra>",
+        showlegend=False,
+    ))
+    fig.add_vline(x=0.0, line=dict(color="#64748b", width=1.2))
+    fig.update_layout(
+        height=245,
+        margin=dict(l=10, r=32, t=30, b=10),
+        title=dict(text="<b>5-Driver Impact on 2Y EBIT (vs Nifty 500 Peer Mean)</b>", x=0, font=dict(size=13)),
+        xaxis=dict(title="2Y EBIT Impact (pp)", range=[-max_abs, max_abs], gridcolor="rgba(128,128,128,0.15)"),
+        yaxis=dict(showgrid=False),
+    )
+    return fig
+
+
 def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: float | None = None,
                  tech_buy: bool | None = None, below_both: bool | None = None, market: str = "IN",
                  precomputed: dict | None = None, extended: bool = False, key_prefix: str = "val"):
@@ -272,117 +519,110 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
     d, snap, m = res["dist"], res["snapshot"], res["multiple"]
     vb = val_bucket(d["cmp_pct"])
     qa = res["quality"]
-    if tech_buy is not None:
-        sig, basis = combined_signal(bool(tech_buy), bool(below_both), signal_bucket(vb, qa["sev"]))
-        st.markdown(f"### Combined signal: {SIGNAL_ICON[sig]}  \n<span style='color:gray'>{basis}</span>",
-                    unsafe_allow_html=True)
-    k = st.columns(6)
-    _disp_rating = res.get("rating", vb)
-    k[0].metric("Valuation Verdict", f"{RATING_ICON.get(vb, '⚪')} {_disp_rating}" if not str(_disp_rating).startswith(("HOLD (Trap", "EARLY", "UNRATED")) else str(_disp_rating),
-                f"{qa['icon']} {qa['grade']} · {res.get('uncertainty', 'MOD')} band", delta_color="off")
     exp = res.get("expectations") or {}
+    combined_sig = None
+    if tech_buy is not None:
+        combined_sig = combined_signal(bool(tech_buy), bool(below_both), signal_bucket(vb, qa["sev"]))
+
+    # 1. Executive Summary Banner + Horizontal CMP-vs-Envelope Gauge (zero truncation!)
+    st.markdown(_executive_summary_html(res, cur=cur, combined_sig=combined_sig), unsafe_allow_html=True)
+
+    # 2. Four Spacious KPI Cards (no '...' clipping)
+    k = st.columns(4)
+    _cap_y = exp.get("implied_cap_years", np.nan)
+    _cap_s = f" · CAP {_cap_y:.1f}y" if np.isfinite(_cap_y) else ""
     if np.isfinite(exp.get("implied", np.nan)):
         _gap = exp.get("gap_pp", np.nan)
-        _gap_s = f"delivered {exp['delivered']:.0%} ({_gap:+.0f}pp gap)" if np.isfinite(_gap) else ""
-        k[1].metric(f"Market Prices In ({exp.get('metric_kind', '5Y CAGR')})", f"{exp['implied']:.1%}",
-                    _gap_s, delta_color="off",
-                    help="Back-solved 5Y annual growth (or ROE for lenders) needed at today's price to earn your hurdle rate.")
+        _gap_s = f"Delivered {exp['delivered']:.0%} ({_gap:+.0f}pp){_cap_s}" if np.isfinite(_gap) else _cap_s.lstrip(" · ")
+        k[0].metric(
+            f"Market Prices In ({exp.get('metric_kind', '5Y CAGR')})",
+            f"{exp['implied']:.1%}",
+            _gap_s,
+            delta_color="off",
+            help="Back-solved 5Y annual growth (or ROE for lenders) needed at today's price to earn your hurdle rate.",
+        )
     else:
-        k[1].metric("CMP percentile", f"P{d['cmp_pct']:.0f}", res["label"], delta_color="off")
-    k[2].metric("Fair Value (P50)", f"{cur}{d['P50']:,.0f}", f"Bear {cur}{d['P10']:,.0f} · Bull {cur}{d['P90']:,.0f}", delta_color="off")
-    k[3].metric("3y CAGR at CMP (base)", _fmt(res['cagr']['base'], "{:+.1%}"),
-                f"hurdle {res['hurdle']:.1%} · zero-rerate {_fmt(res.get('cf_upside_pct'), '{:+.0f}%')}",
-                delta_color="off")
+        k[0].metric("CMP Percentile", f"P{d['cmp_pct']:.0f}", res["label"], delta_color="off")
+
+    k[1].metric(
+        "Scenario Median (P50)",
+        f"{cur}{d['P50']:,.0f}",
+        f"Bear {cur}{d['P10']:,.0f} · Bull {cur}{d['P90']:,.0f}",
+        delta_color="off",
+    )
+    k[2].metric(
+        "3Y Base CAGR at CMP",
+        _fmt(res["cagr"]["base"], "{:+.1%}"),
+        f"Hurdle {res['hurdle']:.1%} · Zero-rerate {_fmt(res.get('cf_upside_pct'), '{:+.0f}%')}",
+        delta_color="off",
+    )
     _roic_s = _fmt(snap.get("roic_op", np.nan) * 100 if np.isfinite(snap.get("roic_op", np.nan)) else np.nan, "{:.1f}%")
     _wacc_s = _fmt(snap.get("wacc", np.nan) * 100 if np.isfinite(snap.get("wacc", np.nan)) else np.nan, "{:.1f}%")
     _iroic_v = snap.get("iroic_3y", np.nan)
-    _iroic_s = f" · iROIC {_iroic_v * 100:.0f}%" if np.isfinite(_iroic_v) else ""
-    k[4].metric("Track & Quality", str(res.get("track", res["identity"])).replace("_", " "),
-                f"ROIC {_roic_s} vs WACC {_wacc_s}{_iroic_s}", delta_color="off")
-    _cap_y = exp.get("implied_cap_years", np.nan)
-    _cap_s = f" · CAP {_cap_y:.1f}y" if np.isfinite(_cap_y) else ""
-    k[5].metric(f"Multiple ({m['kind']})", _fmt(m['spot'], "{:.1f}× spot"), f"bear {m['bear']:.1f} · base {m['base']:.1f} · "
-                f"bull {m['bull']:.1f}{_cap_s}", delta_color="off")
+    _iroic_s = f" (iROIC {_iroic_v * 100:.0f}%)" if np.isfinite(_iroic_v) else ""
+    k[3].metric(
+        f"Multiple ({m['kind']}) & ROIC",
+        _fmt(m["spot"], "{:.1f}× spot"),
+        f"Base {m['base']:.1f}× · ROIC {_roic_s}{_iroic_s} vs WACC {_wacc_s}",
+        delta_color="off",
+    )
 
-    # v6.0 Quarterly Business-Path Tracker (primary OOS-validated anchor!)
+    # 3. Visual Quarterly Business-Path Fan Chart + Compact Checkpoints Table
     bp = res.get("business_path") or {}
     if bp.get("base"):
         bp_metric = bp.get("metric", "EPS")
-        bp_ttm = bp.get("ttm", np.nan)
-        bp_df = pd.DataFrame(
-            {
-                "Current TTM": [_fmt(bp_ttm, "{:,.1f}"), _fmt(bp_ttm, "{:,.1f}"), _fmt(bp_ttm, "{:,.1f}")],
-                "Y1": [_fmt(bp["bear"][0], "{:,.1f}"), _fmt(bp["base"][0], "{:,.1f}"), _fmt(bp["bull"][0], "{:,.1f}")],
-                "Y2": [_fmt(bp["bear"][1], "{:,.1f}"), _fmt(bp["base"][1], "{:,.1f}"), _fmt(bp["bull"][1], "{:,.1f}")],
-                "Y3": [_fmt(bp["bear"][2], "{:,.1f}"), _fmt(bp["base"][2], "{:,.1f}"), _fmt(bp["bull"][2], "{:,.1f}")],
-            },
-            index=[f"Bear {bp_metric}", f"Base {bp_metric}", f"Bull {bp_metric}"],
-        )
-        _pg_note = " · ⚠️ **Cyclical peak-margin guard active**" if m.get("cyclical_peak_guard") else ""
-        st.markdown(f"**📋 Quarterly Business-Path Checkpoints ({bp_metric}/share)**{_pg_note}")
-        st.dataframe(bp_df, width="stretch")
-        st.caption(
-            "9Y OOS study: track quarterly earnings against Bear/Base/Bull "
-            "(3Y earnings→price r = 0.52; beating Bull returned +117% median vs +2% below Bear). "
-            "The P10–P90 distribution below is an 'At Today's Multiple' 80% scenario envelope, "
-            "not a 1Y Buy/Sell price trigger."
-        )
+        bp_ttm = float(bp.get("ttm", np.nan))
+        col_bp_chart, col_bp_tbl = st.columns([1.45, 1.0])
+        with col_bp_chart:
+            st.plotly_chart(
+                _business_path_chart(res, cur=cur),
+                width="stretch",
+                config={"displayModeBar": False},
+                key=f"{key_prefix}_bp_{res.get('ticker', ticker)}_{market}",
+            )
+        with col_bp_tbl:
+            def _vs_ttm(v):
+                if np.isfinite(bp_ttm) and bp_ttm > 0 and np.isfinite(v):
+                    return f"{(v / bp_ttm - 1.0) * 100:+.0f}%"
+                return "—"
+            bp_df = pd.DataFrame(
+                {
+                    "Case": [f"🟢 Bull {bp_metric}", f"🔵 Base {bp_metric}", f"🔴 Bear {bp_metric}"],
+                    "Y1": [_fmt(bp["bull"][0], "{:,.1f}"), _fmt(bp["base"][0], "{:,.1f}"), _fmt(bp["bear"][0], "{:,.1f}")],
+                    "Y1 vs TTM": [_vs_ttm(bp["bull"][0]), _vs_ttm(bp["base"][0]), _vs_ttm(bp["bear"][0])],
+                    "Y2": [_fmt(bp["bull"][1], "{:,.1f}"), _fmt(bp["base"][1], "{:,.1f}"), _fmt(bp["bear"][1], "{:,.1f}")],
+                    "Y3": [_fmt(bp["bull"][2], "{:,.1f}"), _fmt(bp["base"][2], "{:,.1f}"), _fmt(bp["bear"][2], "{:,.1f}")],
+                }
+            )
+            st.markdown(f"**📋 Quarterly Checkpoints** *(TTM {cur}{_fmt(bp_ttm, '{:,.1f}')})*")
+            st.dataframe(bp_df, hide_index=True, width="stretch")
+            st.caption(
+                "9Y OOS study: tracking quarterly results vs Bear/Base/Bull is the engine's real edge "
+                "(3Y earnings→price r = 0.52; beating Bull returned +117% median vs +2% below Bear). "
+                "P10–P90 is an 'At Today's Multiple' 80% envelope, not a 1Y Buy/Sell trigger."
+            )
 
-    # Read-Only Model A Business-Path Benchmark (Nifty 500 5-DOF Ridge — does NOT alter Valuation v6.0)
+    # 4. Visual Read-Only Model A Business-Path Benchmark (Nifty 500 5-DOF Ridge — does NOT alter Valuation v6.0)
     if not us and res.get("identity") != "BFSI":
         try:
             from utils import model_a_benchmark as _ma
             _mab = _ma.score_stock_model_a(res.get("ticker", ticker), root=".")
             if _mab.get("status") == "OK":
-                _univ_tag = "Nifty 500" if _mab.get("in_nifty500") else "Extended NSE"
-                st.markdown(f"**🧪 Model A Business-Path Benchmark** *(5-DOF Ridge · {_univ_tag} · Read-Only)*")
-                _mc = st.columns(4)
-                _mc[0].metric(
-                    "Model A EBIT (1Y / 2Y)",
-                    f"{_mab['model_a_1y_pct']:+.1f}% / {_mab['model_a_2y_pct']:+.1f}%",
-                    f"FY{_mab['fy']} base",
-                    delta_color="off",
-                )
-                _mc[1].metric(
-                    "Naive Trailing Pace (2Y)",
-                    f"{_mab['naive_2y_pct']:+.1f}%",
-                    f"1Y {_mab['naive_1y_pct']:+.1f}%",
-                    delta_color="off",
-                )
-                _mc[2].metric(
-                    "Shrinkage Gap (2Y)",
-                    f"{_mab['shrinkage_gap_2y_pp']:+.1f} pp",
-                    f"1Y {_mab['shrinkage_gap_1y_pp']:+.1f} pp vs trailing",
-                    delta_color="off",
-                )
-                _mc[3].metric(
-                    "Cycle Read",
-                    _mab["signal_label"],
-                    "Cyclical OPM" if _mab.get("is_cyc") else "Steady OPM",
-                    delta_color="off",
-                )
-                with st.expander("Model A 5-Driver Breakdown (vs Nifty 500 Peer Mean)", expanded=False):
-                    _drv_df = pd.DataFrame([
-                        {
-                            "Driver": d_["label"],
-                            "Stock Value": d_["value_str"],
-                            "Nifty 500 Mean": d_["peer_mean_str"],
-                            "2Y EBIT Impact (pp)": d_["impact_2y_pp"],
-                        }
-                        for d_ in (_mab.get("drivers") or [])
-                    ])
-                    st.dataframe(
-                        _drv_df,
-                        hide_index=True,
+                st.markdown("**🧪 Model A Business-Path Benchmark** *(5-DOF Ridge · Read-Only Second Opinion)*")
+                col_ma_l, col_ma_r = st.columns([1.0, 1.35])
+                with col_ma_l:
+                    st.markdown(_model_a_header_html(_mab), unsafe_allow_html=True)
+                with col_ma_r:
+                    st.plotly_chart(
+                        _model_a_drivers_chart(_mab),
                         width="stretch",
-                        column_config={
-                            "2Y EBIT Impact (pp)": st.column_config.NumberColumn(format="%+.1f pp"),
-                        },
+                        config={"displayModeBar": False},
+                        key=f"{key_prefix}_ma_{res.get('ticker', ticker)}_{market}",
                     )
-                    st.caption(
-                        f"{_mab.get('oos_meta', '')}. Strictly a read-only sanity check alongside "
-                        "Valuation v6.0 — does not modify fair-value scenarios or ratings."
-                    )
+                st.caption(
+                    f"{_mab.get('oos_meta', '')}. Strictly a read-only sanity check alongside "
+                    "Valuation v6.0 — does not modify fair-value scenarios or ratings."
+                )
         except Exception:
             pass
 
