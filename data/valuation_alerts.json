@@ -1,0 +1,20 @@
+[
+  {
+    "id": "20261229031022562077",
+    "ticker": "FIEMIND.NS",
+    "symbol": "FIEMIND",
+    "metric": "pe",
+    "direction": "below",
+    "threshold": 18.0,
+    "repeat": false,
+    "cooldown_days": 5,
+    "notes": "",
+    "created": "2026-12-29T03:10:22.562065+05:30",
+    "updated": "2026-12-29T03:10:22.562065+05:30",
+    "fired": false,
+    "trigger_count": 0,
+    "last_triggered": null,
+    "last_value": 20.3,
+    "implied_trigger_px": 1868.7
+  }
+]
