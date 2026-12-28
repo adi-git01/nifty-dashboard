@@ -722,13 +722,94 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
     # 1. Executive Summary Banner + Horizontal CMP-vs-Envelope Gauge (zero truncation!)
     st.markdown(_executive_summary_html(res, cur=cur, combined_sig=combined_sig), unsafe_allow_html=True)
 
-    # 2. Four Spacious KPI Cards (no '...' clipping)
     def _is_fin(v) -> bool:
         try:
             return v is not None and bool(np.isfinite(float(v)))
         except Exception:
             return False
 
+    # 1B. 1-Click P/E & Valuation Discount Alert (NSE stocks)
+    if not us:
+        _va_sym = str(res.get("ticker", ticker)).strip().upper().removesuffix(".NS").removesuffix(".BO")
+        _va_px = float(snap.get("price", np.nan)) if _is_fin(snap.get("price", np.nan)) else np.nan
+        with st.expander(f"🔔 Set P/E or Valuation Discount Alert for {_va_sym}", expanded=False):
+            from utils import valuation_alerts as _VA
+            _def_m = "pb" if res.get("identity") == "BFSI" else ("ev_ebitda" if res.get("track") == "CAPEX_EV_EBITDA" else "pe")
+            _m_keys = list(_VA.VAL_METRICS.keys())
+            _c_m, _c_d, _c_t, _c_r = st.columns([1.4, 1.3, 1.0, 0.9])
+            _sel_m = _c_m.selectbox(
+                "Metric", _m_keys, index=_m_keys.index(_def_m),
+                format_func=lambda k_: _VA.VAL_METRICS[k_][0],
+                key=f"{key_prefix}_va_m_{_va_sym}",
+            )
+            _sel_d = _c_d.selectbox(
+                "Trigger when", list(_VA.DIRECTIONS.keys()), index=0,
+                format_func=lambda k_: _VA.DIRECTIONS[k_],
+                key=f"{key_prefix}_va_d_{_va_sym}",
+            )
+            _cur_spot = (
+                float(d["cmp_pct"]) if _sel_m == "val_pct"
+                else (float(snap.get("spot_pe_clean") or snap.get("spot_pe") or m.get("spot") or 18.0) if _sel_m == "pe"
+                      else float(m.get("spot") or 2.0))
+            )
+            if not np.isfinite(_cur_spot) or _cur_spot <= 0:
+                _cur_spot = 20.0 if _sel_m == "val_pct" else 15.0
+            _def_thr = (
+                20.0 if _sel_m == "val_pct"
+                else round(_cur_spot * (0.85 if _sel_d == "below" else 1.15), 2 if _sel_m == "pb" else 1)
+            )
+            _sel_thr = _c_t.number_input(
+                "Target", min_value=0.1, max_value=500.0, value=float(max(_def_thr, 0.5)),
+                step=1.0 if _sel_m == "val_pct" else (0.1 if _sel_m == "pb" else 0.5),
+                key=f"{key_prefix}_va_t_{_va_sym}_{_sel_m}",
+            )
+            _sel_rep = _c_r.checkbox("Repeat", value=False, key=f"{key_prefix}_va_rep_{_va_sym}",
+                                     help="Off = one-shot buy alert; On = re-fires after 5d cooldown & 3% bounce.")
+            # Live implied trigger ₹ preview
+            _imp_px_est = None
+            if np.isfinite(_va_px) and _va_px > 0:
+                if _sel_m == "val_pct" and res.get("grid") and len(res["grid"]) >= 99:
+                    _imp_px_est = float(res["grid"][int(np.clip(round(_sel_thr), 1, 99)) - 1])
+                elif _sel_m in ("pe", "pb", "ev_ebitda") and _cur_spot > 0:
+                    _imp_px_est = _va_px * (_sel_thr / _cur_spot)
+            _imp_bit = (
+                f" → triggers around **₹{_imp_px_est:,.0f}** ({(_imp_px_est / _va_px - 1) * 100:+.1f}% vs CMP ₹{_va_px:,.0f}; auto-adjusts as EPS updates)"
+                if (_imp_px_est and np.isfinite(_va_px) and _va_px > 0) else ""
+            )
+            st.caption(
+                f"Now: **{_VA.format_metric_value(_sel_m, _cur_spot)}** · Alert at "
+                f"**{'≤' if _sel_d == 'below' else '≥'} {_VA.format_metric_value(_sel_m, _sel_thr)}**{_imp_bit}"
+            )
+            _cn, _cb = st.columns([3.2, 1.3])
+            _va_note = _cn.text_input("Thesis note (optional)", placeholder="e.g. Buy on 2W selloff discount",
+                                      key=f"{key_prefix}_va_note_{_va_sym}", label_visibility="collapsed")
+            if _cb.button("🔔 Save Alert", key=f"{key_prefix}_va_save_{_va_sym}", type="primary", width="stretch"):
+                _saved = _VA.add_valuation_alert(
+                    _va_sym, float(_sel_thr), metric=_sel_m, direction=_sel_d,
+                    notes=_va_note, repeat=bool(_sel_rep), background=True,
+                )
+                if _saved.get("duplicate"):
+                    st.info(f"That {_VA.VAL_METRICS[_sel_m][0]} alert on {_va_sym} already exists.")
+                else:
+                    st.success(f"Valuation alert saved for {_va_sym} ({_VA.format_metric_value(_sel_m, _sel_thr)}) — checked every EOD via Telegram.")
+            # Show existing alerts for this stock
+            _ex_va = [a for a in _VA.load_valuation_alerts() if _VA.bare_sym(a.get("ticker", "")) == _va_sym]
+            if _ex_va:
+                st.caption("**Active valuation alerts on this stock:**")
+                for _ea in _ex_va:
+                    _ec1, _ec2 = st.columns([5, 1])
+                    _op_e = "≤" if _ea.get("direction") == "below" else "≥"
+                    _ec1.write(
+                        f"• {_VA.VAL_METRICS.get(_ea.get('metric', 'pe'), ('P/E',))[0]} **{_op_e} "
+                        f"{_VA.format_metric_value(_ea.get('metric', 'pe'), _ea.get('threshold'))}**"
+                        + (" · :red[🚨 FIRED]" if _ea.get("fired") else " · :green[Armed]")
+                        + (f" — _{_ea['notes']}_" if _ea.get("notes") else "")
+                    )
+                    if _ec2.button("🗑️", key=f"{key_prefix}_va_del_{_ea['id']}", help="Delete alert"):
+                        _VA.remove_valuation_alert(_ea["id"], _va_sym, background=True)
+                        st.rerun()
+
+    # 2. Four Spacious KPI Cards (no '...' clipping)
     k = st.columns(4)
     _cap_y = exp.get("implied_cap_years", np.nan)
     _cap_s = f" · CAP {float(_cap_y):.1f}y" if _is_fin(_cap_y) else ""
