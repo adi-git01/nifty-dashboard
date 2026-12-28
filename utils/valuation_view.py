@@ -625,7 +625,7 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
                  precomputed: dict | None = None, extended: bool = False, key_prefix: str = "val"):
     us = market == "US"
     cur = "$" if us else "₹"
-    st.markdown("#### 💰 Valuation — v6.1 Quarterly Business-Path & Half-Giveback Scenario Envelope" + (" (SEC EDGAR filings)" if us else ""))
+    st.markdown("#### 💰 Valuation — v6.2 Horizon Give-Back, Pivot Stage & Business-Path Envelope" + (" (SEC EDGAR filings)" if us else ""))
     if precomputed is not None:
         res = precomputed
     else:
@@ -785,7 +785,7 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
                 st.markdown(_model_a_drivers_explain_html(_mab), unsafe_allow_html=True)
                 st.caption(
                     f"{_mab.get('oos_meta', '')}. Strictly a read-only sanity check alongside "
-                    "Valuation v6.0 — does not modify fair-value scenarios or ratings."
+                    "Valuation v6.2 — does not modify fair-value scenarios or ratings."
                 )
         except Exception:
             pass
@@ -813,7 +813,7 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
         box(f"**Valuation reliability: {qa['icon']} {qa['grade']}**" + (f" — overall the verdict {qa['lean']}" if qa["lean"] else "")
             + "\n\n" + "\n".join(lines))
     else:
-        st.success("**Valuation reliability: ✅ Clean** — every v6.0 sanity gate passes.")
+        st.success("**Valuation reliability: ✅ Clean** — every v6.2 sanity gate passes.")
     bd = res.get("band")
     if bd:
         same = bd["bucket_lo"] == bd["bucket_hi"]

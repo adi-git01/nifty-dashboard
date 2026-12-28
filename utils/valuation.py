@@ -51,7 +51,7 @@ def ndtr(x):
     y = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * np.exp(-z * z)
     return 0.5 * (1.0 + np.sign(x) * y)
 
-ENGINE = "v6.1 Rich Half-Giveback Scenario + Business-Path + Expectations MC (OOS-calibrated)"
+ENGINE = "v6.2 Horizon Give-Back + Pivot Stage + ImpG Tilt + Business-Path MC (OOS-calibrated)"
 N_DEFAULT = 10_000
 SEED = 41
 H = np.array([1, 2, 3])
