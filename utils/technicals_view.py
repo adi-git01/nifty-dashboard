@@ -1129,18 +1129,48 @@ def _render_valuation_lab_tab(df: pd.DataFrame):
         except Exception:
             pass
 
-    render_stock(
-        sym,
-        price,
-        hi52=hi52,
-        lo52=lo52,
-        tech_buy=tech_buy,
-        below_both=below_both,
-        market="IN",
-        key_prefix="vallab_full",
-    )
-    st.divider()
-    render_reference(df)
+    # Compute Valuation v6.2 ONCE per (sym, price) and cache in session_state so dragging sliders
+    # inside the Live Monte Carlo Sandbox tab executes in <50ms without recomputing value_stock().
+    res_v62 = None
+    if np.isfinite(price) and price > 0:
+        from utils.valuation import value_stock
+        from utils.valuation_view import ctx as _val_ctx
+        _cache_key = (sym, round(float(price), 2), round(float(hi52), 2) if hi52 is not None else None, round(float(lo52), 2) if lo52 is not None else None)
+        _store = st.session_state.setdefault("_vallab_res_cache", {})
+        if _cache_key in _store:
+            res_v62 = _store[_cache_key]
+        else:
+            _c = _val_ctx(extended=False)
+            if not _c.annual.empty:
+                res_v62 = value_stock(sym, _c, price=float(price), hi52=hi52, lo52=lo52)
+                if res_v62.get("status") in ("NO DATA", "OUT OF SCOPE"):
+                    _norm_t = sym if str(sym).endswith(".NS") else f"{sym}.NS"
+                    if _norm_t not in set(_c.annual["ticker"]):
+                        _c_ext = _val_ctx(extended=True)
+                        if not _c_ext.annual.empty and _norm_t in set(_c_ext.annual["ticker"]):
+                            res_v62 = value_stock(sym, _c_ext, price=float(price), hi52=hi52, lo52=lo52)
+                if len(_store) >= 12:
+                    _store.clear()
+                _store[_cache_key] = res_v62
+
+    tab_val, tab_mc = st.tabs(["📊 Valuation v6.2 Report", "🎛️ Live Monte Carlo Sandbox"])
+    with tab_val:
+        render_stock(
+            sym,
+            price,
+            hi52=hi52,
+            lo52=lo52,
+            tech_buy=tech_buy,
+            below_both=below_both,
+            market="IN",
+            precomputed=res_v62,
+            key_prefix="vallab_full",
+        )
+        st.divider()
+        render_reference(df)
+    with tab_mc:
+        from utils.live_monte_carlo_view import render_live_monte_carlo_tab
+        render_live_monte_carlo_tab(sym, res_v62, cur="₹", key_prefix="vallab_mc")
 
 
 def _render_valuation_radar_tab(df: pd.DataFrame):
