@@ -1043,7 +1043,7 @@ def _render_b2b_volume_subtab(my_tks: list) -> None:
 def _render_sweet_spot_tab(df: pd.DataFrame):
     """View 2: 🤝 Techno-Funda Sweet Spot — Upgraded Technical x Valuation v5 Marriage Screener."""
     from utils import valuation_radar as VR
-    st.caption("Marries **Technical Timing (Forensics + Trend + Sector Weather)** with **Valuation v5.0 (4 Native Tracks + Expectations Gap + Trap Guardrails)**. Pick a preset below or filter the full Technical × Valuation matrix freely.")
+    st.caption("Marries **Technical Timing (Forensics + Trend + Sector Weather)** with **Valuation v6.2 (4 Native Tracks + Horizon Give-Back + Expectations Gap + Trap Guardrails)**. Pick a preset below or filter the full Technical × Valuation matrix freely.")
 
     preset_ids = [p[0] for p in VR.TF_PRESETS]
     preset_labels = {p[0]: p[1] for p in VR.TF_PRESETS}
@@ -1081,7 +1081,7 @@ def _render_valuation_lab_tab(df: pd.DataFrame):
         _deep_dive_us()
         return
 
-    sym = _ticker_search_box(c_pick, "NSE Stock for Full Valuation v5 Monte Carlo", key="vl_sym_search")
+    sym = _ticker_search_box(c_pick, "NSE Stock for Full Valuation v6.2 Monte Carlo", key="vl_sym_search")
     if sym:
         c_btn.write("")
         if c_btn.button(f"🎛️ Check {sym} Chart in Cockpit →", key=f"vl_to_ck_{sym}", use_container_width=True):
@@ -1150,7 +1150,7 @@ def _render_valuation_radar_tab(df: pd.DataFrame):
     my_tks = _cockpit_my_tickers()
     df_val = VR.load_valuation_universe(df_screen=df, my_tickers=my_tks)
     if df_val.empty:
-        st.info("Valuation v5 snapshot not built yet — run `valuation_run.py`.")
+        st.info("Valuation v6.2 snapshot not built yet — run `valuation_run.py`.")
         return
 
     # KPI strip across the valued universe
@@ -1211,14 +1211,14 @@ def _render_valuation_radar_tab(df: pd.DataFrame):
         key=f"vr_tbl_{pid}",
         column_config={
             "CMP ₹": st.column_config.NumberColumn(format="₹%.1f"),
-            "Bear ₹": st.column_config.NumberColumn(format="₹%.0f"),
-            "Fair (P50) ₹": st.column_config.NumberColumn(format="₹%.0f"),
-            "Bull ₹": st.column_config.NumberColumn(format="₹%.0f"),
-            "Upside to P50 %": st.column_config.NumberColumn(format="%+.0f%%"),
-            "Implied g/ROE %": st.column_config.NumberColumn(format="%.1f%%"),
+            "Bear ₹": st.column_config.NumberColumn("Bear PV ₹", format="₹%.0f", help="P10 discounted Present Value today"),
+            "Fair (P50) ₹": st.column_config.NumberColumn("Fair PV (P50) ₹", format="₹%.0f", help="Today's discounted Present Value median (not a 3Y target price)"),
+            "Bull ₹": st.column_config.NumberColumn("Bull PV ₹", format="₹%.0f", help="P90 discounted Present Value today"),
+            "Upside to P50 %": st.column_config.NumberColumn("PV Upside %", format="%+.0f%%", help="Present-Value upside to P50 after discounting at hurdle rate"),
+            "Implied g/ROE %": st.column_config.NumberColumn("Implied g/ROE %", format="%.1f%%", help="5Y growth (or ROE for lenders) priced in at CMP"),
             "Delivered %": st.column_config.NumberColumn(format="%.1f%%"),
-            "Exp Gap (pp)": st.column_config.NumberColumn(format="%+.1f pp"),
-            "Zero-Rerate %": st.column_config.NumberColumn(format="%+.0f%%"),
+            "Exp Gap (pp)": st.column_config.NumberColumn("Exp Gap (pp)", format="%+.1f pp", help="Delivered minus Market-Implied growth: + = cushion, − = expectations stretch"),
+            "Zero-Rerate %": st.column_config.NumberColumn("Zero-Rerate PV %", format="%+.0f%%", help="Present-Value upside vs CMP if today's exact spot multiple holds unchanged (already discounted at hurdle)"),
             "ROIC %": st.column_config.NumberColumn(format="%.1f%%"),
         },
     )

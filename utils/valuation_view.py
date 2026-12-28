@@ -380,19 +380,24 @@ def _executive_summary_html(
     # Auto-generated 1-sentence plain-English takeaway
     imp = _fnum(exp.get("implied", np.nan))
     imp_kind = exp.get("metric_kind", "5Y EPS CAGR")
-    imp_s = f" Market prices in <b>{imp:.1%}</b> {imp_kind}" if np.isfinite(imp) else ""
-    if np.isfinite(price) and np.isfinite(p90) and price >= p90 * 0.92:
-        pos_s = (f"<b>CMP {cur}{price:,.0f}</b> sits near/above <b>Bull ({cur}{p90:,.0f})</b> — "
-                 f"upside requires beating Bull earnings or multiple expansion.{imp_s}")
-    elif np.isfinite(price) and np.isfinite(p40) and price <= p40:
-        pos_s = (f"<b>CMP {cur}{price:,.0f}</b> sits in the lower half of the 80% envelope "
-                 f"(Base <b>{cur}{p50:,.0f}</b>) — modest expectations bar.{imp_s}")
-    else:
-        pos_s = (f"<b>CMP {cur}{price:,.0f}</b> sits near the middle of the 'At Today's Multiple' "
-                 f"80% scenario envelope (Bear <b>{cur}{p10:,.0f}</b> → Base <b>{cur}{p50:,.0f}</b> → Bull <b>{cur}{p90:,.0f}</b>).{imp_s}")
+    imp_s = f" Market prices in <b>{imp:.1%}</b> {imp_kind}." if np.isfinite(imp) else ""
     gb_m = _fnum(m.get("giveback_mult", 1.0))
     _spot_m = _fnum(m.get("spot", np.nan))
     _base_m = _fnum(m.get("base", np.nan))
+    _env_lbl = (
+        "Normalized-EPS 80% Present-Value envelope" if m.get("near_zero_eps_guard")
+        else ("v6.2 Give-Back 80% Present-Value envelope" if (np.isfinite(gb_m) and abs(gb_m - 1.0) >= 0.03)
+              else "80% Present-Value envelope")
+    )
+    if np.isfinite(price) and np.isfinite(p90) and price >= p90 * 0.92:
+        pos_s = (f"<b>CMP {cur}{price:,.0f}</b> sits near/above <b>Bull PV ({cur}{p90:,.0f})</b> — "
+                 f"upside requires beating Bull earnings or multiple expansion.{imp_s}")
+    elif np.isfinite(price) and np.isfinite(p40) and price <= p40:
+        pos_s = (f"<b>CMP {cur}{price:,.0f}</b> sits in the lower half of the {_env_lbl} "
+                 f"(Base PV <b>{cur}{p50:,.0f}</b>) — modest expectations bar.{imp_s}")
+    else:
+        pos_s = (f"<b>CMP {cur}{price:,.0f}</b> sits near the middle of the {_env_lbl} "
+                 f"(Bear <b>{cur}{p10:,.0f}</b> → Base <b>{cur}{p50:,.0f}</b> → Bull <b>{cur}{p90:,.0f}</b>).{imp_s}")
     if m.get("near_zero_eps_guard") and np.isfinite(_spot_m) and np.isfinite(_base_m):
         pos_s += f" Near-zero TTM EPS guard normalizes multiple <b>{_spot_m:.1f}× → {_base_m:.1f}×</b> on forecast earnings base."
     elif np.isfinite(_spot_m) and np.isfinite(_base_m) and np.isfinite(gb_m) and abs(gb_m - 1.0) >= 0.03:
@@ -479,10 +484,11 @@ def _business_path_chart(res: dict, cur: str = "₹") -> go.Figure:
             annotation_text=f"TTM {cur}{ttm:,.1f}", annotation_position="top left",
             annotation_font=dict(size=10.5, color="#64748b"),
         )
+    metric_lbl = metric.replace("/sh", "/share") if "/sh" in metric else f"{metric}/share"
     fig.update_layout(
         height=285,
         margin=dict(l=12, r=24, t=34, b=16),
-        title=dict(text=f"<b>Quarterly Business-Path Trajectory ({metric}/share)</b>", x=0, font=dict(size=13.5)),
+        title=dict(text=f"<b>Annual Business-Path Trajectory ({metric_lbl})</b>", x=0, font=dict(size=13.5)),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
         yaxis=dict(title=f"{cur} / share", gridcolor="rgba(128,128,128,0.15)"),
         xaxis=dict(showgrid=False),
@@ -504,7 +510,10 @@ def _model_a_header_html(mab: dict) -> str:
 
     if "Fade" in sig:
         bd, bg, acc = "rgba(245,158,11,0.45)", "rgba(245,158,11,0.07)", "#b45309"
-        cue = "Trailing EBIT surge likely to cool — treat as momentum/delivery trade, honor stop, avoid averaging down."
+        if mab.get("is_cyc"):
+            cue = "Trailing EBIT surge likely to cool — treat as momentum/delivery trade, honor stop, avoid averaging down."
+        else:
+            cue = "Outside-view 10Y NSE base-rate expects trailing EBIT pace to cool (high ROIC / weak tape / scale mean-reversion) — treat Valuation v6.2 Base as upside ceiling and watch next 2 quarters."
     elif "Uplift" in sig:
         bd, bg, acc = "rgba(22,163,74,0.45)", "rgba(22,163,74,0.07)", "#15803d"
         cue = "Depressed trailing base with rebound potential — wait for Stage-2 / 50D reclaim or B2B Volume confirmation."
@@ -533,7 +542,7 @@ def _model_a_header_html(mab: dict) -> str:
       </div>
     </div>
     <div>
-      <div style="font-size:11.5px;color:#64748b;">Naive Trailing 2Y Pace</div>
+      <div style="font-size:11.5px;color:#64748b;">Trailing 3Y Pace (2Y Extrap.)</div>
       <div style="font-size:20px;font-weight:700;color:{col_n};">{n2:+.1f}%</div>
       <div style="height:6px;border-radius:999px;background:rgba(148,163,184,0.2);margin-top:4px;">
         <div style="height:6px;border-radius:999px;width:{w_n:.0f}%;background:{col_n};"></div>
@@ -542,6 +551,7 @@ def _model_a_header_html(mab: dict) -> str:
   </div>
   <div style="font-size:12.5px;margin-top:6px;"><b>2Y Shrinkage Gap:</b> <span style="color:{acc};font-weight:700;">{gap2:+.1f} pp</span> vs trailing</div>
   <div style="font-size:12px;color:#475569;margin-top:6px;line-height:1.4;">{cue}</div>
+  <div style="font-size:11px;color:#64748b;margin-top:5px;">Outside View (10Y NSE statistical base-rate) vs Valuation v6.2 Inside View (company extrapolation).</div>
 </div>
 """
 
@@ -579,8 +589,8 @@ def _model_a_drivers_chart(mab: dict) -> go.Figure:
     fig.update_layout(
         height=245,
         margin=dict(l=10, r=32, t=30, b=10),
-        title=dict(text="<b>Top 6 Drivers of 2Y EBIT (vs NSE Peer Mean)</b>", x=0, font=dict(size=13)),
-        xaxis=dict(title="2Y EBIT Impact (pp)", range=[-max_abs, max_abs], gridcolor="rgba(128,128,128,0.15)"),
+        title=dict(text="<b>Top 6 Drivers of 2Y EBIT (Pull vs NSE Peer Mean)</b>", x=0, font=dict(size=13)),
+        xaxis=dict(title="2Y EBIT Pull vs NSE Mean (~+25% 2Y)", range=[-max_abs, max_abs], gridcolor="rgba(128,128,128,0.15)"),
         yaxis=dict(showgrid=False),
     )
     return fig
@@ -725,40 +735,65 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
     if _is_fin(exp.get("implied", np.nan)):
         _gap = exp.get("gap_pp", np.nan)
         _deliv = exp.get("delivered", np.nan)
-        _gap_s = f"Delivered {float(_deliv):.0%} ({float(_gap):+.0f}pp){_cap_s}" if (_is_fin(_gap) and _is_fin(_deliv)) else _cap_s.lstrip(" · ")
+        if _is_fin(_gap) and _is_fin(_deliv):
+            _g_f = float(_gap)
+            _g_lbl = f"+{_g_f:.0f}pp cushion" if _g_f >= 0 else f"{_g_f:.0f}pp stretch"
+            _gap_s = f"Delivered {float(_deliv):.0%} ({_g_lbl}){_cap_s}"
+        else:
+            _gap_s = _cap_s.lstrip(" · ")
         k[0].metric(
             f"Market Prices In ({exp.get('metric_kind', '5Y CAGR')})",
             f"{float(exp['implied']):.1%}",
             _gap_s,
             delta_color="off",
-            help="Back-solved 5Y annual growth (or ROE for lenders) needed at today's price to earn your hurdle rate.",
+            help="Back-solved 5Y annual growth (or ROE for lenders) needed at CMP to earn your hurdle rate. "
+                 "Cushion = company delivered MORE than priced in; Stretch = market prices in MORE than delivered. "
+                 "CAP = Competitive Advantage Period (years of high-ROIC reinvestment implied by CMP).",
         )
     else:
         k[0].metric("CMP Percentile", f"P{d['cmp_pct']:.0f}", res["label"], delta_color="off")
 
     k[1].metric(
-        "Scenario Median (P50)",
+        "Fair Value Today (P50 PV)",
         f"{cur}{d['P50']:,.0f}",
-        f"Bear {cur}{d['P10']:,.0f} · Bull {cur}{d['P90']:,.0f}",
+        f"80% PV range: Bear {cur}{d['P10']:,.0f} – Bull {cur}{d['P90']:,.0f}",
         delta_color="off",
+        help="Discounted Present Value today (weighted 1Y–3Y horizon at your hurdle rate) — NOT a Year-3 price target. "
+             "Bear (P10) to Bull (P90) is the 80% Present-Value scenario envelope.",
     )
+    _cf_cagr = res.get("cf_cagr_3y", np.nan)
+    if not _is_fin(_cf_cagr):
+        _bp_tmp = res.get("business_path") or {}
+        _px_tmp = snap.get("price", np.nan)
+        _sp_tmp = m.get("spot", np.nan)
+        if _bp_tmp.get("base") and len(_bp_tmp["base"]) >= 3 and _is_fin(_px_tmp) and float(_px_tmp) > 0 and _is_fin(_sp_tmp) and float(_sp_tmp) > 0:
+            _nd_tmp = float(_bp_tmp.get("net_debt_ps", 0.0) or 0.0) if _bp_tmp.get("metric") == "EBITDA/sh" else 0.0
+            _cf_y3_tmp = max(float(_bp_tmp["base"][2]) * float(_sp_tmp) - _nd_tmp, 1.0)
+            _dy_tmp = float(res.get("div_yield", 0.0) or 0.0)
+            _cf_cagr = (_cf_y3_tmp / float(_px_tmp)) ** (1.0 / 3.0) - 1.0 + _dy_tmp
     k[2].metric(
         "3Y Base CAGR at CMP",
         _fmt(res["cagr"]["base"], "{:+.1%}"),
-        f"Hurdle {res['hurdle']:.1%} · Zero-rerate {_fmt(res.get('cf_upside_pct'), '{:+.0f}%')}",
+        f"Hurdle {res['hurdle']:.1%} · Zero-rerate CAGR {_fmt(_cf_cagr, '{:+.1%}')}",
         delta_color="off",
+        help="Expected 3-year annualized total return (incl. dividends) at CMP if the Base earnings path plays out "
+             "with the v6.2 give-back exit multiple. Zero-rerate CAGR shows the same 3Y annualized total return if "
+             "today's exact spot multiple holds unchanged (compare both against Hurdle).",
     )
     _roic_v = snap.get("roic_op", np.nan)
     _wacc_v = snap.get("wacc", np.nan)
     _roic_s = _fmt(float(_roic_v) * 100 if _is_fin(_roic_v) else np.nan, "{:.1f}%")
     _wacc_s = _fmt(float(_wacc_v) * 100 if _is_fin(_wacc_v) else np.nan, "{:.1f}%")
     _iroic_v = snap.get("iroic_3y", np.nan)
-    _iroic_s = f" (iROIC {float(_iroic_v) * 100:.0f}%)" if _is_fin(_iroic_v) else ""
+    _iroic_s = f" (3Y iROIC {float(_iroic_v) * 100:.0f}%)" if _is_fin(_iroic_v) else ""
     k[3].metric(
         f"Multiple ({m['kind']}) & ROIC",
         _fmt(m.get("spot"), "{:.1f}× spot"),
-        f"Base {_fmt(m.get('base'), '{:.1f}×')} · ROIC {_roic_s}{_iroic_s} vs WACC {_wacc_s}",
+        f"Exit Base {_fmt(m.get('base'), '{:.1f}×')} · ROIC {_roic_s}{_iroic_s} vs WACC {_wacc_s}",
         delta_color="off",
+        help="Spot = today's clean operating multiple; Exit Base = spot adjusted by v6.2 earnings give-back; "
+             "ROIC = return on operating capital; 3Y iROIC = incremental return on new capital added over the last "
+             "3 years (> ROIC signals improving unit economics).",
     )
 
     # 3. Visual Quarterly Business-Path Fan Chart + Compact Checkpoints Table
@@ -785,15 +820,16 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
                     "Y1": [_fmt(bp["bull"][0], "{:,.1f}"), _fmt(bp["base"][0], "{:,.1f}"), _fmt(bp["bear"][0], "{:,.1f}")],
                     "Y1 vs TTM": [_vs_ttm(bp["bull"][0]), _vs_ttm(bp["base"][0]), _vs_ttm(bp["bear"][0])],
                     "Y2": [_fmt(bp["bull"][1], "{:,.1f}"), _fmt(bp["base"][1], "{:,.1f}"), _fmt(bp["bear"][1], "{:,.1f}")],
+                    "Y2 vs TTM": [_vs_ttm(bp["bull"][1]), _vs_ttm(bp["base"][1]), _vs_ttm(bp["bear"][1])],
                     "Y3": [_fmt(bp["bull"][2], "{:,.1f}"), _fmt(bp["base"][2], "{:,.1f}"), _fmt(bp["bear"][2], "{:,.1f}")],
                 }
             )
-            st.markdown(f"**📋 Quarterly Checkpoints** *(TTM {cur}{_fmt(bp_ttm, '{:,.1f}')})*")
+            st.markdown(f"**📋 Annual Business-Path Checkpoints** *(track quarterly TTM vs this · current TTM {cur}{_fmt(bp_ttm, '{:,.1f}')})*")
             st.dataframe(bp_df, hide_index=True, width="stretch")
             st.caption(
-                "9Y OOS study: tracking quarterly results vs Bear/Base/Bull is the engine's real edge "
+                "9Y OOS study: tracking quarterly TTM results vs Bear/Base/Bull is the engine's real edge "
                 "(3Y earnings→price r = 0.52; beating Bull returned +117% median vs +2% below Bear). "
-                "P10–P90 is an 'At Today's Multiple' 80% envelope, not a 1Y Buy/Sell trigger."
+                "P10–P90 is a discounted Present-Value 80% envelope (v6.2 give-back), not a 1Y Buy/Sell trigger."
             )
 
     # 4. Visual Read-Only Model A v2 Hybrid Benchmark (12-DOF Full-Universe Ridge — does NOT alter Valuation v6.2)
@@ -859,10 +895,9 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
             st.dataframe(R, hide_index=True, width="stretch",
                          column_config={"CMP percentile": st.column_config.NumberColumn(format="P%.0f"),
                                         "vs point": st.column_config.NumberColumn(format="%+.0f")})
-            st.caption("Lower percentile = cheaper. 'Peer multiple ± 1 s.e.' moves the peer-median multiple by "
-                       "its standard error (few or scattered peers → a bigger move). 'Growth = lowest/highest' "
-                       "replaces the blended base growth with the weakest or strongest of the 3-year CAGR, "
-                       "5-year CAGR and last-12-month growth.")
+            st.caption("Lower percentile = cheaper. Active v6.2 knobs tested: 'hurdle ±1pp' shifts the discount rate; "
+                       "'give-back ±0.15' varies the OOS earnings-multiple give-back elasticity; 'base growth ±2pp' "
+                       "shifts annual base compounding across the 1–3Y weighted horizon.")
     if res["gates"]["D"]["triggered"]:
         st.warning(f"**This is a multiple-de-rating call.** {res['gates']['D']['detail']}")
     elif res["gates"]["D"]["near"]:
@@ -879,8 +914,8 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
         sc = pd.DataFrame({s.title(): [f"{x:,.1f}" for x in lv[s]] + [f"{m[s]:.1f}×", f"{cur}{res['blends'][s]:,.0f}",
                                                                    _fmt(res['cagr'][s], "{:+.1%}"), f"{p:.0%}"]
                            for s, p in zip(("bear", "base", "bull"), res["probs"])},
-                          index=[f"{kind} Y1", f"{kind} Y2", f"{kind} Y3", "Multiple", "Blend (PV)", "3y CAGR at CMP",
-                                 "Probability"])
+                          index=[f"{kind} Y1", f"{kind} Y2", f"{kind} Y3", "Exit Multiple (blended)",
+                                 "Fair Value Today (PV)", "3Y Total CAGR at CMP", "Probability"])
         st.markdown("**Scenario build**")
         st.dataframe(sc, width="stretch")
         si = res["scenario_inputs"]
@@ -892,11 +927,14 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
         else:
             st.caption(f"ROE bear/base/bull {_fmt(si['ROE']['bear'], '{:.1%}')} / {_fmt(si['ROE']['base'], '{:.1%}')} / {_fmt(si['ROE']['bull'], '{:.1%}')}, "
                        f"payout {_fmt(si['payout'], '{:.0%}')}, BVPS today {cur}{_fmt(si['BVPS0'], '{:,.1f}')}. {res['path_note']}.")
-        mm = pd.DataFrame({"value": [m["own_5y_median"], m["own_5y_p10"], m["peer_median"], m["sector_median"],
-                                     m["neutral"], m["modifiers_sum"] * 100, m["ceiling"], m["spot"]]},
-                          index=[f"own 5Y median ({m['own_months']} months)", "own 5Y P10 (trough)",
-                                 f"peers median ({m['peers']})", "sector median", "Track-Native Anchor",
-                                 "modifiers + cycle regime (%)", "sector / track ceiling", "spot"])
+        mm = pd.DataFrame({"value": [m["spot"], m.get("giveback_mult", 1.0), m.get("impg_tilt_23", 1.0),
+                                     m["base"], m["own_5y_median"], m["own_5y_p10"], m["peer_median"],
+                                     m["sector_median"], m["neutral"], m["ceiling"]]},
+                          index=["spot (clean operating)", "v6.2 OOS Give-Back factor (×)", "v6.2 Y2–Y3 ImpG tilt (×)",
+                                 "v6.2 Exit Base Multiple (used in DCF)",
+                                 f"own 5Y median ({m['own_months']}m, ref)", "own 5Y P10 trough (ref)",
+                                 f"peers median ({m['peers']}, ref)", "sector median (ref)",
+                                 "Track-Native Anchor (ref)", "sector / track ceiling (ref)"])
         st.markdown("**Multiple model**")
         st.dataframe(mm.round(2), width="stretch")
         flags = []

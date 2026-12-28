@@ -2040,10 +2040,14 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     if np.isfinite(spot_mult) and spot_mult > 0:
         if ev_ebitda_mode:
             cf = float(sum(w[j] * max(ebitda_ps_path["base"][j] * spot_mult - net_debt_ps, 1.0) / ((1 + r) ** h) for j, h in enumerate(H)) + excess_cash_ps)
+            cf_y3 = float(max(ebitda_ps_path["base"][2] * spot_mult - net_debt_ps, 1.0))
         else:
             cf = float(sum(w[j] * lever["base"][j] * spot_mult / ((1 + r) ** h) for j, h in enumerate(H)) + excess_cash_ps)
+            cf_y3 = float(max(lever["base"][2] * spot_mult + excess_cash_ps, 1.0))
+        cf_cagr_3y = float((cf_y3 / price) ** (1 / 3) - 1 + dy) if (price > 0 and cf_y3 > 0) else np.nan
     else:
         cf = np.nan
+        cf_cagr_3y = np.nan
     cf_upside_pct = ((cf / price) - 1.0) * 100.0 if (np.isfinite(cf) and price > 0) else np.nan
 
     # ---- Tier 3: Trap & Re-Rating Guardrails ----
@@ -2084,6 +2088,7 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     out["rerate_flags"] = rerate_flags
     out["early_turnaround"] = early_turnaround
     out["cf_upside_pct"] = round(float(cf_upside_pct), 1) if np.isfinite(cf_upside_pct) else np.nan
+    out["cf_cagr_3y"] = float(cf_cagr_3y) if np.isfinite(cf_cagr_3y) else np.nan
 
     # ---- Gates (v5.0: C + 1F are hard sanity blocks; A/B/E are informational quality badges!) ----
     gates = {}
@@ -2103,7 +2108,7 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     cf_s = f"{cf:.0f}" if np.isfinite(cf) else "n/a"
     spot_s = f"{spot_mult:.1f}x" if np.isfinite(spot_mult) else "n/a"
     gates["D"] = dict(ok=True, triggered=bool(trig), near=bool(near), counterfactual=float(cf) if np.isfinite(cf) else np.nan,
-                      detail=f"spot {spot_s} vs bull {mult['bull']:.1f}x; zero-rerating base = {cf_s} ({cf_upside_pct:+.0f}%)" if np.isfinite(cf_upside_pct) else f"spot {spot_s} vs bull {mult['bull']:.1f}x")
+                      detail=f"spot {spot_s} vs bull {mult['bull']:.1f}x; zero-rerate PV = {cf_s} ({cf_upside_pct:+.0f}% vs CMP)" if np.isfinite(cf_upside_pct) else f"spot {spot_s} vs bull {mult['bull']:.1f}x")
     disp = (Q["P90"] - Q["P10"]) / Q["P50"] if Q["P50"] > 0 else np.nan
     gates["E"] = dict(ok=True, detail=f"Fundamental uncertainty {uncertainty} (U={u_mult:.2f}, (P90-P10)/P50={disp:.2f})")
     f1_ok = not (("p_bear_pp" in ov) and not any(k in ov for k in ("g_bear", "m_bear", "roe_bear", "mult_bear")))
