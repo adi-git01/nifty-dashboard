@@ -200,3 +200,37 @@ def test_top250_caveat_and_weak_smallcap_avoid_display_only(ctx):
     html_a = _executive_summary_html(mock_avoid)
     assert "Fragile Small-Cap Avoid" in html_a
     assert "WEAK_SMALLCAP_AVOID" not in (manorama.get("trap_flags") or [])
+
+
+def test_horizon_giveback_impg_tilt_and_v62_regime_badges(ctx):
+    # Low-ImpG HEROMOTOCO gets upward Y2-Y3 ImpG tilt (>1.0); high-ImpG MANORAMA/TRENT get downward tilt (<1.0)
+    hero = V.value_stock("HEROMOTOCO", ctx, price=_px(ctx, "HEROMOTOCO"), n=500, knobs=False)
+    assert hero["status"] == "OK"
+    assert hero["valuation_mode"] == "RICH_HORIZON_GIVEBACK_V62"
+    assert 1.0 < hero["impg_tilt_23"] <= 1.21
+
+    manorama = V.value_stock("MANORAMA", ctx, price=_px(ctx, "MANORAMA"), n=500, knobs=False)
+    assert manorama["status"] == "OK"
+    assert 0.80 <= manorama["impg_tilt_23"] < 1.0
+
+    # BFSI must always keep impg_tilt_23 == 1.0
+    hdfc = V.value_stock("HDFCBANK", ctx, price=_px(ctx, "HDFCBANK"), n=500, knobs=False)
+    assert hdfc["status"] == "OK"
+    assert hdfc["impg_tilt_23"] == 1.0
+
+    # Summary row & synthetic UI pill rendering for all 3 new badges
+    row = V.summary_row(hero)
+    for col in ("confirmed_2q_pat_fall", "cyclical_low_pe_mirage", "trough_conviction_score", "high_conviction_trough", "impg_tilt_23"):
+        assert col in row
+
+    mock_ui = {
+        **hero,
+        "confirmed_2q_pat_fall": True,
+        "high_conviction_trough": True,
+        "trough_conviction_score": 4,
+        "multiple": {**hero["multiple"], "cyclical_low_pe_mirage": True},
+    }
+    html = _executive_summary_html(mock_ui)
+    assert "Cyclical Peak-EPS Mirage" in html
+    assert "Confirmed 2Q PAT Decline" in html
+    assert "High-Conviction Trough (4/5" in html

@@ -1360,8 +1360,9 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
 
     q2_s_list = _q_yoy_list(q_sales, 2)
     q2_sales_yoy = float(np.mean(q2_s_list)) if q2_s_list else np.nan
-    q1_p_list = _q_yoy_list(q_np, 1)
-    q_pat_yoy = q1_p_list[-1] if q1_p_list else np.nan
+    q2_p_list = _q_yoy_list(q_np, 2)
+    q_pat_yoy = q2_p_list[-1] if q2_p_list else np.nan
+    confirmed_2q_pat_fall = bool(len(q2_p_list) == 2 and q2_p_list[0] <= 0.0 and q2_p_list[1] <= 0.0)
     q2_opm_d_list = _q_diff_list(q_opm, 2)
     q_d_opm = float(np.mean(q2_opm_d_list)) if q2_opm_d_list else np.nan
 
@@ -1704,6 +1705,21 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     w = WEIGHTS[wkey]
     h_w = float(sum(w[j] * H[j] for j in range(len(H))))
 
+    # ---- Reverse-Implied Expectations (Mauboussin / Damodaran) ----
+    if ident == "BFSI":
+        implied_metric = _cc.solve_implied_roe_bfsi(spot_pb, r, payout=pay, alpha=alpha_bfsi, us=us)
+        delivered_metric = roe["base"]
+        exp_gap_pp = (delivered_metric - implied_metric) * 100.0 if (np.isfinite(delivered_metric) and np.isfinite(implied_metric)) else np.nan
+        exp_label = "ROE"
+        implied_cap_years = np.nan
+    else:
+        implied_metric = _cc.solve_implied_growth_5y(spot_pe_clean, r, roic_op, us=us)
+        deliv_parts = [x for x in (ttm_yoy, _cagr(a_np, 3), q2_sales_yoy) if np.isfinite(x)]
+        delivered_metric = float(np.clip(np.median(deliv_parts), -0.10, 0.55)) if deliv_parts else base_g
+        exp_gap_pp = (delivered_metric - implied_metric) * 100.0 if (np.isfinite(delivered_metric) and np.isfinite(implied_metric)) else np.nan
+        exp_label = "5Y EPS CAGR"
+        implied_cap_years = _cc.solve_implied_cap_years(spot_pe_clean, r, g["base"], roic_op, us=us)
+
     # Cyclical peak-margin informational watch badge (NEVER double-cuts exit P/E since COMMODITY EPS is already mid-cycle normalized!)
     cyclical_peak_guard = False
     if ident == "COMMODITY" and len(a_opm.dropna()) >= 3 and np.isfinite(opm_ttm_val):
@@ -1712,6 +1728,10 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
             cyclical_peak_guard = True
             note(f"cyclical peak-margin watch: TTM OPM {opm_ttm_val:.1%} > 1.25x 7Y median {opm_7y_med:.1%} -- "
                  f"earnings normalized to mid-cycle OPM (no artificial exit-multiple cap)")
+    cyclical_low_pe_mirage = bool(
+        cyclical_peak_guard and ident == "COMMODITY" and not ev_ebitda_mode
+        and np.isfinite(spot_mult) and spot_mult < 18.0
+    )
 
     # Base multiple: locked OOS `rich` half give-back from formula.py: m0 * (E0 / E_base)^0.5
     # (beat keep_spot at every locked horizon 0.5Y/1Y/2Y/3Y & beat flat price at 3Y with near-zero bias!)
@@ -1747,6 +1767,16 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
             mult_base_v6 = float(spot_mult)
     else:
         mult_base_v6 = float(base_m_)
+
+    # Bounded Y2-Y3 ImpG expectation tilt (Non-BFSI, 5-fold Group-CV PBO <= 0.20, lifts 2Y/3Y Rank IC to +0.05)
+    impg_tilt_23 = 1.0
+    if ident != "BFSI" and (not near_zero_eps_guard) and np.isfinite(implied_metric):
+        _raw_tilt = float(np.exp(np.clip(-0.35 * (implied_metric - 0.25), -0.20, 0.20)))
+        if cyclical_peak_guard:
+            _raw_tilt = min(_raw_tilt, 1.0)
+        impg_tilt_23 = _raw_tilt
+        if abs(impg_tilt_23 - 1.0) >= 0.03:
+            note(f"Y2-Y3 ImpG expectation tilt ({implied_metric:.1%} bar): exit multiple {(impg_tilt_23 - 1.0) * 100:+.0f}% on Y2-Y3")
 
     # Cap-scaled 80% log-spread band (from locked OOS study formula.py: SD_RICH * CAP_F)
     if us:
@@ -1786,6 +1816,8 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
                            historical_anchor=historical_base_mult, sd_h=round(sd_h, 3), cap_tier=cap_tier,
                            cyclical_peak_guard=cyclical_peak_guard, giveback_mult=round(giveback_mult, 3),
                            near_zero_eps_guard=near_zero_eps_guard,
+                           impg_tilt_23=round(impg_tilt_23, 3),
+                           cyclical_low_pe_mirage=cyclical_low_pe_mirage,
                            modifiers=mods, modifiers_sum=mods_sum, ceiling=ceiling, capped=capped,
                            spot=spot_mult, rerating_test=rerate, share_gain=share_gain,
                            precedence=precedence, indeterminate=indeterminate, anchor_divergence=diverge, **mult)
@@ -1806,6 +1838,20 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
         note(f"cash-rich balance sheet: liquid investments {'$' if us else 'Rs'}{_net_inv_ps:,.0f}/sh (already reflected in CMP / P/E; not double-counted)")
 
     net_debt_ps = float(roic_info["net_debt_cr"] / shares) if shares > 0 else 0.0
+    # Horizon-aware multiple scaling: 1Y stronger give-back (gamma=0.75, PBO=0.00) + Y2-Y3 bounded ImpG tilt
+    h_mult_scale = []
+    for j, h in enumerate(H):
+        if near_zero_eps_guard or not (np.isfinite(spot_mult) and spot_mult > 0 and np.isfinite(e0_basis) and e0_basis > 0 and mult_base_v6 > 0):
+            h_mult_scale.append(1.0)
+        else:
+            e_bh = float(ebitda_ps_path["base"][j] if ev_ebitda_mode else lever["base"][j])
+            _gamma_h = 0.75 if h == 1 else 0.50
+            _gb_h = float(np.clip(e0_basis / e_bh, 0.40, 2.50) ** _gamma_h) if (np.isfinite(e_bh) and e_bh > 0) else giveback_mult
+            _tilt_h = 1.0 if h == 1 else impg_tilt_23
+            h_mult_scale.append(float(np.clip((spot_mult * _gb_h * _tilt_h) / max(mult_base_v6, 1e-6), 0.65, 1.35)))
+    if len(h_mult_scale) >= 1 and abs(h_mult_scale[0] - 1.0) >= 0.03:
+        note(f"1Y give-back (gamma=0.75) dampens 1Y EPS-surprise multiple noise ({(h_mult_scale[0] - 1.0) * 100:+.0f}% vs blended multiple)")
+
     bl = {}
     y3 = {}
     for s in ("bear", "base", "bull"):
@@ -1813,16 +1859,18 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
         for j, h in enumerate(H):
             # Interim dividend PV through year h
             div_pv = sum((price * dy * ((1 + max(g.get(s, 0.05), 0.0)) ** (k - 1))) / ((1 + r) ** k) for k in range(1, int(h) + 1))
+            mult_sh = mult[s] * h_mult_scale[j]
             if ev_ebitda_mode:
-                eq_val_h = max(ebitda_ps_path[s][j] * mult[s] - net_debt_ps, 0.50 * bvps if np.isfinite(bvps) and bvps > 0 else 1.0)
+                eq_val_h = max(ebitda_ps_path[s][j] * mult_sh - net_debt_ps, 0.50 * bvps if np.isfinite(bvps) and bvps > 0 else 1.0)
                 pv_s += w[j] * (eq_val_h / ((1 + r) ** h) + div_pv)
             else:
-                pv_s += w[j] * (lever[s][j] * mult[s] / ((1 + r) ** h) + div_pv)
+                pv_s += w[j] * (lever[s][j] * mult_sh / ((1 + r) ** h) + div_pv)
         bl[s] = float(max(pv_s + excess_cash_ps, 1.0))
+        mult_s3 = mult[s] * h_mult_scale[2]
         if ev_ebitda_mode:
-            y3[s] = float(max(ebitda_ps_path[s][2] * mult[s] - net_debt_ps, 1.0))
+            y3[s] = float(max(ebitda_ps_path[s][2] * mult_s3 - net_debt_ps, 1.0))
         else:
-            y3[s] = float(max(lever[s][2] * mult[s] + excess_cash_ps, 1.0))
+            y3[s] = float(max(lever[s][2] * mult_s3 + excess_cash_ps, 1.0))
 
     # Fundamental Uncertainty Multiplier (driven by business predictability, NEVER trailing 52w price noise!)
     opm_cv = float(opm_hist_a.std() / max(abs(opm_hist_a.mean()), 0.02)) if len(opm_hist_a) >= 3 else 0.25
@@ -1855,20 +1903,6 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     out["cagr"] = {s: float((y3[s] / price) ** (1 / 3) - 1 + dy) if y3[s] > 0 else np.nan for s in y3}
     out["div_yield"] = dy
 
-    # ---- Reverse-Implied Expectations (Mauboussin / Damodaran) ----
-    if ident == "BFSI":
-        implied_metric = _cc.solve_implied_roe_bfsi(spot_pb, r, payout=pay, alpha=alpha_bfsi, us=us)
-        delivered_metric = roe["base"]
-        exp_gap_pp = (delivered_metric - implied_metric) * 100.0 if (np.isfinite(delivered_metric) and np.isfinite(implied_metric)) else np.nan
-        exp_label = "ROE"
-        implied_cap_years = np.nan
-    else:
-        implied_metric = _cc.solve_implied_growth_5y(spot_pe_clean, r, roic_op, us=us)
-        deliv_parts = [x for x in (ttm_yoy, _cagr(a_np, 3), q2_sales_yoy) if np.isfinite(x)]
-        delivered_metric = float(np.clip(np.median(deliv_parts), -0.10, 0.55)) if deliv_parts else base_g
-        exp_gap_pp = (delivered_metric - implied_metric) * 100.0 if (np.isfinite(delivered_metric) and np.isfinite(implied_metric)) else np.nan
-        exp_label = "5Y EPS CAGR"
-        implied_cap_years = _cc.solve_implied_cap_years(spot_pe_clean, r, g["base"], roic_op, us=us)
     out["expectations"] = dict(
         metric_kind=exp_label,
         implied=float(implied_metric) if np.isfinite(implied_metric) else np.nan,
@@ -1886,6 +1920,35 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
             or (earnings_quality_cliff and (not np.isfinite(roic_op) or roic_op < 0.15))
         )
     )
+    trough_conviction_score = 0
+    high_conviction_trough = False
+    if ident != "BFSI":
+        _a_eps = A("eps")
+        _eps_1y_chg = (
+            float(_a_eps.iloc[-1] / _a_eps.iloc[-2] - 1.0)
+            if (len(_a_eps) >= 2 and float(_a_eps.iloc[-2]) > 0) else np.nan
+        )
+        if np.isfinite(_eps_1y_chg) and _eps_1y_chg < -0.20:
+            _fa_cw = a_fa.add(a_cwip.reindex(a_fa.index).fillna(0.0), fill_value=np.nan).dropna()
+            _fc_1y = float(_fa_cw.iloc[-1] / _fa_cw.iloc[-2] - 1.0) if (len(_fa_cw) >= 2 and float(_fa_cw.iloc[-2]) > 0) else np.nan
+            _sal_a = a_sales.dropna()
+            _sal_1y = float(_sal_a.iloc[-1] / _sal_a.iloc[-2] - 1.0) if (len(_sal_a) >= 2 and float(_sal_a.iloc[-2]) > 0) else np.nan
+            _cfo_0 = float(a_cfo.iloc[-1]) if len(a_cfo) else np.nan
+            _pay_0 = float(a_pay.iloc[-1]) if len(a_pay) else np.nan
+            _opm_a = a_opm.dropna() / 100.0
+            _opm_vs_m = (
+                float(_opm_a.iloc[-1] - _opm_a.iloc[:-1].iloc[-5:].median())
+                if len(_opm_a) >= 3 else np.nan
+            )
+            trough_conviction_score = (
+                int(np.isfinite(_fc_1y) and _fc_1y >= 0.12)
+                + int(np.isfinite(_sal_1y) and _sal_1y >= 0.0)
+                + int(np.isfinite(_cfo_0) and _cfo_0 > 0 and (not np.isfinite(de) or de < 0.80))
+                + int(np.isfinite(_pay_0) and _pay_0 > 0)
+                + int((np.isfinite(_opm_vs_m) and _opm_vs_m <= -0.015) or (np.isfinite(implied_metric) and implied_metric < 0.18))
+            )
+            high_conviction_trough = bool(trough_conviction_score >= 4)
+
     if isinstance(out.get("snapshot"), dict):
         out["snapshot"]["iroic_3y"] = float(iroic_3y) if np.isfinite(iroic_3y) else np.nan
         out["snapshot"]["earnings_quality_cliff"] = earnings_quality_cliff
@@ -1895,6 +1958,11 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
         out["snapshot"]["pivot_cash_flag"] = pivot_cash_flag
         out["snapshot"]["top250_ranking_caveat"] = top250_ranking_caveat
         out["snapshot"]["weak_smallcap_avoid"] = weak_smallcap_avoid
+        out["snapshot"]["confirmed_2q_pat_fall"] = confirmed_2q_pat_fall
+        out["snapshot"]["cyclical_low_pe_mirage"] = cyclical_low_pe_mirage
+        out["snapshot"]["trough_conviction_score"] = trough_conviction_score
+        out["snapshot"]["high_conviction_trough"] = high_conviction_trough
+        out["snapshot"]["impg_tilt_23"] = round(impg_tilt_23, 3)
     out["earnings_quality_cliff"] = earnings_quality_cliff
     out["accrual_ratio"] = round(accrual_ratio, 4) if np.isfinite(accrual_ratio) else np.nan
     out["pivot_stage"] = pivot_stage
@@ -1902,7 +1970,12 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     out["pivot_cash_flag"] = pivot_cash_flag
     out["top250_ranking_caveat"] = top250_ranking_caveat
     out["weak_smallcap_avoid"] = weak_smallcap_avoid
-    out["valuation_mode"] = "RICH_HALF_GIVEBACK_V61"
+    out["confirmed_2q_pat_fall"] = confirmed_2q_pat_fall
+    out["cyclical_low_pe_mirage"] = cyclical_low_pe_mirage
+    out["trough_conviction_score"] = trough_conviction_score
+    out["high_conviction_trough"] = high_conviction_trough
+    out["impg_tilt_23"] = round(impg_tilt_23, 3)
+    out["valuation_mode"] = "RICH_HORIZON_GIVEBACK_V62"
     if ev_ebitda_mode:
         out["business_path"] = dict(
             metric="EBITDA/sh",
@@ -2215,6 +2288,11 @@ def summary_row(res: dict) -> dict:
                near_zero_eps_guard=bool(m.get("near_zero_eps_guard", False)),
                top250_ranking_caveat=bool(res.get("top250_ranking_caveat", False)),
                weak_smallcap_avoid=bool(res.get("weak_smallcap_avoid", False)),
+               confirmed_2q_pat_fall=bool(res.get("confirmed_2q_pat_fall", False)),
+               cyclical_low_pe_mirage=bool(res.get("cyclical_low_pe_mirage", False)),
+               trough_conviction_score=int(res.get("trough_conviction_score", 0)),
+               high_conviction_trough=bool(res.get("high_conviction_trough", False)),
+               impg_tilt_23=res.get("impg_tilt_23", 1.0),
                grid=json.dumps([round(x, 2) for x in res["grid"]]))
     return row
 

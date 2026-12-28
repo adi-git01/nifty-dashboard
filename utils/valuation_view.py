@@ -286,10 +286,33 @@ def _executive_summary_html(
         f"<span style='padding:4px 10px;border-radius:999px;background:rgba(79,70,229,0.10);"
         f"color:#4f46e5;font-weight:600;font-size:12px;'>{_html.escape(track_lbl)}</span>"
     )
-    if m.get("cyclical_peak_guard"):
+    if m.get("cyclical_low_pe_mirage"):
+        pills.append(
+            "<span title='Cyclical Peak-EPS Mirage: Low P/E (<18x) on record cyclical OPM erases the normal value "
+            "premium (PIT study: -1.7% vs +7.9% for Industrials at 1Y). Mid-cycle EPS normalization active & upward ImpG tilt blocked.' "
+            "style='padding:4px 10px;border-radius:999px;background:rgba(239,68,68,0.16);"
+            "color:#dc2626;font-weight:700;font-size:12px;'>🔴 Cyclical Peak-EPS Mirage (Low P/E on Record OPM)</span>"
+        )
+    elif m.get("cyclical_peak_guard"):
         pills.append(
             "<span style='padding:4px 10px;border-radius:999px;background:rgba(245,158,11,0.16);"
             "color:#b45309;font-weight:700;font-size:12px;'>⚠️ Peak-Margin Watch (Mid-Cycle EPS)</span>"
+        )
+    if res.get("confirmed_2q_pat_fall"):
+        pills.append(
+            "<span title='Two consecutive quarters of negative YoY PAT growth — walk-forward study showed -4.8% "
+            "average drift over the following 9 months.' "
+            "style='padding:4px 10px;border-radius:999px;background:rgba(239,68,68,0.14);"
+            "color:#dc2626;font-weight:700;font-size:12px;'>📉 Confirmed 2Q PAT Decline</span>"
+        )
+    if res.get("high_conviction_trough"):
+        _t_sc = int(res.get("trough_conviction_score", 4))
+        pills.append(
+            "<span title='Display-only turnaround signal: Annual EPS slumped >20% while management actions stayed "
+            "strong (capex, sales floor, cash/BS, dividend, washed-out bar — cut crash rate in half in PIT study). "
+            "Confirm price agreement in Technical Cockpit before sizing up.' "
+            "style='padding:4px 10px;border-radius:999px;background:rgba(13,148,136,0.14);"
+            f"color:#0f766e;font-weight:700;font-size:12px;'>🌱 High-Conviction Trough ({_t_sc}/5 · Confirm Tape)</span>"
         )
     _p_stg = str(res.get("pivot_stage") or "")
     if _p_stg:
