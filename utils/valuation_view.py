@@ -290,6 +290,15 @@ def _executive_summary_html(
             "<span style='padding:4px 10px;border-radius:999px;background:rgba(245,158,11,0.16);"
             "color:#b45309;font-weight:700;font-size:12px;'>⚠️ Peak-Margin Watch (Mid-Cycle EPS)</span>"
         )
+    if res.get("earnings_quality_cliff"):
+        _acc = res.get("accrual_ratio", np.nan)
+        _acc_s = f" · Accrual {_acc:.1%}" if np.isfinite(_acc) else ""
+        pills.append(
+            "<span title='Display-only warning (zero FV/rating mutation): Non-BFSI stocks with CFO/PAT < 0.65 or "
+            "Accrual > 5% had +4.8pp higher 1Y crash (<-25%) rate across 2018-2026.' "
+            "style='padding:4px 10px;border-radius:999px;background:rgba(245,158,11,0.16);"
+            f"color:#b45309;font-weight:700;font-size:12px;'>⚠️ Cash-Quality Watch{_acc_s}</span>"
+        )
 
     # Auto-generated 1-sentence plain-English takeaway
     imp = exp.get("implied", np.nan)

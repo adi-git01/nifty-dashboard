@@ -991,6 +991,29 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     fa_last = float(a_fa.iloc[-1]) if len(a_fa) else np.nan
     fa_int = float(fa_last / ttm_sales) if (np.isfinite(fa_last) and np.isfinite(ttm_sales) and ttm_sales > 0) else np.nan
 
+    # Holding-company scope guard: when passive investments exceed 50% of market cap (with low debt),
+    # operating EPS x PE is invalid (e.g. GANGESSECU) — route cleanly to OUT OF SCOPE instead of distorting FV.
+    mcap_cr_val = mcap / 1e7 if (np.isfinite(mcap) and mcap > 0) else np.nan
+    if ident != "BFSI" and np.isfinite(mcap_cr_val) and mcap_cr_val > 0 and inv_last > 0.50 * mcap_cr_val and borr_last < 0.25 * inv_last:
+        return {**out, "status": "OUT OF SCOPE",
+                "reason": f"holding company / passive investments ({inv_last / mcap_cr_val:.0%} of market cap) -- operating EPS x PE invalid"}
+
+    # Display-only Earnings-Quality Cliff diagnostic (F3_Cliff: zero DCF/rating mutation)
+    ta_proxy = (book + borr_last) if np.isfinite(book) else np.nan
+    cfo_last = float(a_cfo.iloc[-1]) if len(a_cfo) else np.nan
+    np_last_a = float(a_np.iloc[-1]) if len(a_np) else np.nan
+    accrual_ratio = (
+        float((np_last_a - cfo_last) / ta_proxy)
+        if (ident != "BFSI" and np.isfinite(ta_proxy) and ta_proxy > 0 and np.isfinite(cfo_last) and np.isfinite(np_last_a))
+        else np.nan
+    )
+    earnings_quality_cliff = bool(
+        ident != "BFSI" and (
+            (np.isfinite(cfo_pat) and cfo_pat < 0.65)
+            or (np.isfinite(accrual_ratio) and accrual_ratio > 0.05)
+        )
+    )
+
     # 3Y median effective tax rate (clamped 18%-30% to ignore deferred-tax windfalls)
     _tx_idx = a_np.index.intersection(a_pbt.index)[-3:]
     _tx_vals = [1.0 - float(a_np.loc[i] / a_pbt.loc[i]) for i in _tx_idx if a_pbt.loc[i] > 0 and a_np.loc[i] > 0]
@@ -1013,7 +1036,13 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     if ident != "BFSI" and np.isfinite(clean_np_ttm) and clean_np_ttm > 0 and oneoff_gap > 0.35:
         note(f"operating normalization: clean operating profit ({clean_np_ttm:.0f} Cr) differs {oneoff_gap:.0%} from reported TTM PAT ({ttm_np:.0f} Cr) -- non-operating / interest shift isolated")
 
-    # Select Native Valuation Track (4 tracks)
+    # Select Native Valuation Track (4 tracks) — 3Y-median dep/op prevents 1Y EBITDA troughs from hijacking P/E stocks
+    _dep_eb_idx = a_dep.index.intersection(a_op.index)[-3:]
+    _dep_eb_vals = [float(a_dep.loc[i] / a_op.loc[i]) for i in _dep_eb_idx if a_op.loc[i] > 0 and a_dep.loc[i] > 0]
+    dep_eb_ratio = (
+        float(np.median(_dep_eb_vals)) if len(_dep_eb_vals) >= 2
+        else (float(dep_last / ebitda_ttm) if (dep_last > 0 and np.isfinite(ebitda_ttm) and ebitda_ttm > 0) else 0.0)
+    )
     if ident == "BFSI":
         track = "BFSI_EXCESS_RETURN"
     elif ident == "COMMODITY":
@@ -1022,7 +1051,7 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
         np.isfinite(ebitda_ttm) and ebitda_ttm > 0 and (
             gran in EV_EBITDA_GRAN
             or (np.isfinite(fa_int) and fa_int >= 0.85)
-            or (dep_last > 0 and (dep_last / ebitda_ttm) >= 0.38)
+            or dep_eb_ratio >= 0.38
         )
     ):
         track = "CAPEX_EV_EBITDA"
@@ -1664,11 +1693,13 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
 
     pay_rate = float(np.clip((a_pay.dropna().iloc[-3:].median() / 100.0) if len(a_pay.dropna()) else 0.15, 0.0, 0.80))
     dy = float(np.clip(pay_rate * ttm_eps / price, 0.0, 0.10)) if (price > 0 and ttm_eps > 0) else 0.0
-    # Interim dividends PV over weighted 1-3Y horizon + excess liquid investments (>15% of mcap, e.g. HEROMOTOCO!)
+    # Interim dividends PV over weighted 1-3Y horizon.
+    # NOTE: Do NOT add excess_cash_ps on top of full-price P/E (spot_pe_clean = price / clean_eps already
+    # embeds liquid investments in `price`; adding excess_cash_ps again double-counted cash on ~72 stocks).
     excess_cash_ps = 0.0
     if ident != "BFSI" and not ev_ebitda_mode and inv_last > 0.15 * (mcap / 1e7) and borr_last < 0.2 * inv_last:
-        excess_cash_ps = float((0.85 * inv_last - borr_last) / shares)
-        note(f"excess cash/investments credit: +{'$' if us else 'Rs'}{excess_cash_ps:,.0f}/sh (liquid investments >15% of market cap)")
+        _net_inv_ps = float((0.85 * inv_last - borr_last) / shares) if shares > 0 else 0.0
+        note(f"cash-rich balance sheet: liquid investments {'$' if us else 'Rs'}{_net_inv_ps:,.0f}/sh (already reflected in CMP / P/E; not double-counted)")
 
     net_debt_ps = float(roic_info["net_debt_cr"] / shares) if shares > 0 else 0.0
     bl = {}
@@ -1745,14 +1776,29 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     )
     if isinstance(out.get("snapshot"), dict):
         out["snapshot"]["iroic_3y"] = float(iroic_3y) if np.isfinite(iroic_3y) else np.nan
+        out["snapshot"]["earnings_quality_cliff"] = earnings_quality_cliff
+        out["snapshot"]["accrual_ratio"] = round(accrual_ratio, 4) if np.isfinite(accrual_ratio) else np.nan
+    out["earnings_quality_cliff"] = earnings_quality_cliff
+    out["accrual_ratio"] = round(accrual_ratio, 4) if np.isfinite(accrual_ratio) else np.nan
     out["valuation_mode"] = "RICH_HALF_GIVEBACK_V61"
-    out["business_path"] = dict(
-        metric="BVPS" if ident == "BFSI" else "EPS",
-        ttm=float(lev0) if np.isfinite(lev0) else np.nan,
-        bear=[float(x) for x in lever["bear"]],
-        base=[float(x) for x in lever["base"]],
-        bull=[float(x) for x in lever["bull"]],
-    )
+    if ev_ebitda_mode:
+        out["business_path"] = dict(
+            metric="EBITDA/sh",
+            ttm=float(ebitda_ttm / shares) if (np.isfinite(ebitda_ttm) and shares > 0) else np.nan,
+            bear=[float(x) for x in ebitda_ps_path["bear"]],
+            base=[float(x) for x in ebitda_ps_path["base"]],
+            bull=[float(x) for x in ebitda_ps_path["bull"]],
+            net_debt_ps=round(net_debt_ps, 2),
+            eps_ttm=float(lev0) if np.isfinite(lev0) else np.nan,
+        )
+    else:
+        out["business_path"] = dict(
+            metric="BVPS" if ident == "BFSI" else "EPS",
+            ttm=float(lev0) if np.isfinite(lev0) else np.nan,
+            bear=[float(x) for x in lever["bear"]],
+            base=[float(x) for x in lever["base"]],
+            bull=[float(x) for x in lever["bull"]],
+        )
 
     # Zero-rerating Counterfactual Value (base path at today's spot multiple)
     if np.isfinite(spot_mult) and spot_mult > 0:
@@ -2038,6 +2084,8 @@ def summary_row(res: dict) -> dict:
                implied_cap_yrs=exp.get("implied_cap_years", np.nan),
                iroic_3y=round(float(sn["iroic_3y"]) * 100, 1) if np.isfinite(sn.get("iroic_3y", np.nan)) else np.nan,
                cyclical_peak_guard=bool(m.get("cyclical_peak_guard", False)),
+               earnings_quality_cliff=bool(res.get("earnings_quality_cliff", False)),
+               accrual_ratio=res.get("accrual_ratio", np.nan),
                grid=json.dumps([round(x, 2) for x in res["grid"]]))
     return row
 
