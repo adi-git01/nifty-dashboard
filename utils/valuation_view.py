@@ -66,7 +66,7 @@ def ctx(extended: bool = False):
     if extended:
         files = files + ("data/fundamentals_ext_annual.csv", "data/fundamentals_ext_quarterly.csv",
                          "data/fundamentals_annual_extra.csv")
-    return _ctx(_ctx_stamp(files) + ("v61",), extended=extended)
+    return _ctx(_ctx_stamp(files) + ("v62",), extended=extended)
 
 
 def _base_label(r: str) -> str:
@@ -250,9 +250,16 @@ def _executive_summary_html(
     qa = res["quality"]
     exp = res.get("expectations") or {}
     vb = val_bucket(d["cmp_pct"])
-    price = float(snap.get("price", np.nan))
-    p10, p40, p50, p90 = float(d["P10"]), float(d["P40"]), float(d["P50"]), float(d["P90"])
-    pct = float(d["cmp_pct"])
+    def _fnum(v) -> float:
+        try:
+            x = float(v)
+            return x if np.isfinite(x) else np.nan
+        except Exception:
+            return np.nan
+
+    price = _fnum(snap.get("price", np.nan))
+    p10, p40, p50, p90 = _fnum(d.get("P10")), _fnum(d.get("P40")), _fnum(d.get("P50")), _fnum(d.get("P90"))
+    pct = _fnum(d.get("cmp_pct"))
     disp_rating = str(res.get("rating", vb))
     track_lbl = str(res.get("track", res.get("identity", ""))).replace("_", " ").strip()
 
@@ -272,7 +279,8 @@ def _executive_summary_html(
             f"background:rgba(15,23,42,0.08);border:1px solid rgba(100,116,139,0.35);font-weight:700;font-size:13px;'>"
             f"Combined: {SIGNAL_ICON.get(sig, sig)}</span>"
         )
-    rat_icon = RATING_ICON.get(vb, "⚪") if not disp_rating.startswith(("HOLD (Trap", "EARLY", "UNRATED")) else ""
+    _disp_base = disp_rating.split(" ·")[0].strip()
+    rat_icon = RATING_ICON.get(_disp_base, RATING_ICON.get(vb, "⚪")) if not disp_rating.startswith(("HOLD (Trap", "EARLY", "UNRATED")) else ""
     pills.append(
         f"<span style='padding:4px 10px;border-radius:999px;background:rgba(100,116,139,0.12);"
         f"border:1px solid rgba(100,116,139,0.30);font-weight:600;font-size:12.5px;'>"
@@ -306,7 +314,8 @@ def _executive_summary_html(
             "color:#dc2626;font-weight:700;font-size:12px;'>📉 Confirmed 2Q PAT Decline</span>"
         )
     if res.get("high_conviction_trough"):
-        _t_sc = int(res.get("trough_conviction_score", 4))
+        _t_sc_raw = _fnum(res.get("trough_conviction_score", 4))
+        _t_sc = int(_t_sc_raw) if np.isfinite(_t_sc_raw) else 4
         pills.append(
             "<span title='Display-only turnaround signal: Annual EPS slumped >20% while management actions stayed "
             "strong (capex, sales floor, cash/BS, dividend, washed-out bar — cut crash rate in half in PIT study). "
@@ -333,7 +342,7 @@ def _executive_summary_html(
                 f"color:{_p_col};font-weight:700;font-size:12px;'>{_html.escape(_p_lbl)}</span>"
             )
     if res.get("earnings_quality_cliff"):
-        _acc = res.get("accrual_ratio", np.nan)
+        _acc = _fnum(res.get("accrual_ratio", np.nan))
         _acc_s = f" · Accrual {_acc:.1%}" if np.isfinite(_acc) else ""
         _pcf = str(res.get("pivot_cash_flag") or "")
         if _pcf == "YELLOW_FLAG":
@@ -369,21 +378,25 @@ def _executive_summary_html(
         )
 
     # Auto-generated 1-sentence plain-English takeaway
-    imp = exp.get("implied", np.nan)
+    imp = _fnum(exp.get("implied", np.nan))
     imp_kind = exp.get("metric_kind", "5Y EPS CAGR")
     imp_s = f" Market prices in <b>{imp:.1%}</b> {imp_kind}" if np.isfinite(imp) else ""
-    if np.isfinite(price) and price >= p90 * 0.92:
+    if np.isfinite(price) and np.isfinite(p90) and price >= p90 * 0.92:
         pos_s = (f"<b>CMP {cur}{price:,.0f}</b> sits near/above <b>Bull ({cur}{p90:,.0f})</b> — "
                  f"upside requires beating Bull earnings or multiple expansion.{imp_s}")
-    elif np.isfinite(price) and price <= p40:
+    elif np.isfinite(price) and np.isfinite(p40) and price <= p40:
         pos_s = (f"<b>CMP {cur}{price:,.0f}</b> sits in the lower half of the 80% envelope "
                  f"(Base <b>{cur}{p50:,.0f}</b>) — modest expectations bar.{imp_s}")
     else:
         pos_s = (f"<b>CMP {cur}{price:,.0f}</b> sits near the middle of the 'At Today's Multiple' "
                  f"80% scenario envelope (Bear <b>{cur}{p10:,.0f}</b> → Base <b>{cur}{p50:,.0f}</b> → Bull <b>{cur}{p90:,.0f}</b>).{imp_s}")
-    gb_m = m.get("giveback_mult", 1.0)
-    if np.isfinite(m.get("spot", np.nan)) and abs(float(gb_m) - 1.0) >= 0.03:
-        pos_s += f" OOS half give-back adjusts spot <b>{m['spot']:.1f}× → {m['base']:.1f}×</b> for forecast earnings change."
+    gb_m = _fnum(m.get("giveback_mult", 1.0))
+    _spot_m = _fnum(m.get("spot", np.nan))
+    _base_m = _fnum(m.get("base", np.nan))
+    if m.get("near_zero_eps_guard") and np.isfinite(_spot_m) and np.isfinite(_base_m):
+        pos_s += f" Near-zero TTM EPS guard normalizes multiple <b>{_spot_m:.1f}× → {_base_m:.1f}×</b> on forecast earnings base."
+    elif np.isfinite(_spot_m) and np.isfinite(_base_m) and np.isfinite(gb_m) and abs(gb_m - 1.0) >= 0.03:
+        pos_s += f" OOS half give-back adjusts spot <b>{_spot_m:.1f}× → {_base_m:.1f}×</b> for forecast earnings change."
     elif m.get("cyclical_peak_guard"):
         pos_s += " Mid-cycle EPS normalization active."
 
@@ -662,9 +675,9 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
         )
         if _piv_on and price is not None and np.isfinite(float(price)) and float(price) > 0:
             _m_ttm_ov = (res.get("scenario_inputs") or {}).get("margin_ttm", np.nan)
-            _sym_k = str(res.get("ticker", ticker)).replace(".NS", "")
-            _ov_piv = {"identity": "INDUSTRIAL"}
-            if np.isfinite(_m_ttm_ov) and float(_m_ttm_ov) > 0.005:
+            _sym_k = str(res.get("ticker", ticker)).strip().upper().removesuffix(".NS").removesuffix(".BO")
+            _ov_piv = {"identity": "INDUSTRIAL", "verified_pivot": True}
+            if _m_ttm_ov is not None and np.isfinite(float(_m_ttm_ov)) and float(_m_ttm_ov) > 0.005:
                 _ov_piv["m_base"] = float(_m_ttm_ov)
             _c_base = ctx(extended=extended)
             _norm_t = f"{_sym_k}.NS"
@@ -672,7 +685,13 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
                 _c_ext = ctx(extended=True)
                 if not _c_ext.annual.empty and _norm_t in set(_c_ext.annual["ticker"]):
                     _c_base = _c_ext
-            _c_piv = dataclasses.replace(_c_base, overrides={**(_c_base.overrides or {}), _sym_k: _ov_piv})
+            _prev_ov = dict((_c_base.overrides or {}).get(_sym_k) or (_c_base.overrides or {}).get(_norm_t) or {})
+            _ov_map = dict(_c_base.overrides or {})
+            _ov_map.pop(_norm_t, None)
+            _ov_map[_sym_k] = {**_prev_ov, **_ov_piv}
+            _c_piv = dataclasses.replace(_c_base, overrides=_ov_map)
+            if hasattr(_c_base, "peer_mult") and (not hasattr(_c_piv, "peer_mult") or _c_piv.peer_mult.empty):
+                _c_piv.peer_mult = _c_base.peer_mult
             _res_piv = value_stock(_sym_k, _c_piv, price=float(price), hi52=hi52, lo52=lo52)
             if _res_piv.get("status") == "OK":
                 res = _res_piv
@@ -680,6 +699,8 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
                     f"ℹ️ **Concall-Verified Pivot Override active** (`{_res_piv.get('label', 'MECHANICAL + OVERRIDES')}`): "
                     f"`identity=INDUSTRIAL`" + (f", `m_base={float(_m_ttm_ov):.1%}` (clean TTM margin)" if "m_base" in _ov_piv else "") + "."
                 )
+            else:
+                st.warning(f"Pivot override unavailable ({_res_piv.get('status')}: {_res_piv.get('reason', '')}) — showing standard valuation.")
     d, snap, m = res["dist"], res["snapshot"], res["multiple"]
     vb = val_bucket(d["cmp_pct"])
     qa = res["quality"]
@@ -692,15 +713,22 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
     st.markdown(_executive_summary_html(res, cur=cur, combined_sig=combined_sig), unsafe_allow_html=True)
 
     # 2. Four Spacious KPI Cards (no '...' clipping)
+    def _is_fin(v) -> bool:
+        try:
+            return v is not None and bool(np.isfinite(float(v)))
+        except Exception:
+            return False
+
     k = st.columns(4)
     _cap_y = exp.get("implied_cap_years", np.nan)
-    _cap_s = f" · CAP {_cap_y:.1f}y" if np.isfinite(_cap_y) else ""
-    if np.isfinite(exp.get("implied", np.nan)):
+    _cap_s = f" · CAP {float(_cap_y):.1f}y" if _is_fin(_cap_y) else ""
+    if _is_fin(exp.get("implied", np.nan)):
         _gap = exp.get("gap_pp", np.nan)
-        _gap_s = f"Delivered {exp['delivered']:.0%} ({_gap:+.0f}pp){_cap_s}" if np.isfinite(_gap) else _cap_s.lstrip(" · ")
+        _deliv = exp.get("delivered", np.nan)
+        _gap_s = f"Delivered {float(_deliv):.0%} ({float(_gap):+.0f}pp){_cap_s}" if (_is_fin(_gap) and _is_fin(_deliv)) else _cap_s.lstrip(" · ")
         k[0].metric(
             f"Market Prices In ({exp.get('metric_kind', '5Y CAGR')})",
-            f"{exp['implied']:.1%}",
+            f"{float(exp['implied']):.1%}",
             _gap_s,
             delta_color="off",
             help="Back-solved 5Y annual growth (or ROE for lenders) needed at today's price to earn your hurdle rate.",
@@ -720,14 +748,16 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
         f"Hurdle {res['hurdle']:.1%} · Zero-rerate {_fmt(res.get('cf_upside_pct'), '{:+.0f}%')}",
         delta_color="off",
     )
-    _roic_s = _fmt(snap.get("roic_op", np.nan) * 100 if np.isfinite(snap.get("roic_op", np.nan)) else np.nan, "{:.1f}%")
-    _wacc_s = _fmt(snap.get("wacc", np.nan) * 100 if np.isfinite(snap.get("wacc", np.nan)) else np.nan, "{:.1f}%")
+    _roic_v = snap.get("roic_op", np.nan)
+    _wacc_v = snap.get("wacc", np.nan)
+    _roic_s = _fmt(float(_roic_v) * 100 if _is_fin(_roic_v) else np.nan, "{:.1f}%")
+    _wacc_s = _fmt(float(_wacc_v) * 100 if _is_fin(_wacc_v) else np.nan, "{:.1f}%")
     _iroic_v = snap.get("iroic_3y", np.nan)
-    _iroic_s = f" (iROIC {_iroic_v * 100:.0f}%)" if np.isfinite(_iroic_v) else ""
+    _iroic_s = f" (iROIC {float(_iroic_v) * 100:.0f}%)" if _is_fin(_iroic_v) else ""
     k[3].metric(
         f"Multiple ({m['kind']}) & ROIC",
-        _fmt(m["spot"], "{:.1f}× spot"),
-        f"Base {m['base']:.1f}× · ROIC {_roic_s}{_iroic_s} vs WACC {_wacc_s}",
+        _fmt(m.get("spot"), "{:.1f}× spot"),
+        f"Base {_fmt(m.get('base'), '{:.1f}×')} · ROIC {_roic_s}{_iroic_s} vs WACC {_wacc_s}",
         delta_color="off",
     )
 
@@ -766,7 +796,7 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
                 "P10–P90 is an 'At Today's Multiple' 80% envelope, not a 1Y Buy/Sell trigger."
             )
 
-    # 4. Visual Read-Only Model A Business-Path Benchmark (Nifty 500 5-DOF Ridge — does NOT alter Valuation v6.0)
+    # 4. Visual Read-Only Model A v2 Hybrid Benchmark (12-DOF Full-Universe Ridge — does NOT alter Valuation v6.2)
     if not us and res.get("identity") != "BFSI":
         try:
             from utils import model_a_benchmark as _ma
@@ -969,16 +999,16 @@ def _reference_eval(ref_mtime: float, stamp: tuple) -> pd.DataFrame:
 
 def render_reference(df: pd.DataFrame):
     R = _reference()
-    with st.expander(f"🧪 Valuation v5.0 vs your logged manual runs ({len(R)} logged)", expanded=False):
+    with st.expander(f"🧪 Valuation v6.2 vs your logged manual runs ({len(R)} logged)", expanded=False):
         st.caption(f"Log manual deep-dive runs in `{REFERENCE}` (`ticker, run_date, verdict, cmp_percentile, p10, p50, p90, cmp, notes`) "
-                   "to benchmark Valuation v5.0 (Damodaran ROIC + Capital-Cycle + Expectations) at the same price.")
+                   "to benchmark Valuation v6.2 (Damodaran ROIC + Capital-Cycle + Expectations) at the same price.")
         if R.empty or not os.path.exists(SNAPSHOT):
-            st.info("No reference runs logged yet." if R.empty else "Valuation v5 snapshot not built yet.")
+            st.info("No reference runs logged yet." if R.empty else "Valuation v6.2 snapshot not built yet.")
             return
         files = ("data/fundamentals_annual.csv", "data/fundamentals_quarterly.csv",
                  "data/monthly_prices.csv", "data/fundamentals_cache.csv",
                  "data/valuation_overrides.csv", "data/sub_industry_cycle_pulse.csv")
-        T = _reference_eval(os.path.getmtime(REFERENCE), _ctx_stamp(files) + ("v61",))
+        T = _reference_eval(os.path.getmtime(REFERENCE), _ctx_stamp(files) + ("v62",))
         if "pct_gap" in T:
             ok = T.dropna(subset=["pct_gap"])
             if len(ok):

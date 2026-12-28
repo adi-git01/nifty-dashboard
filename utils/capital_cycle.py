@@ -556,13 +556,23 @@ def compute_incremental_roic(
     dep_s = pd.to_numeric(a_dep, errors="coerce").reindex(idx).fillna(0.0) if a_dep is not None else pd.Series(0.0, index=idx)
     borr_s = pd.to_numeric(a_borr, errors="coerce").reindex(idx).fillna(0.0).clip(lower=0.0) if a_borr is not None else pd.Series(0.0, index=idx)
     inv_s = pd.to_numeric(a_inv, errors="coerce").reindex(idx).fillna(0.0).clip(lower=0.0) if a_inv is not None else pd.Series(0.0, index=idx)
+    cwip_s = pd.to_numeric(a_cwip, errors="coerce").reindex(idx).fillna(0.0).clip(lower=0.0) if a_cwip is not None else pd.Series(0.0, index=idx)
     tax = float(np.clip(tax_eff if np.isfinite(tax_eff) else 0.25, 0.15, 0.35))
 
     i0, i1 = idx[-4], idx[-1]
     nopat0 = (float(op_s.loc[i0]) - float(dep_s.loc[i0])) * (1.0 - tax)
     nopat1 = (float(op_s.loc[i1]) - float(dep_s.loc[i1])) * (1.0 - tax)
-    ic0 = max(float(bk_s.loc[i0]) + float(borr_s.loc[i0]) - 0.85 * float(inv_s.loc[i0]), 0.1)
-    ic1 = max(float(bk_s.loc[i1]) + float(borr_s.loc[i1]) - 0.85 * float(inv_s.loc[i1]), 0.1)
+
+    def _ic_op(dt):
+        bk = float(bk_s.loc[dt])
+        br = float(borr_s.loc[dt])
+        iv = float(inv_s.loc[dt])
+        cw = float(cwip_s.loc[dt])
+        ic_tot = max(bk + br - 0.85 * iv, 0.45 * bk) if bk > 0 else max(bk + br - 0.85 * iv, 0.1)
+        return max(ic_tot - cw, 0.45 * ic_tot, 0.1)
+
+    ic0 = _ic_op(i0)
+    ic1 = _ic_op(i1)
     d_ic = ic1 - ic0
     if not (np.isfinite(d_ic) and d_ic > 0.05 * ic0):
         return np.nan

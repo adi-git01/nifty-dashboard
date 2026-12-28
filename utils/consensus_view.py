@@ -61,9 +61,9 @@ def render(df: pd.DataFrame) -> None:
                                          "comp_rs": st.column_config.NumberColumn("RS vs Nifty", format="%+.1f"),
                                          "return_1m": st.column_config.NumberColumn("1-month", format="%+.1f%%"),
                                          "sector": "Sector"})
-        sel_c = getattr(getattr(ev, "selection", None), "rows", None) or []
+        from utils.screener_chart import render_screener_chart, selected_row_indices
+        sel_c = selected_row_indices(ev, len(t_disp))
         picked_c = str(t_disp.iloc[sel_c[0]]["ticker"]) if sel_c else str(t_disp.iloc[0]["ticker"])
-        from utils.screener_chart import render_screener_chart
         render_screener_chart(picked_c, context_label="Consensus Agreement", key=f"agree_ch_{picked_c}")
     else:
         st.info("No stock meets that today.")

@@ -47,6 +47,7 @@ def _norm_ohlcv(df: pd.DataFrame) -> pd.DataFrame:
             out[k] = out["Close"] if k in ("High", "Low") else 0.0
     out = out.dropna(subset=["Close"])
     out = out[out["Close"] > 0]
+    out = out[~out.index.duplicated(keep="last")]
     return out.sort_index()
 
 
@@ -82,11 +83,18 @@ def compute_smooth_core_metrics(
     beta_6m = np.nan
     if nifty_close is not None and len(nifty_close) >= 60:
         nc = pd.to_numeric(nifty_close, errors="coerce").dropna().sort_index()
-        # Strip tz if mismatched
-        si = pd.to_datetime(c_6m.index).tz_localize(None) if getattr(c_6m.index, "tz", None) is not None else pd.to_datetime(c_6m.index)
-        ni = pd.to_datetime(nc.index).tz_localize(None) if getattr(nc.index, "tz", None) is not None else pd.to_datetime(nc.index)
+        si = pd.to_datetime(c_6m.index, errors="coerce")
+        if getattr(si, "tz", None) is not None:
+            si = si.tz_localize(None)
+        si = si.normalize()
+        ni = pd.to_datetime(nc.index, errors="coerce")
+        if getattr(ni, "tz", None) is not None:
+            ni = ni.tz_localize(None)
+        ni = ni.normalize()
         s_ser = pd.Series(c_6m.values, index=si)
+        s_ser = s_ser[~s_ser.index.isna() & ~s_ser.index.duplicated(keep="last")]
         n_ser = pd.Series(nc.values, index=ni)
+        n_ser = n_ser[~n_ser.index.isna() & ~n_ser.index.duplicated(keep="last")]
         joined = pd.concat([s_ser.rename("s"), n_ser.rename("m")], axis=1).dropna()
         if len(joined) >= 60:
             rj = joined.pct_change().dropna()
@@ -107,11 +115,10 @@ def compute_smooth_core_metrics(
     clv_series = ((c - l) / rng).clip(0.0, 1.0).fillna(0.5)
     clv_50d = float(clv_series.iloc[-min(50, len(clv_series)):].mean())
 
-    # Days since 52-Week High (252 sessions)
+    # Days since 52-Week High (252 sessions; tie-break to most recent high)
     c_1y = c.iloc[-min(252, len(c)):].values
-    peak_pos = int(np.argmax(c_1y))
-    days_since_52wh = int(len(c_1y) - 1 - peak_pos)
-    hi_52w = float(c_1y[peak_pos])
+    days_since_52wh = int(np.argmax(c_1y[::-1]))
+    hi_52w = float(c_1y[len(c_1y) - 1 - days_since_52wh])
     d52wh = (px / hi_52w - 1.0) * 100.0 if hi_52w > 0 else np.nan
 
     ma50 = float(c.rolling(50).mean().iloc[-1])
@@ -139,34 +146,43 @@ def compute_smooth_core_metrics(
 
 
 def _load_cfo_pat_map(root: str = ".") -> Dict[str, float]:
-    """Compute 3-year sum(CFO) / sum(PAT) cash conversion per ticker from fundamentals_annual.csv."""
+    """Compute 3-year sum(CFO) / sum(PAT) cash conversion per ticker from annual fundamentals (core + extended)."""
     from utils import fund_paths
 
-    path = fund_paths.resolve("data/fundamentals_annual.csv", root=root)
-    if not os.path.exists(path):
+    paths = [
+        fund_paths.resolve("data/fundamentals_annual.csv", root=root),
+        os.path.join(os.path.abspath(root), "data", "fundamentals_annual_extra.csv"),
+        os.path.join(os.path.abspath(root), "data", "fundamentals_ext_annual.csv"),
+    ]
+    existing = [p for p in paths if os.path.exists(p)]
+    if not existing:
         return {}
-    mtime = os.path.getmtime(path)
+    mtime = max(os.path.getmtime(p) for p in existing)
     ck = (os.path.abspath(root), mtime)
     if ck in _CFO_CACHE:
         return _CFO_CACHE[ck]
 
     out: Dict[str, float] = {}
-    try:
-        df = pd.read_csv(path, usecols=["ticker", "field", "period", "value"])
-        df = df[df["field"].isin(["cfo", "np"])].copy()
-        df["value"] = pd.to_numeric(df["value"], errors="coerce")
-        df["period"] = pd.to_datetime(df["period"], errors="coerce")
-        df = df.dropna(subset=["period", "value"]).sort_values("period")
-        piv = df.pivot_table(index=["ticker", "period"], columns="field", values="value", aggfunc="last").dropna()
-        for tk, g in piv.groupby(level=0):
-            tail = g.iloc[-3:]
-            if len(tail) >= 2 and "cfo" in tail.columns and "np" in tail.columns:
-                np_sum = float(tail["np"].sum())
-                if np_sum > 0:
-                    sym = str(tk).replace(".NS", "").replace(".BO", "").upper().strip()
-                    out[sym] = round(float(np.clip(tail["cfo"].sum() / np_sum, -1.0, 3.0)), 2)
-    except Exception:
-        out = {}
+    # Load extended files first so core fundamentals_annual.csv takes precedence
+    for p in reversed(existing):
+        try:
+            df = pd.read_csv(p, usecols=["ticker", "field", "period", "value"])
+            df = df[df["field"].isin(["cfo", "np"])].copy()
+            df["value"] = pd.to_numeric(df["value"], errors="coerce")
+            df["period"] = pd.to_datetime(df["period"], errors="coerce")
+            df = df.dropna(subset=["period", "value"]).sort_values("period")
+            piv = df.pivot_table(index=["ticker", "period"], columns="field", values="value", aggfunc="last").dropna()
+            for tk, g in piv.groupby(level=0):
+                tail = g.iloc[-3:]
+                if len(tail) >= 2 and "cfo" in tail.columns and "np" in tail.columns:
+                    np_sum = float(tail["np"].sum())
+                    if np_sum > 0:
+                        sym = str(tk).strip().upper()
+                        if sym.endswith(".NS") or sym.endswith(".BO"):
+                            sym = sym[:-3]
+                        out[sym] = round(float(np.clip(tail["cfo"].sum() / np_sum, -1.0, 3.0)), 2)
+        except Exception:
+            continue
 
     if len(_CFO_CACHE) >= 4:
         _CFO_CACHE.clear()
@@ -201,8 +217,13 @@ def _max_nse_mtime(root: str) -> float:
     d = os.path.join(root, "data", "nse")
     if not os.path.isdir(d):
         return 0.0
-    files = glob.glob(os.path.join(d, "*.parquet")) + glob.glob(os.path.join(d, "*.csv"))
-    return max((os.path.getmtime(f) for f in files[:20]), default=0.0)
+    files = (
+        glob.glob(os.path.join(d, "*.parquet"))
+        + glob.glob(os.path.join(d, "*.csv"))
+        + glob.glob(os.path.join(d, "prices", "*.parquet"))
+        + glob.glob(os.path.join(d, "prices", "d", "*.parquet"))
+    )
+    return max((os.path.getmtime(f) for f in files), default=0.0)
 
 
 def scan_smooth_core(
@@ -319,7 +340,7 @@ def scan_smooth_core(
     if min_cfo_pat is not None:
         out = out[out["cfo_pat"].notna() & (out["cfo_pat"] >= float(min_cfo_pat))]
 
-    my_set = {str(x).replace(".NS", "").replace(".BO", "").upper().strip() for x in (my_tickers or []) if x}
+    my_set = {str(x).strip().upper().removesuffix(".NS").removesuffix(".BO") for x in (my_tickers or []) if x}
     if not out.empty:
         out["Symbol"] = out["sym"].map(lambda s: f"⭐ {s}" if s in my_set else s)
     return out.sort_values("core_score", ascending=False).reset_index(drop=True)
@@ -331,7 +352,7 @@ def build_smooth_core_figure(symbol: str, *, root: str = "."):
     from plotly.subplots import make_subplots
     from utils import nse_prices as npx
 
-    sym = str(symbol or "").replace(".NS", "").replace(".BO", "").upper().strip()
+    sym = str(symbol or "").strip().upper().removesuffix(".NS").removesuffix(".BO")
     tk = f"{sym}.NS"
     end_ts = pd.Timestamp.today().normalize() + pd.Timedelta(days=1)
     start_ts = end_ts - pd.Timedelta(days=1220)
@@ -352,24 +373,28 @@ def build_smooth_core_figure(symbol: str, *, root: str = "."):
     hi_3y = float(c.iloc[-min(756, len(c)):].max())
 
     sl = c.index[-min(378, len(c)):]
-    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.06, row_heights=[0.70, 0.30])
+    fig = make_subplots(
+        rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.06,
+        row_heights=[0.70, 0.30],
+        specs=[[{"secondary_y": False}], [{"secondary_y": True}]],
+    )
     fig.add_trace(go.Scatter(x=sl, y=c.loc[sl], name="Price", line=dict(color="#4f46e5", width=2.0)), row=1, col=1)
     fig.add_trace(go.Scatter(x=sl, y=m50.loc[sl], name="50 DMA", line=dict(color="#f59e0b", width=1.6)), row=1, col=1)
     fig.add_trace(go.Scatter(x=sl, y=m200.loc[sl], name="200 DMA", line=dict(color="#0d9488", width=1.6)), row=1, col=1)
     fig.add_hline(y=hi_3y, line=dict(color="#16a34a", dash="dot", width=1.3),
                   annotation_text=f"3Y High ₹{hi_3y:,.0f}", annotation_position="top left", row=1, col=1)
 
-    fig.add_trace(go.Bar(x=sl, y=v.loc[sl], name="Volume", marker_color="rgba(148,163,184,0.45)"), row=2, col=1)
-    fig.add_trace(go.Scatter(x=sl, y=clv50.loc[sl], name="50d CLV", line=dict(color="#0ea5e9", width=1.8), yaxis="y3"), row=2, col=1)
+    fig.add_trace(go.Bar(x=sl, y=v.loc[sl], name="Volume", marker_color="rgba(148,163,184,0.45)"), row=2, col=1, secondary_y=False)
+    fig.add_trace(go.Scatter(x=sl, y=clv50.loc[sl], name="50d CLV", line=dict(color="#0ea5e9", width=1.8)), row=2, col=1, secondary_y=True)
 
+    fig.update_yaxes(title_text="Price (₹)", row=1, col=1)
+    fig.update_yaxes(title_text="Volume", row=2, col=1, secondary_y=False)
+    fig.update_yaxes(title_text="CLV", range=[0.0, 1.0], showgrid=False, row=2, col=1, secondary_y=True)
     fig.update_layout(
         title=f"{sym} — Smooth-Leader Core View (18M + 3Y High & 50d CLV · {str(sl[-1])[:10]})",
         height=440,
         margin=dict(l=20, r=40, t=44, b=20),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-        yaxis=dict(title="Price (₹)"),
-        yaxis2=dict(title="Volume"),
-        yaxis3=dict(title="CLV", overlaying="y2", side="right", range=[0.0, 1.0], showgrid=False),
         hovermode="x unified",
     )
     return fig

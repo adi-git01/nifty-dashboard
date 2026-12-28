@@ -265,7 +265,7 @@ def _extract_row_dict(
             p_now = float(px_series.iloc[-1])
             dt_prev = dt_now - pd.DateOffset(months=12)
             s_prv = px_series[px_series.index <= dt_prev]
-            if len(s_prv) and (dt_prev - s_prv.index[-1]).days <= 45 and float(s_prv.iloc[-1]) > 0.0:
+            if len(s_prv) and (dt_prev - s_prv.index[-1]).days <= 45 and p_now > 0.0 and float(s_prv.iloc[-1]) > 0.0:
                 stock_ret_12m = float(np.clip(np.log(p_now / float(s_prv.iloc[-1])), -1.0, 1.5))
             eps0 = r0.get("eps", np.nan)
             if np.isfinite(eps0) and eps0 > 0.0 and p_now > 0.0:
@@ -277,7 +277,7 @@ def _extract_row_dict(
             if len(s_now) and (dt_sep - s_now.index[-1]).days <= 45:
                 p_now = float(s_now.iloc[-1])
                 s_prv = px_series[px_series.index <= dt_prev]
-                if len(s_prv) and (dt_prev - s_prv.index[-1]).days <= 45 and float(s_prv.iloc[-1]) > 0.0:
+                if len(s_prv) and (dt_prev - s_prv.index[-1]).days <= 45 and p_now > 0.0 and float(s_prv.iloc[-1]) > 0.0:
                     stock_ret_12m = float(np.clip(np.log(p_now / float(s_prv.iloc[-1])), -1.0, 1.5))
                 eps0 = r0.get("eps", np.nan)
                 if np.isfinite(eps0) and eps0 > 0.0 and p_now > 0.0:
@@ -363,7 +363,7 @@ def _hydrate_bundle(raw: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _get_bundle(root: str = ".", *, force_rebuild: bool = False) -> Dict[str, Any]:
+def _get_bundle(root: str = ".", *, force_rebuild: bool = False, write_cache: bool = True) -> Dict[str, Any]:
     """Load cached Model A v2 Hybrid 12-DOF Ridge bundle (memory -> JSON disk -> fast dict rebuild)."""
     from utils import fund_paths
 
@@ -489,8 +489,9 @@ def _get_bundle(root: str = ".", *, force_rebuild: bool = False) -> Dict[str, An
         pred1_log = med1 + (X @ w1 + b1)
         pred2_log = med2 + (X @ w2 + b2)
         for i, r in enumerate(live_rows):
-            n1_l = r["g_firm"] * 1.0
-            n2_l = r["g_firm"] * 2.0
+            g_log = float(np.log1p(max(float(r["g_firm"]), -0.95)))
+            n1_l = g_log * 1.0
+            n2_l = g_log * 2.0
             m1 = round(float((np.exp(np.clip(pred1_log[i], -0.9, 1.2)) - 1.0) * 100.0), 1)
             m2 = round(float((np.exp(np.clip(pred2_log[i], -1.2, 1.6)) - 1.0) * 100.0), 1)
             n1 = round(float((np.exp(np.clip(n1_l, -0.9, 1.2)) - 1.0) * 100.0), 1)
@@ -531,14 +532,15 @@ def _get_bundle(root: str = ".", *, force_rebuild: bool = False) -> Dict[str, An
         "med2": round(float(med2), 8),
         "live_rows": live_rows,
     }
-    try:
-        os.makedirs(os.path.dirname(cache_path), exist_ok=True)
-        tmp_path = cache_path + ".tmp"
-        with open(tmp_path, "w", encoding="utf-8") as fh:
-            json.dump(raw_out, fh, separators=(",", ":"))
-        os.replace(tmp_path, cache_path)
-    except Exception:
-        pass
+    if write_cache and os.environ.get("DASHBOARD_READONLY") != "1":
+        try:
+            os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+            tmp_path = cache_path + ".tmp"
+            with open(tmp_path, "w", encoding="utf-8") as fh:
+                json.dump(raw_out, fh, separators=(",", ":"))
+            os.replace(tmp_path, cache_path)
+        except Exception:
+            pass
 
     bundle = _hydrate_bundle(raw_out)
     if len(_MODEL_CACHE) >= 4:
@@ -548,7 +550,9 @@ def _get_bundle(root: str = ".", *, force_rebuild: bool = False) -> Dict[str, An
 
 
 def _format_val(feat: str, v: float) -> str:
-    if feat in ("g_firm", "g_sales_3y", "g_ind", "capg_spr", "sec_ret_12m", "stock_ret_12m"):
+    if feat in ("sec_ret_12m", "stock_ret_12m"):
+        return f"{(np.exp(v) - 1.0) * 100:+.1f}%"
+    if feat in ("g_firm", "g_sales_3y", "g_ind", "capg_spr"):
         return f"{v * 100:+.1f}%"
     if feat in ("cwip_ratio", "roic_level", "accrual_rat"):
         return f"{v * 100:.1f}%"
@@ -854,10 +858,10 @@ def explain_model_a_driver(d: Dict[str, Any], is_cyc: bool) -> Dict[str, str]:
     return {"headline": d.get("label", feat), "detail": f"2Y EBIT impact: {imp:+.1f} pp vs NSE peer mean.", "tone": tone}
 
 
-def score_stock_model_a(ticker: str, root: str = ".") -> Dict[str, Any]:
+def score_stock_model_a(ticker: str, root: str = ".", *, write_cache: bool = True) -> Dict[str, Any]:
     """Score a single NSE ticker with the read-only Model A v2 Hybrid 12-DOF Ridge benchmark."""
     sym, tk = _norm_ticker(ticker)
-    bundle = _get_bundle(root=root)
+    bundle = _get_bundle(root=root, write_cache=write_cache)
     if not bundle.get("ok"):
         return {"status": "UNAVAILABLE", "reason": bundle.get("reason", "model unavailable")}
 
@@ -950,10 +954,12 @@ def predict_from_features(
         "stock_ret_12m": stock_ret_12m,
         "log_pe_pit": log_pe_pit,
     }
-    x = np.array([float(vals[f]) if vals[f] is not None else float(mu2[j]) for j, f in enumerate(FEATS)], dtype=float)
-    p1 = float(bundle["med1"] + (x @ bundle["w1"] + bundle["b1"]))
-    p2 = float(bundle["med2"] + (x @ bundle["w2"] + bundle["b2"]))
-    n2 = float(g_firm * 2.0)
+    mu1 = bundle["mu1"]
+    x1 = np.array([float(vals[f]) if vals[f] is not None else float(mu1[j]) for j, f in enumerate(FEATS)], dtype=float)
+    x2 = np.array([float(vals[f]) if vals[f] is not None else float(mu2[j]) for j, f in enumerate(FEATS)], dtype=float)
+    p1 = float(bundle["med1"] + (x1 @ bundle["w1"] + bundle["b1"]))
+    p2 = float(bundle["med2"] + (x2 @ bundle["w2"] + bundle["b2"]))
+    n2 = float(np.log1p(max(float(g_firm), -0.95)) * 2.0)
     m2_pct = (np.exp(np.clip(p2, -1.2, 1.6)) - 1.0) * 100.0
     n2_pct = (np.exp(np.clip(n2, -1.2, 1.6)) - 1.0) * 100.0
     return {

@@ -207,9 +207,9 @@ def _render_v2_tab(df: pd.DataFrame, reg: dict, fund: pd.DataFrame, ind: dict) -
         if len(v):
             ev1 = st.dataframe(v[cols], hide_index=True, width="stretch", column_config=cfg,
                                on_select="rerun", selection_mode="single-row", key="simba2_tbl_t1")
-            s1 = getattr(getattr(ev1, "selection", None), "rows", None) or []
+            from utils.screener_chart import render_screener_chart, selected_row_indices
+            s1 = selected_row_indices(ev1, len(v))
             if s1:
-                from utils.screener_chart import render_screener_chart
                 render_screener_chart(str(v.iloc[s1[0]]["ticker"]), context_label="SIMBA v2 · G-Core + MTF 3/3", key="simba2_ch_t1")
             else:
                 st.caption("👆 Click any row checkbox above to preview its 18M Price / 50D / 200D / Volume & 50d CLV chart.")
@@ -223,9 +223,9 @@ def _render_v2_tab(df: pd.DataFrame, reg: dict, fund: pd.DataFrame, ind: dict) -
         if len(v):
             ev2 = st.dataframe(v[cols], hide_index=True, width="stretch", column_config=cfg,
                                on_select="rerun", selection_mode="single-row", key="simba2_tbl_t2")
-            s2 = getattr(getattr(ev2, "selection", None), "rows", None) or []
+            from utils.screener_chart import render_screener_chart, selected_row_indices
+            s2 = selected_row_indices(ev2, len(v))
             if s2:
-                from utils.screener_chart import render_screener_chart
                 render_screener_chart(str(v.iloc[s2[0]]["ticker"]), context_label="SIMBA v2 · VCP+S2+MTF3", key="simba2_ch_t2")
             else:
                 st.caption("👆 Click any row checkbox above to preview its 18M Price / 50D / 200D / Volume & 50d CLV chart.")
@@ -239,9 +239,9 @@ def _render_v2_tab(df: pd.DataFrame, reg: dict, fund: pd.DataFrame, ind: dict) -
         if len(v):
             ev3 = st.dataframe(v[cols], hide_index=True, width="stretch", column_config=cfg,
                                on_select="rerun", selection_mode="single-row", key="simba2_tbl_t3")
-            s3 = getattr(getattr(ev3, "selection", None), "rows", None) or []
+            from utils.screener_chart import render_screener_chart, selected_row_indices
+            s3 = selected_row_indices(ev3, len(v))
             if s3:
-                from utils.screener_chart import render_screener_chart
                 render_screener_chart(str(v.iloc[s3[0]]["ticker"]), context_label="SIMBA v2 · Machayega (≤10d)", key="simba2_ch_t3")
             else:
                 st.caption("👆 Click any row checkbox above to preview its 18M Price / 50D / 200D / Volume & 50d CLV chart.")
@@ -267,9 +267,9 @@ def _render_v2_tab(df: pd.DataFrame, reg: dict, fund: pd.DataFrame, ind: dict) -
                            "pts_mtf": "MTF /18", "pts_machayega": "Mach /13",
                            "pts_quality": "Qual /21", "pts_float": "Float /4"},
         )
-        s4 = getattr(getattr(ev4, "selection", None), "rows", None) or []
-        if s4 and len(v):
-            from utils.screener_chart import render_screener_chart
+        from utils.screener_chart import render_screener_chart, selected_row_indices
+        s4 = selected_row_indices(ev4, len(v))
+        if s4:
             render_screener_chart(str(v.iloc[s4[0]]["ticker"]), context_label="SIMBA v2 · Scorecard", key="simba2_ch_t4")
         elif len(v):
             st.caption("👆 Click any row checkbox above to preview its 18M Price / 50D / 200D / Volume & 50d CLV chart.")

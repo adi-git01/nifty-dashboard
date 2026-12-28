@@ -134,16 +134,17 @@ def render(df: pd.DataFrame | None = None) -> None:
                 "PAT YoY %": st.column_config.NumberColumn(format="%+.0f%%"),
             },
         )
-        sel_rows = getattr(getattr(ev, "selection", None), "rows", None) or []
+        from utils.screener_chart import render_screener_chart, selected_row_indices
+        sel_rows = selected_row_indices(ev, len(show))
         picked_sym = str(show.iloc[sel_rows[0]]["Stock"]) if sel_rows else str(show.iloc[0]["Stock"])
-        from utils.screener_chart import render_screener_chart
         render_screener_chart(picked_sym, context_label="Winner Archetype Radar", key=f"wr_ch_{picked_sym}")
 
         # 1-click jump to Pattern Lab or Stock Report
         jc1, jc2, jc3 = st.columns([2, 1.3, 1.3])
         pick_sym = jc1.selectbox("Inspect candidate", [""] + show["Stock"].tolist(), key="wr_jump_sym", label_visibility="collapsed")
-        target_sym = pick_sym or picked_sym
+        target_sym = picked_sym if sel_rows else (pick_sym or picked_sym)
         if jc2.button(f"🧬 Open {target_sym} in Pattern Lab", key="wr_to_pl", width="stretch", disabled=not target_sym):
+            st.session_state["pl_story_ticker"] = target_sym
             st.session_state["pl_ticker_input"] = target_sym
             st.session_state["nav_page"] = "🧬 Pattern Lab"
             st.rerun()

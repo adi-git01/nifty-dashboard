@@ -372,9 +372,9 @@ def _show(P: pd.DataFrame, key: str, extra: tuple = (), default_view: str = "�
         "Deliv %": st.column_config.TextColumn("Deliv % (vs 20d)", help="Latest session delivery % and ratio vs 20-day average"),
         "Liq ₹cr/d": st.column_config.NumberColumn("Liq ₹cr/d", format="₹%.1f", help="Average daily turnover (₹ crore/day)"),
         "NSE Flags": st.column_config.TextColumn("NSE Flags", help="Surveillance (ASM/GSM) and upcoming corporate events")})
-    sel_fn = getattr(getattr(ev, "selection", None), "rows", None) or []
+    from utils.screener_chart import render_screener_chart, selected_row_indices
+    sel_fn = selected_row_indices(ev, len(V))
     if sel_fn:
-        from utils.screener_chart import render_screener_chart
         picked_fn = str(V.iloc[sel_fn[0]]["Stock"])
         render_screener_chart(picked_fn, context_label="Funnel Screener", key=f"fn_ch_{key}_{picked_fn}")
     else:

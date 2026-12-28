@@ -104,6 +104,7 @@ class Context:
     pulse: dict = field(default_factory=dict)       # V3-Cycle sub_industry -> state/tier/shield/b50/b200
     cap_cycle: dict = field(default_factory=dict)   # Edward Chancellor capital-cycle per sub_industry
     pit_as_of: object = None        # non-None when constructed via build_pit_context()
+    peer_mult: pd.DataFrame = field(default_factory=pd.DataFrame)
 
 
 def _read(path):
@@ -861,6 +862,19 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
             return s
         return s[s.index + pd.Timedelta(days=60) <= pit_cutoff]
 
+    def A_fy_pnl(fld: str, pnl_dates: pd.DatetimeIndex) -> pd.Series:
+        """Annual BS series aligned to P&L fiscal-year dates so Screener H1 Sep-30 rows never drop FY Mar-31."""
+        raw = _series(ctx.annual, t, fld)
+        if pit_cutoff is not None and not raw.empty:
+            raw = raw[raw.index + pd.Timedelta(days=60) <= pit_cutoff]
+        if raw.empty:
+            return raw
+        if len(pnl_dates):
+            aligned = raw.reindex(raw.index.intersection(pnl_dates)).dropna()
+            if not aligned.empty:
+                return _fy(aligned)
+        return _fy(raw)
+
     # PIT-safe share count: when as_of is passed, prefer trailing PIT np/eps over today's Screener snapshot
     _pit_sh = np.nan
     if pit_cutoff is not None:
@@ -907,6 +921,13 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     a_borr = A("borrowings")
     a_op, a_opm, a_dep, a_int, a_pbt = A("op"), A("opm"), A("dep"), A("interest"), A("pbt")
     a_fa, a_cwip, a_inv = A("fixed_assets"), A("cwip"), A("investments")
+    # FY-aligned BS series (excludes Screener H1 Sep-30 BS-only rows that otherwise make _fy() drop Mar-31 FY!)
+    _pnl_fy_idx = a_op.index.union(a_sales.index).union(a_np.index)
+    a_book_fy = (A_fy_pnl("eq_cap", _pnl_fy_idx) + A_fy_pnl("reserves", _pnl_fy_idx)).dropna()
+    a_borr_fy = A_fy_pnl("borrowings", _pnl_fy_idx)
+    a_inv_fy = A_fy_pnl("investments", _pnl_fy_idx)
+    a_fa_fy = A_fy_pnl("fixed_assets", _pnl_fy_idx)
+    a_cwip_fy = A_fy_pnl("cwip", _pnl_fy_idx)
     q_op = _q_pit("op")
     q_op = q_op[q_op.index.month.isin([3, 6, 9, 12])]
     q_opm = _q_pit("opm")
@@ -934,7 +955,14 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
                 _opm_cv5 = float(_opm_5.std() / max(abs(float(_opm_5.mean())), 1.0))
                 _run_max = np.maximum.accumulate(_opm_vals)
                 _max_opm_drop = float(np.max(_run_max - _opm_vals))
-                _np_yoy = a_np.dropna().pct_change().dropna().iloc[-5:]
+                _a_np_s = a_np.dropna()
+                _np_yoy = (
+                    _a_np_s.pct_change(fill_method=None)
+                    .where(_a_np_s.shift(1) > 0)
+                    .replace([np.inf, -np.inf], np.nan)
+                    .dropna()
+                    .iloc[-5:]
+                )
                 _min_np_drop = float(_np_yoy.min()) if len(_np_yoy) else 0.0
                 _had_bust = (_min_np_drop <= -0.25) or (_max_opm_drop >= 5.0)
                 _roce_5 = a_roce.dropna().iloc[-5:]
@@ -1004,14 +1032,16 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
                 "reason": f"holding company / passive investments ({inv_last / mcap_cr_val:.0%} of market cap) -- operating EPS x PE invalid"}
 
     # Display-only Earnings-Quality Cliff diagnostic (F3_Cliff: zero DCF/rating mutation)
-    ta_proxy = (book + borr_last) if np.isfinite(book) else np.nan
-    cfo_last = float(a_cfo.iloc[-1]) if len(a_cfo) else np.nan
-    np_last_a = float(a_np.iloc[-1]) if len(a_np) else np.nan
-    accrual_ratio = (
-        float((np_last_a - cfo_last) / ta_proxy)
-        if (ident != "BFSI" and np.isfinite(ta_proxy) and ta_proxy > 0 and np.isfinite(cfo_last) and np.isfinite(np_last_a))
-        else np.nan
-    )
+    # Strictly align P&L (np), Cash Flow (cfo), and FY-aligned BS (book + borrowings) on their latest common FY date.
+    _acc_idx = a_np.dropna().index.intersection(a_cfo.dropna().index).intersection(a_book_fy.dropna().index)
+    if ident != "BFSI" and len(_acc_idx):
+        _acc_dt = _acc_idx[-1]
+        _bk_acc = float(a_book_fy.loc[_acc_dt])
+        _br_acc = float(a_borr_fy.loc[_acc_dt]) if (_acc_dt in a_borr_fy.index and np.isfinite(a_borr_fy.loc[_acc_dt])) else 0.0
+        _ta_acc = _bk_acc + max(_br_acc, 0.0)
+        accrual_ratio = float((float(a_np.loc[_acc_dt]) - float(a_cfo.loc[_acc_dt])) / _ta_acc) if (np.isfinite(_ta_acc) and _ta_acc > 0) else np.nan
+    else:
+        accrual_ratio = np.nan
     earnings_quality_cliff = bool(
         ident != "BFSI" and (
             (np.isfinite(cfo_pat) and cfo_pat < 0.65)
@@ -1033,7 +1063,7 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     roic_op = roic_info["roic_op"]
     roce_eff = roic_op if (ident != "BFSI" and np.isfinite(roic_op) and roic_op > 0) else roce_now
     iroic_3y = (
-        _cc.compute_incremental_roic(a_op, a_dep, a_fa, a_cwip, a_book, a_borr, a_inv, tax_eff=tax_eff)
+        _cc.compute_incremental_roic(a_op, a_dep, a_fa_fy, a_cwip_fy, a_book_fy, a_borr_fy, a_inv_fy, tax_eff=tax_eff)
         if ident != "BFSI" else np.nan
     )
 
@@ -1051,7 +1081,7 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
             _roce_s = a_roce.dropna() / 100.0
             _roce_a_now = float(_roce_s.iloc[-1]) if len(_roce_s) else np.nan
             _roce_3y_chg = float(_roce_s.iloc[-1] - _roce_s.iloc[-4]) if len(_roce_s) >= 4 else np.nan
-            _fa_cwip = a_fa.add(a_cwip.reindex(a_fa.index).fillna(0.0), fill_value=np.nan).dropna()
+            _fa_cwip = a_fa_fy.add(a_cwip_fy.reindex(a_fa_fy.index).fillna(0.0), fill_value=np.nan).dropna()
             _fa_mult_3y = (
                 float(_fa_cwip.iloc[-1] / _fa_cwip.iloc[-4])
                 if (len(_fa_cwip) >= 4 and float(_fa_cwip.iloc[-4]) > 0) else np.nan
@@ -1075,7 +1105,7 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
             )
             _is_s2 = bool(
                 (not _is_4b) and (not _is_s3) and np.isfinite(_opm_now) and np.isfinite(_opm_5y_med) and _opm_5y_med > 0
-                and ((0.015 <= _opm_now - _opm_5y_med < 0.04) or (1.20 <= _opm_now / _opm_5y_med < 1.35))
+                and ((_opm_now - _opm_5y_med >= 0.015) or (_opm_now / _opm_5y_med >= 1.20))
                 and (np.isfinite(_opm_1y_chg) and _opm_1y_chg > 0)
                 and (not np.isfinite(_roce_3y_chg) or _roce_3y_chg >= 0)
             )
@@ -1103,9 +1133,8 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
                 pivot_stage = "Stage_4A_Plateau"
 
     clean_pivot = bool(
-        ident != "BFSI"
+        ident == "INDUSTRIAL"
         and pivot_stage in ("Stage_2_Inflection", "Stage_3_Breakout")
-        and (gran not in COMMODITY_GRAN)
         and np.isfinite(iroic_3y) and np.isfinite(roic_op) and iroic_3y > roic_op
     )
     pivot_cash_flag = (
@@ -1360,8 +1389,9 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
 
     q2_s_list = _q_yoy_list(q_sales, 2)
     q2_sales_yoy = float(np.mean(q2_s_list)) if q2_s_list else np.nan
+    q1_p_list = _q_yoy_list(q_np, 1)
+    q_pat_yoy = q1_p_list[-1] if q1_p_list else np.nan
     q2_p_list = _q_yoy_list(q_np, 2)
-    q_pat_yoy = q2_p_list[-1] if q2_p_list else np.nan
     confirmed_2q_pat_fall = bool(len(q2_p_list) == 2 and q2_p_list[0] <= 0.0 and q2_p_list[1] <= 0.0)
     q2_opm_d_list = _q_diff_list(q_opm, 2)
     q_d_opm = float(np.mean(q2_opm_d_list)) if q2_opm_d_list else np.nan
@@ -1482,6 +1512,12 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
         opm_p90 = float(opm_hist_a.quantile(0.85)) if len(opm_hist_a) >= 3 else opm_ttm_val * 1.12
         # Post-expansion / sustained OPM lift
         opm_base = 0.55 * opm_ttm_val + 0.45 * opm_med if np.isfinite(opm_med) else opm_ttm_val
+        if (clean_pivot or bool(_ov(ov, "verified_pivot", False)) or ("m_base" in ov) or ("opm_base" in ov)) and np.isfinite(opm_ttm_val) and opm_ttm_val > 0:
+            opm_base = float(_ov(ov, "opm_base", opm_ttm_val))
+            if clean_pivot:
+                note(f"clean {pivot_stage.replace('_', ' ')} (OPM breakout + iROIC > ROIC): base terminal OPM held at TTM")
+            elif bool(_ov(ov, "verified_pivot", False)) or ("m_base" in ov) or ("opm_base" in ov):
+                note(f"verified pivot override: base terminal OPM held at {opm_base * 100:.1f}%")
         if cap_cycle_state == "CAPITAL_GLUT" and np.isfinite(opm_med):
             opm_base = min(opm_base, 0.92 * opm_med)
         if np.isfinite(q_d_opm) and q_d_opm <= -1.5:
@@ -1564,6 +1600,9 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
                 m_bull_c = min(max(m_bull_c, m_ttm * 1.05), base_m * 1.35)
                 m_bear_c = max(min(m_bear_c, m_ttm * 0.92), base_m * 0.55)
             m_term = {"bear": m_bear_c, "base": base_m, "bull": m_bull_c}
+        if not np.isfinite(m_term["base"]) or m_term["base"] <= 0:
+            m_term["base"] = max(0.5 * m_ttm if (np.isfinite(m_ttm) and m_ttm > 0) else 0.01, 0.01)
+            out["f2_deviation"] = True
         if not np.isfinite(m_term["bear"]) or m_term["bear"] <= 0:
             m_term["bear"] = max(0.35 * m_term["base"], 0.01)
             out["f2_deviation"] = True
@@ -1593,7 +1632,8 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     out["path_note"] = path_note
     lev0 = (clean_eps if (ident != "BFSI" and np.isfinite(clean_eps) and clean_eps > 0) else ttm_eps) if ident != "BFSI" else bvps
     ratio = lever["base"][0] / lev0 if lev0 else np.nan
-    out["sanity_1f"] = dict(ratio=ratio, ok=bool(0 < ratio < 2.5 and lev0 > 0) if np.isfinite(ratio) else False,
+    base_all_pos = all(np.isfinite(x) and x > 0 for x in lever["base"])
+    out["sanity_1f"] = dict(ratio=ratio, ok=bool(base_all_pos and 0 < ratio < 2.5 and lev0 > 0) if np.isfinite(ratio) else False,
                             flag=bool(1.5 <= ratio < 2.5) if np.isfinite(ratio) else False)
 
     # ---- Damodaran Hurdle Rate (CAPM Ke / WACC + Bear-Clamp Macro Risk Premium) ----
@@ -1923,13 +1963,14 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
     trough_conviction_score = 0
     high_conviction_trough = False
     if ident != "BFSI":
-        _a_eps = A("eps")
-        _eps_1y_chg = (
-            float(_a_eps.iloc[-1] / _a_eps.iloc[-2] - 1.0)
-            if (len(_a_eps) >= 2 and float(_a_eps.iloc[-2]) > 0) else np.nan
+        # Use split-invariant annual PAT (not split-unadjusted Screener EPS) so splits/bonuses never fake a trough.
+        _a_np_t = a_np.dropna()
+        _np_1y_chg = (
+            float(_a_np_t.iloc[-1] / _a_np_t.iloc[-2] - 1.0)
+            if (len(_a_np_t) >= 2 and float(_a_np_t.iloc[-2]) > 0) else np.nan
         )
-        if np.isfinite(_eps_1y_chg) and _eps_1y_chg < -0.20:
-            _fa_cw = a_fa.add(a_cwip.reindex(a_fa.index).fillna(0.0), fill_value=np.nan).dropna()
+        if np.isfinite(_np_1y_chg) and _np_1y_chg < -0.20:
+            _fa_cw = a_fa_fy.add(a_cwip_fy.reindex(a_fa_fy.index).fillna(0.0), fill_value=np.nan).dropna()
             _fc_1y = float(_fa_cw.iloc[-1] / _fa_cw.iloc[-2] - 1.0) if (len(_fa_cw) >= 2 and float(_fa_cw.iloc[-2]) > 0) else np.nan
             _sal_a = a_sales.dropna()
             _sal_1y = float(_sal_a.iloc[-1] / _sal_a.iloc[-2] - 1.0) if (len(_sal_a) >= 2 and float(_sal_a.iloc[-2]) > 0) else np.nan
@@ -2094,32 +2135,30 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
         out["cycle"]["statement"] = (f"TTM EPS {ttm_eps:.1f} is {ttm_eps / c_['mid_eps'] - 1:+.0%} vs mid-cycle "
                                      f"{c_['mid_eps']:.1f} (mid-cycle P/E {price / c_['mid_eps']:.1f}x)") if c_.get("mid_eps") else ""
 
-    # ---- P4 knob sensitivity + percentile band (fast log-normal shifts) ----
+    # ---- P4 knob sensitivity + percentile band (active v6.2 parameters only) ----
     if knobs:
         sens, kfac = {}, {}
-        base_p50 = float(np.median(V))
         def pct_scale(fac: float, lab: str):
             V2 = V * fac
             kfac[lab] = float(fac)
             return float((V2 < price).mean() * 100)
-        # Approximate 3Y discount-rate sensitivity: +/-1pp hurdle shifts PV by ~-/+2.5%
+        # Approximate 3Y discount-rate sensitivity: +/-1pp hurdle shifts PV by ~-/+2.2%
         sens["hurdle -1pp"] = pct_scale(((1 + r) / max(1 + r - 0.01, 1.01)) ** 2.2, "hurdle -1pp")
         sens["hurdle +1pp"] = pct_scale(((1 + r) / (1 + r + 0.01)) ** 2.2, "hurdle +1pp")
-        if diverge > 0.25 and np.isfinite(own_med_eff) and np.isfinite(peer_med) and neutral > 0:
-            for lab, wo in (("anchor 65/35 own/peer", 0.65), ("anchor 35/65 own/peer", 0.35)):
-                k = float(np.clip((wo * own_med_eff + (1 - wo) * peer_med) / neutral, 0.7, 1.35))
-                sens[lab] = pct_scale(k, lab)
+        # Active v6.2 give-back elasticity sensitivity (gamma +/-0.15 on forecast/spot earnings ratio)
+        if (not near_zero_eps_guard) and np.isfinite(e0_basis) and e0_basis > 0 and np.isfinite(e_base_w) and e_base_w > 0:
+            _gb_r = float(np.clip(e0_basis / e_base_w, 0.40, 2.50))
+            if abs(_gb_r - 1.0) >= 0.05:
+                sens["give-back -0.15"] = pct_scale(float(np.clip(_gb_r ** (-0.15), 0.75, 1.30)), "give-back -0.15")
+                sens["give-back +0.15"] = pct_scale(float(np.clip(_gb_r ** (+0.15), 0.75, 1.30)), "give-back +0.15")
         cuts = [c for c, _ in LADDER[:-1]]
         band = lambda x: sum(x >= c for c in cuts)
         out["sensitivity"] = dict(sens)
         out["knob_dependent"] = any(band(x) != band(pct) for x in sens.values())
         extra = {}
-        if np.isfinite(peer_med) and len(peer_vals) >= 3 and peer_med > 0 and neutral > 0:
-            se_med = 1.25 * float((peer_vals.quantile(0.75) - peer_vals.quantile(0.25)) / 1.35) / np.sqrt(len(peer_vals))
-            w_p = (1 - w_own) if np.isfinite(own_med_eff) else 1.0
-            for lab, sgn in (("peer multiple -1 s.e.", -1), ("peer multiple +1 s.e.", 1)):
-                k = float(np.clip((neutral + sgn * w_p * se_med) / neutral, 0.70, 1.35))
-                extra[lab] = pct_scale(k, lab)
+        # Active v6.2 growth-path sensitivity (+/-2pp annual compounding over ~2.2Y weighted horizon)
+        extra["base growth -2pp"] = pct_scale(float((1.0 - 0.02) ** 2.2), "base growth -2pp")
+        extra["base growth +2pp"] = pct_scale(float((1.0 + 0.02) ** 2.2), "base growth +2pp")
         runs = {**sens, **extra}
         lo_lab = min(runs, key=runs.get) if runs else None
         hi_lab = max(runs, key=runs.get) if runs else None
@@ -2199,10 +2238,11 @@ def quality_profile(out, gates, Q, bl, mass, target, indeterminate, conf, ident)
         add(1, "F2", "Recent losses: bear case floored", "The worst recent run-rate was a loss; the bear branch stops "
             "at a small profit / book value because EPS x PE is meaningless below zero.", "optimistic")
     m_ = out["multiple"]
-    if np.isfinite(m_.get("spot", np.nan)) and m_["spot"] < 0.8 * m_["base"]:
-        add(1, "REV", "Cheap mainly on multiple recovery", f"Today's {m_['kind']} of {m_['spot']:.1f}x is well below "
-            f"the {m_['base']:.1f}x fair multiple (own 5-year / peer anchor). The verdict assumes it recovers -- if the "
-            "5-year norm came from a re-rated era that is over, it won't.", "optimistic")
+    _hist_anc = m_.get("historical_anchor", np.nan)
+    if np.isfinite(m_.get("spot", np.nan)) and np.isfinite(_hist_anc) and _hist_anc > 0 and m_["spot"] < 0.8 * _hist_anc:
+        add(1, "REV", "Trading below historical multiple anchor", f"Today's {m_['kind']} of {m_['spot']:.1f}x is well below "
+            f"its { _hist_anc:.1f}x historical own/peer anchor. Verify whether the discount is a temporary cycle trough "
+            "or a structural de-rating.", "optimistic")
     if out.get("data_fallback"):
         add(2, "DATA", "Scenario data missing", "Bear/bull margins were not in the source data; scenarios fell back "
             "to +/-30% of base.")

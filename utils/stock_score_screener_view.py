@@ -312,10 +312,10 @@ def render(df: pd.DataFrame) -> None:
         },
     )
 
-    sel_idx = getattr(getattr(ev, "selection", None), "rows", None) or []
+    from utils.screener_chart import render_screener_chart, selected_row_indices
+    sel_idx = selected_row_indices(ev, len(filtered))
     chart_sym = str(filtered.iloc[sel_idx[0]]["sym"]) if sel_idx else (str(filtered.iloc[0]["sym"]) if len(filtered) else "")
     if chart_sym:
-        from utils.screener_chart import render_screener_chart
         render_screener_chart(chart_sym, context_label="Stock Score Leaderboard", key=f"sss_ch_{chart_sym}")
     if sel_idx:
         sel_rows = filtered.iloc[sel_idx]

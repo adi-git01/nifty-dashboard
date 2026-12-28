@@ -400,7 +400,7 @@ def compute_stock_rating(
         {"key": "trend",     "icon": "🌊", "label": "Trend & RS",      "pts": pts_p2, "max": PILLAR_WEIGHTS["trend"],     "pct": round(p2_100, 1), "note": p2_note},
         {"key": "business",  "icon": "📊", "label": "Quality & PIT",   "pts": pts_p3, "max": PILLAR_WEIGHTS["business"],  "pct": round(p3_100, 1), "note": p3_note},
         {"key": "setup",     "icon": "🎯", "label": "Tactical Setup",  "pts": pts_p4, "max": PILLAR_WEIGHTS["setup"],     "pct": round(p4_100, 1), "note": p4_note},
-        {"key": "valuation", "icon": "💰", "label": "Valuation v5",    "pts": pts_p5, "max": PILLAR_WEIGHTS["valuation"], "pct": round(p5_100, 1), "note": p5_note},
+        {"key": "valuation", "icon": "💰", "label": "Valuation v6.2",  "pts": pts_p5, "max": PILLAR_WEIGHTS["valuation"], "pct": round(p5_100, 1), "note": p5_note},
     ]
 
     # Targeted empirical VETO warnings (non-capping): only the two combinations proven lethal in 2019-2026 audit
@@ -726,9 +726,9 @@ def _val_card_from_v5_row(vr: Dict[str, Any], price: Optional[float]) -> Dict[st
             bucket = "BUY"
         elif cmp_pct < 40:
             bucket = "ACCUMULATE"
-        elif cmp_pct <= 70:
+        elif cmp_pct < 70:
             bucket = "HOLD"
-        elif cmp_pct <= 88:
+        elif cmp_pct < 88:
             bucket = "REDUCE"
         else:
             bucket = "SELL"

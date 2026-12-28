@@ -1158,6 +1158,7 @@ def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
                 "status": v0.get("status"),
                 "rating": v0.get("rating"),
                 "label": v0.get("label"),
+                "track": v0.get("track"),
                 "cmp_pct": v0.get("cmp_pct"),
                 "p10": v0.get("p10"),
                 "p50": v0.get("p50"),
@@ -1165,6 +1166,19 @@ def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
                 "spot_mult": v0.get("spot_mult"),
                 "base_mult": v0.get("base_mult"),
                 "mult_kind": v0.get("mult_kind"),
+                "expectations_gap_pp": v0.get("expectations_gap_pp"),
+                "cf_upside_pct": v0.get("cf_upside_pct"),
+                "trap_flags": v0.get("trap_flags"),
+                "rerate_flags": v0.get("rerate_flags"),
+                "earnings_quality_cliff": v0.get("earnings_quality_cliff"),
+                "pivot_stage": v0.get("pivot_stage"),
+                "clean_pivot": v0.get("clean_pivot"),
+                "cyclical_low_pe_mirage": v0.get("cyclical_low_pe_mirage"),
+                "high_conviction_trough": v0.get("high_conviction_trough"),
+                "weak_smallcap_avoid": v0.get("weak_smallcap_avoid"),
+                "top250_ranking_caveat": v0.get("top250_ranking_caveat"),
+                "near_zero_eps_guard": v0.get("near_zero_eps_guard"),
+                "confirmed_2q_pat_fall": v0.get("confirmed_2q_pat_fall"),
                 "quality_grade": v0.get("q_grade"),
                 "quality_note": v0.get("q_note"),
             }
@@ -1285,8 +1299,13 @@ def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
     }
     try:
         from utils import model_a_benchmark as _MA
-        _mab = _MA.score_stock_model_a(sym, root=root)
+        _mab = _MA.score_stock_model_a(sym_exact, root=root, write_cache=False)
         if _mab.get("status") == "OK":
+            _top_drv = sorted(
+                _mab.get("drivers") or [],
+                key=lambda d: abs(float(d.get("impact_2y_pp") or 0.0)),
+                reverse=True,
+            )[:6]
             out["model_a_benchmark"] = {
                 "status": "OK",
                 "fy": _mab.get("fy"),
@@ -1294,9 +1313,12 @@ def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
                 "is_cyc": bool(_mab.get("is_cyc")),
                 "model_a_1y_pct": _mab.get("model_a_1y_pct"),
                 "model_a_2y_pct": _mab.get("model_a_2y_pct"),
+                "naive_1y_pct": _mab.get("naive_1y_pct"),
                 "naive_2y_pct": _mab.get("naive_2y_pct"),
+                "shrinkage_gap_1y_pp": _mab.get("shrinkage_gap_1y_pp"),
                 "shrinkage_gap_2y_pp": _mab.get("shrinkage_gap_2y_pp"),
                 "signal_label": _mab.get("signal_label"),
+                "drivers": _top_drv,
                 "oos_meta": _mab.get("oos_meta"),
             }
         else:
@@ -1665,7 +1687,8 @@ def get_scans_and_breakouts(
     if st_q in ("b2b_volume", "b2b", "back_to_back_volume"):
         try:
             from utils import b2b_volume as _B2B
-            bdf = _B2B.scan_b2b_volume(root=root, qualified_only=False, include_single_day=True)
+            _lb_b2b = max(1, min(int(max_sessions_ago), 20))
+            bdf = _B2B.scan_b2b_volume(root=root, qualified_only=False, include_single_day=True, lookback_bars=_lb_b2b)
             if not bdf.empty:
                 cols_b = [
                     "sym", "name", "bucket", "sweet_spot", "run_len", "sessions_ago", "run_gain_pct",
@@ -2448,7 +2471,7 @@ def get_technical_cockpit(
 ) -> dict:
     """Unified Single-Stock Technical Cockpit telemetry: Decision Card, Conflict Resolver, 4-Level Execution Ladder,
     Position Sizer, Regime-Adaptive RSI, ADX Lifecycle, Tight Coil, NSE Delivery Conviction, RS Lead,
-    Unified Dual-Layer S/R, and Valuation v5."""
+    Unified Dual-Layer S/R, and Valuation v6.2."""
     from utils import technical_cockpit as TC
     ck = TC.build_cockpit(
         ticker=symbol, lookback_days=int(lookback_days), asof=asof,
@@ -2575,7 +2598,7 @@ OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "get_scans_and_breakouts",
-            "description": "Fetch latest Breakout Log hits (52W high / ATH / Squeeze), Consensus Agreement hits, Earnings Inflection leaders, and SIMBA VCP/Dryup setups.",
+            "description": "Fetch latest Breakout Log hits (52W high / ATH / Squeeze), Consensus Agreement hits, Earnings Inflection leaders, SIMBA v1/v2 VCP/Dryup setups, 50-DMA Base Huggers, Smooth-Leader Core, and Back-to-Back Institutional Volume bursts.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -2676,7 +2699,7 @@ OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
                 "Run the Unified Single-Stock Technical Cockpit on any NSE stock: Reconciled Verdict Card + Conflict Resolver, "
                 "4-Level Execution Ladder (Trigger, Pullback Zone, Respect-Calibrated Swing Stop, Disaster GTT & Core Exit Watch), "
                 "Inline Position Sizer, Regime-Adaptive RSI(14), ADX Trend Lifecycle, Tight Spring Coil, NSE Delivery Conviction, "
-                "RS Leading Price, Unified Dual-Layer S/R, and Valuation v5 summary."
+                "RS Leading Price, Unified Dual-Layer S/R, and Valuation v6.2 summary."
             ),
             "parameters": {
                 "type": "object",

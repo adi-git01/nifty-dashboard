@@ -58,6 +58,7 @@ def _norm_ohlcv(df: pd.DataFrame) -> pd.DataFrame:
             out[k] = out["Close"]
     out = out.dropna(subset=["Close"])
     out = out[out["Close"] > 0]
+    out = out[~out.index.duplicated(keep="last")]
     return out.sort_index()
 
 
@@ -90,18 +91,25 @@ def classify_b2b_bars(
     lb = max(1, int(lookback_bars))
     min_end = max(0, n - lb)
 
-    # Scan backwards from latest bar for the most recent maximal run ending >= min_end
-    end_idx = -1
-    for i in range(n - 1, min_end - 1, -1):
+    # Scan all maximal contiguous qualifying runs ending inside [min_end, n - 1].
+    # Prefer the most recent multi-day (run_len >= 2) run so a later 1-day follow-through bar
+    # after a 1-day pause never overwrites a real 2-4d B2B run.
+    runs: List[Tuple[int, int]] = []
+    i = n - 1
+    while i >= min_end:
         if q_arr[i]:
-            end_idx = i
-            break
-    if end_idx < 0:
+            e_i = i
+            s_i = e_i
+            while s_i > 0 and q_arr[s_i - 1]:
+                s_i -= 1
+            runs.append((s_i, e_i))
+            i = s_i - 1
+        else:
+            i -= 1
+    if not runs:
         return None
-
-    start_idx = end_idx
-    while start_idx > 0 and q_arr[start_idx - 1]:
-        start_idx -= 1
+    multi_runs = [rn for rn in runs if (rn[1] - rn[0] + 1) >= 2]
+    start_idx, end_idx = multi_runs[0] if multi_runs else runs[0]
 
     run_len = int(end_idx - start_idx + 1)
     sessions_ago = int(n - 1 - end_idx)
@@ -175,8 +183,13 @@ def _max_nse_mtime(root: str) -> float:
     d = os.path.join(root, "data", "nse")
     if not os.path.isdir(d):
         return 0.0
-    files = glob.glob(os.path.join(d, "*.parquet")) + glob.glob(os.path.join(d, "*.csv"))
-    return max((os.path.getmtime(f) for f in files[:20]), default=0.0)
+    files = (
+        glob.glob(os.path.join(d, "*.parquet"))
+        + glob.glob(os.path.join(d, "*.csv"))
+        + glob.glob(os.path.join(d, "prices", "*.parquet"))
+        + glob.glob(os.path.join(d, "prices", "d", "*.parquet"))
+    )
+    return max((os.path.getmtime(f) for f in files), default=0.0)
 
 
 def scan_b2b_volume(
@@ -267,7 +280,7 @@ def scan_b2b_volume(
     elif not include_single_day:
         out = out[out["run_len"] >= 2]
 
-    my_set = {str(x).replace(".NS", "").replace(".BO", "").upper().strip() for x in (my_tickers or []) if x}
+    my_set = {str(x).strip().upper().removesuffix(".NS").removesuffix(".BO") for x in (my_tickers or []) if x}
     if not out.empty:
         out["Symbol"] = out["sym"].map(lambda s: f"⭐ {s}" if s in my_set else s)
     return out.sort_values(["rank_score", "avg_vol_mult"], ascending=[False, False]).reset_index(drop=True)
@@ -279,10 +292,10 @@ def build_b2b_figure(symbol: str, *, root: str = ".", lookback_bars: int = 5):
     from plotly.subplots import make_subplots
     from utils import nse_prices as npx
 
-    sym = str(symbol or "").replace(".NS", "").replace(".BO", "").upper().strip()
+    sym = str(symbol or "").strip().upper().removesuffix(".NS").removesuffix(".BO")
     tk = f"{sym}.NS"
     end_ts = pd.Timestamp.today().normalize() + pd.Timedelta(days=1)
-    start_ts = end_ts - pd.Timedelta(days=430)
+    start_ts = end_ts - pd.Timedelta(days=620)
     with _chdir(root):
         hmap = npx.history([tk], start=start_ts, end=end_ts)
     hdf = _norm_ohlcv(hmap.get(tk))
@@ -316,8 +329,10 @@ def build_b2b_figure(symbol: str, *, root: str = ".", lookback_bars: int = 5):
     if hit:
         s_dt = c.index[hit["_start_idx"]]
         e_dt = c.index[hit["_end_idx"]]
+        x0 = s_dt - pd.Timedelta(hours=12) if s_dt == e_dt else s_dt
+        x1 = e_dt + pd.Timedelta(hours=12) if s_dt == e_dt else e_dt
         fig.add_vrect(
-            x0=s_dt, x1=e_dt,
+            x0=x0, x1=x1,
             fillcolor="rgba(22,163,74,0.14)" if hit["bucket"] == "✅ Qualified B2B" else "rgba(245,158,11,0.14)",
             line=dict(color="rgba(22,163,74,0.65)", width=1.2),
             annotation_text=f"{hit['run_len']}d B2B ({hit['avg_vol_mult']:.1f}×)",

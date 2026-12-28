@@ -95,7 +95,7 @@ def test_valuation_v6_spot_mult_and_no_hard_exit_cut():
     r_clean = V.value_stock("SYNTH", ctx_clean, price=90.0, n=2000, knobs=True, as_of="2025-07-15")
     r_he = V.value_stock("SYNTH", ctx_he, price=90.0, n=2000, knobs=True, as_of="2025-07-15")
     assert r_clean["status"] == "OK" and r_he["status"] == "OK"
-    assert r_clean["valuation_mode"] == "RICH_HALF_GIVEBACK_V61"
+    assert r_clean["valuation_mode"] == "RICH_HORIZON_GIVEBACK_V62"
     # Base multiple uses OOS half give-back m0 * (E0/E_base)^0.5 (NOT slashed by HARD_EXIT!)
     gb = r_clean["multiple"]["giveback_mult"]
     assert 0.5 <= gb <= 1.5
@@ -111,7 +111,7 @@ def test_valuation_v6_spot_mult_and_no_hard_exit_cut():
 def test_valuation_v6_auto_cyclical_and_peak_guard():
     from utils import valuation as V
 
-    def _run_case(opms, nps):
+    def _run_case(opms, nps, roce_val: float = 14.0):
         idx_a = pd.to_datetime(["2021-03-31", "2022-03-31", "2023-03-31", "2024-03-31", "2025-03-31"])
         rows_a = []
         for dt, om, npv in zip(idx_a, opms, nps):
@@ -130,7 +130,7 @@ def test_valuation_v6_auto_cyclical_and_peak_guard():
                 ("CYC.NS", "investments", dt, 0.0),
                 ("CYC.NS", "cfo", dt, 200.0),
                 ("CYC.NS", "cfi", dt, -50.0),
-                ("CYC.NS", "roce", dt, 22.0),
+                ("CYC.NS", "roce", dt, roce_val),
                 ("CYC.NS", "payout", dt, 10.0),
             ])
         A = pd.DataFrame(rows_a, columns=["ticker", "field", "period", "value"])
@@ -163,14 +163,24 @@ def test_valuation_v6_auto_cyclical_and_peak_guard():
     assert res_up["identity"] == "INDUSTRIAL"
     assert not res_up.get("auto_cyclical")
 
-    # (b) True boom-bust cyclical (prior margin & PAT crash) auto-classifies COMMODITY + peak watch badge without 20x double-slash!
-    res_cyc = _run_case([24.0, 12.0, 10.0, 14.0, 28.0], [300.0, 140.0, 110.0, 160.0, 360.0])
+    # (b) True boom-bust cyclical (prior margin & PAT crash, ROCE < 20%) auto-classifies COMMODITY + peak watch badge
+    res_cyc = _run_case([24.0, 12.0, 10.0, 14.0, 28.0], [300.0, 140.0, 110.0, 160.0, 360.0], roce_val=14.0)
     assert res_cyc["status"] == "OK"
     assert res_cyc["identity"] == "COMMODITY"
     assert res_cyc.get("auto_cyclical") is True
     assert res_cyc["multiple"]["cyclical_peak_guard"] is True
-    # No arbitrary 1.15x sector_med double-slash below spot on normalized mid-cycle earnings!
     assert res_cyc["multiple"]["base"] >= res_cyc["multiple"]["spot"] * 0.90
+
+    # (c) High-ROCE franchise (5Y med ROCE >= 20%) stays INDUSTRIAL under H2 ROCE guard
+    res_hi_roce = _run_case([24.0, 12.0, 10.0, 14.0, 28.0], [300.0, 140.0, 110.0, 160.0, 360.0], roce_val=24.0)
+    assert res_hi_roce["status"] == "OK"
+    assert res_hi_roce["identity"] == "INDUSTRIAL"
+
+    # (d) Loss-to-profit recovery (prev PAT < 0 -> curr PAT > 0) must NOT trigger false COMMODITY via pct_change sign inversion
+    res_rec = _run_case([8.0, 12.0, 18.0, 24.0, 28.0], [-200.0, -50.0, 120.0, 240.0, 360.0], roce_val=14.0)
+    assert res_rec["status"] == "OK"
+    assert res_rec["identity"] == "INDUSTRIAL"
+    assert not res_rec.get("auto_cyclical")
 
 
 def test_smooth_core_metrics():
@@ -259,6 +269,46 @@ def test_b2b_volume_buckets():
     # Lone 1-day spike
     h_1d = b2b.classify_b2b_bars(_make_df(up, run_days=1, run_vol_mult=5.0, run_step_pct=0.03))
     assert h_1d is not None and h_1d["bucket"] == "⚠️ 1-Day Spike Only (0/10 yrs)"
+
+    # 3-day B2B run followed by 1 quiet day and 1 follow-through spike must NOT be overwritten as 1-day spike
+    df_ft = _make_df(up, run_days=3, run_vol_mult=5.0, run_step_pct=0.03)
+    # Shift the 3-day run 2 bars earlier and put a 1-day spike on the final bar
+    df_ft2 = df_ft.copy()
+    v_ft = np.full(len(df_ft2), 100_000.0)
+    v_ft[-5:-2] = 500_000.0
+    v_ft[-1] = 450_000.0
+    c_ft = up.copy()
+    for pos in (-5, -4, -3):
+        c_ft[pos] = c_ft[pos - 1] * 1.03
+    c_ft[-2] = c_ft[-3] * 0.995
+    c_ft[-1] = c_ft[-2] * 1.025
+    h_ft = c_ft * 1.01
+    l_ft = c_ft * 0.99
+    for pos in (-5, -4, -3, -1):
+        l_ft[pos] = c_ft[pos] * 0.985
+        h_ft[pos] = c_ft[pos] * 1.003
+    df_ft2 = pd.DataFrame({"Close": c_ft, "High": h_ft, "Low": l_ft, "Volume": v_ft}, index=df_ft.index)
+    h_pres = b2b.classify_b2b_bars(df_ft2, lookback_bars=5)
+    assert h_pres is not None and h_pres["run_len"] == 3 and h_pres["bucket"] == "✅ Qualified B2B"
+
+
+def test_screener_chart_helpers_and_secondary_clv_axis():
+    from types import SimpleNamespace
+    from utils.screener_chart import clean_symbol, selected_row_indices
+    from utils.smooth_core import build_smooth_core_figure
+
+    assert clean_symbol("⚠️ ⭐ kopran.ns") == "KOPRAN"
+    assert clean_symbol(float("nan")) == ""
+    assert clean_symbol(None) == ""
+    ev = SimpleNamespace(selection=SimpleNamespace(rows=[0, 5, -1, 12]))
+    assert selected_row_indices(ev, 6) == [0, 5]
+
+    fig = build_smooth_core_figure("reliance.ns", root=".")
+    assert fig is not None
+    clv_tr = [t for t in fig.data if t.name == "50d CLV"]
+    vol_tr = [t for t in fig.data if t.name == "Volume"]
+    assert len(clv_tr) == 1 and len(vol_tr) == 1
+    assert clv_tr[0].yaxis != vol_tr[0].yaxis
 
 
 def test_mcp_scan_types_registered():
