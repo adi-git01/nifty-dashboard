@@ -160,3 +160,43 @@ def test_verified_pivot_override_uses_clean_margin_without_mutating_ctx(ctx):
     assert np.isclose(piv_res["scenario_inputs"]["terminal_margin"]["base"], m_ttm, rtol=1e-4)
     # Original ctx must remain untouched
     assert ctx.overrides == ov_before
+
+
+def test_near_zero_eps_guard_eliminates_eternal_and_tarsons_blowups(ctx):
+    for sym in ("ETERNAL", "TARSONS"):
+        px = _px(ctx, sym)
+        res = V.value_stock(sym, ctx, price=px, n=500, knobs=False)
+        assert res["status"] == "OK"
+        assert res["multiple"]["near_zero_eps_guard"] is True
+        assert 0.5 * px <= res["dist"]["P50"] <= 1.8 * px, f"{sym} P50={res['dist']['P50']:.1f} vs px={px:.1f}"
+        assert "gate 1F" in res["rating"]
+
+    # Normal high-P/E compounders that pass Gate 1F must NOT trigger near_zero_eps_guard
+    for sym in ("DIVISLAB", "MANORAMA"):
+        res = V.value_stock(sym, ctx, price=_px(ctx, sym), n=500, knobs=False)
+        assert res["status"] == "OK"
+        assert res["multiple"]["near_zero_eps_guard"] is False
+
+
+def test_top250_caveat_and_weak_smallcap_avoid_display_only(ctx):
+    for sym in ("HEROMOTOCO", "HDFCBANK"):
+        res = V.value_stock(sym, ctx, price=_px(ctx, sym), n=500, knobs=False)
+        assert res["status"] == "OK"
+        assert res["top250_ranking_caveat"] is True
+        assert res["weak_smallcap_avoid"] is False
+        html = _executive_summary_html(res)
+        assert "Use Range &amp; EPS Path" in html
+        assert "Fragile Small-Cap Avoid" not in html
+
+    # MANORAMA: Small cap with YELLOW_FLAG & ROIC > 15% must NOT trigger weak_smallcap_avoid
+    manorama = V.value_stock("MANORAMA", ctx, price=_px(ctx, "MANORAMA"), n=500, knobs=False)
+    assert manorama["status"] == "OK"
+    assert manorama["weak_smallcap_avoid"] is False
+    row = V.summary_row(manorama)
+    assert "top250_ranking_caveat" in row and "weak_smallcap_avoid" in row and "near_zero_eps_guard" in row
+
+    # Synthetic weak_smallcap_avoid renders badge without touching trap_flags
+    mock_avoid = {**manorama, "weak_smallcap_avoid": True, "top250_ranking_caveat": False}
+    html_a = _executive_summary_html(mock_avoid)
+    assert "Fragile Small-Cap Avoid" in html_a
+    assert "WEAK_SMALLCAP_AVOID" not in (manorama.get("trap_flags") or [])

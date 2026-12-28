@@ -328,6 +328,22 @@ def _executive_summary_html(
             f"style='padding:4px 10px;border-radius:999px;background:{_cq_bg};"
             f"color:{_cq_col};font-weight:700;font-size:12px;'>{_html.escape(_cq_lbl)}</span>"
         )
+    if res.get("weak_smallcap_avoid"):
+        pills.append(
+            "<span title='Display-only warning (zero FV/rating mutation): Small-Cap with High-Bar ImpG > 38% "
+            "(>P75, 23.3% 2Y crash rate) combined with Rollover Red Trap or weak cash + ROIC < 15%. "
+            "Walk-forward studies show valuation ranking edge in small caps comes primarily from avoiding these.' "
+            "style='padding:4px 10px;border-radius:999px;background:rgba(220,38,38,0.16);"
+            "color:#b91c1c;font-weight:700;font-size:12px;'>🚫 Fragile Small-Cap Avoid (High Bar + Weak Cash/ROIC)</span>"
+        )
+    if res.get("top250_ranking_caveat"):
+        _ct = str(m.get("cap_tier") or "Large")
+        pills.append(
+            "<span title='Walk-forward study (2022-2026): FV-vs-CMP gap had no stock-ranking edge in Top-250 "
+            "Large/Mid caps. Use the P10-P90 scenario range and quarterly EPS checkpoints instead of FV gap.' "
+            "style='padding:4px 10px;border-radius:999px;background:rgba(59,130,246,0.11);"
+            f"color:#1d4ed8;font-weight:600;font-size:12px;'>ℹ️ Top-250 ({_html.escape(_ct)}): Use Range &amp; EPS Path</span>"
+        )
 
     # Auto-generated 1-sentence plain-English takeaway
     imp = exp.get("implied", np.nan)

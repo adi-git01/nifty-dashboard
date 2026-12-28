@@ -1723,14 +1723,28 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
         e_base_w = float(sum(w[j] * lever["base"][j] for j in range(len(H))))
 
     giveback_mult = 1.0
+    near_zero_eps_guard = False
     if np.isfinite(spot_mult) and spot_mult > 0:
         if np.isfinite(e0_basis) and e0_basis > 0 and np.isfinite(e_base_w) and e_base_w > 0:
-            gb_ratio = float(np.clip(e0_basis / e_base_w, 0.25, 2.50))
-            giveback_mult = float(gb_ratio ** 0.5)
-        mult_base_v6 = float(spot_mult * giveback_mult)
-        if abs(giveback_mult - 1.0) >= 0.03:
-            note(f"OOS half give-back multiple: spot {spot_mult:.1f}x -> base {mult_base_v6:.1f}x "
-                 f"({(giveback_mult - 1.0) * 100:+.0f}% on forecast earnings change)")
+            raw_eb_ratio = float(e0_basis / e_base_w)
+            if raw_eb_ratio < 0.40:
+                # Near-zero / trough-distorted TTM EPS: cancel depressed e0 denominator cleanly
+                # so E_base * M_base stays anchored near CMP (~1.25x undiscounted -> ~1.0x PV)
+                # instead of exploding to 10x-23x CMP (e.g. ETERNAL, TARSONS, GRAPHITE).
+                near_zero_eps_guard = True
+                giveback_mult = float(1.25 * raw_eb_ratio)
+                mult_base_v6 = float(spot_mult * giveback_mult)
+                note(f"near-zero TTM earnings guard (forecast {e_base_w / e0_basis:.1f}x spot): "
+                     f"exit multiple normalized to {mult_base_v6:.1f}x on forecast earnings base")
+            else:
+                gb_ratio = float(np.clip(raw_eb_ratio, 0.40, 2.50))
+                giveback_mult = float(gb_ratio ** 0.5)
+                mult_base_v6 = float(spot_mult * giveback_mult)
+                if abs(giveback_mult - 1.0) >= 0.03:
+                    note(f"OOS half give-back multiple: spot {spot_mult:.1f}x -> base {mult_base_v6:.1f}x "
+                         f"({(giveback_mult - 1.0) * 100:+.0f}% on forecast earnings change)")
+        else:
+            mult_base_v6 = float(spot_mult)
     else:
         mult_base_v6 = float(base_m_)
 
@@ -1771,6 +1785,7 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
                            peers=int(len(peer_vals)), peer_names=out.get("peers", []), sector_median=sector_med, neutral=neutral,
                            historical_anchor=historical_base_mult, sd_h=round(sd_h, 3), cap_tier=cap_tier,
                            cyclical_peak_guard=cyclical_peak_guard, giveback_mult=round(giveback_mult, 3),
+                           near_zero_eps_guard=near_zero_eps_guard,
                            modifiers=mods, modifiers_sum=mods_sum, ceiling=ceiling, capped=capped,
                            spot=spot_mult, rerating_test=rerate, share_gain=share_gain,
                            precedence=precedence, indeterminate=indeterminate, anchor_divergence=diverge, **mult)
@@ -1861,6 +1876,16 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
         gap_pp=round(float(exp_gap_pp), 1) if np.isfinite(exp_gap_pp) else np.nan,
         implied_cap_years=round(float(implied_cap_years), 1) if np.isfinite(implied_cap_years) else np.nan,
     )
+    top250_ranking_caveat = bool(cap_tier in ("Large", "Mid"))
+    weak_smallcap_avoid = bool(
+        ident != "BFSI"
+        and cap_tier == "Small"
+        and np.isfinite(implied_metric) and implied_metric > 0.38
+        and (
+            pivot_cash_flag == "RED_TRAP"
+            or (earnings_quality_cliff and (not np.isfinite(roic_op) or roic_op < 0.15))
+        )
+    )
     if isinstance(out.get("snapshot"), dict):
         out["snapshot"]["iroic_3y"] = float(iroic_3y) if np.isfinite(iroic_3y) else np.nan
         out["snapshot"]["earnings_quality_cliff"] = earnings_quality_cliff
@@ -1868,11 +1893,15 @@ def value_stock(ticker: str, ctx: Context, price: float | None = None, n: int = 
         out["snapshot"]["pivot_stage"] = pivot_stage
         out["snapshot"]["clean_pivot"] = clean_pivot
         out["snapshot"]["pivot_cash_flag"] = pivot_cash_flag
+        out["snapshot"]["top250_ranking_caveat"] = top250_ranking_caveat
+        out["snapshot"]["weak_smallcap_avoid"] = weak_smallcap_avoid
     out["earnings_quality_cliff"] = earnings_quality_cliff
     out["accrual_ratio"] = round(accrual_ratio, 4) if np.isfinite(accrual_ratio) else np.nan
     out["pivot_stage"] = pivot_stage
     out["clean_pivot"] = clean_pivot
     out["pivot_cash_flag"] = pivot_cash_flag
+    out["top250_ranking_caveat"] = top250_ranking_caveat
+    out["weak_smallcap_avoid"] = weak_smallcap_avoid
     out["valuation_mode"] = "RICH_HALF_GIVEBACK_V61"
     if ev_ebitda_mode:
         out["business_path"] = dict(
@@ -2182,6 +2211,10 @@ def summary_row(res: dict) -> dict:
                pivot_stage=res.get("pivot_stage", ""),
                clean_pivot=bool(res.get("clean_pivot", False)),
                pivot_cash_flag=res.get("pivot_cash_flag", ""),
+               cap_tier=m.get("cap_tier", ""),
+               near_zero_eps_guard=bool(m.get("near_zero_eps_guard", False)),
+               top250_ranking_caveat=bool(res.get("top250_ranking_caveat", False)),
+               weak_smallcap_avoid=bool(res.get("weak_smallcap_avoid", False)),
                grid=json.dumps([round(x, 2) for x in res["grid"]]))
     return row
 
