@@ -14,8 +14,8 @@ def test_model_a_live_smoke_and_bfsi():
         assert np.isfinite(res["model_a_1y_pct"])
         assert np.isfinite(res["model_a_2y_pct"])
         assert np.isfinite(res["shrinkage_gap_2y_pp"])
-        assert len(res["drivers"]) == 5
-        assert res["oos_meta"]
+        assert len(res["drivers"]) == 12
+        assert "Hybrid" in res["oos_meta"]
 
     bfsi = ma.score_stock_model_a("HDFCBANK", root=".")
     assert bfsi["status"] == "NOT_APPLICABLE"
@@ -97,4 +97,17 @@ def test_explain_model_a_driver_edge_cases():
 
     d_trough = ma.explain_model_a_driver({"feature": "g_firm", "value": -0.15, "impact_2y_pp": 6.5}, is_cyc=True)
     assert "rebound" in d_trough["headline"].lower() and d_trough["tone"] == "pos"
+
+    # New Hybrid v2 driver explanations
+    d_roic = ma.explain_model_a_driver({"feature": "roic_level", "value": 0.32, "impact_2y_pp": -7.5}, is_cyc=False)
+    assert "roic" in d_roic["headline"].lower() and d_roic["tone"] == "neg"
+
+    d_px = ma.explain_model_a_driver({"feature": "stock_ret_12m", "value": 0.35, "impact_2y_pp": 8.0}, is_cyc=False)
+    assert "leading" in d_px["headline"].lower() and d_px["tone"] == "pos"
+
+    d_pe = ma.explain_model_a_driver({"feature": "log_pe_pit", "value": np.log(55.0), "impact_2y_pp": 6.2}, is_cyc=False)
+    assert "55.0×" in d_pe["detail"] and d_pe["tone"] == "pos"
+
+    d_opm = ma.explain_model_a_driver({"feature": "opm_gap_all", "value": 0.08, "impact_2y_pp": -4.1}, is_cyc=True)
+    assert "above" in d_opm["headline"].lower() and d_opm["tone"] == "neg"
 

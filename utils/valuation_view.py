@@ -534,11 +534,12 @@ def _model_a_header_html(mab: dict) -> str:
 
 
 def _model_a_drivers_chart(mab: dict) -> go.Figure:
-    """Diverging horizontal bar chart of the 5 Model A drivers' 2Y EBIT impact (pp) with plain-English hover."""
+    """Diverging horizontal bar chart of the top-6 Model A drivers' 2Y EBIT impact (pp) with plain-English hover."""
     from utils.model_a_benchmark import explain_model_a_driver
 
     is_cyc = bool(mab.get("is_cyc", False))
-    drivers = sorted(mab.get("drivers") or [], key=lambda x: abs(float(x.get("impact_2y_pp", 0.0))))
+    top6 = sorted(mab.get("drivers") or [], key=lambda x: -abs(float(x.get("impact_2y_pp", 0.0))))[:6]
+    drivers = list(reversed(top6))
     labels = [f"{d_['label']} ({d_['value_str']})" for d_ in drivers]
     vals = [float(d_["impact_2y_pp"]) for d_ in drivers]
     colors = ["#16a34a" if v >= 0 else "#ef4444" for v in vals]
@@ -565,7 +566,7 @@ def _model_a_drivers_chart(mab: dict) -> go.Figure:
     fig.update_layout(
         height=245,
         margin=dict(l=10, r=32, t=30, b=10),
-        title=dict(text="<b>5-Driver Impact on 2Y EBIT (vs Nifty 500 Peer Mean)</b>", x=0, font=dict(size=13)),
+        title=dict(text="<b>Top 6 Drivers of 2Y EBIT (vs NSE Peer Mean)</b>", x=0, font=dict(size=13)),
         xaxis=dict(title="2Y EBIT Impact (pp)", range=[-max_abs, max_abs], gridcolor="rgba(128,128,128,0.15)"),
         yaxis=dict(showgrid=False),
     )
@@ -573,12 +574,12 @@ def _model_a_drivers_chart(mab: dict) -> go.Figure:
 
 
 def _model_a_drivers_explain_html(mab: dict) -> str:
-    """Plain-English 5-driver breakdown card explaining what each Model A bar means for this stock."""
+    """Plain-English top-6 driver breakdown card explaining what each Model A bar means for this stock."""
     import html as _html
     from utils.model_a_benchmark import explain_model_a_driver
 
     is_cyc = bool(mab.get("is_cyc", False))
-    drivers = sorted(mab.get("drivers") or [], key=lambda x: -abs(float(x.get("impact_2y_pp", 0.0))))
+    drivers = sorted(mab.get("drivers") or [], key=lambda x: -abs(float(x.get("impact_2y_pp", 0.0))))[:6]
     if not drivers:
         return ""
 
@@ -614,7 +615,7 @@ def _model_a_drivers_explain_html(mab: dict) -> str:
         "border-radius:10px;padding:10px 14px 6px 14px;margin-top:8px;margin-bottom:6px;'>"
         "<div style='font-size:12px;font-weight:700;color:#0f172a;margin-bottom:4px;'>"
         "💡 Plain-English Driver Read <span style='font-weight:400;color:#64748b;'>"
-        "(sorted by largest impact vs. Nifty 500 peer mean)</span></div>"
+        "(top 6 drivers by impact vs. NSE peer mean)</span></div>"
         + "".join(rows_html)
         + "</div>"
     )
@@ -771,7 +772,7 @@ def render_stock(ticker: str, price: float, hi52: float | None = None, lo52: flo
             from utils import model_a_benchmark as _ma
             _mab = _ma.score_stock_model_a(res.get("ticker", ticker), root=".")
             if _mab.get("status") == "OK":
-                st.markdown("**🧪 Model A Business-Path Benchmark** *(5-DOF Ridge · Read-Only Second Opinion)*")
+                st.markdown("**🧪 Model A v2 Hybrid Benchmark** *(12-DOF Full-Universe Ridge · Fundamental + Market-Implied · Read-Only)*")
                 col_ma_l, col_ma_r = st.columns([1.0, 1.35])
                 with col_ma_l:
                     st.markdown(_model_a_header_html(_mab), unsafe_allow_html=True)
