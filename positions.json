@@ -450,11 +450,11 @@
     "name": "Manorama Industries Limited",
     "sector": "Unknown",
     "status": "active",
-    "entry_price": 1830.97,
+    "entry_price": 1813.6,
     "entry_date": "2026-11-15",
     "stop_loss": null,
     "target": null,
-    "quantity": 17,
+    "quantity": 3,
     "notes": "",
     "alerts_enabled": true,
     "entry_signal": "N/A",
@@ -463,15 +463,15 @@
     "exit_date": null,
     "created_at": "2026-11-15T15:31:01.217931",
     "source": "Zerodha sync",
-    "synced_at": "2026-12-22",
-    "updated_at": "2026-12-22T20:08:00.881299+05:30",
+    "synced_at": "2026-12-28",
+    "updated_at": "2026-12-28T17:15:23.184826+05:30",
     "lots": {
       "Zerodha": {
-        "qty": 17,
-        "avg": 1830.97
+        "qty": 3,
+        "avg": 1813.6
       }
     },
-    "price_basis_date": "2026-12-22"
+    "price_basis_date": "2026-12-28"
   },
   {
     "id": "6b263ba2-7887-4fe4-8b63-89a8dc422eb0",
@@ -507,11 +507,11 @@
     "name": "Saregama India Limited",
     "sector": "Unknown",
     "status": "active",
-    "entry_price": 574.93,
+    "entry_price": 577.08,
     "entry_date": "2026-11-15",
     "stop_loss": null,
     "target": null,
-    "quantity": 3,
+    "quantity": 5,
     "notes": "",
     "alerts_enabled": true,
     "entry_signal": "N/A",
@@ -520,15 +520,15 @@
     "exit_date": null,
     "created_at": "2026-11-15T15:31:01.234121",
     "source": "Zerodha sync",
-    "synced_at": "2026-12-18",
-    "updated_at": "2026-12-18T17:29:14.146929+05:30",
+    "synced_at": "2026-12-28",
+    "updated_at": "2026-12-28T17:15:23.194206+05:30",
     "lots": {
       "Zerodha": {
-        "qty": 3,
-        "avg": 574.93
+        "qty": 5,
+        "avg": 577.08
       }
     },
-    "price_basis_date": "2026-12-18"
+    "price_basis_date": "2026-12-28"
   },
   {
     "id": "94edf548-a87d-4843-bd16-38c3587a9332",
@@ -558,11 +558,11 @@
     "name": "TD Power Systems Limited",
     "sector": "Unknown",
     "status": "active",
-    "entry_price": 692.21,
+    "entry_price": 684.71,
     "entry_date": "2026-11-15",
     "stop_loss": null,
     "target": null,
-    "quantity": 76,
+    "quantity": 86,
     "notes": "",
     "alerts_enabled": true,
     "entry_signal": "N/A",
@@ -571,15 +571,15 @@
     "exit_date": null,
     "created_at": "2026-11-15T15:31:01.248682",
     "source": "Zerodha sync",
-    "synced_at": "2026-12-18",
-    "updated_at": "2026-12-18T17:29:14.150903+05:30",
+    "synced_at": "2026-12-28",
+    "updated_at": "2026-12-28T17:15:23.203894+05:30",
     "lots": {
       "Zerodha": {
-        "qty": 76,
-        "avg": 692.21
+        "qty": 86,
+        "avg": 684.71
       }
     },
-    "price_basis_date": "2026-12-18"
+    "price_basis_date": "2026-12-28"
   },
   {
     "id": "958aee47-9b26-40ce-8bb8-b2b668bd4fa0",
@@ -1046,11 +1046,11 @@
     "name": "K.P.R. Mill Limited",
     "sector": "Unknown",
     "status": "active",
-    "entry_price": 1255.24,
+    "entry_price": 1253.97,
     "entry_date": "2026-12-18",
     "stop_loss": null,
     "target": null,
-    "quantity": 25,
+    "quantity": 28,
     "notes": "",
     "alerts_enabled": true,
     "entry_signal": "N/A",
@@ -1059,15 +1059,15 @@
     "exit_date": null,
     "created_at": "2026-12-18T17:29:14.088863+05:30",
     "source": "Zerodha sync",
-    "synced_at": "2026-12-18",
-    "price_basis_date": "2026-12-18",
+    "synced_at": "2026-12-28",
+    "price_basis_date": "2026-12-28",
     "lots": {
       "Zerodha": {
-        "qty": 25,
-        "avg": 1255.24
+        "qty": 28,
+        "avg": 1253.97
       }
     },
-    "updated_at": "2026-12-18T17:29:14.094243+05:30"
+    "updated_at": "2026-12-28T17:15:23.180352+05:30"
   },
   {
     "id": "8b26bda5-e7c0-4e78-bf3b-0d1811881e89",
@@ -1075,11 +1075,11 @@
     "name": "Samvardhana Motherson International Limited",
     "sector": "Unknown",
     "status": "active",
-    "entry_price": 168.4,
+    "entry_price": 166.59,
     "entry_date": "2026-12-18",
     "stop_loss": null,
     "target": null,
-    "quantity": 10,
+    "quantity": 20,
     "notes": "",
     "alerts_enabled": true,
     "entry_signal": "N/A",
@@ -1088,15 +1088,15 @@
     "exit_date": null,
     "created_at": "2026-12-18T17:29:14.097996+05:30",
     "source": "Zerodha sync",
-    "synced_at": "2026-12-18",
-    "price_basis_date": "2026-12-18",
+    "synced_at": "2026-12-28",
+    "price_basis_date": "2026-12-28",
     "lots": {
       "Zerodha": {
-        "qty": 10,
-        "avg": 168.4
+        "qty": 20,
+        "avg": 166.59
       }
     },
-    "updated_at": "2026-12-18T17:29:14.102082+05:30"
+    "updated_at": "2026-12-28T17:15:23.189448+05:30"
   },
   {
     "id": "a41eefd8-dcfd-47ea-9fb4-1649b1374d14",
@@ -1132,7 +1132,7 @@
     "ticker": "RAMCOSYS.NS",
     "name": "Ramco Systems Limited",
     "sector": "Unknown",
-    "status": "active",
+    "status": "closed",
     "entry_price": 573.55,
     "entry_date": "2026-12-18",
     "stop_loss": null,
@@ -1142,8 +1142,8 @@
     "alerts_enabled": true,
     "entry_signal": "N/A",
     "entry_score": 0,
-    "exit_price": null,
-    "exit_date": null,
+    "exit_price": 569.0,
+    "exit_date": "2026-12-28",
     "created_at": "2026-12-18T17:29:14.116425+05:30",
     "source": "Zerodha sync",
     "synced_at": "2026-12-18",
@@ -1154,7 +1154,7 @@
         "avg": 573.55
       }
     },
-    "updated_at": "2026-12-18T17:29:14.120539+05:30"
+    "updated_at": "2026-12-28T17:15:23.209337+05:30"
   },
   {
     "id": "3003902f-e685-4440-aa0a-87dc29ed84ca",
@@ -1191,11 +1191,11 @@
     "name": "Syrma SGS Technology Limited",
     "sector": "Unknown",
     "status": "active",
-    "entry_price": 1640.57,
+    "entry_price": 1617.46,
     "entry_date": "2026-12-18",
     "stop_loss": null,
     "target": null,
-    "quantity": 25,
+    "quantity": 35,
     "notes": "",
     "alerts_enabled": true,
     "entry_signal": "N/A",
@@ -1204,15 +1204,15 @@
     "exit_date": null,
     "created_at": "2026-12-18T17:29:14.134237+05:30",
     "source": "Zerodha sync",
-    "synced_at": "2026-12-18",
-    "price_basis_date": "2026-12-18",
+    "synced_at": "2026-12-28",
+    "price_basis_date": "2026-12-28",
     "lots": {
       "Zerodha": {
-        "qty": 25,
-        "avg": 1640.57
+        "qty": 35,
+        "avg": 1617.46
       }
     },
-    "updated_at": "2026-12-18T17:29:14.139578+05:30"
+    "updated_at": "2026-12-28T17:15:23.198951+05:30"
   },
   {
     "id": "ece63a9b-36a8-4d76-93f5-5e62e449d4e1",
@@ -1335,7 +1335,7 @@
     "ticker": "PROTEAN.NS",
     "name": "Protean eGov Technologies Limited",
     "sector": "Unknown",
-    "status": "active",
+    "status": "closed",
     "entry_price": 711.7,
     "entry_date": "2026-12-22",
     "stop_loss": null,
@@ -1345,8 +1345,8 @@
     "alerts_enabled": true,
     "entry_signal": "N/A",
     "entry_score": 0,
-    "exit_price": null,
-    "exit_date": null,
+    "exit_price": 710.35,
+    "exit_date": "2026-12-28",
     "created_at": "2026-12-22T20:08:00.831754+05:30",
     "source": "Zerodha sync",
     "synced_at": "2026-12-22",
@@ -1357,7 +1357,7 @@
         "avg": 711.7
       }
     },
-    "updated_at": "2026-12-22T20:08:00.837307+05:30"
+    "updated_at": "2026-12-28T17:15:23.214604+05:30"
   },
   {
     "id": "693b84f2-514c-4675-be93-fdad47ab25d0",
@@ -1416,5 +1416,92 @@
       }
     },
     "updated_at": "2026-12-22T20:08:00.862400+05:30"
+  },
+  {
+    "id": "ef41a3fa-a6d6-4f12-ad58-a803b5bed23e",
+    "ticker": "TITAN.NS",
+    "name": "Titan Company Limited",
+    "sector": "Unknown",
+    "status": "active",
+    "entry_price": 4827.8,
+    "entry_date": "2026-12-28",
+    "stop_loss": null,
+    "target": null,
+    "quantity": 1,
+    "notes": "",
+    "alerts_enabled": true,
+    "entry_signal": "N/A",
+    "entry_score": 0,
+    "exit_price": null,
+    "exit_date": null,
+    "created_at": "2026-12-28T17:15:23.141943+05:30",
+    "source": "Zerodha sync",
+    "synced_at": "2026-12-28",
+    "price_basis_date": "2026-12-28",
+    "lots": {
+      "Zerodha": {
+        "qty": 1,
+        "avg": 4827.8
+      }
+    },
+    "updated_at": "2026-12-28T17:15:23.149549+05:30"
+  },
+  {
+    "id": "bfabb69a-2260-4d97-891d-9187e065b09e",
+    "ticker": "TORNTPHARM.NS",
+    "name": "Torrent Pharmaceuticals Limited",
+    "sector": "Unknown",
+    "status": "active",
+    "entry_price": 5101.5,
+    "entry_date": "2026-12-28",
+    "stop_loss": null,
+    "target": null,
+    "quantity": 1,
+    "notes": "",
+    "alerts_enabled": true,
+    "entry_signal": "N/A",
+    "entry_score": 0,
+    "exit_price": null,
+    "exit_date": null,
+    "created_at": "2026-12-28T17:15:23.157382+05:30",
+    "source": "Zerodha sync",
+    "synced_at": "2026-12-28",
+    "price_basis_date": "2026-12-28",
+    "lots": {
+      "Zerodha": {
+        "qty": 1,
+        "avg": 5101.5
+      }
+    },
+    "updated_at": "2026-12-28T17:15:23.163780+05:30"
+  },
+  {
+    "id": "3c7f2795-0a2a-4c30-b899-d683acbf644e",
+    "ticker": "YATHARTH.NS",
+    "name": "Yatharth Hospital & Trauma Care Services Limited",
+    "sector": "Unknown",
+    "status": "active",
+    "entry_price": 1119.31,
+    "entry_date": "2026-12-28",
+    "stop_loss": null,
+    "target": null,
+    "quantity": 29,
+    "notes": "",
+    "alerts_enabled": true,
+    "entry_signal": "N/A",
+    "entry_score": 0,
+    "exit_price": null,
+    "exit_date": null,
+    "created_at": "2026-12-28T17:15:23.170548+05:30",
+    "source": "Zerodha sync",
+    "synced_at": "2026-12-28",
+    "price_basis_date": "2026-12-28",
+    "lots": {
+      "Zerodha": {
+        "qty": 29,
+        "avg": 1119.31
+      }
+    },
+    "updated_at": "2026-12-28T17:15:23.175431+05:30"
   }
 ]
