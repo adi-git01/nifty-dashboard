@@ -280,6 +280,15 @@ def main(argv=None):
     except Exception as e:
         print(f"  Winner Radar failed: {e}")
 
+    # ── 3c3b. Multibagger screen: today's list and the forward record (utils/multibagger.py) ──
+    try:
+        from utils import multibagger
+        _mb, mb_new = multibagger.update_log()
+        print(f"  Multibagger: {int(_mb['steady'].sum())} steady climbers, {int(_mb['hidden'].sum())} hidden margin; "
+              f"{len(mb_new)} new signal(s) logged.")
+    except Exception as e:
+        print(f"  Multibagger failed: {e}")
+
     # ── 3c4. Pattern Lab: refresh Today's Flags from local NSE prices (~4s, zero Yahoo calls) ──
     try:
         from utils import pattern_engine as _pe_flags

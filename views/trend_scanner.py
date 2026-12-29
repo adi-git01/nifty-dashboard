@@ -23,8 +23,8 @@ def render(df: pd.DataFrame, *, yf_download_cached, nifty_recent) -> None:
 
     # Stock Score (/100), SIMBA, Agreement, V3-Lean, TF-MaxAlpha, and Winner Radar sit beside the scanner; key + on_change keeps the chosen tab
     # across reruns, and .open lets hidden tabs skip their work (the scanner body is heavy).
-    _ts_main, _ts_score, _ts_simba, _ts_agree, _ts_v3, _ts_tf, _ts_wr = st.tabs(
-        ["🌊 Scanner", "🥇 Stock Score (/100)", "🦁 SIMBA", "🤝 Agreement", "⚡ V3-Lean", "🏆 TF-MaxAlpha", "🎯 Winner Radar"],
+    _ts_main, _ts_score, _ts_simba, _ts_agree, _ts_v3, _ts_tf, _ts_wr, _ts_mb = st.tabs(
+        ["🌊 Scanner", "🥇 Stock Score (/100)", "🦁 SIMBA", "🤝 Agreement", "⚡ V3-Lean", "🏆 TF-MaxAlpha", "🎯 Winner Radar", "🚀 Multibagger"],
         key="ts_tab",
         on_change="rerun",
     )
@@ -52,6 +52,10 @@ def render(df: pd.DataFrame, *, yf_download_cached, nifty_recent) -> None:
         if _ts_wr.open:
             from utils.winner_radar_view import render as _wr_render
             _wr_render(df)
+    with _ts_mb:
+        if _ts_mb.open:
+            from utils.multibagger_view import render as _mb_render
+            _mb_render(df)
     with _ts_main:
         if _ts_main.open is not False:
 
