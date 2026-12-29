@@ -283,7 +283,7 @@ def render(df: pd.DataFrame) -> None:
 
     ev = st.dataframe(
         disp,
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
         height=min(620, 44 + 35 * min(len(disp), 18)),
         on_select="rerun",
@@ -312,7 +312,11 @@ def render(df: pd.DataFrame) -> None:
         },
     )
 
-    sel_idx = getattr(getattr(ev, "selection", None), "rows", None) or []
+    from utils.screener_chart import render_screener_chart, selected_row_indices
+    sel_idx = selected_row_indices(ev, len(filtered))
+    chart_sym = str(filtered.iloc[sel_idx[0]]["sym"]) if sel_idx else (str(filtered.iloc[0]["sym"]) if len(filtered) else "")
+    if chart_sym:
+        render_screener_chart(chart_sym, context_label="Stock Score Leaderboard", key=f"sss_ch_{chart_sym}")
     if sel_idx:
         sel_rows = filtered.iloc[sel_idx]
         first_sym = str(sel_rows.iloc[0]["sym"])

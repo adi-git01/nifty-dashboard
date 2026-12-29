@@ -116,9 +116,9 @@ def load_valuation_v5_card(
             bucket = "BUY"
         elif cmp_pct < 40:
             bucket = "ACCUMULATE"
-        elif cmp_pct <= 70:
+        elif cmp_pct < 70:
             bucket = "HOLD"
-        elif cmp_pct <= 88:
+        elif cmp_pct < 88:
             bucket = "REDUCE"
         else:
             bucket = "SELL"

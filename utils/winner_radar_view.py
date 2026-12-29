@@ -117,11 +117,14 @@ def render(df: pd.DataFrame | None = None) -> None:
             "PAT YoY %": v["pat_yoy"],
             "Discretionary Exit Watch": v["exit_watch_rule"],
         })
-        st.dataframe(
+        ev = st.dataframe(
             show,
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
             height=min(42 + 35 * len(show), 540),
+            on_select="rerun",
+            selection_mode="single-row",
+            key="wr_tbl",
             column_config={
                 "Score": st.column_config.NumberColumn("Score /5", format="%d / 5", width="small"),
                 "Price ₹": st.column_config.NumberColumn(format="₹%.1f"),
@@ -131,16 +134,22 @@ def render(df: pd.DataFrame | None = None) -> None:
                 "PAT YoY %": st.column_config.NumberColumn(format="%+.0f%%"),
             },
         )
+        from utils.screener_chart import render_screener_chart, selected_row_indices
+        sel_rows = selected_row_indices(ev, len(show))
+        picked_sym = str(show.iloc[sel_rows[0]]["Stock"]) if sel_rows else str(show.iloc[0]["Stock"])
+        render_screener_chart(picked_sym, context_label="Winner Archetype Radar", key=f"wr_ch_{picked_sym}")
 
         # 1-click jump to Pattern Lab or Stock Report
         jc1, jc2, jc3 = st.columns([2, 1.3, 1.3])
         pick_sym = jc1.selectbox("Inspect candidate", [""] + show["Stock"].tolist(), key="wr_jump_sym", label_visibility="collapsed")
-        if jc2.button("🧬 Open in Pattern Lab", key="wr_to_pl", use_container_width=True, disabled=not pick_sym):
-            st.session_state["pl_ticker_input"] = pick_sym
+        target_sym = picked_sym if sel_rows else (pick_sym or picked_sym)
+        if jc2.button(f"🧬 Open {target_sym} in Pattern Lab", key="wr_to_pl", width="stretch", disabled=not target_sym):
+            st.session_state["pl_story_ticker"] = target_sym
+            st.session_state["pl_ticker_input"] = target_sym
             st.session_state["nav_page"] = "🧬 Pattern Lab"
             st.rerun()
-        if jc3.button("📋 Open Stock Report", key="wr_to_sr", use_container_width=True, disabled=not pick_sym):
-            st.session_state["report_ticker"] = f"{pick_sym}.NS"
+        if jc3.button(f"📋 Open {target_sym} Stock Report", key="wr_to_sr", width="stretch", disabled=not target_sym):
+            st.session_state["report_ticker"] = f"{target_sym}.NS"
             st.session_state["nav_page"] = "📋 Stock Report"
             st.rerun()
 

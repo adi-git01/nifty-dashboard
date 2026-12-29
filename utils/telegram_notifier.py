@@ -318,6 +318,14 @@ def replay_queued_commits(batch_path: str) -> int:
                 from utils.industry_alerts import check_industry_alerts
                 df = pd.read_parquet(sp["snapshot"])
                 check_industry_alerts(df, sp["session"], persist=True)
+            elif kind == "valuation_persist":
+                from utils.valuation_alerts import persist_valuation_hits
+                persist_valuation_hits(
+                    sp.get("hits") or [],
+                    today=sp.get("today"),
+                    last_values=sp.get("last_values"),
+                    checked_ids=sp.get("checked_ids"),
+                )
             done += 1
         except Exception as e:
             print(f"[brief] commit replay failed ({sp.get('kind')}): {e}")

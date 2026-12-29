@@ -654,7 +654,7 @@ def _render_setup_radar_tab(df: pd.DataFrame):
     disp_cols = ["Symbol", "Price ₹", "Setup Signal", "Sector Weather", "RSI Zone",
                  "Vol & Deliv %", "Entry / Trigger ₹", "Swing Stop", "PIT PAT & Flows", "Valuation v5"]
 
-    for tab, (k, title, desc) in zip(sub_tabs[:-1], SS.BUCKET_META):
+    for tab, (k, title, desc) in zip(sub_tabs[:-3], SS.BUCKET_META):
         with tab:
             st.caption(desc)
             dfb = buckets[k]
@@ -664,24 +664,28 @@ def _render_setup_radar_tab(df: pd.DataFrame):
             ev = st.dataframe(
                 dfb[disp_cols],
                 hide_index=True,
-                use_container_width=True,
+                width="stretch",
                 height=min(480, 42 + 35 * len(dfb)),
                 on_select="rerun",
                 selection_mode="single-row",
                 key=f"sr_tbl_{k}",
             )
-            sel_rows = getattr(getattr(ev, "selection", None), "rows", None) or []
+            from utils.screener_chart import render_screener_chart, selected_row_indices
+            sel_rows = selected_row_indices(ev, len(dfb))
             if sel_rows:
                 picked_sym = str(dfb.iloc[sel_rows[0]]["_sym"])
+                render_screener_chart(picked_sym, context_label=title, key=f"sr_ch_{k}_{picked_sym}")
                 b_go1, b_go2, _ = st.columns([1.6, 1.8, 2.6])
-                if b_go1.button(f"🎛️ Open {picked_sym} in Cockpit →", key=f"sr_go_{k}_{picked_sym}", type="primary", use_container_width=True):
+                if b_go1.button(f"🎛️ Open {picked_sym} in Cockpit →", key=f"sr_go_{k}_{picked_sym}", type="primary", width="stretch"):
                     st.session_state["cockpit_ticker"] = picked_sym
                     st.session_state["tv_next_view"] = "🎛️ Single-Stock Cockpit"
                     st.rerun()
-                if b_go2.button(f"💰 Open {picked_sym} in Valuation Lab →", key=f"sr_val_{k}_{picked_sym}", use_container_width=True):
+                if b_go2.button(f"💰 Open {picked_sym} in Valuation Lab →", key=f"sr_val_{k}_{picked_sym}", width="stretch"):
                     st.session_state["val_lab_ticker"] = picked_sym
                     st.session_state["tv_next_view"] = "💰 Valuation Lab"
                     st.rerun()
+            else:
+                st.caption("👆 Click any row checkbox above to preview its 18M Price / 50D / 200D / Volume & 50d CLV chart.")
 
     with sub_tabs[-3]:
         _render_dma50_hugger_subtab(my_tks)
@@ -692,13 +696,19 @@ def _render_setup_radar_tab(df: pd.DataFrame):
 
 
 @st.cache_data(ttl=3600, show_spinner="Scanning corporate-action-adjusted daily bars for 50-DMA Base Huggers…")
-def _cached_hugger_scan(min_turn_cr: float, min_price: float, box_window: int) -> pd.DataFrame:
+def _cached_hugger_scan(min_turn_cr: float, min_price: float, box_window: int, _eod_stamp: str) -> pd.DataFrame:
     from utils import dma50_hugger as dh
     return dh.scan_dma50_huggers(
         root=".", min_turn_cr=min_turn_cr, min_price=min_price,
         min_hug_pct=35.0, max_box_rng=40.0, min_slope_200=1.0, min_ret_1y=5.0,
         box_window=box_window,
     )
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def _cached_hugger_fig(sym: str, box_window: int, _eod_stamp: str):
+    from utils import dma50_hugger as dh
+    return dh.build_hugger_figure(sym, root=".", box_window=box_window)
 
 
 def _render_dma50_hugger_subtab(my_tks: list) -> None:
@@ -724,7 +734,9 @@ def _render_dma50_hugger_subtab(my_tks: list) -> None:
         st.caption("Click once to load (cached for 1 hour so the other 5 Setup Radar tabs stay instant).")
         return
 
-    base = _cached_hugger_scan(float(min_turn), 50.0, 65)
+    from utils.screener_chart import eod_price_stamp, selected_row_indices
+    _stamp = eod_price_stamp(".")
+    base = _cached_hugger_scan(float(min_turn), 50.0, 65, _stamp)
     if base is None or base.empty:
         st.info("No stocks matched the base 50-DMA hugger criteria.")
         return
@@ -740,7 +752,7 @@ def _render_dma50_hugger_subtab(my_tks: list) -> None:
     if pat_sel != "All":
         out = out[out["pattern"] == pat_sel]
 
-    my_set = {str(x).replace(".NS", "").replace(".BO", "").upper().strip() for x in (my_tks or []) if x}
+    my_set = {str(x).strip().upper().removesuffix(".NS").removesuffix(".BO") for x in (my_tks or []) if x}
     out["Symbol"] = out["sym"].map(lambda s: f"⭐ {s}" if s in my_set else s)
     out = out.sort_values("sim_score", ascending=False).reset_index(drop=True)
 
@@ -791,11 +803,11 @@ def _render_dma50_hugger_subtab(my_tks: list) -> None:
             "val_rating": "Val v5",
         },
     )
-    sel_rows = getattr(getattr(ev, "selection", None), "rows", None) or []
+    sel_rows = selected_row_indices(ev, len(out))
     picked_sym = str(out.iloc[sel_rows[0]]["sym"]) if sel_rows else str(out.iloc[0]["sym"])
-    fig = dh.build_hugger_figure(picked_sym, root=".", box_window=65)
+    fig = _cached_hugger_fig(picked_sym, 65, _stamp)
     if fig is not None:
-        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key=f"hug_ch_{picked_sym}")
     b1, b2, _ = st.columns([1.6, 1.8, 2.6])
     if b1.button(f"🎛️ Open {picked_sym} in Cockpit →", key=f"hug_go_{picked_sym}", type="primary", width="stretch"):
         st.session_state["cockpit_ticker"] = picked_sym
@@ -808,7 +820,7 @@ def _render_dma50_hugger_subtab(my_tks: list) -> None:
 
 
 @st.cache_data(ttl=3600, show_spinner="Scanning universe for Smooth-Leader Core Score (Report 11)…")
-def _cached_smooth_core_scan(min_turn_cr: float, min_price: float) -> pd.DataFrame:
+def _cached_smooth_core_scan(min_turn_cr: float, min_price: float, _eod_stamp: str) -> pd.DataFrame:
     from utils import smooth_core as sc
     return sc.scan_smooth_core(
         root=".", clean_only=False, skip_far_overhang=False,
@@ -839,7 +851,8 @@ def _render_smooth_core_subtab(my_tks: list) -> None:
         st.caption("Click once to load (cached for 1 hour so the rest of Setup Radar stays instant).")
         return
 
-    base = _cached_smooth_core_scan(float(min_turn), 50.0)
+    from utils.screener_chart import eod_price_stamp, render_screener_chart, selected_row_indices
+    base = _cached_smooth_core_scan(float(min_turn), 50.0, eod_price_stamp("."))
     if base is None or base.empty:
         st.info("No stocks available for Smooth-Leader Core scoring.")
         return
@@ -852,7 +865,7 @@ def _render_smooth_core_subtab(my_tks: list) -> None:
     if float(min_cfo) > 0:
         out = out[out["cfo_pat"].notna() & (out["cfo_pat"] >= float(min_cfo))]
 
-    my_set = {str(x).replace(".NS", "").replace(".BO", "").upper().strip() for x in (my_tks or []) if x}
+    my_set = {str(x).strip().upper().removesuffix(".NS").removesuffix(".BO") for x in (my_tks or []) if x}
     out["Symbol"] = out["sym"].map(lambda s: f"⭐ {s}" if s in my_set else s)
     out = out.sort_values("core_score", ascending=False).reset_index(drop=True)
 
@@ -898,11 +911,9 @@ def _render_smooth_core_subtab(my_tks: list) -> None:
             "val_rating": "Val v6",
         },
     )
-    sel_rows = getattr(getattr(ev, "selection", None), "rows", None) or []
+    sel_rows = selected_row_indices(ev, len(show))
     picked_sym = str(show.iloc[sel_rows[0]]["sym"]) if sel_rows else str(show.iloc[0]["sym"])
-    fig = sc.build_smooth_core_figure(picked_sym, root=".")
-    if fig is not None:
-        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+    render_screener_chart(picked_sym, context_label="Smooth-Leader Core View", key=f"sc_ch_{picked_sym}")
     b1, b2, _ = st.columns([1.6, 1.8, 2.6])
     if b1.button(f"🎛️ Open {picked_sym} in Cockpit →", key=f"sc_go_{picked_sym}", type="primary", width="stretch"):
         st.session_state["cockpit_ticker"] = picked_sym
@@ -915,12 +926,18 @@ def _render_smooth_core_subtab(my_tks: list) -> None:
 
 
 @st.cache_data(ttl=3600, show_spinner="Scanning universe for Back-to-Back Institutional Volume (Report 12)…")
-def _cached_b2b_scan(lookback_bars: int, min_turn_cr: float, min_price: float) -> pd.DataFrame:
+def _cached_b2b_scan(lookback_bars: int, min_turn_cr: float, min_price: float, _eod_stamp: str) -> pd.DataFrame:
     from utils import b2b_volume as b2b
     return b2b.scan_b2b_volume(
         root=".", qualified_only=False, include_single_day=True,
         lookback_bars=lookback_bars, min_turn_cr=min_turn_cr, min_price=min_price,
     )
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def _cached_b2b_fig(sym: str, lookback_bars: int, _eod_stamp: str):
+    from utils import b2b_volume as b2b
+    return b2b.build_b2b_figure(sym, root=".", lookback_bars=lookback_bars)
 
 
 def _render_b2b_volume_subtab(my_tks: list) -> None:
@@ -946,7 +963,9 @@ def _render_b2b_volume_subtab(my_tks: list) -> None:
         st.caption("Click once to load (cached for 1 hour so the rest of Setup Radar stays instant).")
         return
 
-    base = _cached_b2b_scan(int(lookback), float(min_turn), 50.0)
+    from utils.screener_chart import eod_price_stamp, selected_row_indices
+    _stamp = eod_price_stamp(".")
+    base = _cached_b2b_scan(int(lookback), float(min_turn), 50.0, _stamp)
     if base is None or base.empty:
         st.info("No qualifying volume bursts detected in the selected window.")
         return
@@ -959,7 +978,7 @@ def _render_b2b_volume_subtab(my_tks: list) -> None:
     else:
         out = out[out["bucket"] == bucket_sel]
 
-    my_set = {str(x).replace(".NS", "").replace(".BO", "").upper().strip() for x in (my_tks or []) if x}
+    my_set = {str(x).strip().upper().removesuffix(".NS").removesuffix(".BO") for x in (my_tks or []) if x}
     out["Symbol"] = out["sym"].map(lambda s: f"⭐ {s}" if s in my_set else s)
     out = out.sort_values(["rank_score", "avg_vol_mult"], ascending=[False, False]).reset_index(drop=True)
 
@@ -1005,11 +1024,11 @@ def _render_b2b_volume_subtab(my_tks: list) -> None:
             "val_rating": "Val v6",
         },
     )
-    sel_rows = getattr(getattr(ev, "selection", None), "rows", None) or []
+    sel_rows = selected_row_indices(ev, len(out))
     picked_sym = str(out.iloc[sel_rows[0]]["sym"]) if sel_rows else str(out.iloc[0]["sym"])
-    fig = b2b.build_b2b_figure(picked_sym, root=".", lookback_bars=int(lookback))
+    fig = _cached_b2b_fig(picked_sym, int(lookback), _stamp)
     if fig is not None:
-        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key=f"b2b_ch_{picked_sym}")
     b1, b2, _ = st.columns([1.6, 1.8, 2.6])
     if b1.button(f"🎛️ Open {picked_sym} in Cockpit →", key=f"b2b_go_{picked_sym}", type="primary", width="stretch"):
         st.session_state["cockpit_ticker"] = picked_sym
@@ -1024,7 +1043,7 @@ def _render_b2b_volume_subtab(my_tks: list) -> None:
 def _render_sweet_spot_tab(df: pd.DataFrame):
     """View 2: 🤝 Techno-Funda Sweet Spot — Upgraded Technical x Valuation v5 Marriage Screener."""
     from utils import valuation_radar as VR
-    st.caption("Marries **Technical Timing (Forensics + Trend + Sector Weather)** with **Valuation v5.0 (4 Native Tracks + Expectations Gap + Trap Guardrails)**. Pick a preset below or filter the full Technical × Valuation matrix freely.")
+    st.caption("Marries **Technical Timing (Forensics + Trend + Sector Weather)** with **Valuation v6.2 (4 Native Tracks + Horizon Give-Back + Expectations Gap + Trap Guardrails)**. Pick a preset below or filter the full Technical × Valuation matrix freely.")
 
     preset_ids = [p[0] for p in VR.TF_PRESETS]
     preset_labels = {p[0]: p[1] for p in VR.TF_PRESETS}
@@ -1053,7 +1072,8 @@ def _render_valuation_lab_tab(df: pd.DataFrame):
 
     pre_sym = st.session_state.pop("val_lab_ticker", None)
     if pre_sym:
-        st.session_state["vl_sym_search"] = str(pre_sym).replace(".NS", "").replace(".BO", "").upper()
+        st.session_state["vl_mkt"] = "🇮🇳 NSE"
+        st.session_state["vl_sym_search"] = str(pre_sym).strip().upper().removesuffix(".NS").removesuffix(".BO")
 
     c_mkt, c_pick, c_btn = st.columns([1.0, 2.4, 1.4])
     mkt = c_mkt.radio("Market", ["🇮🇳 NSE", "🇺🇸 US S&P 500"], horizontal=True, key="vl_mkt")
@@ -1061,7 +1081,7 @@ def _render_valuation_lab_tab(df: pd.DataFrame):
         _deep_dive_us()
         return
 
-    sym = _ticker_search_box(c_pick, "NSE Stock for Full Valuation v5 Monte Carlo", key="vl_sym_search")
+    sym = _ticker_search_box(c_pick, "NSE Stock for Full Valuation v6.2 Monte Carlo", key="vl_sym_search")
     if sym:
         c_btn.write("")
         if c_btn.button(f"🎛️ Check {sym} Chart in Cockpit →", key=f"vl_to_ck_{sym}", use_container_width=True):
@@ -1109,18 +1129,48 @@ def _render_valuation_lab_tab(df: pd.DataFrame):
         except Exception:
             pass
 
-    render_stock(
-        sym,
-        price,
-        hi52=hi52,
-        lo52=lo52,
-        tech_buy=tech_buy,
-        below_both=below_both,
-        market="IN",
-        key_prefix="vallab_full",
-    )
-    st.divider()
-    render_reference(df)
+    # Compute Valuation v6.2 ONCE per (sym, price) and cache in session_state so dragging sliders
+    # inside the Live Monte Carlo Sandbox tab executes in <50ms without recomputing value_stock().
+    res_v62 = None
+    if np.isfinite(price) and price > 0:
+        from utils.valuation import value_stock
+        from utils.valuation_view import ctx as _val_ctx
+        _cache_key = (sym, round(float(price), 2), round(float(hi52), 2) if hi52 is not None else None, round(float(lo52), 2) if lo52 is not None else None)
+        _store = st.session_state.setdefault("_vallab_res_cache", {})
+        if _cache_key in _store:
+            res_v62 = _store[_cache_key]
+        else:
+            _c = _val_ctx(extended=False)
+            if not _c.annual.empty:
+                res_v62 = value_stock(sym, _c, price=float(price), hi52=hi52, lo52=lo52)
+                if res_v62.get("status") in ("NO DATA", "OUT OF SCOPE"):
+                    _norm_t = sym if str(sym).endswith(".NS") else f"{sym}.NS"
+                    if _norm_t not in set(_c.annual["ticker"]):
+                        _c_ext = _val_ctx(extended=True)
+                        if not _c_ext.annual.empty and _norm_t in set(_c_ext.annual["ticker"]):
+                            res_v62 = value_stock(sym, _c_ext, price=float(price), hi52=hi52, lo52=lo52)
+                if len(_store) >= 12:
+                    _store.clear()
+                _store[_cache_key] = res_v62
+
+    tab_val, tab_mc = st.tabs(["📊 Valuation v6.2 Report", "🎛️ Live Monte Carlo Sandbox"])
+    with tab_val:
+        render_stock(
+            sym,
+            price,
+            hi52=hi52,
+            lo52=lo52,
+            tech_buy=tech_buy,
+            below_both=below_both,
+            market="IN",
+            precomputed=res_v62,
+            key_prefix="vallab_full",
+        )
+        st.divider()
+        render_reference(df)
+    with tab_mc:
+        from utils.live_monte_carlo_view import render_live_monte_carlo_tab
+        render_live_monte_carlo_tab(sym, res_v62, cur="₹", key_prefix="vallab_mc")
 
 
 def _render_valuation_radar_tab(df: pd.DataFrame):
@@ -1130,7 +1180,7 @@ def _render_valuation_radar_tab(df: pd.DataFrame):
     my_tks = _cockpit_my_tickers()
     df_val = VR.load_valuation_universe(df_screen=df, my_tickers=my_tks)
     if df_val.empty:
-        st.info("Valuation v5 snapshot not built yet — run `valuation_run.py`.")
+        st.info("Valuation v6.2 snapshot not built yet — run `valuation_run.py`.")
         return
 
     # KPI strip across the valued universe
@@ -1184,33 +1234,35 @@ def _render_valuation_radar_tab(df: pd.DataFrame):
     ev = st.dataframe(
         sub[disp_cols],
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
         height=min(520, 44 + 35 * len(sub)),
         on_select="rerun",
         selection_mode="single-row",
         key=f"vr_tbl_{pid}",
         column_config={
             "CMP ₹": st.column_config.NumberColumn(format="₹%.1f"),
-            "Bear ₹": st.column_config.NumberColumn(format="₹%.0f"),
-            "Fair (P50) ₹": st.column_config.NumberColumn(format="₹%.0f"),
-            "Bull ₹": st.column_config.NumberColumn(format="₹%.0f"),
-            "Upside to P50 %": st.column_config.NumberColumn(format="%+.0f%%"),
-            "Implied g/ROE %": st.column_config.NumberColumn(format="%.1f%%"),
+            "Bear ₹": st.column_config.NumberColumn("Bear PV ₹", format="₹%.0f", help="P10 discounted Present Value today"),
+            "Fair (P50) ₹": st.column_config.NumberColumn("Fair PV (P50) ₹", format="₹%.0f", help="Today's discounted Present Value median (not a 3Y target price)"),
+            "Bull ₹": st.column_config.NumberColumn("Bull PV ₹", format="₹%.0f", help="P90 discounted Present Value today"),
+            "Upside to P50 %": st.column_config.NumberColumn("PV Upside %", format="%+.0f%%", help="Present-Value upside to P50 after discounting at hurdle rate"),
+            "Implied g/ROE %": st.column_config.NumberColumn("Implied g/ROE %", format="%.1f%%", help="5Y growth (or ROE for lenders) priced in at CMP"),
             "Delivered %": st.column_config.NumberColumn(format="%.1f%%"),
-            "Exp Gap (pp)": st.column_config.NumberColumn(format="%+.1f pp"),
-            "Zero-Rerate %": st.column_config.NumberColumn(format="%+.0f%%"),
+            "Exp Gap (pp)": st.column_config.NumberColumn("Exp Gap (pp)", format="%+.1f pp", help="Delivered minus Market-Implied growth: + = cushion, − = expectations stretch"),
+            "Zero-Rerate %": st.column_config.NumberColumn("Zero-Rerate PV %", format="%+.0f%%", help="Present-Value upside vs CMP if today's exact spot multiple holds unchanged (already discounted at hurdle)"),
             "ROIC %": st.column_config.NumberColumn(format="%.1f%%"),
         },
     )
-    sel = getattr(getattr(ev, "selection", None), "rows", None) or []
-    if sel:
-        picked = str(sub.iloc[sel[0]]["sym"])
+    from utils.screener_chart import render_screener_chart, selected_row_indices
+    sel = selected_row_indices(ev, len(sub))
+    picked = str(sub.iloc[sel[0]]["sym"]) if sel else (str(sub.iloc[0]["sym"]) if len(sub) else "")
+    if picked:
+        render_screener_chart(picked, context_label="Valuation Radar", key=f"vr_ch_{pid}_{picked}")
         b1, b2, _ = st.columns([1.8, 1.8, 2.4])
-        if b1.button(f"💰 Full Monte Carlo Valuation ({picked}) →", key=f"vr_go_val_{picked}", type="primary", use_container_width=True):
+        if b1.button(f"💰 Full Monte Carlo Valuation ({picked}) →", key=f"vr_go_val_{picked}", type="primary", width="stretch"):
             st.session_state["val_lab_ticker"] = picked
             st.session_state["tv_next_view"] = "💰 Valuation Lab"
             st.rerun()
-        if b2.button(f"🎛️ Check {picked} Chart in Cockpit →", key=f"vr_go_ck_{picked}", use_container_width=True):
+        if b2.button(f"🎛️ Check {picked} Chart in Cockpit →", key=f"vr_go_ck_{picked}", width="stretch"):
             st.session_state["cockpit_ticker"] = picked
             st.session_state["tv_next_view"] = "🎛️ Single-Stock Cockpit"
             st.rerun()
@@ -1593,18 +1645,20 @@ def _table(df: pd.DataFrame, preset_id: str = "full_matrix"):
                                                                 "scenario plays out, incl. dividend yield; compare with "
                                                                 "the 12% hurdle"),
         },
-        height=520, use_container_width=True, hide_index=True,
+        height=520, width="stretch", hide_index=True,
         on_select="rerun", selection_mode="single-row", key=f"tx_tbl_{preset_id}",
     )
-    sel = getattr(getattr(ev, "selection", None), "rows", None) or []
-    if sel:
-        picked = str(v.iloc[sel[0]]["_bare_tk"]).upper()
+    from utils.screener_chart import render_screener_chart, selected_row_indices
+    sel = selected_row_indices(ev, len(v))
+    picked = str(v.iloc[sel[0]]["_bare_tk"]).upper() if sel else (str(v.iloc[0]["_bare_tk"]).upper() if len(v) else "")
+    if picked:
+        render_screener_chart(picked, context_label="Techno-Funda Sweet Spot", key=f"tx_ch_{preset_id}_{picked}")
         b1, b2, _ = st.columns([1.8, 2.0, 2.2])
-        if b1.button(f"🎛️ Open {picked} in Single-Stock Cockpit →", key=f"tx_go_ck_{preset_id}_{picked}", type="primary", use_container_width=True):
+        if b1.button(f"🎛️ Open {picked} in Single-Stock Cockpit →", key=f"tx_go_ck_{preset_id}_{picked}", type="primary", width="stretch"):
             st.session_state["cockpit_ticker"] = picked
             st.session_state["tv_next_view"] = "🎛️ Single-Stock Cockpit"
             st.rerun()
-        if b2.button(f"💰 Full Monte Carlo Valuation ({picked}) →", key=f"tx_go_val_{preset_id}_{picked}", use_container_width=True):
+        if b2.button(f"💰 Full Monte Carlo Valuation ({picked}) →", key=f"tx_go_val_{preset_id}_{picked}", width="stretch"):
             st.session_state["val_lab_ticker"] = picked
             st.session_state["tv_next_view"] = "💰 Valuation Lab"
             st.rerun()

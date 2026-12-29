@@ -111,6 +111,13 @@ def main():
         print(f"   identity: {ok.identity.value_counts().to_dict()}; median CMP percentile {ok.cmp_pct.median():.0f}")
     if (T.status == "ERROR").any():
         print("   errors:", T[T.status == "ERROR"][["ticker", "reason"]].head(10).to_string(index=False))
+    try:
+        from utils import model_a_benchmark as _mab
+        _b = _mab._get_bundle(root=".", force_rebuild=True)
+        _n_ma = len(_b.get("live_df", [])) if _b.get("ok") else 0
+        print(f"[model_a] rebuilt bundle ({_n_ma} stocks) -> data/cache/model_a_bundle.json")
+    except Exception as e:
+        print(f"[model_a] bundle rebuild skipped: {e}")
 
 
 if __name__ == "__main__":

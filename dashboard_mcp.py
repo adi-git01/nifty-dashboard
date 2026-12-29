@@ -1,7 +1,7 @@
 """
 Nifty Dashboard Read-Only MCP Server (`mcp_server.py`)
 ======================================================
-Exposes all 8 deterministic dashboard tools from `utils/agent_tools.py` over the
+Exposes all 12 deterministic dashboard tools from `utils/agent_tools.py` over the
 Model Context Protocol (MCP) for ANY MCP-capable LLM client:
   - Antigravity / Claude Desktop / Claude Mobile / ChatGPT / Cursor / OpenCode
 
@@ -206,7 +206,7 @@ def build_mcp_server(root: str = REPO_ROOT):
         """Run the Unified Institutional Technical Cockpit on any NSE stock: Reconciled Verdict Card + Conflict Resolver,
         4-Level Execution Ladder (Trigger, Pullback Zone, Respect-Calibrated Swing Stop, Disaster GTT & Core Exit Watch),
         Position Sizer, Regime-Adaptive RSI(14), ADX Lifecycle, Tight Coil, NSE Delivery Conviction, RS Lead,
-        Unified Dual-Layer S/R, and Valuation v5 summary."""
+        Unified Dual-Layer S/R, and Valuation v6.2 summary."""
         return at.get_technical_cockpit(
             symbol=symbol, lookback_days=lookback_days, asof=asof,
             capital=capital, risk_pct=risk_pct, root=root,

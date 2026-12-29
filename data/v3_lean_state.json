@@ -1,15 +1,15 @@
 {
   "rule_hash": "c35c7fe16dc4",
   "inception_date": "2026-11-30",
-  "last_date": "2026-12-24",
-  "session_idx": 18,
-  "ew_liquid_nav": 977702.7940214261,
+  "last_date": "2026-12-29",
+  "session_idx": 20,
+  "ew_liquid_nav": 967587.7183124479,
   "V3B": {
     "tranches": [
       {
         "id": 1,
         "offset": 0,
-        "cash": 104.8671390952968,
+        "cash": 104.91564629224082,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -91,7 +91,7 @@
       {
         "id": 2,
         "offset": 5,
-        "cash": 104.86713909529769,
+        "cash": 104.9156462922417,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -173,7 +173,7 @@
       {
         "id": 3,
         "offset": 10,
-        "cash": 104.86713909529597,
+        "cash": 104.91564629223998,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -255,7 +255,7 @@
       {
         "id": 4,
         "offset": 15,
-        "cash": 104.86713909529821,
+        "cash": 104.91564629224223,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -341,7 +341,7 @@
       {
         "id": 1,
         "offset": 0,
-        "cash": 104.8671390952968,
+        "cash": 104.91564629224082,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -423,7 +423,7 @@
       {
         "id": 2,
         "offset": 5,
-        "cash": 104.86713909529769,
+        "cash": 104.9156462922417,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -505,7 +505,7 @@
       {
         "id": 3,
         "offset": 10,
-        "cash": 104.86713909529597,
+        "cash": 104.91564629223998,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -587,7 +587,7 @@
       {
         "id": 4,
         "offset": 15,
-        "cash": 104.86713909529821,
+        "cash": 104.91564629224223,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {

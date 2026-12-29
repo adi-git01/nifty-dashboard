@@ -490,6 +490,114 @@ def render(df: pd.DataFrame, *, alert_sync_banner, rerun_fragment, rs_fired) -> 
                         rerun_fragment()
 
             # ============================================================
+            # P/E & VALUATION DISCOUNT ALERTS (BUY ON MARKET SELLOFFS)
+            # ============================================================
+            st.markdown("---")
+            st.markdown("### 💰 P/E & Valuation Discount Alerts")
+            st.caption(
+                "Track quality businesses (like `FIEMIND`) by **Clean TTM P/E**, **Price/Book**, **EV/EBITDA**, "
+                "or **Valuation v6.2 Percentile** instead of technical breakouts. Recomputes live `Price ÷ Clean EPS` "
+                "every EOD run so broad-market selloffs trigger Telegram the same evening — and automatically adjusts "
+                "the implied ₹ trigger price whenever quarterly earnings update."
+            )
+            from utils import valuation_alerts as _val_alerts
+            alert_sync_banner(_val_alerts.storage_status(), _val_alerts.sync_valuation_alerts, "val")
+
+            _va_col1, _va_col2 = st.columns([2, 1])
+
+            with _va_col2:
+                st.markdown("#### ➕ New P/E / Valuation Alert")
+                with st.form("new_val_alert_form", clear_on_submit=True):
+                    from utils.stock_picker import pick as _pick_stock_va
+                    _va_tk = _pick_stock_va("Stock", "va_alert_ticker", df, universe_only=False)
+                    _va_metric = st.selectbox(
+                        "Metric", options=list(_val_alerts.VAL_METRICS.keys()),
+                        format_func=lambda k: _val_alerts.VAL_METRICS[k][0], index=0,
+                        key="va_alert_metric",
+                    )
+                    _va_dir = st.selectbox(
+                        "Trigger when it", options=list(_val_alerts.DIRECTIONS.keys()),
+                        format_func=lambda k: _val_alerts.DIRECTIONS[k], index=0,
+                        key="va_alert_dir",
+                    )
+                    _va_thr = st.number_input(
+                        "Target multiple / percentile", min_value=0.1, max_value=500.0,
+                        value=16.0, step=0.5, format="%.2f",
+                        help="e.g. 16.0 for P/E ≤ 16.0×, 2.0 for P/B ≤ 2.0×, or 20 for Valuation ≤ P20 BUY zone.",
+                        key="va_alert_thr",
+                    )
+                    _va_rep = st.checkbox(
+                        "Repeat (5-day cooldown + 3% bounce reset)", value=False,
+                        help="Off = one-shot buy alert; stays quiet after firing until you click Re-arm.",
+                        key="va_alert_rep",
+                    )
+                    _va_notes = st.text_area("Notes", placeholder="e.g. Buy on 2W slowdown / broad selloff...",
+                                             height=70, key="va_alert_notes")
+                    _va_sub = st.form_submit_button("🔔 Create Valuation Alert", width="stretch", type="primary")
+                    if _va_sub and not _va_tk:
+                        st.error("Pick a stock from the list.")
+                    elif _va_sub and _va_tk:
+                        _res_va = _val_alerts.add_valuation_alert(
+                            _va_tk, float(_va_thr), metric=_va_metric, direction=_va_dir,
+                            notes=_va_notes, repeat=bool(_va_rep), df=df, background=True,
+                        )
+                        if _res_va.get("duplicate"):
+                            st.info(f"That alert on {_val_alerts.bare_sym(_va_tk)} already exists.")
+                        else:
+                            _imp_s = f" (≈ ₹{_res_va['implied_trigger_px']:,.0f})" if _res_va.get("implied_trigger_px") else ""
+                            st.success(f"Valuation alert set on **{_val_alerts.bare_sym(_va_tk)}**{_imp_s} — syncing in background.")
+                            rerun_fragment()
+
+            with _va_col1:
+                st.markdown("#### Active Valuation Alerts")
+                _va_all = _val_alerts.get_valuation_alerts_with_status(df)
+                if not _va_all:
+                    st.info("No P/E or valuation discount alerts yet. Create one → (or set 1-click inside **💰 Valuation Lab**).")
+                else:
+                    from utils import stock_picker as _sp_va
+                    _va_names = _sp_va.names(df)
+                    _q_va = _sp_va.name_filter("🔎 Filter valuation alerts", "va_alert_filter") if len(_va_all) > 3 else ""
+                    for _va in [x for x in _va_all if _sp_va.matches(_q_va, x["ticker"], _va_names.get(x["ticker"], ""))]:
+                        _vsym = _va["symbol"]
+                        _vm = _va.get("metric", "pe")
+                        _vop = "≤" if _va.get("direction") == "below" else "≥"
+                        _vlbl = _val_alerts.VAL_METRICS.get(_vm, (_vm,))[0].split(" (")[0]
+                        _vcur = _va.get("current_value")
+                        _vcmp = _va.get("cmp")
+                        _vimp = _va.get("implied_trigger_px")
+                        _vdist = _va.get("dist_to_trigger_pct")
+                        _c_vi, _c_vr, _c_vd = st.columns([5.2, 0.9, 0.7])
+                        with _c_vi:
+                            _cmp_bit = f" | CMP **₹{_vcmp:,.1f}**" if _vcmp else ""
+                            _now_bit = f" · Now **{_val_alerts.format_metric_value(_vm, _vcur)}**" if _vcur is not None else " · Now :grey[n/a]"
+                            _st_badge = " · :red[🚨 HIT]" if (_va.get("fired") or _va.get("is_hit_now")) else " · :green[Armed]"
+                            st.markdown(
+                                f"**{_vsym}**{_cmp_bit} · {_vlbl} **{_vop} {_val_alerts.format_metric_value(_vm, _va.get('threshold'))}**"
+                                f"{_now_bit}{_st_badge}"
+                            )
+                            _sub_bits = []
+                            if _vimp:
+                                _d_s = f" ({_vdist:+.1f}% vs CMP)" if _vdist is not None else ""
+                                _sub_bits.append(f"Implied trigger ≈ ₹{_vimp:,.0f}{_d_s}")
+                            if _va.get("p50"):
+                                _sub_bits.append(f"v6.2 P50 ₹{_va['p50']:,.0f} ({_va.get('val_rating', '')})")
+                            if _va.get("last_triggered"):
+                                _sub_bits.append(f"fired {_va.get('trigger_count', 1)}× (last {_va['last_triggered']})")
+                            if _va.get("notes"):
+                                _sub_bits.append(f"📝 {_va['notes'][:70]}")
+                            if _sub_bits:
+                                st.caption("  ·  ".join(_sub_bits))
+                        with _c_vr:
+                            if _va.get("fired") and st.button("↺", key=f"rearm_va_{_va['id']}", help="Re-arm alert"):
+                                _val_alerts.rearm_valuation_alert(_va["id"], background=True)
+                                rerun_fragment()
+                        with _c_vd:
+                            if st.button("🗑️", key=f"del_va_{_va['id']}", help=f"Delete {_vsym} valuation alert"):
+                                _val_alerts.remove_valuation_alert(_va["id"], _vsym, background=True)
+                                rerun_fragment()
+                        st.markdown("<hr style='margin: 4px 0; opacity: 0.18;'>", unsafe_allow_html=True)
+
+            # ============================================================
             # COMPOSITE-RS CROSSING ALERTS
             # ============================================================
             st.markdown("---")

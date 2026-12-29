@@ -327,7 +327,8 @@ def _show(P: pd.DataFrame, key: str, extra: tuple = (), default_view: str = "�
                 "RS", "Technicals", "Risk %", "Business", "Institutions", "Valuation", "NSE Flags",
             ) if c in V.columns]
         V = V[q_cols]
-    st.dataframe(V, hide_index=True, use_container_width=True, height=min(len(V) * 35 + 40, 560), column_config={
+    ev = st.dataframe(V, hide_index=True, width="stretch", height=min(len(V) * 35 + 40, 560),
+                      on_select="rerun", selection_mode="single-row", key=f"fn_tbl_{key}", column_config={
         "Missed": st.column_config.TextColumn("Missed stage", help="The one stage this stock fails"),
         "Gap to pass": st.column_config.TextColumn("Gap to pass", help="How close this near miss is to flipping into a full PASS"),
         "Inflection Score": st.column_config.ProgressColumn(
@@ -371,6 +372,13 @@ def _show(P: pd.DataFrame, key: str, extra: tuple = (), default_view: str = "�
         "Deliv %": st.column_config.TextColumn("Deliv % (vs 20d)", help="Latest session delivery % and ratio vs 20-day average"),
         "Liq ₹cr/d": st.column_config.NumberColumn("Liq ₹cr/d", format="₹%.1f", help="Average daily turnover (₹ crore/day)"),
         "NSE Flags": st.column_config.TextColumn("NSE Flags", help="Surveillance (ASM/GSM) and upcoming corporate events")})
+    from utils.screener_chart import render_screener_chart, selected_row_indices
+    sel_fn = selected_row_indices(ev, len(V))
+    if sel_fn:
+        picked_fn = str(V.iloc[sel_fn[0]]["Stock"])
+        render_screener_chart(picked_fn, context_label="Funnel Screener", key=f"fn_ch_{key}_{picked_fn}")
+    else:
+        st.caption("👆 Click any row checkbox above to preview its 18M Price / 50D / 200D / Volume & 50d CLV chart.")
 
 
 def render(df: pd.DataFrame, board_df: pd.DataFrame | None = None):

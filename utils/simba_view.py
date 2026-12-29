@@ -203,22 +203,49 @@ def _render_v2_tab(df: pd.DataFrame, reg: dict, fund: pd.DataFrame, ind: dict) -
         st.caption("Confirmed uptrend core (**G2–G6** + **MTF RSI 3/3**, no Stage-4, no Caution L3). "
                    "Backtest 2019–2026: **+2.08 pp 4M / +3.10 pp 6M** (8/8 years positive).")
         v = S[(S["g_core"].fillna(False)) & (S["caution_v2"] < 3) & (S["simba_stage"] != 4)]
-        v = v.sort_values(["vcp_s2_mtf3", "simba_mtf", "score"], ascending=[False, False, False])
-        st.dataframe(v[cols], hide_index=True, width="stretch", column_config=cfg) if len(v) else \
+        v = v.sort_values(["vcp_s2_mtf3", "simba_mtf", "score"], ascending=[False, False, False]).reset_index(drop=True)
+        if len(v):
+            ev1 = st.dataframe(v[cols], hide_index=True, width="stretch", column_config=cfg,
+                               on_select="rerun", selection_mode="single-row", key="simba2_tbl_t1")
+            from utils.screener_chart import render_screener_chart, selected_row_indices
+            s1 = selected_row_indices(ev1, len(v))
+            if s1:
+                render_screener_chart(str(v.iloc[s1[0]]["ticker"]), context_label="SIMBA v2 · G-Core + MTF 3/3", key="simba2_ch_t1")
+            else:
+                st.caption("👆 Click any row checkbox above to preview its 18M Price / 50D / 200D / Volume & 50d CLV chart.")
+        else:
             st.info("No G-Core stocks today.")
 
     with t2:
         st.caption("Highest-edge SIMBA cell in our 2019–2026 test: **VCP Coil inside Stage-2 with MTF RSI 3/3** "
                    "(hist. **+4.38 pp 4M / +5.09 pp 6M, −8.3% MAE**).")
-        v = S[S["vcp_s2_mtf3"].fillna(False) & (S["caution_v2"] < 3)].sort_values("score", ascending=False)
-        st.dataframe(v[cols], hide_index=True, width="stretch", column_config=cfg) if len(v) else \
+        v = S[S["vcp_s2_mtf3"].fillna(False) & (S["caution_v2"] < 3)].sort_values("score", ascending=False).reset_index(drop=True)
+        if len(v):
+            ev2 = st.dataframe(v[cols], hide_index=True, width="stretch", column_config=cfg,
+                               on_select="rerun", selection_mode="single-row", key="simba2_tbl_t2")
+            from utils.screener_chart import render_screener_chart, selected_row_indices
+            s2 = selected_row_indices(ev2, len(v))
+            if s2:
+                render_screener_chart(str(v.iloc[s2[0]]["ticker"]), context_label="SIMBA v2 · VCP+S2+MTF3", key="simba2_ch_t2")
+            else:
+                st.caption("👆 Click any row checkbox above to preview its 18M Price / 50D / 200D / Volume & 50d CLV chart.")
+        else:
             st.info("No VCP + Stage-2 + MTF 3/3 setups today.")
 
     with t3:
         st.caption("Fresh Machayega breakout (≤10 sessions) outside Stage-4. Paired with G-Core, "
                    "hist. **+2.91 pp 4M / +4.75 pp 6M, 60.7% win rate**.")
-        v = S[S["mach_10d"].fillna(False)].sort_values(["g_core", "simba_m_since", "score"], ascending=[False, True, False])
-        st.dataframe(v[cols], hide_index=True, width="stretch", column_config=cfg) if len(v) else \
+        v = S[S["mach_10d"].fillna(False)].sort_values(["g_core", "simba_m_since", "score"], ascending=[False, True, False]).reset_index(drop=True)
+        if len(v):
+            ev3 = st.dataframe(v[cols], hide_index=True, width="stretch", column_config=cfg,
+                               on_select="rerun", selection_mode="single-row", key="simba2_tbl_t3")
+            from utils.screener_chart import render_screener_chart, selected_row_indices
+            s3 = selected_row_indices(ev3, len(v))
+            if s3:
+                render_screener_chart(str(v.iloc[s3[0]]["ticker"]), context_label="SIMBA v2 · Machayega (≤10d)", key="simba2_ch_t3")
+            else:
+                st.caption("👆 Click any row checkbox above to preview its 18M Price / 50D / 200D / Volume & 50d CLV chart.")
+        else:
             st.info("No non-Stage-4 Machayega breakouts in the last 10 sessions.")
 
     with t4:
@@ -231,13 +258,21 @@ def _render_v2_tab(df: pd.DataFrame, reg: dict, fund: pd.DataFrame, ind: dict) -
             v = v[v.gates.fillna("") == ""]
         if ind_sel:
             v = v[v.industry.isin(ind_sel)]
-        st.dataframe(
+        v = v.reset_index(drop=True)
+        ev4 = st.dataframe(
             v[cols + ["pts_topdown", "pts_trend", "pts_mtf", "pts_machayega", "pts_quality", "pts_float"]],
             hide_index=True, width="stretch",
+            on_select="rerun", selection_mode="single-row", key="simba2_tbl_t4",
             column_config={**cfg, "pts_topdown": "Top-dn /20", "pts_trend": "Trend /24",
                            "pts_mtf": "MTF /18", "pts_machayega": "Mach /13",
                            "pts_quality": "Qual /21", "pts_float": "Float /4"},
         )
+        from utils.screener_chart import render_screener_chart, selected_row_indices
+        s4 = selected_row_indices(ev4, len(v))
+        if s4:
+            render_screener_chart(str(v.iloc[s4[0]]["ticker"]), context_label="SIMBA v2 · Scorecard", key="simba2_ch_t4")
+        elif len(v):
+            st.caption("👆 Click any row checkbox above to preview its 18M Price / 50D / 200D / Volume & 50d CLV chart.")
 
     with t5:
         held = _held(S["ticker"])

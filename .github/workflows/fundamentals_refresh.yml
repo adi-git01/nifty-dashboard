@@ -41,12 +41,16 @@ jobs:
       run: python fetch_fundamentals.py
       # ~1,170 NSE quote calls (≈ 8-15 min; stops after 15 failures in a row or 30 min) + Yahoo for gaps (capped at 25 min). `--source yahoo` runs the old Yahoo fetch.
 
+    - name: Rebuild Model A v2 Hybrid cache bundle
+      continue-on-error: true
+      run: python -c "from utils import model_a_benchmark as m; b = m._get_bundle(root='.', force_rebuild=True); print('model_a:', len(b.get('live_df', [])) if b.get('ok') else b)"
+
     - name: Commit fundamentals cache
       # Rebase-and-retry instead of a force push (see scripts/commit_and_push.sh).
       run: >
         bash scripts/commit_and_push.sh
         "🤖 System: Bi-weekly fundamentals refresh (PE, ROE, margins, growth)"
-        data/fundamentals_cache.csv analysis/FUNDAMENTALS_NSE_VS_YAHOO.md
+        data/fundamentals_cache.csv data/cache/model_a_bundle.json analysis/FUNDAMENTALS_NSE_VS_YAHOO.md
 
     - name: Notify on failure
       if: failure() || cancelled()     # a timed-out job counts as cancelled, not failed

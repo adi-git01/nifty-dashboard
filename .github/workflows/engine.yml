@@ -100,7 +100,7 @@ jobs:
       run: >
         bash scripts/commit_and_push.sh
         "🤖 System: EOD Engine Run (Cache, Portfolio, Sub-Industries, Signals, Alerts)"
-        'data/*.csv' 'data/*.json' 'data/*.parquet' 'data/cache/*.parquet' 'data/nse/*' positions.json
+        'data/*.csv' 'data/*.json' 'data/*.parquet' 'data/cache/*.parquet' data/cache/model_a_bundle.json 'data/nse/*' positions.json
 
 
     - name: Data health check (fails the run if today's snapshot is missing)
