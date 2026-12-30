@@ -844,6 +844,9 @@ def render(df: pd.DataFrame):
     elif active_tab == _SR_TABS[3]:
         _render_val_v5_section(sym, vc, R["price"])
         st.divider()
+        from utils.price_needs_view import render as _needs_render
+        _needs_render(t, R, df)
+        st.divider()
 
         st.markdown(f"#### 📡 Step 4 · Complete Dashboard Scanner & Model-Book X-Ray — {xr['summary_badge']}")
         st.caption("Audits every live Model Book (`G4c`, `TF-MaxAlpha`, `V3-Lean`, `V3-Cycle`, `OptComp-V22`, `WFv3`), "
