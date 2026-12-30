@@ -41,3 +41,8 @@ Written and committed before any result was computed. One threshold per conditio
 All four needed: matched edge of at least +5 points in the pooled 2020-2024 picks; ahead of peers in at least 4 of the 5
 cohorts with picks; at least two standard deviations better than random picks of the same size; and a positive matched edge
 in 2025. Fewer than 50 picks in 2020-2024 = "too few to judge", whatever the numbers.
+
+## Added 30 December 2026, before running it
+**5b. Absorption inside a pullback**: pattern 5 with the price 15-35% below its 52-week high (the band already used in
+pattern 3). Nothing else changes. The original absorption result (5 picks) was known when this was written; with one
+finished cohort it can only be described, not judged. Patterns 1-4 are re-run unchanged to confirm the first results.
