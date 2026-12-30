@@ -106,8 +106,28 @@ An earlier pass averaged 15-20 overlapping quarterly dates and looked better: st
 | | 2020-24 | 12 | 17% | 24% | 1/4 | +7% (+11%) | 0% (19%) | 0% |
 | | 2025 | 5 | 20% | 4% | 1/1 | -24% (-8%) | 60% (33%) | 0% |
 | 5 Absorption (bonus) | 2025 | 5 | 40% | 13% | 1/1 | +17% (-1%) | 20% (35%) | 0% |
+| 5b Absorption in a pullback | 2025 | 2 | 50% | 10% | 1/1 | +62% (-9%) | 0% (30%) | 0% |
 
 Overlap is the Jaccard index: names in both lists / names in either.
+
+**Year by year.** % of picks up more than 50% / % of similar stocks (number of picks), by the December the list was formed.
+
+| Pattern | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 Hidden margin, quarterly |  |  |  | 0/20 (1) | 67/53 (3) | 31/15 (16) | 30/30 (23) | 42/36 (19) | 18/7 (11) | 54/14 (13) |
+| 1 Hidden margin, yearly | 100/50 (2) | 20/3 (5) | 0/3 (8) | 8/16 (13) | 80/45 (10) | 20/27 (5) | 45/37 (67) | 40/38 (43) | 17/6 (23) | 29/15 (34) |
+| 2 CWIP wake-up, quarterly |  |  |  | 0/22 (4) | 42/51 (12) | 0/22 (7) | 70/37 (10) | 30/28 (27) | 0/6 (28) | 18/12 (28) |
+| 2 CWIP wake-up, yearly | 31/35 (16) | 0/2 (18) | 17/4 (12) | 12/12 (8) | 29/48 (14) | 5/17 (21) | 53/41 (19) | 37/28 (19) | 3/6 (37) | 14/14 (42) |
+| 3 Coiled growth, quarterly |  |  |  | 0/27 (1) | 67/56 (3) | 42/19 (24) | 17/32 (18) | 33/27 (3) | 0/8 (4) | 12/16 (26) |
+| 3 with P/E up to 1.25x own |  |  |  |  | 67/69 (3) | 33/21 (6) | 20/29 (10) | 0/33 (1) |  | 11/7 (9) |
+| 3 with P/E above 1.5x own |  |  |  |  |  |  | 0/40 (1) |  | 0/13 (1) | 0/8 (4) |
+| 3 Coiled growth, yearly | 100/47 (1) | 0/2 (3) |  |  | 100/54 (6) | 33/20 (6) | 26/34 (50) | 71/40 (7) | 0/7 (3) | 11/16 (37) |
+| 4a Sign flip, quarterly |  |  |  |  |  | 33/18 (18) | 45/38 (11) | 18/35 (17) | 9/4 (11) | 20/15 (10) |
+| 4a Sign flip, yearly | 50/52 (4) | 0/2 (3) | 0/7 (4) | 0/7 (2) | 0/44 (3) | 22/10 (9) | 46/43 (24) | 60/38 (15) | 0/4 (6) | 0/20 (10) |
+| 4b De-leveraging | 100/57 (2) | 0/0 (1) | 20/0 (5) |  |  | 17/23 (6) | 50/37 (2) | 0/33 (2) | 0/7 (2) | 20/4 (5) |
+| 5 Absorption |  |  |  |  |  |  |  |  |  | 40/13 (5) |
+| 5b Absorption in a pullback |  |  |  |  |  |  |  |  |  | 50/10 (2) |
+| Steady climber (reference) |  |  |  | 75/15 (4) | 82/61 (11) | 19/15 (57) | 49/39 (43) | 39/34 (36) | 10/4 (51) | 28/11 (57) |
 
 - **1 passes on yearly figures only.** The quarterly version misses on z, and on March, June and September starts it shows almost no
   edge (30% against 28%). The yearly version holds there (39% against 35%, 5 of 5 years) by a smaller margin. Of its picks not in
@@ -116,7 +136,10 @@ Overlap is the Jaccard index: names in both lists / names in either.
 - **3 fails.** A cheaper own-history P/E did not rescue it. 42% of the 2025 picks fell more than 20%.
 - **4a fails on the agreed December test**, but on the other three start months it hit 32% against 23% (251 picks, 5 of 5
   years). That is a lead for a fresh test, not a pass.
-- **4b and 5 have too few cases to judge.**
+- **4b and 5 have too few cases to judge.** Over all four 2025 start dates the absorption pattern hit 22% against 13% (46 picks) and the
+  pullback version 23% against 14% (30 picks), but the same stocks repeat, it is one market year, and the median pick did no better
+  than its peers. Worth logging, not using.
+- **Re-run on 30 December 2026:** the unchanged tests gave identical results.
 
 **Tight-rate against easy-money years.** This could not be answered well. Market caps start in December 2016, balance-sheet data with
 the 2015 year, and quarterly growth with the December 2019 cohort. Only pattern 2 has 50+ early picks, and it shows no edge in either era.
