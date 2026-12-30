@@ -96,6 +96,6 @@ def render(ticker: str, R: dict, df: pd.DataFrame) -> None:
         f"₹ figures are what the share would be worth today. Growth: lower quarter, middle and upper quarter of similar-sized companies. "
         f"P/E: the same for {where}. Return: 15%, 12% and 10%. · Record: total profit over every five-year stretch since 2015, "
         "in companies still listed, so the real odds are somewhat lower; it ignores new shares issued, which lower profit per share. "
-        "· Reality check, not a hard buy/reject filter (expensive Steady Climbers often outperform cheap peak-cycle traps). "
+        "· Reality check, not a hard buy/reject filter (neither expensive nor cheap Steady Climbers consistently beat the other across 2020–24). "
         "Valuation v6.2 above solves a 10Y cash-flow DCF with ROIC fade; this card solves flat 5Y P/E math "
         "(so stocks at/below peer median P/E simply show your return target minus dividend yield — cross-check cheap readings against Model A & cash-flow flags).")

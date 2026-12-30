@@ -116,6 +116,8 @@ def test_log_adds_a_name_once_and_grades_it_against_the_median():
     empty = pd.DataFrame(columns=MB.LOG_COLS)
     first = MB.new_signals(d, empty, "2026-05-01")
     assert set(first[first["pattern"] == "steady"]["ticker"]) == {"S8.NS", "S9.NS"}
+    assert "need_cagr" in first.columns and "need_tier" in first.columns
+    assert first["need_cagr"].notna().all() and (first["need_tier"] != "").all()
     assert MB.new_signals(d, first, "2026-06-01").empty
     assert len(MB.new_signals(d, first, "2026-12-01")) == len(first)
     log = pd.DataFrame([{"signal_date": f"{DAYS[-11]:%Y-%m-%d}", "ticker": "UP.NS", "pattern": "steady", "price": 1.0}],

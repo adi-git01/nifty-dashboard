@@ -16,7 +16,7 @@ from utils import fund_paths, price_needs as PN
 
 LATEST = "data/multibagger_latest.csv"
 LOG = "data/multibagger_log.csv"
-LOG_COLS = ["signal_date", "ticker", "pattern", "price", "sessions", "return_pct", "market_pct"]
+LOG_COLS = ["signal_date", "ticker", "pattern", "price", "need_cagr", "need_tier", "sessions", "return_pct", "market_pct"]
 LOG_AGAIN_DAYS = 180         # the same stock and pattern is logged again only after this long
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -395,8 +395,23 @@ def new_signals(d: pd.DataFrame, log: pd.DataFrame, day: str) -> pd.DataFrame:
     """Patterns showing today that were not logged for the same stock in the last LOG_AGAIN_DAYS."""
     since = pd.Timestamp(day) - pd.Timedelta(days=LOG_AGAIN_DAYS)
     seen = set(zip(*[log.loc[pd.to_datetime(log["signal_date"]) > since, c] for c in ("ticker", "pattern")])) if len(log) else set()
-    rows = [{"signal_date": day, "ticker": t, "pattern": k, "price": round(float(d.at[t, "close"]), 2)}
-            for k in PATTERNS for t in d.index[d[k]] if (t, k) not in seen]
+    has_nc = "need_cagr" in d.columns
+    has_nt = "need_tier" in d.columns
+    rows = []
+    for k in PATTERNS:
+        for t in d.index[d[k]]:
+            if (t, k) in seen:
+                continue
+            nc = d.at[t, "need_cagr"] if has_nc else np.nan
+            nt = d.at[t, "need_tier"] if has_nt else ""
+            rows.append({
+                "signal_date": day,
+                "ticker": t,
+                "pattern": k,
+                "price": round(float(d.at[t, "close"]), 2),
+                "need_cagr": round(float(nc), 1) if pd.notna(nc) and np.isfinite(nc) else np.nan,
+                "need_tier": str(nt) if pd.notna(nt) else "",
+            })
     return pd.DataFrame(rows, columns=LOG_COLS)
 
 
@@ -405,11 +420,23 @@ def update_log(root: str = ROOT) -> Tuple[pd.DataFrame, pd.DataFrame]:
     q = _with_extra(fund_paths.QUARTERLY, fund_paths.EXT_QUARTERLY, root, ["sales"])
     path = os.path.join(root, LOG)
     log = pd.read_csv(path) if os.path.exists(path) else pd.DataFrame(columns=LOG_COLS)
-    bars = _bars(root, set(q["ticker"]) | set(log["ticker"]))
+    log = log.reindex(columns=LOG_COLS)
+    bars = _bars(root, set(q["ticker"]) | set(log["ticker"].dropna()))
     d = scan(root, bars)
     if d.empty:
         raise RuntimeError("multibagger screen came back empty; nothing written")
-    new = new_signals(d, log, f"{d['as_of'].max():%Y-%m-%d}")
+    day = f"{d['as_of'].max():%Y-%m-%d}"
+    # Backfill need_cagr/need_tier for existing rows from the same signal_date if missing
+    if len(log) and "need_cagr" in d.columns and "need_tier" in d.columns:
+        same_day = log["signal_date"].astype(str) == day
+        if same_day.any():
+            nc_map = d["need_cagr"].map(lambda v: round(float(v), 1) if pd.notna(v) and np.isfinite(v) else np.nan)
+            nt_map = d["need_tier"].fillna("").astype(str)
+            miss_nc = same_day & log["need_cagr"].isna()
+            miss_nt = same_day & (log["need_tier"].isna() | (log["need_tier"].astype(str) == ""))
+            log.loc[miss_nc, "need_cagr"] = log.loc[miss_nc, "ticker"].map(nc_map)
+            log.loc[miss_nt, "need_tier"] = log.loc[miss_nt, "ticker"].map(nt_map)
+    new = new_signals(d, log, day)
     log = grade(pd.concat([log, new], ignore_index=True) if len(log) else new, bars)
     log.to_csv(path, index=False)
     d.round({c: 3 if c.startswith(("smooth", "mom", "quiet")) else 2 for c in d.select_dtypes("number")}).rename_axis("ticker").to_csv(os.path.join(root, LATEST))

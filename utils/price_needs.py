@@ -48,15 +48,20 @@ def ttm(quarterly: pd.DataFrame, field: str) -> float:
 
 def pick_pe(price: float, eps: float, mcap_cr: float, profit_cr: float) -> tuple[float, str]:
     """(P/E, note). Per-share profit is right unless it looks unadjusted for a split; then market cap / profit is used."""
+    if np.isfinite(eps) and eps <= 0:
+        return np.nan, ""
     a = price / eps if np.isfinite(eps) and eps > 0 else np.nan
     b = mcap_cr / profit_cr if np.isfinite(profit_cr) and profit_cr > 0 and np.isfinite(mcap_cr) else np.nan
     if not np.isfinite(a):
         return b, ""
-    if not np.isfinite(b) or 0.8 <= a / b <= 1.25:
+    if not np.isfinite(b):
         return a, ""
-    if 1.25 < a / b <= 5.0:
+    ratio = a / b
+    if ratio > 1.25:
         return a, "Reported profit is larger than shareholders' part of it, usually because of minority owners, so per-share profit is used here."
-    return b, "Per-share profit looks out of step with the share count, so market cap divided by profit is used here."
+    if ratio < 0.35 and profit_cr >= 10.0:
+        return b, "Per-share profit looks out of step with the share count, so market cap divided by profit is used here."
+    return a, ""
 
 
 def growth_windows(annual: pd.DataFrame, years: int = YEARS) -> pd.DataFrame:

@@ -109,8 +109,8 @@ def render(df: pd.DataFrame | None = None) -> None:
     size = f1.selectbox("Market cap", ["Any", "Below ₹5,000 cr", "₹5,000–50,000 cr", "Above ₹50,000 cr"], key="mb_size")
     turn = f2.number_input("Least daily turnover, ₹ cr", min_value=1.0, value=2.0, step=1.0, key="mb_turn")
     inds = f3.multiselect("Industry", sorted(d["industry"].dropna().unique()), key="mb_ind")
-    above_200 = f4.toggle("Above 200-DMA only", value=(key == "hidden"), key=f"mb_above200_{key}",
-                          help="Historical PIT test: Hidden Margin below 200-DMA lagged peers (-5.6 pp hit rate, +5.9% vs +30.7% median).")
+    above_200 = f4.toggle("Above 200-DMA only", value=False, key=f"mb_above200_{key}",
+                          help="Optional trend filter. Showed promise in 2020–24 (17 of 21 below-average picks came from one year) and reversed in 2025; off by default.")
 
     kind = None
     if key == "watch":
@@ -138,10 +138,9 @@ def render(df: pd.DataFrame | None = None) -> None:
         need_s = v["need_cagr"] if "need_cagr" in v.columns else pd.Series(float("nan"), index=v.index)
         tier_s = v["need_tier"].fillna("") if "need_tier" in v.columns else pd.Series("", index=v.index)
         care = [", ".join(x for x, on in (("sales jump needs checking", r.odd_sales), ("below 200-day average", r.vs_200d < 0),
-                                          ("weak 2Y cash flow (CFO/OP ≤ 0.4×)", pd.notna(c2) and c2 <= 0.40),
                                           ("very large company", r.mcap_cr > 5e4),
                                           (f"exchange watch: {r.surveillance}", isinstance(r.surveillance, str))) if on)
-                for r, c2 in zip(v.itertuples(), cfo2_s)]
+                for r in v.itertuples()]
         show = pd.DataFrame({
             "Stock": v.index.str.removesuffix(".NS"), "Company": v["name"].values, "Industry": v["industry"].values,
             "Also shows": [", ".join(p for p in w.split(", ") if p and p != MB.PATTERNS.get(kind or key)) for w in v["which"]],
@@ -181,9 +180,10 @@ def render(df: pd.DataFrame | None = None) -> None:
         st.markdown(
             "- Lists were formed every 1 December and held a year. Similar stocks are the 15 closest in size and volatility.\n"
             "- **Steady climber** was found on this same history, so its numbers flatter it. **Hidden margin** was fixed before testing, "
-            "and passed on yearly figures only — it works best **above 200-DMA** (default ON above), with `2Y CFO/OP` useful for position sizing.\n"
-            "- **Needs 5Y %** is a reality check, *not* a hard reject filter: expensive Steady Climbers beat cheap peak-cycle traps in 2025–26 OOS.\n"
-            "- **Cash & WC snap** (Pattern 5C) is on Watch: flat in 2020–24 (31% vs 31%), but delivered +28 pp OOS in 2025–26 (47% vs 18%) with lower drawdowns.\n"
+            "and passed on yearly figures only; its 200-DMA split and `2Y CFO/OP` are informational/unproven (both reversed in 2025).\n"
+            "- **Needs 5Y %** is neutral as a filter — neither expensive nor cheap Steady Climbers consistently outperformed across 2020–24.\n"
+            "- **Cash & WC snap** (Pattern 5C) is on Watch: flat in 2020–24 (31% vs 31%), strong in 2025 (47% vs 18%), logged forward to test cleanly in 2027.\n"
+            "- 2025 was heavily inspected when finding these patterns; only the forward log starting 29 Dec 2026 (`2027`) is a clean unseen test.\n"
             "- About one pick in six fell more than 20% within the year. Weak markets hurt every pattern: only 1 in 10 of the "
             "December 2024 steady climbers rose 50%.\n"
             "- Showing several patterns at once did not improve the odds before 2025, so there is no combined score.\n"

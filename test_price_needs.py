@@ -95,15 +95,23 @@ def test_size_group_widens_until_it_has_enough_companies():
     assert PN.similar_size(w, 450.0)["ticker"].nunique() == 55
 
 
-def test_pick_pe_minority_widened_to_5x_and_extreme_split_fallback():
-    # Minority-interest holdco (e.g. EIDPARRY a/b ~= 3.1) keeps shareholder EPS P/E
-    pe, note = PN.pick_pe(100, 100 / 31.0, 1000, 100)
-    assert pe == pytest.approx(31.0) and "minority" in note
-    # Split (a/b = 0.1) and extreme reverse-split/data anomaly (a/b = 6.0) fall back to mcap/profit
-    pe_split, note_split = PN.pick_pe(100, 100.0, 1000, 100)
-    assert pe_split == pytest.approx(10.0) and "share count" in note_split
-    pe_ext, note_ext = PN.pick_pe(100, 100 / 60.0, 1000, 100)
-    assert pe_ext == pytest.approx(10.0) and "share count" in note_ext
+def test_pick_pe_minority_uncapped_loss_guard_and_split_fallback():
+    # Minority-interest holdcos (EIDPARRY a/b ~= 3.1, RPSGVENT a/b ~= 15.2) keep shareholder EPS P/E
+    pe_eid, note_eid = PN.pick_pe(100, 100 / 31.0, 1000, 100)
+    assert pe_eid == pytest.approx(31.0) and "minority" in note_eid
+    pe_rpsg, note_rpsg = PN.pick_pe(100, 100 / 152.0, 1000, 100)
+    assert pe_rpsg == pytest.approx(152.0) and "minority" in note_rpsg
+    # Negative EPS (DIGITIDE) returns NaN even when consolidated profit_cr > 0
+    pe_loss, note_loss = PN.pick_pe(59.0, -1.37, 883.0, 4.78)
+    assert np.isnan(pe_loss) and note_loss == ""
+    # Dilution / subsidiary loss (HIRECT a/b = 0.60, PVP tiny profit_cr = 1.49) keeps shareholder P/E
+    pe_hirect, note_hirect = PN.pick_pe(588.55, 9.66, 2087.76, 20.49)
+    assert pe_hirect == pytest.approx(588.55 / 9.66) and note_hirect == ""
+    pe_pvp, note_pvp = PN.pick_pe(36.91, 0.27, 959.66, 1.49)
+    assert pe_pvp == pytest.approx(36.91 / 0.27) and note_pvp == ""
+    # True unadjusted split (a/b = 0.1, profit_cr >= 10) falls back to mcap/profit
+    pe_split, note_split = PN.pick_pe(100, 50.0, 1000, 50.0)
+    assert pe_split == pytest.approx(20.0) and "share count" in note_split
 
 
 def test_assess_peer_counts_holdco_other_income_and_loss_sales_mult():
