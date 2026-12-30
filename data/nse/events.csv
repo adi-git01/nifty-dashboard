@@ -1,5 +1,4 @@
 symbol,date,purpose
-GTECJAINX,2026-12-29,Other business matters
 GOODLUCK,2026-12-30,Other business matters
 MILEGEARS,2026-12-30,Financial Results/Other business matters
 MMP,2026-12-30,Financial Results
@@ -12,8 +11,10 @@ YESBANK,2026-12-30,Fund Raising
 HDBFS,2026-12-31,Board Meeting Intimation
 SRGHFL,2026-12-31,Financial Results
 TMCINDIA,2026-12-31,Financial Results
+HEGAM,2027-01-01,Financial Results
 STYLEBAAZA,2027-01-01,Stock Split/Fund Raising
 TFL,2027-01-01,Fund Raising
+BKMINDST,2027-01-02,Other business matters
 GUJVICTORY,2027-01-02,Financial Results
 MAHESHWARI,2027-01-04,Other business matters
 PATANJALI,2027-01-04,Buyback
@@ -40,9 +41,11 @@ AXISBANK,2027-01-16,Financial Results
 HDFCBANK,2027-01-16,Financial Results
 ICICIBANK,2027-01-16,Financial Results
 INDIACEM,2027-01-16,Financial Results/Other business matters
+JKCEMENT,2027-01-16,Financial Results/Other business matters
 MANOMAY,2027-01-18,Bonus/Other business matters
 ULTRACEMCO,2027-01-18,Financial Results
 ADANIENSOL,2027-01-19,Financial Results
+ATGL,2027-01-19,Financial Results
 LTTS,2027-01-19,Financial Results
 NAM-INDIA,2027-01-19,Financial Results
 SMLMAH,2027-01-19,Financial Results
@@ -56,12 +59,14 @@ UTIAMC,2027-01-21,Financial Results/Other business matters
 ATUL,2027-01-22,Financial Results
 CIPLA,2027-01-22,Financial Results
 COFORGE,2027-01-22,Financial Results
+J&KBANK,2027-01-22,Financial Results
 MASTEK,2027-01-22,Financial Results
 INDUSINDBK,2027-01-23,Financial Results
 KOTAKBANK,2027-01-23,Financial Results
 SBFC,2027-01-23,Financial Results
 CAMS,2027-01-25,Financial Results/Dividend
 MAHLOG,2027-01-25,Financial Results/Other business matters
+RML,2027-01-25,Financial Results
 M&MFIN,2027-01-27,Financial Results
 SHREDIGCEM,2027-01-27,Financial Results
 BIKAJI,2027-01-28,Financial Results/Other business matters
@@ -97,3 +102,4 @@ MFSL,2027-02-10,Financial Results
 MINDTECK,2027-02-10,Financial Results/Other business matters
 PGHL,2027-02-10,Financial Results
 HINDALCO,2027-02-12,Financial Results
+RANEHOLDIN,2027-02-12,Financial Results
