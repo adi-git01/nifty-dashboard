@@ -93,3 +93,38 @@ def test_size_group_widens_until_it_has_enough_companies():
     w = pd.DataFrame({"ticker": [f"W{i}" for i in range(60)], "start_np": [100.0] * 5 + [450.0] * 55, "cagr": 0.1})
     assert PN.similar_size(w, 100.0)["ticker"].nunique() == 60
     assert PN.similar_size(w, 450.0)["ticker"].nunique() == 55
+
+
+def test_pick_pe_minority_widened_to_5x_and_extreme_split_fallback():
+    # Minority-interest holdco (e.g. EIDPARRY a/b ~= 3.1) keeps shareholder EPS P/E
+    pe, note = PN.pick_pe(100, 100 / 31.0, 1000, 100)
+    assert pe == pytest.approx(31.0) and "minority" in note
+    # Split (a/b = 0.1) and extreme reverse-split/data anomaly (a/b = 6.0) fall back to mcap/profit
+    pe_split, note_split = PN.pick_pe(100, 100.0, 1000, 100)
+    assert pe_split == pytest.approx(10.0) and "share count" in note_split
+    pe_ext, note_ext = PN.pick_pe(100, 100 / 60.0, 1000, 100)
+    assert pe_ext == pytest.approx(10.0) and "share count" in note_ext
+
+
+def test_assess_peer_counts_holdco_other_income_and_loss_sales_mult():
+    d = _case()
+    assert d["pe_peers_n"] == 11 and d["industry_peers_n"] == 11
+    assert d["holdco_flag"] is False
+    assert "other_income_pct" not in d
+
+    # Holding-company / minority-interest flag
+    d_hc = _case(profit=310.0, eps=5.0)  # a = 40, b = 4000/310 = 12.9 -> a/b = 3.1
+    assert d_hc["holdco_flag"] is True and d_hc["pe"] == pytest.approx(40.0)
+
+    # Other income >= 25% of TTM profit triggers warning metadata
+    q_oi = pd.DataFrame({"np": [25.0] * 4, "sales": [250.0] * 4, "other_income": [10.0] * 4}, index=Q)
+    a = pd.DataFrame({"np": [50.0] * 6, "sales": [1000.0] * 6, "payout": [0.0] * 6}, index=pd.date_range("2021-03-31", periods=6, freq="12ME"))
+    w = pd.DataFrame({"ticker": [f"W{i}" for i in range(100)], "end": Q[0], "start_np": 100.0, "cagr": np.arange(100) / 100})
+    pes = pd.Series({f"P{i}": 20.0 + i for i in range(11)} | {"X": 40.0})
+    ind = {t: "Pumps" for t in pes.index}
+    d_oi = PN.assess("X", 200.0, 4000.0, a, q_oi, w, pes, ind, 5.0)
+    assert d_oi["other_income_pct"] == pytest.approx(40.0)
+
+    # Loss-maker includes implied sales multiple at 10% net margin
+    d_loss = _case(profit=-40.0, eps=-2.0)
+    assert d_loss["sales_mult_at_10pct"] == pytest.approx((d_loss["profit_needed"] / 0.10) / 1000.0)

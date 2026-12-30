@@ -44,14 +44,20 @@ def render(ticker: str, R: dict, df: pd.DataFrame) -> None:
     end = c2.number_input("P/E in five years", 3.0, 200.0, float(np.clip(round(d["end_pe"], 1), 3, 200)), 1.0, key=f"pn_pe_{ticker}",
                           help="Starts at today's P/E or the middle P/E of its industry, whichever is lower.")
     where = f"{d['industry']} stocks" if d["pe_source"] == "industry" else "all stocks"
-    c3.caption(f"The middle P/E for {where} today is {d['pe_mid']:.0f}. "
+    _peer_note = f"The middle P/E for {where} today is {d['pe_mid']:.0f} (n = {d['pe_peers_n']})."
+    if d["pe_source"] == "all stocks" and d.get("industry"):
+        _peer_note += f" ({d['industry']} had only {d['industry_peers_n']} peers, so all-stocks median is used.)"
+    c3.caption(_peer_note + " "
                "One price fits many futures, so these two are your choice and profit growth is what is left to solve.")
     d = PN.assess(*args, want=want / 100, end_pe=end)
 
     if d["loss"]:
-        st.markdown(f"**The company is losing money.** To earn you {want:.0f}% a year it must make about "
-                    f"**₹{d['profit_needed']:,.0f} cr** of profit in five years." if np.isfinite(d["profit_needed"]) else
-                    "**The company is losing money**, and its market cap is not available to work out the profit it needs.")
+        _msg = (f"**The company is losing money.** To earn you {want:.0f}% a year it must make about "
+                f"**₹{d['profit_needed']:,.0f} cr** of profit in five years." if np.isfinite(d["profit_needed"]) else
+                "**The company is losing money**, and its market cap is not available to work out the profit it needs.")
+        if np.isfinite(d.get("sales_mult_at_10pct", np.nan)):
+            _msg += f" At a 10% net margin, that requires **{d['sales_mult_at_10pct']:.1f}× today's sales** (₹{d['profit_needed'] / 0.10:,.0f} cr)."
+        st.markdown(_msg)
         if np.isfinite(d["margin_today_sales"]):
             st.markdown(f"That is a net margin of {d['margin_today_sales']:.0f}% on today's sales of ₹{d['sales']:,.0f} cr, "
                         f"or {d['margin_doubled_sales']:.0f}% if sales double.")
@@ -75,6 +81,10 @@ def render(ticker: str, R: dict, df: pd.DataFrame) -> None:
         x = d["margin"]
         st.warning(f"Profit is {'above' if x['now'] > x['usual'] else 'below'} its usual level: a net margin of {x['now']:.1f}% against "
                    f"{x['usual']:.1f}% in a typical year. Starting from the usual margin, the growth needed is {_pct(x['need'])} a year.")
+    if d.get("other_income_pct"):
+        st.warning(f"Other income is {d['other_income_pct']:.0f}% of TTM net profit — headline P/E and required growth may be flattered by non-operating income.")
+    if d.get("holdco_flag"):
+        st.info("Holding-company / minority-interest structure detected — per-share EPS is used here, but subsidiary SOTP & holding-company discount matter more than consolidated P/E.")
     if d["note"]:
         st.caption(d["note"])
 
@@ -86,4 +96,6 @@ def render(ticker: str, R: dict, df: pd.DataFrame) -> None:
         f"₹ figures are what the share would be worth today. Growth: lower quarter, middle and upper quarter of similar-sized companies. "
         f"P/E: the same for {where}. Return: 15%, 12% and 10%. · Record: total profit over every five-year stretch since 2015, "
         "in companies still listed, so the real odds are somewhat lower; it ignores new shares issued, which lower profit per share. "
-        "· This is a reality check, not a buy signal. It differs from Priced-In above, which is a longer cash-flow model with its own fixed inputs.")
+        "· Reality check, not a hard buy/reject filter (expensive Steady Climbers often outperform cheap peak-cycle traps). "
+        "Valuation v6.2 above solves a 10Y cash-flow DCF with ROIC fade; this card solves flat 5Y P/E math "
+        "(so stocks at/below peer median P/E simply show your return target minus dividend yield — cross-check cheap readings against Model A & cash-flow flags).")

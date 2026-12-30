@@ -127,3 +127,42 @@ def test_log_adds_a_name_once_and_grades_it_against_the_median():
 def test_every_pattern_has_evidence_and_an_explanation():
     from utils.multibagger_view import HOW
     assert set(MB.EVIDENCE) == set(MB.PATTERNS) == set(HOW)
+
+
+def test_screen_uses_pick_pe_for_splits_and_computes_need_columns():
+    d = _screen(eps_ttm=50.0, np_ttm=50.0)  # close=100, mcap_cr=1000 -> a=2, b=20 -> a/b=0.1 (split) -> P/E 20
+    assert np.allclose(d["pe"], 20.0)
+    assert "need_cagr" in d.columns and "need_tier" in d.columns
+    assert d["need_cagr"].notna().all() and (d["need_tier"] != "").all()
+
+
+def test_september_fy_kept_while_march_half_year_ignored():
+    y_sep = pd.to_datetime(["2024-09-30", "2025-09-30"])
+    a_sep = pd.concat([long("S.NS", f, y_sep, v) for f, v in (("sales", (100, 140)), ("op", (10, 14)), ("total_liab", (100, 110)), ("roce", (15, 20)))])
+    # March-FY company with a stray September half-year row
+    y_mar = pd.to_datetime(["2025-03-31", "2025-09-30", "2026-03-31"])
+    a_mar = pd.concat([
+        long("M.NS", "sales", pd.to_datetime(["2025-03-31", "2026-03-31"]), (100, 120)),
+        long("M.NS", "op", pd.to_datetime(["2025-03-31", "2026-03-31"]), (10, 12)),
+        long("M.NS", "total_liab", y_mar, (100, 999, 110)),
+        long("M.NS", "roce", y_mar, (15, 99, 18)),
+    ])
+    q = pd.concat([quarterly(t="S.NS"), quarterly(t="M.NS")])
+    r = MB.result_features(q, pd.concat([a_sep, a_mar]), AS_OF)
+    assert r.at["S.NS", "roce_chg"] == pytest.approx(5.0)
+    assert r.at["S.NS", "op_year"] == pytest.approx(40.0)
+    assert r.at["M.NS", "roce_chg"] == pytest.approx(3.0)  # Sep half-year (99) ignored
+
+
+def test_cash_snap_edges_and_excludes_financials_and_payable_tricks():
+    pass_d = _screen(cfo_op_prev=0.20, cfo_op_1y=0.90, cfo_op_2y=0.55, ccc_chg=-30.0, deb_inv_chg=-25.0, sales_year=20.0)
+    assert list(pass_d.index[pass_d["cash_snap"]]) == ["S9.NS"]  # others are Banks
+    # Payable-only CCC drop (deb_inv_chg > -20) must fail
+    pay_only = _screen(cfo_op_prev=0.20, cfo_op_1y=0.90, cfo_op_2y=0.55, ccc_chg=-30.0, deb_inv_chg=-5.0, sales_year=20.0)
+    assert not pay_only["cash_snap"].any()
+    # Already-high prior CFO/OP (>= 0.40) must fail
+    high_prev = _screen(cfo_op_prev=0.45, cfo_op_1y=0.90, cfo_op_2y=0.70, ccc_chg=-30.0, deb_inv_chg=-25.0, sales_year=20.0)
+    assert not high_prev["cash_snap"].any()
+    # Sales growth < 15% must fail
+    low_sales = _screen(cfo_op_prev=0.20, cfo_op_1y=0.90, cfo_op_2y=0.55, ccc_chg=-30.0, deb_inv_chg=-25.0, sales_year=10.0)
+    assert not low_sales["cash_snap"].any()

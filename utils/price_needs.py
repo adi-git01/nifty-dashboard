@@ -54,7 +54,7 @@ def pick_pe(price: float, eps: float, mcap_cr: float, profit_cr: float) -> tuple
         return b, ""
     if not np.isfinite(b) or 0.8 <= a / b <= 1.25:
         return a, ""
-    if 1.25 < a / b <= 3:
+    if 1.25 < a / b <= 5.0:
         return a, "Reported profit is larger than shareholders' part of it, usually because of minority owners, so per-share profit is used here."
     return b, "Per-share profit looks out of step with the share count, so market cap divided by profit is used here."
 
@@ -141,8 +141,15 @@ def assess(ticker: str, price: float, mcap_cr: float, annual: pd.DataFrame, quar
     use = mates if src == "industry" else pool
     q25, q50, q75 = (float(x) for x in use.quantile([0.25, 0.5, 0.75])) if len(use) else (FALLBACK_PE * 0.7, FALLBACK_PE, FALLBACK_PE * 1.4)
     pe, note = pick_pe(price, eps, mcap_cr, profit)
-    out = dict(ok=True, ticker=ticker, price=price, want=want, industry=ind, pe_source=src, pe_mid=q50, note=note,
+    out = dict(ok=True, ticker=ticker, price=price, want=want, industry=ind, pe_source=src, pe_peers_n=int(len(use)),
+               industry_peers_n=int(len(mates)), pe_mid=q50, note=note,
+               holdco_flag=bool(("minority" in note) or (ind == "Holding Company")),
                profit=profit, sales=sales)
+
+    if quarterly is not None and "other_income" in quarterly and np.isfinite(profit) and profit > 0:
+        oi = ttm(quarterly, "other_income")
+        if np.isfinite(oi) and oi / profit >= 0.25:
+            out["other_income_pct"] = float(oi / profit * 100)
 
     if not np.isfinite(pe):                                                     # loss-making: solve for profit, not growth
         out["end_pe"] = end_pe or q50
@@ -150,6 +157,8 @@ def assess(ticker: str, price: float, mcap_cr: float, annual: pd.DataFrame, quar
         out["profit_needed"] = mcap_cr * (1 + want) ** YEARS / out["end_pe"] if np.isfinite(mcap_cr) else np.nan
         out["margin_today_sales"] = out["profit_needed"] / sales * 100 if np.isfinite(sales) and sales > 0 else np.nan
         out["margin_doubled_sales"] = out["margin_today_sales"] / 2
+        out["sales_mult_at_10pct"] = (float((out["profit_needed"] / 0.10) / sales)
+                                      if np.isfinite(out["profit_needed"]) and np.isfinite(sales) and sales > 0 else np.nan)
         return out
 
     a = annual if annual is not None else pd.DataFrame()

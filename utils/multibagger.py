@@ -12,7 +12,7 @@ from typing import Dict, Optional, Tuple
 import numpy as np
 import pandas as pd
 
-from utils import fund_paths
+from utils import fund_paths, price_needs as PN
 
 LATEST = "data/multibagger_latest.csv"
 LOG = "data/multibagger_log.csv"
@@ -43,17 +43,22 @@ HIDDEN_OP = 30.0             # last full year's operating profit growth, %
 HIDDEN_MARGIN = 1.0          # with the margin inside +/- this many points
 HIDDEN_ROCE = 3.0
 HIDDEN_TURNS = 10.0          # sales / total assets, % change
+CASH_SNAP_PREV_MAX = 0.40    # Pattern 5C: prior FY CFO/OP below this
+CASH_SNAP_NOW_MIN = 0.75     # Pattern 5C: latest FY CFO/OP at or above this
+CASH_SNAP_CCC_MAX = -20.0    # Pattern 5C: CCC and (debtor+inventory) days delta
+CASH_SNAP_SALES_MIN = 15.0   # Pattern 5C: annual sales growth %
 FINANCIALS = {"Banks", "Finance", "Insurance", "Capital Markets", "Financial Technology (Fintech)"}
 
 MAIN = {"steady": "Steady climber", "hidden": "Hidden margin"}
 WATCH = {"recovering": "Recovering star", "held_jump": "Jump that held", "quiet_leader": "Quiet-industry leader",
-         "two_big_days": "Two big days"}
+         "two_big_days": "Two big days", "cash_snap": "Cash & WC snap"}
 PATTERNS = {**MAIN, **WATCH}
 # Yearly cohorts formed on 1 December. % of picks up more than 50% a year later, and the same for the 15 stocks closest
 # in size and volatility: (picks, hit, peers) for 2020-24, then for 2025. Source: analysis/multibagger_study/README.md
 EVIDENCE = {"steady": ((198, 30, 23), (57, 28, 11)), "hidden": ((148, 41, 33), (34, 29, 15)),
             "recovering": ((251, 31, 27), (24, 25, 15)), "held_jump": ((358, 32, 28), (50, 32, 13)),
-            "quiet_leader": ((92, 37, 32), (56, 38, 15)), "two_big_days": ((236, 31, 28), (48, 31, 16))}
+            "quiet_leader": ((92, 37, 32), (56, 38, 15)), "two_big_days": ((236, 31, 28), (48, 31, 16)),
+            "cash_snap": ((61, 31, 31), (15, 47, 18))}
 TESTS = {"t_smooth": "Smooth rise", "t_sales": "Sales growth", "t_margin": "Wider margin"}
 
 
@@ -131,17 +136,27 @@ def _latest_change(a: pd.DataFrame, field: str, as_of: pd.Timestamp):
 
 
 def _latest_year(a: pd.DataFrame, as_of: pd.Timestamp) -> pd.DataFrame:
-    """Last full year against the year before: operating profit %, margin (points), sales / total assets %."""
-    w = a[a["field"].isin(["sales", "op", "total_liab"])].pivot_table(
+    """Last full year against the year before: operating profit %, margin (points), sales / total assets %,
+    sales growth %, cash conversion (CFO/OP 1Y, prior, 2Y), and working-capital snaps (CCC, debtor+inventory days)."""
+    flds = ["sales", "op", "total_liab", "cfo", "ccc_days", "debtor_days", "inventory_days"]
+    w = a[a["field"].isin(flds)].pivot_table(
         index=["ticker", "period"], columns="field", values="value", aggfunc="last").reset_index()
-    w = w.reindex(columns=["ticker", "period", "sales", "op", "total_liab"]).sort_values(["ticker", "period"])
-    was = w.groupby("ticker")[["period", "sales", "op", "total_liab"]].shift(1)
-    ok = (w["period"] - was["period"]).dt.days.between(330, 400) & (was["sales"] > 0) & (w["sales"] > 0)
+    w = w.reindex(columns=["ticker", "period", *flds]).sort_values(["ticker", "period"])
+    was = w.groupby("ticker")[["period", *flds]].shift(1)
+    gap_ok = (w["period"] - was["period"]).dt.days.between(330, 400)
+    ok = gap_ok & (was["sales"] > 0) & (w["sales"] > 0)
+    w["sales_year"] = (w["sales"] / was["sales"].where(was["sales"] > 0) - 1) * 100
     w["op_g"] = (w["op"] / was["op"].where(was["op"] > 0) - 1) * 100
     w["margin"] = (w["op"] / w["sales"] - was["op"] / was["sales"]) * 100
     w["turns"] = ((w["sales"] / w["total_liab"].where(w["total_liab"] > 0))
                   / (was["sales"] / was["total_liab"].where(was["total_liab"] > 0)) - 1) * 100
-    w[["op_g", "margin", "turns"]] = w[["op_g", "margin", "turns"]].where(ok)
+    w[["sales_year", "op_g", "margin", "turns"]] = w[["sales_year", "op_g", "margin", "turns"]].where(ok)
+    w["cfo_op_1y"] = w["cfo"] / w["op"].where(w["op"] > 0)
+    w["cfo_op_prev"] = (was["cfo"] / was["op"].where(was["op"] > 0)).where(gap_ok)
+    sum_op = w["op"] + was["op"]
+    w["cfo_op_2y"] = ((w["cfo"] + was["cfo"]) / sum_op.where(sum_op > 0)).where(gap_ok).fillna(w["cfo_op_1y"])
+    w["ccc_chg"] = (w["ccc_days"] - was["ccc_days"]).where(gap_ok)
+    w["deb_inv_chg"] = ((w["debtor_days"] + w["inventory_days"]) - (was["debtor_days"] + was["inventory_days"])).where(gap_ok)
     w = w.drop(columns="op").rename(columns={"op_g": "op"}).drop_duplicates("ticker", keep="last").set_index("ticker")
     return w[(as_of - w["period"]).dt.days <= 640]
 
@@ -160,7 +175,7 @@ def result_features(quarterly: pd.DataFrame, annual: pd.DataFrame, as_of: pd.Tim
     q = quarterly.copy()
     q["period"] = pd.to_datetime(q["period"], errors="coerce")
     q = q[q["period"].notna() & (q["period"] <= as_of) & q["period"].dt.month.isin([3, 6, 9, 12])]
-    S, O, E = _wide(q, "sales"), _wide(q, "op"), _wide(q, "eps")
+    S, O, E, N = _wide(q, "sales"), _wide(q, "op"), _wide(q, "eps"), _wide(q, "np")
     none = pd.Series(dtype=float, index=pd.DatetimeIndex([]))
     out = {}
     for t in S.columns:
@@ -187,25 +202,46 @@ def result_features(quarterly: pd.DataFrame, annual: pd.DataFrame, as_of: pd.Tim
         e = e[e.index <= end].tail(4)
         if len(e) == 4 and e.index[-1] == end and (e.index[-1] - e.index[0]).days <= 300:
             row["eps_ttm"] = float(e.sum())
+        np_s = N[t].dropna() if t in N else none
+        np_s = np_s[np_s.index <= end].tail(4)
+        if len(np_s) == 4 and np_s.index[-1] == end and (np_s.index[-1] - np_s.index[0]).days <= 300:
+            row["np_ttm"] = float(np_s.sum())
         out[t] = row
     d = pd.DataFrame.from_dict(out, orient="index").reindex(
-        columns=["quarter", "sales_yoy", "margin", "margin_chg", "op_yoy", "op_from_loss", "eps_ttm"])
+        columns=["quarter", "sales_yoy", "margin", "margin_chg", "op_yoy", "op_from_loss", "eps_ttm", "np_ttm"])
     a = annual.copy()
     a["period"] = pd.to_datetime(a["period"], errors="coerce")
-    a = a[a["period"].notna() & (a["period"] <= as_of) & a["period"].dt.month.isin([3, 6, 12])]   # year ends, not half-years
+    a = a[a["period"].notna() & (a["period"] <= as_of) & a["period"].dt.month.isin([3, 6, 9, 12])]
+    if len(a):
+        a = a.assign(_m=a["period"].dt.month)
+        base = a[a["field"].isin(["sales", "op"])]
+        if base.empty:
+            base = a
+        usual = base.groupby("ticker")["_m"].agg(lambda m: m.mode().iloc[-1])
+        missing_t = set(a["ticker"]) - set(usual.index)
+        if missing_t:
+            usual_fb = a[a["ticker"].isin(missing_t)].groupby("ticker")["_m"].agg(lambda m: m.mode().iloc[-1])
+            usual = pd.concat([usual, usual_fb])
+        a = a[a["_m"] == a["ticker"].map(usual)].drop(columns="_m")
     d["roce"], d["roce_chg"] = (x.reindex(d.index) for x in _latest_change(a, "roce", as_of))
     y = _latest_year(a, as_of).reindex(d.index)
     d["year"], d["op_year"], d["margin_year"], d["turns_year"] = y["period"], y["op"], y["margin"], y["turns"]
+    for col in ("sales_year", "cfo_op_1y", "cfo_op_prev", "cfo_op_2y", "ccc_chg", "deb_inv_chg"):
+        d[col] = y[col] if col in y else np.nan
     return d
 
 
-def screen(prices: pd.DataFrame, results: pd.DataFrame, info: Optional[pd.DataFrame] = None) -> pd.DataFrame:
-    """Join the inputs, rank smoothness and six-month return across tradable stocks, and apply both rules."""
+def screen(prices: pd.DataFrame, results: pd.DataFrame, info: Optional[pd.DataFrame] = None,
+           windows: Optional[pd.DataFrame] = None) -> pd.DataFrame:
+    """Join the inputs, rank smoothness and six-month return across tradable stocks, and apply all rules."""
     d = prices.join(results, how="inner")
     d = d[d["turn_cr"] >= MIN_TURN_CR].copy()
     if info is not None and len(info):
         d = d.join(info, how="left")
     for c in ("name", "industry", "mcap_cr", "surveillance"):
+        if c not in d:
+            d[c] = np.nan
+    for c in ("np_ttm", "sales_year", "cfo_op_1y", "cfo_op_prev", "cfo_op_2y", "ccc_chg", "deb_inv_chg"):
         if c not in d:
             d[c] = np.nan
     d["smooth_rank"] = d["smooth"].rank(pct=True)
@@ -224,11 +260,51 @@ def screen(prices: pd.DataFrame, results: pd.DataFrame, info: Optional[pd.DataFr
     d["held_jump"] = d["jump_held"].eq(True) & profit
     d["quiet_leader"] = (d["quiet_rank"] < QUIET_INDUSTRY) & (d["mom_rank"] > LEADER_TOP) & profit
     d["two_big_days"] = (d["big_days"] >= 2) & profit
+    d["cash_snap"] = ((d["cfo_op_prev"] < CASH_SNAP_PREV_MAX) & (d["cfo_op_1y"] >= CASH_SNAP_NOW_MIN)
+                      & (d["ccc_chg"] <= CASH_SNAP_CCC_MAX) & (d["deb_inv_chg"] <= CASH_SNAP_CCC_MAX)
+                      & (d["sales_year"] >= CASH_SNAP_SALES_MIN)
+                      & ~d["industry"].isin(FINANCIALS)).fillna(False)
     d["patterns"] = d[list(PATTERNS)].sum(axis=1).astype(int)
     d["which"] = [", ".join(PATTERNS[k] for k in PATTERNS if r[k]) for r in d[list(PATTERNS)].to_dict("records")]
     d["steps"] = d[list(TESTS)].sum(axis=1).astype(int)
     d["missing"] = [", ".join(TESTS[k] for k in TESTS if not r[k]) for r in d[list(TESTS)].to_dict("records")]
-    d["pe"] = (d["close"] / d["eps_ttm"]).where(d["eps_ttm"] > 0)
+
+    close_s = pd.to_numeric(d["close"], errors="coerce")
+    eps_s = pd.to_numeric(d["eps_ttm"], errors="coerce")
+    mcap_s = pd.to_numeric(d["mcap_cr"], errors="coerce")
+    np_s = pd.to_numeric(d["np_ttm"], errors="coerce")
+    d["pe"] = [PN.pick_pe(float(c), float(e), float(m), float(n))[0]
+               for c, e, m, n in zip(close_s, eps_s, mcap_s, np_s)]
+
+    valid_pe = d["pe"][(d["pe"] > 0) & (d["pe"] < 200)]
+    mkt_med = float(valid_pe.median()) if len(valid_pe) else PN.FALLBACK_PE
+    ind_groups = ({ind: g for ind, g in valid_pe.groupby(d.loc[valid_pe.index, "industry"])}
+                  if len(valid_pe) and d["industry"].notna().any() else {})
+    peer_meds = []
+    for t, ind in zip(d.index, d["industry"]):
+        g = ind_groups.get(ind) if pd.notna(ind) else None
+        if g is not None:
+            mates = g.drop(t, errors="ignore")
+            if len(mates) >= PN.MIN_PEERS:
+                peer_meds.append(float(mates.median()))
+                continue
+        peer_meds.append(mkt_med)
+    peer_med_s = pd.Series(peer_meds, index=d.index, dtype=float)
+    end_pe_s = np.minimum(d["pe"], peer_med_s).where(d["pe"] > 0)
+    d["need_cagr"] = [PN.growth_needed(float(pe), float(ep)) * 100
+                      if (pd.notna(pe) and pd.notna(ep) and pe > 0 and ep > 0) else np.nan
+                      for pe, ep in zip(d["pe"], end_pe_s)]
+    has_win = windows is not None and len(windows) > 0
+    tiers = []
+    for t, nc, np_v in zip(d.index, d["need_cagr"], np_s):
+        if pd.isna(nc):
+            tiers.append("Loss" if (pd.notna(np_v) and np_v <= 0) else "")
+        elif has_win and pd.notna(np_v) and np_v > 0:
+            near = PN.similar_size(windows[windows["ticker"] != t], float(np_v))
+            tiers.append(PN.verdict(PN.how_often(near, float(nc) / 100)["pct"]))
+        else:
+            tiers.append("Ordinary" if nc <= 12 else "Demanding" if nc <= 20 else "Rare" if nc <= 30 else "Very rare")
+    d["need_tier"] = tiers
     d["odd_sales"] = d["sales_yoy"] > ODD_SALES
     return d.sort_values(["steady", "hidden", "smooth_rank"], ascending=False)
 
@@ -278,8 +354,9 @@ def _bars(root: str, tickers) -> Dict[str, pd.DataFrame]:
 def scan(root: str = ROOT, bars: Optional[Dict[str, pd.DataFrame]] = None) -> pd.DataFrame:
     """The whole screen on the newest session in the NSE store."""
     from utils import nse_prices
-    q = _with_extra(fund_paths.QUARTERLY, fund_paths.EXT_QUARTERLY, root, ["sales", "op", "eps"])
-    a = _with_extra(fund_paths.ANNUAL, fund_paths.EXT_ANNUAL, root, ["roce", "sales", "op", "total_liab", "mcap_cr", "price_scr"])
+    q = _with_extra(fund_paths.QUARTERLY, fund_paths.EXT_QUARTERLY, root, ["sales", "op", "eps", "np"])
+    a = _with_extra(fund_paths.ANNUAL, fund_paths.EXT_ANNUAL, root,
+                    ["roce", "sales", "op", "total_liab", "cfo", "ccc_days", "debtor_days", "inventory_days", "mcap_cr", "price_scr"])
     last = nse_prices.last_date()
     if q.empty or last is None:
         return pd.DataFrame()
@@ -293,7 +370,8 @@ def scan(root: str = ROOT, bars: Optional[Dict[str, pd.DataFrame]] = None) -> pd
     caps = _market_caps(a, p["close"])
     info = info.reindex(info.index.union(caps.index))
     info["mcap_cr"] = caps.reindex(info.index).fillna(pd.to_numeric(info.get("mcap_cr"), errors="coerce"))
-    return screen(p, result_features(q, a, pd.Timestamp(last)), info)
+    windows = PN.load_windows(root)
+    return screen(p, result_features(q, a, pd.Timestamp(last)), info, windows=windows)
 
 
 def grade(log: pd.DataFrame, bars: Dict[str, pd.DataFrame]) -> pd.DataFrame:
@@ -345,4 +423,6 @@ def load_latest(root: str = ROOT) -> pd.DataFrame:
         return pd.DataFrame()
     d = pd.read_csv(path, parse_dates=["as_of", "quarter", "year", "jump_date"], index_col="ticker")
     d["which"], d["missing"] = d["which"].fillna(""), d["missing"].fillna("")
+    if "need_tier" in d:
+        d["need_tier"] = d["need_tier"].fillna("")
     return d
