@@ -42,8 +42,26 @@ def test_all_eight_agent_tools_return_strict_json():
     r8 = at.get_journal_insights()
     assert isinstance(r8, dict)
 
+    # Multibagger MCP tool & enrichments
+    r_mb_all = at.get_multibagger_screen(pattern="all", limit=5)
+    assert r_mb_all["counts"]["steady"] >= 1 and len(r_mb_all["results"]) >= 1
+    assert "live_record_summary" in r_mb_all
+    r_mb_cs = at.get_multibagger_screen(pattern="cash_snap", limit=5)
+    assert r_mb_cs["pattern_filter"] == "cash_snap" and isinstance(r_mb_cs["results"], list)
+    r_mb_syms = at.get_multibagger_screen(symbols=["AARTIDRUGS", "CHALET", "TDPOWERSYS"])
+    assert r_mb_syms["matched_count"] == 3 and r_mb_syms["not_found"] == []
+    r_scans_mb = at.get_scans_and_breakouts(scan_type="multibagger", limit=5)
+    assert "multibagger" in r_scans_mb and "results" in r_scans_mb["multibagger"]
+    r_dos_mb = at.get_stock_dossier("AARTIDRUGS")
+    assert r_dos_mb["multibagger_and_price_needs"]["available"] is True
+    r_aud_mb = at.audit_portfolio(["AARTIDRUGS", "CHALET", "TDPOWERSYS"])
+    assert r_aud_mb["portfolio_health_summary"]["multibagger_steady"] >= 1
+    assert r_aud_mb["portfolio_health_summary"]["multibagger_hidden"] >= 1
+    assert "multibagger_patterns" in r_aud_mb["holdings_audit"][0]
+    assert "need_5y_cagr_pct" in r_aud_mb["holdings_audit"][0]
+
     # Strict RFC-8259 JSON check (rejects NaN / Infinity)
-    for obj in (r1, r2, r3, r4, r5, r6, r7, r8):
+    for obj in (r1, r2, r3, r4, r5, r6, r7, r8, r_mb_all, r_mb_cs, r_mb_syms, r_scans_mb, r_dos_mb, r_aud_mb):
         json.dumps(obj, allow_nan=False)
 
 
@@ -69,8 +87,10 @@ def test_mcp_server_registers_8_tools_and_enforces_bearer_auth():
         "get_scans_and_breakouts",
         "audit_portfolio",
         "get_journal_insights",
+        "get_multibagger_screen",
     }
     assert expected.issubset(names)
+    assert "get_multibagger_screen" in at._DISPATCH_MAP
 
     # Verify ASGI /health (200) and Bearer auth enforcement on /mcp (401 without token)
     app = dashboard_mcp.build_http_app(root=".", auth_token="super-secret-test-token")

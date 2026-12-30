@@ -1325,6 +1325,16 @@ def get_stock_dossier(symbol: str, *, root: str = ".") -> dict:
             out["model_a_benchmark"] = {"status": _mab.get("status"), "reason": _mab.get("reason", "")}
     except Exception:
         pass
+    try:
+        _, _mb_map = _load_multibagger_map(root=root)
+        _mb_row = _mb_map.get(sym_exact)
+        out["multibagger_and_price_needs"] = (
+            {"available": True, **_multibagger_row_brief(_mb_row)}
+            if _mb_row is not None
+            else {"available": False}
+        )
+    except Exception:
+        out["multibagger_and_price_needs"] = {"available": False}
     return _sanitize(out)
 
 
@@ -1701,7 +1711,221 @@ def get_scans_and_breakouts(
         except Exception:
             out["b2b_volume"] = []
 
+    if st_q in ("multibagger", "steady_climber", "hidden_margin", "cash_snap"):
+        _mb_pat = "all" if st_q == "multibagger" else st_q
+        out["multibagger"] = get_multibagger_screen(pattern=_mb_pat, limit=lim, root=root)
+
     return _sanitize(out)
+
+
+# ===================================================================== MULTIBAGGER HELPERS & TOOL 13
+_MB_WATCH_COLS = ("recovering", "held_jump", "quiet_leader", "two_big_days", "cash_snap")
+
+
+def _mb_bool(val: Any) -> bool:
+    if isinstance(val, (bool, np.bool_)):
+        return bool(val)
+    return str(val or "").strip().lower() in ("true", "1", "yes")
+
+
+def _mb_bool_series(df: pd.DataFrame, col: str) -> pd.Series:
+    if col not in df.columns:
+        return pd.Series(False, index=df.index)
+    return df[col].map(_mb_bool).astype(bool)
+
+
+def _load_multibagger_map(root: str = ".") -> Tuple[pd.DataFrame, Dict[str, Any]]:
+    mb = _load_csv_cached(os.path.join(root, "data", "multibagger_latest.csv"))
+    if mb.empty or "ticker" not in mb.columns:
+        return pd.DataFrame(), {}
+    d = mb.copy()
+    d["_sym"] = d["ticker"].map(_norm_sym)
+    d = d[d["_sym"] != ""].drop_duplicates("_sym", keep="first")
+    by_sym = {str(r["_sym"]): r for _, r in d.iterrows()}
+    return d, by_sym
+
+
+def _multibagger_row_brief(row: Any) -> Dict[str, Any]:
+    return {
+        "which": "" if pd.isna(row.get("which")) else str(row.get("which") or ""),
+        "steady": _mb_bool(row.get("steady")),
+        "hidden": _mb_bool(row.get("hidden")),
+        "cash_snap": _mb_bool(row.get("cash_snap")),
+        "steps": int(pd.to_numeric(row.get("steps"), errors="coerce") or 0),
+        "missing": "" if pd.isna(row.get("missing")) else str(row.get("missing") or ""),
+        "smooth_rank": row.get("smooth_rank"),
+        "sales_yoy": row.get("sales_yoy"),
+        "margin_chg": row.get("margin_chg"),
+        "op_year": row.get("op_year"),
+        "margin_year": row.get("margin_year"),
+        "roce_chg": row.get("roce_chg"),
+        "cfo_op_2y": row.get("cfo_op_2y"),
+        "ccc_chg": row.get("ccc_chg"),
+        "pe": row.get("pe"),
+        "need_cagr": row.get("need_cagr"),
+        "need_tier": "" if pd.isna(row.get("need_tier")) else str(row.get("need_tier") or ""),
+        "vs_200d": row.get("vs_200d"),
+    }
+
+
+def get_multibagger_screen(
+    pattern: str = "all",
+    symbols: Optional[Any] = None,
+    above_200dma: bool = False,
+    min_turn_cr: float = 2.0,
+    max_mcap_cr: Optional[float] = None,
+    industry: Optional[str] = None,
+    limit: int = 25,
+    *,
+    root: str = ".",
+) -> dict:
+    """Query cached Multibagger screen (Steady Climber, Hidden Margin, Watch patterns incl. Cash & WC snap) & 'What must be true' expectations."""
+    d, _ = _load_multibagger_map(root=root)
+    if d.empty:
+        return {"error": "Multibagger snapshot (data/multibagger_latest.csv) not available."}
+
+    as_of = str(d["as_of"].max()) if "as_of" in d.columns else ""
+    total_checked = int(len(d))
+    pat_q = str(pattern or "all").strip().lower()
+    lim = max(1, min(int(limit or 25), 100))
+
+    b_steady = _mb_bool_series(d, "steady")
+    b_hidden = _mb_bool_series(d, "hidden")
+    b_cash = _mb_bool_series(d, "cash_snap")
+    b_rec = _mb_bool_series(d, "recovering")
+    b_jump = _mb_bool_series(d, "held_jump")
+    b_quiet = _mb_bool_series(d, "quiet_leader")
+    b_big = _mb_bool_series(d, "two_big_days")
+    steps_s = pd.to_numeric(d["steps"], errors="coerce").fillna(0) if "steps" in d.columns else pd.Series(0, index=d.index)
+    pats_s = pd.to_numeric(d["patterns"], errors="coerce").fillna(0) if "patterns" in d.columns else pd.Series(0, index=d.index)
+
+    counts = {
+        "steady": int(b_steady.sum()),
+        "hidden": int(b_hidden.sum()),
+        "one_test_short": int(((steps_s == 2) & ~b_steady).sum()),
+        "cash_snap": int(b_cash.sum()),
+        "recovering": int(b_rec.sum()),
+        "held_jump": int(b_jump.sum()),
+        "quiet_leader": int(b_quiet.sum()),
+        "two_big_days": int(b_big.sum()),
+    }
+
+    def _pat_mask(p_key: str) -> pd.Series:
+        if p_key in ("steady", "steady_climber"):
+            return b_steady
+        if p_key in ("hidden", "hidden_margin"):
+            return b_hidden
+        if p_key in ("near", "one_test_short"):
+            return (steps_s == 2) & ~b_steady
+        if p_key == "watch":
+            return b_rec | b_jump | b_quiet | b_big | b_cash
+        if p_key == "cash_snap":
+            return b_cash
+        if p_key == "recovering":
+            return b_rec
+        if p_key == "held_jump":
+            return b_jump
+        if p_key == "quiet_leader":
+            return b_quiet
+        if p_key == "two_big_days":
+            return b_big
+        if p_key == "any":
+            return pats_s > 0
+        return b_steady | b_hidden
+
+    not_found: List[str] = []
+    sym_mode = False
+    if symbols is not None:
+        if isinstance(symbols, str):
+            raw_list = [s.strip() for s in symbols.replace("\n", ",").split(",") if s.strip()]
+        elif isinstance(symbols, (list, tuple)):
+            raw_list = [str(s).strip() for s in symbols if str(s).strip()]
+        else:
+            raw_list = []
+        clean_syms = list(dict.fromkeys(_norm_sym(s) for s in raw_list if _norm_sym(s)))
+        if clean_syms:
+            sym_mode = True
+            present = set(d["_sym"].tolist())
+            not_found = [s for s in clean_syms if s not in present]
+            mask = d["_sym"].isin(clean_syms)
+            if pat_q != "all":
+                mask = mask & _pat_mask(pat_q)
+            sub = d[mask].copy()
+        else:
+            sub = d[_pat_mask(pat_q)].copy()
+    else:
+        sub = d[_pat_mask(pat_q)].copy()
+        if min_turn_cr is not None and "turn_cr" in sub.columns:
+            sub = sub[pd.to_numeric(sub["turn_cr"], errors="coerce").fillna(0) >= float(min_turn_cr)]
+        if max_mcap_cr is not None and "mcap_cr" in sub.columns:
+            sub = sub[pd.to_numeric(sub["mcap_cr"], errors="coerce") <= float(max_mcap_cr)]
+        if industry and "industry" in sub.columns:
+            iq = str(industry).strip().lower()
+            sub = sub[sub["industry"].astype(str).str.lower().str.contains(iq, na=False)]
+        if above_200dma and "vs_200d" in sub.columns:
+            sub = sub[pd.to_numeric(sub["vs_200d"], errors="coerce") > 0]
+
+    sub = sub.assign(
+        _s_steady=_mb_bool_series(sub, "steady").astype(int),
+        _s_hidden=_mb_bool_series(sub, "hidden").astype(int),
+        _s_pats=pd.to_numeric(sub["patterns"], errors="coerce").fillna(0) if "patterns" in sub.columns else 0,
+        _s_steps=pd.to_numeric(sub["steps"], errors="coerce").fillna(0) if "steps" in sub.columns else 0,
+        _s_sm=pd.to_numeric(sub["smooth_rank"], errors="coerce").fillna(-1) if "smooth_rank" in sub.columns else -1,
+    ).sort_values(["_s_steady", "_s_hidden", "_s_pats", "_s_steps", "_s_sm"], ascending=False)
+
+    matched_count = int(len(sub))
+    cap = max(lim, matched_count) if sym_mode else lim
+
+    # Enrich with v3_state and val_rating from valuation_snapshot.csv
+    vs = _load_csv_cached(os.path.join(root, "data", "valuation_snapshot.csv"))
+    v3_map: Dict[str, str] = {}
+    vr_map: Dict[str, str] = {}
+    if not vs.empty and "ticker" in vs.columns:
+        vs_s = vs["ticker"].map(_norm_sym)
+        if "v3_state" in vs.columns:
+            v3_map = dict(zip(vs_s, vs["v3_state"].fillna("").astype(str)))
+        if "rating" in vs.columns:
+            vr_map = dict(zip(vs_s, vs["rating"].fillna("").astype(str)))
+
+    results = []
+    for _, row in sub.head(cap).iterrows():
+        sym = str(row["_sym"])
+        results.append({
+            "symbol": sym,
+            "name": "" if pd.isna(row.get("name")) else str(row.get("name") or ""),
+            "industry": "" if pd.isna(row.get("industry")) else str(row.get("industry") or ""),
+            "close": row.get("close"),
+            "mcap_cr": row.get("mcap_cr"),
+            "turn_cr": row.get("turn_cr"),
+            "ret_6m": row.get("ret_6m"),
+            "v3_state": v3_map.get(sym, ""),
+            "val_rating": vr_map.get(sym, ""),
+            **_multibagger_row_brief(row),
+        })
+
+    # Live record summary from multibagger_log.csv
+    log_df = _load_csv_cached(os.path.join(root, "data", "multibagger_log.csv"))
+    live_summary: Dict[str, Any] = {"since": "", "total_logged": 0, "by_pattern": {}}
+    if not log_df.empty and "pattern" in log_df.columns:
+        live_summary = {
+            "since": str(log_df["signal_date"].min()) if "signal_date" in log_df.columns else "",
+            "total_logged": int(len(log_df)),
+            "by_pattern": {str(k): int(v) for k, v in log_df["pattern"].value_counts().items()},
+        }
+
+    payload: Dict[str, Any] = {
+        "as_of": as_of,
+        "total_checked": total_checked,
+        "pattern_filter": pat_q,
+        "counts": counts,
+        "matched_count": matched_count,
+        "returned_count": len(results),
+        "results": results,
+        "live_record_summary": live_summary,
+    }
+    if sym_mode:
+        payload["not_found"] = not_found
+    return _sanitize(payload)
 
 
 # ===================================================================== TOOL 7
@@ -1725,6 +1949,7 @@ def audit_portfolio(symbols: Any, *, root: str = ".") -> dict:
     idx = df.set_index("_sym", drop=False)
     present_syms = [sym for sym in clean_syms if sym in idx.index]
     ohlcv_map = _ohlcv_derived_metrics(present_syms, root=root, as_of=as_of)
+    _, mb_map = _load_multibagger_map(root=root)
 
     rows = []
     missing = []
@@ -1737,6 +1962,10 @@ def audit_portfolio(symbols: Any, *, root: str = ".") -> dict:
         "below_200dma": 0,
         "below_fx_stop": 0,
         "technical_warning": 0,
+        "multibagger_steady": 0,
+        "multibagger_hidden": 0,
+        "multibagger_watch": 0,
+        "multibagger_one_short": 0,
     }
 
     for sym in clean_syms:
@@ -1814,6 +2043,33 @@ def audit_portfolio(symbols: Any, *, root: str = ".") -> dict:
         item["simba_vol_x"] = r.get("simba_vol_x")
         item["technical_flags"] = tech_flags
         item["audit_grade"] = grade
+        mb_r = mb_map.get(sym)
+        if mb_r is not None:
+            mb_steady = _mb_bool(mb_r.get("steady"))
+            mb_hidden = _mb_bool(mb_r.get("hidden"))
+            mb_watch = any(_mb_bool(mb_r.get(c)) for c in _MB_WATCH_COLS)
+            mb_steps = int(pd.to_numeric(mb_r.get("steps"), errors="coerce") or 0)
+            if mb_steady:
+                counts["multibagger_steady"] += 1
+            if mb_hidden:
+                counts["multibagger_hidden"] += 1
+            if mb_watch:
+                counts["multibagger_watch"] += 1
+            if mb_steps == 2 and not mb_steady:
+                counts["multibagger_one_short"] += 1
+            item["multibagger_patterns"] = "" if pd.isna(mb_r.get("which")) else str(mb_r.get("which") or "")
+            item["multibagger_steps"] = mb_steps
+            item["multibagger_missing"] = "" if pd.isna(mb_r.get("missing")) else str(mb_r.get("missing") or "")
+            item["need_5y_cagr_pct"] = mb_r.get("need_cagr")
+            item["need_tier"] = "" if pd.isna(mb_r.get("need_tier")) else str(mb_r.get("need_tier") or "")
+            item["cfo_op_2y"] = mb_r.get("cfo_op_2y")
+        else:
+            item["multibagger_patterns"] = ""
+            item["multibagger_steps"] = None
+            item["multibagger_missing"] = ""
+            item["need_5y_cagr_pct"] = None
+            item["need_tier"] = ""
+            item["cfo_op_2y"] = None
         rows.append(item)
 
     return _sanitize({
@@ -2598,11 +2854,11 @@ OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "get_scans_and_breakouts",
-            "description": "Fetch latest Breakout Log hits (52W high / ATH / Squeeze), Consensus Agreement hits, Earnings Inflection leaders, SIMBA v1/v2 VCP/Dryup setups, 50-DMA Base Huggers, Smooth-Leader Core, and Back-to-Back Institutional Volume bursts.",
+            "description": "Fetch latest Breakout Log hits (52W high / ATH / Squeeze), Consensus Agreement hits, Earnings Inflection leaders, SIMBA v1/v2 VCP/Dryup setups, 50-DMA Base Huggers, Smooth-Leader Core, Back-to-Back Institutional Volume bursts, and Multibagger screen.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "scan_type": {"type": "string", "enum": ["all", "breakouts", "consensus", "earnings_inflection", "simba", "simba_v2", "dma50_huggers", "smooth_core", "b2b_volume"]},
+                    "scan_type": {"type": "string", "enum": ["all", "breakouts", "consensus", "earnings_inflection", "simba", "simba_v2", "dma50_huggers", "smooth_core", "b2b_volume", "multibagger"]},
                     "max_sessions_ago": {"type": "integer", "description": "Max trading sessions since breakout (default 10)."},
                     "limit": {"type": "integer", "description": "Max rows per scan (default 15)."},
                 },
@@ -2714,6 +2970,32 @@ OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_multibagger_screen",
+            "description": (
+                "Query the cached Multibagger screen (Steady Climber, Hidden Margin, Watch patterns including Cash & WC snap) "
+                "and 'What must be true' 5Y EPS CAGR expectations, or check a specific list of portfolio symbols."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "pattern": {
+                        "type": "string",
+                        "enum": ["all", "steady", "hidden", "near", "watch", "cash_snap", "recovering", "held_jump", "quiet_leader", "two_big_days", "any"],
+                        "description": "Pattern filter (default 'all' = Steady Climber or Hidden Margin; when symbols are passed, 'all' returns every requested symbol).",
+                    },
+                    "symbols": {"type": "array", "items": {"type": "string"}, "description": "Optional list of NSE symbols to score (e.g. portfolio holdings)."},
+                    "above_200dma": {"type": "boolean", "description": "Optional filter to keep only stocks above 200-DMA (default false)."},
+                    "min_turn_cr": {"type": "number", "description": "Min 63d median daily turnover in ₹ Cr (default 2.0)."},
+                    "max_mcap_cr": {"type": "number", "description": "Optional max market cap in ₹ Cr."},
+                    "industry": {"type": "string", "description": "Optional industry substring filter."},
+                    "limit": {"type": "integer", "description": "Max rows returned (default 25, max 100)."},
+                },
+            },
+        },
+    },
 ]
 
 _DISPATCH_MAP = {
@@ -2729,6 +3011,7 @@ _DISPATCH_MAP = {
     "get_winner_radar": get_winner_radar,
     "get_stock_story": get_stock_story,
     "get_technical_cockpit": get_technical_cockpit,
+    "get_multibagger_screen": get_multibagger_screen,
 }
 
 

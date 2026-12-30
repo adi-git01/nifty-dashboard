@@ -141,13 +141,14 @@ def build_mcp_server(root: str = REPO_ROOT):
         max_sessions_ago: int = 10,
         limit: int = 15,
     ) -> dict:
-        """Fetch latest Breakout Log hits, Consensus Agreement hits, Earnings Inflection leaders, SIMBA v1/v2 setups, 50-DMA Base Huggers, Smooth-Leader Core, and Back-to-Back Volume ('all', 'breakouts', 'consensus', 'earnings_inflection', 'simba', 'simba_v2', 'dma50_huggers', 'smooth_core', 'b2b_volume')."""
+        """Fetch latest Breakout Log hits, Consensus Agreement hits, Earnings Inflection leaders, SIMBA v1/v2 setups, 50-DMA Base Huggers, Smooth-Leader Core, Back-to-Back Volume, and Multibagger screen ('all', 'breakouts', 'consensus', 'earnings_inflection', 'simba', 'simba_v2', 'dma50_huggers', 'smooth_core', 'b2b_volume', 'multibagger')."""
         return at.get_scans_and_breakouts(scan_type=scan_type, max_sessions_ago=max_sessions_ago, limit=limit, root=root)
 
     @mcp.tool()
     def audit_portfolio(symbols: List[str]) -> dict:
         """Audit a list of NSE stock symbols (e.g. from Kite MCP or Dhan) against Stage-2, 50/200-DMA,
-        Earnings Inflection, V3-Cycle sector state (HARD_EXIT warnings), and G4c eligibility."""
+        Earnings Inflection, V3-Cycle sector state (HARD_EXIT warnings), G4c eligibility, Multibagger patterns,
+        and 'What must be true' 5Y EPS expectations."""
         return at.audit_portfolio(symbols=symbols, root=root)
 
     @mcp.tool()
@@ -210,6 +211,24 @@ def build_mcp_server(root: str = REPO_ROOT):
         return at.get_technical_cockpit(
             symbol=symbol, lookback_days=lookback_days, asof=asof,
             capital=capital, risk_pct=risk_pct, root=root,
+        )
+
+    @mcp.tool()
+    def get_multibagger_screen(
+        pattern: str = "all",
+        symbols: Optional[List[str]] = None,
+        above_200dma: bool = False,
+        min_turn_cr: float = 2.0,
+        max_mcap_cr: Optional[float] = None,
+        industry: Optional[str] = None,
+        limit: int = 25,
+    ) -> dict:
+        """Query the cached Multibagger screen (Steady Climber, Hidden Margin, Watch patterns including Cash & WC snap)
+        and 'What must be true' 5Y EPS CAGR expectations, or score a specific list of portfolio symbols."""
+        return at.get_multibagger_screen(
+            pattern=pattern, symbols=symbols, above_200dma=above_200dma,
+            min_turn_cr=min_turn_cr, max_mcap_cr=max_mcap_cr, industry=industry,
+            limit=limit, root=root,
         )
 
     return mcp

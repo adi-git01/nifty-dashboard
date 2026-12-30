@@ -318,5 +318,5 @@ def test_mcp_scan_types_registered():
     tool_defs = [t for t in at.OPENAI_TOOLS_SCHEMA if t["function"]["name"] == "get_scans_and_breakouts"]
     assert len(tool_defs) == 1
     enum_vals = tool_defs[0]["function"]["parameters"]["properties"]["scan_type"]["enum"]
-    assert "smooth_core" in enum_vals and "b2b_volume" in enum_vals
+    assert "smooth_core" in enum_vals and "b2b_volume" in enum_vals and "multibagger" in enum_vals
     assert callable(dmcp.build_mcp_server)
