@@ -95,3 +95,5 @@ Exec_Date,Signal_Date,Strategy,Tranche,Action,Symbol,Price,Shares,Amount,Cost_Bp
 2026-12-22,2026-12-21,V3A,T4,BUY,RATNAVEER,517.22,40.4191,20905.72,50.0,,V3-Lean Entry (Rank #11),ASM long-term Stage I
 2026-12-22,2026-12-21,V3A,T4,BUY,SKYGOLD,906.01,23.0746,20905.72,50.0,,V3-Lean Entry (Rank #12),ASM long-term Stage I
 2026-12-22,2026-12-21,V3A,T4,BUY,SPORTKING,249.24,83.6901,20858.91,50.0,,V3-Lean Entry (Rank #13),ASM long-term Stage I
+2026-12-31,2026-12-30,V3A,T1,SELL,KMEW,701.48,29.0904,20406.19,50.0,-1.83,Rank Decay (#87 > #54),
+2026-12-31,2026-12-30,V3A,T1,BUY,NRL,207.03,78.9633,16347.77,50.0,,V3-Lean Entry (Rank #3),ASM long-term Stage I

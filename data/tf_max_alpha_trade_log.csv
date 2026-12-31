@@ -89,3 +89,28 @@ date,book,tranche,action,symbol,industry,price,shares,value,pnl_pct,reason
 2026-12-23,G4c-Shielded,3,BUY,TIPSMUSIC,Entertainment,754.2,9.3886,7116.44,0.0,Rank #19
 2026-12-23,G4c-Shielded,3,BUY,METROPOLIS,Healthcare Services,659.0,10.7449,7116.44,0.0,Rank #22
 2026-12-23,G4c-Shielded,3,BUY,APOLLOHOSP,Healthcare Services,9610.0,0.7368,7116.44,0.0,Rank #25
+2026-12-31,TF-MaxAlpha,4,BUY,LAURUSLABS,Pharmaceuticals & Biotechnology,2684.0,6.2001,16724.57,0.0,Rank #1
+2026-12-31,TF-MaxAlpha,4,BUY,MENONBE,Auto Components,355.0,46.8759,16724.57,0.0,Rank #2
+2026-12-31,TF-MaxAlpha,4,BUY,DIACABS,Industrial Manufacturing,384.65,43.2626,16724.57,0.0,Rank #3
+2026-12-31,TF-MaxAlpha,4,BUY,MCX,Capital Markets,3840.0,4.3336,16724.57,0.0,Rank #4
+2026-12-31,TF-MaxAlpha,4,BUY,SANSERA,Auto Components,5525.0,3.0119,16724.57,0.0,Rank #5
+2026-12-31,TF-MaxAlpha,4,BUY,ACUTAAS,Chemicals & Petrochemicals,4222.9,3.9406,16724.57,0.0,Rank #6
+2026-12-31,TF-MaxAlpha,4,BUY,SAILIFE,Pharmaceuticals & Biotechnology,2243.2,7.4184,16724.57,0.0,Rank #7
+2026-12-31,TF-MaxAlpha,4,BUY,GLENMARK,Pharmaceuticals & Biotechnology,3373.0,4.9336,16724.57,0.0,Rank #8
+2026-12-31,TF-MaxAlpha,4,BUY,RUBICON,Unknown,2135.2,7.7936,16724.57,0.0,Rank #9
+2026-12-31,TF-MaxAlpha,4,BUY,ARIS,Construction,185.48,89.7183,16724.57,0.0,Rank #10
+2026-12-31,TF-MaxAlpha,4,BUY,CRAFTSMAN,Auto Components,14190.0,1.1727,16724.57,0.0,Rank #11
+2026-12-31,TF-MaxAlpha,4,BUY,RPEL,Industrial Products,1977.1,8.4168,16724.57,0.0,Rank #12
+2026-12-31,TF-MaxAlpha,4,BUY,ANANDRATHI,Capital Markets,2481.0,6.7074,16724.57,0.0,Rank #13
+2026-12-31,TF-MaxAlpha,4,BUY,HONASA,Personal Products,576.0,28.8905,16724.57,0.0,Rank #15
+2026-12-31,TF-MaxAlpha,4,BUY,KALYANKJIL,Consumer Durables,715.6,23.2545,16724.57,0.0,Rank #17
+2026-12-31,G4c-Shielded,4,BUY,LAURUSLABS,Pharmaceuticals & Biotechnology,2684.0,3.2178,8680.05,0.0,Rank #1
+2026-12-31,G4c-Shielded,4,BUY,MENONBE,Auto Components,355.0,24.3286,8680.05,0.0,Rank #2
+2026-12-31,G4c-Shielded,4,BUY,SAILIFE,Pharmaceuticals & Biotechnology,2243.2,3.8501,8680.05,0.0,Rank #3
+2026-12-31,G4c-Shielded,4,BUY,SANSERA,Auto Components,5525.0,1.5632,8680.05,0.0,Rank #4
+2026-12-31,G4c-Shielded,4,BUY,GLENMARK,Pharmaceuticals & Biotechnology,3373.0,2.5605,8680.05,0.0,Rank #5
+2026-12-31,G4c-Shielded,4,BUY,CRAFTSMAN,Auto Components,14190.0,0.6086,8680.05,0.0,Rank #6
+2026-12-31,G4c-Shielded,4,BUY,METROPOLIS,Healthcare Services,652.4,13.2383,8680.05,0.0,Rank #14
+2026-12-31,G4c-Shielded,4,BUY,VIJAYA,Healthcare Services,1530.0,5.6449,8680.05,0.0,Rank #22
+2026-12-31,G4c-Shielded,4,BUY,APOLLOHOSP,Healthcare Services,9443.0,0.9146,8680.05,0.0,Rank #23
+2026-12-31,G4c-Shielded,4,BUY,ARVIND,Textiles & Apparels,527.0,16.3883,8680.05,0.0,Rank #25
