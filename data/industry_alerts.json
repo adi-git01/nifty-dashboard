@@ -29,16 +29,10 @@
     "last_status": "BASING",
     "pending_status": null,
     "pending_days": 0,
-    "last_score": 41.8,
-    "last_date": "2026-11-27",
+    "last_score": 41.9,
+    "last_date": "2026-12-31",
     "score_side": null,
     "recent": [
-      {
-        "date": "2026-11-19",
-        "a50": 46.7,
-        "a200": 33.3,
-        "rs": -8.87
-      },
       {
         "date": "2026-11-20",
         "a50": 53.3,
@@ -62,6 +56,12 @@
         "a50": 60.0,
         "a200": 46.7,
         "rs": -7.03
+      },
+      {
+        "date": "2026-12-31",
+        "a50": 40.0,
+        "a200": 33.3,
+        "rs": -5.6
       }
     ],
     "history": [
@@ -74,10 +74,10 @@
     ],
     "last_reading": {
       "status": "BASING",
-      "score": 41.8,
-      "above_50": 53.3,
+      "score": 41.9,
+      "above_50": 52.0,
       "above_200": 44.0,
-      "med_rs": -7.14,
+      "med_rs": -6.49,
       "n_valid": 15,
       "n_members": 15
     }
@@ -112,16 +112,10 @@
     "last_status": "BASING",
     "pending_status": null,
     "pending_days": 0,
-    "last_score": 41.8,
-    "last_date": "2026-11-27",
+    "last_score": 41.9,
+    "last_date": "2026-12-31",
     "score_side": "below",
     "recent": [
-      {
-        "date": "2026-11-19",
-        "a50": 46.7,
-        "a200": 33.3,
-        "rs": -8.87
-      },
       {
         "date": "2026-11-20",
         "a50": 53.3,
@@ -145,6 +139,12 @@
         "a50": 60.0,
         "a200": 46.7,
         "rs": -7.03
+      },
+      {
+        "date": "2026-12-31",
+        "a50": 40.0,
+        "a200": 33.3,
+        "rs": -5.6
       }
     ],
     "history": [
@@ -157,10 +157,10 @@
     ],
     "last_reading": {
       "status": "BASING",
-      "score": 41.8,
-      "above_50": 53.3,
+      "score": 41.9,
+      "above_50": 52.0,
       "above_200": 44.0,
-      "med_rs": -7.14,
+      "med_rs": -6.49,
       "n_valid": 15,
       "n_members": 15
     }
@@ -179,16 +179,10 @@
     "last_status": "UPTREND",
     "pending_status": null,
     "pending_days": 0,
-    "last_score": 63.8,
-    "last_date": "2026-11-27",
+    "last_score": 64.1,
+    "last_date": "2026-12-31",
     "score_side": "above",
     "recent": [
-      {
-        "date": "2026-11-19",
-        "a50": 57.1,
-        "a200": 71.4,
-        "rs": -3.52
-      },
       {
         "date": "2026-11-20",
         "a50": 71.4,
@@ -212,6 +206,12 @@
         "a50": 66.7,
         "a200": 70.0,
         "rs": -5.54
+      },
+      {
+        "date": "2026-12-31",
+        "a50": 70.0,
+        "a200": 63.3,
+        "rs": -3.98
       }
     ],
     "history": [
@@ -230,10 +230,10 @@
     ],
     "last_reading": {
       "status": "UPTREND",
-      "score": 63.8,
-      "above_50": 68.6,
-      "above_200": 74.0,
-      "med_rs": -3.2,
+      "score": 64.1,
+      "above_50": 71.1,
+      "above_200": 72.4,
+      "med_rs": -3.3,
       "n_valid": 30,
       "n_members": 36
     }
@@ -252,16 +252,10 @@
     "last_status": "UPTREND",
     "pending_status": null,
     "pending_days": 0,
-    "last_score": 63.8,
-    "last_date": "2026-11-27",
+    "last_score": 64.1,
+    "last_date": "2026-12-31",
     "score_side": "above",
     "recent": [
-      {
-        "date": "2026-11-19",
-        "a50": 57.1,
-        "a200": 71.4,
-        "rs": -3.52
-      },
       {
         "date": "2026-11-20",
         "a50": 71.4,
@@ -285,6 +279,12 @@
         "a50": 66.7,
         "a200": 70.0,
         "rs": -5.54
+      },
+      {
+        "date": "2026-12-31",
+        "a50": 70.0,
+        "a200": 63.3,
+        "rs": -3.98
       }
     ],
     "history": [
@@ -303,10 +303,10 @@
     ],
     "last_reading": {
       "status": "UPTREND",
-      "score": 63.8,
-      "above_50": 68.6,
-      "above_200": 74.0,
-      "med_rs": -3.2,
+      "score": 64.1,
+      "above_50": 71.1,
+      "above_200": 72.4,
+      "med_rs": -3.3,
       "n_valid": 30,
       "n_members": 36
     }
@@ -325,16 +325,10 @@
     "last_status": "DOWNTREND",
     "pending_status": null,
     "pending_days": 0,
-    "last_score": 23.2,
-    "last_date": "2026-11-27",
+    "last_score": 25.0,
+    "last_date": "2026-12-31",
     "score_side": "below",
     "recent": [
-      {
-        "date": "2026-11-19",
-        "a50": 16.7,
-        "a200": 33.3,
-        "rs": -15.45
-      },
       {
         "date": "2026-11-20",
         "a50": 16.7,
@@ -358,15 +352,21 @@
         "a50": 14.3,
         "a200": 42.9,
         "rs": -11.91
+      },
+      {
+        "date": "2026-12-31",
+        "a50": 28.6,
+        "a200": 42.9,
+        "rs": -11.39
       }
     ],
     "history": [],
     "last_reading": {
       "status": "DOWNTREND",
-      "score": 23.2,
-      "above_50": 22.9,
-      "above_200": 35.2,
-      "med_rs": -15.49,
+      "score": 25.0,
+      "above_50": 25.2,
+      "above_200": 37.1,
+      "med_rs": -14.68,
       "n_valid": 7,
       "n_members": 10
     }
