@@ -1,15 +1,15 @@
 {
   "rule_hash": "c35c7fe16dc4",
   "inception_date": "2026-11-30",
-  "last_date": "2026-12-31",
-  "session_idx": 22,
-  "ew_liquid_nav": 956847.8467792198,
+  "last_date": "2027-01-01",
+  "session_idx": 23,
+  "ew_liquid_nav": 961891.93129803,
   "V3B": {
     "tranches": [
       {
         "id": 1,
         "offset": 0,
-        "cash": 104.9641759266059,
+        "cash": 104.98844916106448,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -91,7 +91,7 @@
       {
         "id": 2,
         "offset": 5,
-        "cash": 104.96417592660679,
+        "cash": 104.98844916106536,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -173,7 +173,7 @@
       {
         "id": 3,
         "offset": 10,
-        "cash": 104.96417592660507,
+        "cash": 104.98844916106364,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -255,7 +255,7 @@
       {
         "id": 4,
         "offset": 15,
-        "cash": 104.96417592660731,
+        "cash": 104.98844916106589,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -341,8 +341,8 @@
       {
         "id": 1,
         "offset": 0,
-        "cash": 82.14957411839714,
-        "unsettled_cash": 4081.237661938233,
+        "cash": 4164.350030015908,
+        "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
             "sh": 49.09339232395356,
@@ -423,7 +423,7 @@
       {
         "id": 2,
         "offset": 5,
-        "cash": 104.96417592660679,
+        "cash": 104.98844916106536,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -505,7 +505,7 @@
       {
         "id": 3,
         "offset": 10,
-        "cash": 104.96417592660507,
+        "cash": 104.98844916106364,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {
@@ -587,7 +587,7 @@
       {
         "id": 4,
         "offset": 15,
-        "cash": 104.96417592660731,
+        "cash": 104.98844916106589,
         "unsettled_cash": 0.0,
         "positions": {
           "CUPID": {

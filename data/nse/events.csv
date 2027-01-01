@@ -1,7 +1,4 @@
 symbol,date,purpose
-HDBFS,2026-12-31,Board Meeting Intimation
-SRGHFL,2026-12-31,Financial Results
-TMCINDIA,2026-12-31,Financial Results
 HEGAM,2027-01-01,Financial Results
 STYLEBAAZA,2027-01-01,Stock Split/Fund Raising
 TFL,2027-01-01,Fund Raising
@@ -10,11 +7,15 @@ GUJVICTORY,2027-01-02,Financial Results
 TARC,2027-01-02,Fund Raising/Other business matters
 MAHESHWARI,2027-01-04,Other business matters
 PATANJALI,2027-01-04,Buyback
+SUPREMEINF,2027-01-04,Board Meeting Intimation
+VIPIND,2027-01-05,Fund Raising
 TIPSFILMS,2027-01-06,Financial Results
 ANANDRATHI,2027-01-07,Financial Results
 PRISMOYO,2027-01-07,Financial Results
+DIGJAMLMTD,2027-01-08,Financial Results
 PLASTIBLEN,2027-01-08,Financial Results
 SAGCEM,2027-01-08,Fund Raising
+DMART,2027-01-09,Financial Results
 CRAMC,2027-01-11,Financial Results
 ICICIAMC,2027-01-11,Financial Results
 KOHINOOR,2027-01-11,Fund Raising/Other business matters
@@ -22,6 +23,7 @@ POONAWALLA,2027-01-11,Financial Results
 EIMCOELECO,2027-01-12,Financial Results/Other business matters
 GMBREW,2027-01-12,Financial Results
 HCLTECH,2027-01-12,Financial Results/Dividend
+SWARAJENG,2027-01-12,Financial Results
 TCS,2027-01-12,Financial Results/Dividend
 ELECON,2027-01-13,Financial Results/Other business matters
 ICICIGI,2027-01-13,Financial Results
@@ -39,6 +41,8 @@ HDFCBANK,2027-01-16,Financial Results
 ICICIBANK,2027-01-16,Financial Results
 INDIACEM,2027-01-16,Financial Results/Other business matters
 JKCEMENT,2027-01-16,Financial Results/Other business matters
+AETHER,2027-01-18,Financial Results/Other business matters
+JPPOWER,2027-01-18,Financial Results
 MANOMAY,2027-01-18,Bonus/Other business matters
 ULTRACEMCO,2027-01-18,Financial Results
 ADANIENSOL,2027-01-19,Financial Results
@@ -54,6 +58,7 @@ DRREDDY,2027-01-21,Financial Results
 GLOBUSSPR,2027-01-21,Financial Results
 MANKIND,2027-01-21,Financial Results
 MPHASIS,2027-01-21,Financial Results
+SURYODAY,2027-01-21,Financial Results
 UTIAMC,2027-01-21,Financial Results/Other business matters
 ATUL,2027-01-22,Financial Results
 CIPLA,2027-01-22,Financial Results
@@ -65,6 +70,7 @@ KOTAKBANK,2027-01-23,Financial Results
 SBFC,2027-01-23,Financial Results
 CAMS,2027-01-25,Financial Results/Dividend
 MAHLOG,2027-01-25,Financial Results/Other business matters
+MUTHOOTCAP,2027-01-25,Financial Results
 RML,2027-01-25,Financial Results
 M&MFIN,2027-01-27,Financial Results
 SHREDIGCEM,2027-01-27,Financial Results

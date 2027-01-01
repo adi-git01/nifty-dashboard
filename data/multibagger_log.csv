@@ -1,432 +1,450 @@
 signal_date,ticker,pattern,price,need_cagr,need_tier,sessions,return_pct,market_pct
-2026-12-29,ETERNAL.NS,steady,412.35,106.4,Very rare,2.0,1.13,-0.9
-2026-12-29,ROSSTECH.NS,steady,1567.9,43.0,Rare,2.0,-2.05,-0.9
-2026-12-29,DIVISLAB.NS,steady,13253.0,36.8,Very rare,2.0,-1.31,-0.9
-2026-12-29,NRL.NS,steady,203.4,35.2,Rare,2.0,3.8,-0.9
-2026-12-29,LAURUSLABS.NS,steady,2871.7,39.6,Very rare,2.0,-6.43,-0.9
-2026-12-29,KABRAEXTRU.NS,steady,776.65,90.5,Very rare,2.0,-2.59,-0.9
-2026-12-29,ATHERENERG.NS,steady,2160.0,,Loss,2.0,-2.88,-0.9
-2026-12-29,MBAPL.NS,steady,198.29,36.0,Very rare,2.0,3.23,-0.9
-2026-12-29,SSWL.NS,steady,474.0,12.0,Demanding,2.0,-0.41,-0.9
-2026-12-29,PPLPHARMA.NS,steady,269.86,,Loss,2.0,0.21,-0.9
-2026-12-29,LENSKART.NS,steady,715.5,54.2,Very rare,2.0,0.77,-0.9
-2026-12-29,SANSERA.NS,steady,5266.3,39.3,Very rare,2.0,4.19,-0.9
-2026-12-29,AARTIPHARM.NS,steady,1180.4,13.8,Demanding,2.0,-0.99,-0.9
-2026-12-29,MENONBE.NS,steady,372.8,19.9,Demanding,2.0,-3.3,-0.9
-2026-12-29,NAVINFLUOR.NS,steady,11730.0,38.0,Very rare,2.0,-4.58,-0.9
-2026-12-29,APLLTD.NS,steady,1170.1,12.0,Demanding,2.0,-2.36,-0.9
-2026-12-29,SPECTRUM.NS,steady,3593.4,23.6,Demanding,2.0,8.74,-0.9
-2026-12-29,RKFORGE.NS,steady,913.15,40.7,Very rare,2.0,0.22,-0.9
-2026-12-29,EIMCOELECO.NS,steady,2976.2,22.8,Demanding,2.0,0.46,-0.9
-2026-12-29,CYIENT.NS,steady,1392.4,33.4,Very rare,2.0,2.98,-0.9
-2026-12-29,SAMBHV.NS,steady,182.1,14.2,Demanding,2.0,0.49,-0.9
-2026-12-29,AKUMS.NS,steady,956.9,13.6,Demanding,2.0,-5.23,-0.9
-2026-12-29,BODALCHEM.NS,steady,133.63,12.0,Demanding,2.0,-0.15,-0.9
-2026-12-29,ARIS.NS,steady,186.03,16.3,Demanding,2.0,-2.82,-0.9
-2026-12-29,ASAHIINDIA.NS,steady,1145.9,26.8,Rare,2.0,0.36,-0.9
-2026-12-29,VSSL.NS,steady,414.95,12.0,Demanding,2.0,0.8,-0.9
-2026-12-29,HEGAM.NS,steady,338.1,12.0,Demanding,2.0,-1.97,-0.9
-2026-12-29,SKYGOLD.NS,steady,907.6,14.5,Demanding,2.0,-1.66,-0.9
-2026-12-29,AARTIDRUGS.NS,steady,531.7,12.0,Demanding,2.0,-4.58,-0.9
-2026-12-29,PTCIL.NS,steady,24675.0,79.3,Very rare,2.0,4.03,-0.9
-2026-12-29,UNIMECH.NS,steady,1912.6,27.1,Rare,2.0,1.22,-0.9
-2026-12-29,NRAIL.NS,steady,764.5,12.0,Ordinary,2.0,-4.63,-0.9
-2026-12-29,MEESHO.NS,steady,264.95,,Loss,2.0,4.91,-0.9
-2026-12-29,RUBICON.NS,steady,2081.4,26.8,Rare,2.0,2.27,-0.9
-2026-12-29,CHEMPLASTS.NS,steady,333.0,,Loss,2.0,3.21,-0.9
-2026-12-29,MOTILALOFS.NS,steady,1325.0,12.0,Demanding,2.0,2.04,-0.9
-2026-12-29,SHYAMMETL.NS,steady,1241.5,21.3,Rare,2.0,0.17,-0.9
-2026-12-29,MMFL.NS,steady,718.3,12.0,Demanding,2.0,-2.2,-0.9
-2026-12-29,SANGAMIND.NS,steady,709.65,12.0,Demanding,2.0,-0.7,-0.9
-2026-12-29,ICIL.NS,steady,679.75,30.0,Rare,2.0,0.91,-0.9
-2026-12-29,PAYTM.NS,steady,1624.8,52.9,Very rare,2.0,4.37,-0.9
-2026-12-29,SBCL.NS,steady,409.2,33.9,Rare,2.0,-7.48,-0.9
-2026-12-29,AVTNPL.NS,steady,101.61,12.0,Ordinary,2.0,-7.06,-0.9
-2026-12-29,ENTERO.NS,steady,1683.3,12.0,Demanding,2.0,-0.8,-0.9
-2026-12-29,SIGMAADV.NS,steady,922.05,20.8,Demanding,2.0,0.37,-0.9
-2026-12-29,SHADOWFAX.NS,steady,322.25,20.4,Demanding,2.0,3.63,-0.9
-2026-12-29,VADILALIND.NS,steady,8182.5,12.2,Demanding,2.0,-0.24,-0.9
-2026-12-29,MCX.NS,steady,3869.0,26.7,Rare,2.0,1.02,-0.9
-2026-12-29,IGIL.NS,steady,458.75,24.9,Rare,2.0,-0.2,-0.9
-2026-12-29,NITINSPIN.NS,steady,736.6,12.0,Demanding,2.0,-1.51,-0.9
-2026-12-29,BLISSGVS.NS,steady,741.1,17.4,Demanding,2.0,-3.39,-0.9
-2026-12-29,KOPRAN.NS,steady,274.95,12.0,Ordinary,2.0,-7.66,-0.9
-2026-12-29,NAZARA.NS,steady,372.2,140.1,Very rare,2.0,-0.12,-0.9
-2026-12-29,PCJEWELLER.NS,steady,12.9,12.0,Demanding,2.0,-3.64,-0.9
-2026-12-29,TATVA.NS,steady,1640.4,35.8,Rare,2.0,-1.44,-0.9
-2026-12-29,NYKAA.NS,steady,374.0,73.6,Very rare,2.0,3.1,-0.9
-2026-12-29,LOTUSDEV.NS,steady,199.26,20.9,Rare,2.0,-9.84,-0.9
-2026-12-29,BLUESTONE.NS,steady,785.5,40.5,Very rare,2.0,-0.8,-0.9
-2026-12-29,UFLEX.NS,steady,527.65,12.0,Demanding,2.0,0.0,-0.9
-2026-12-29,GHCLTEXTIL.NS,steady,131.32,12.0,Demanding,2.0,-0.95,-0.9
-2026-12-29,KROSS.NS,steady,254.65,12.0,Ordinary,2.0,-4.26,-0.9
-2026-12-29,HONASA.NS,steady,565.5,29.2,Rare,2.0,2.92,-0.9
-2026-12-29,MEDANTA.NS,steady,1606.4,18.2,Demanding,2.0,-0.37,-0.9
-2026-12-29,QPOWER.NS,steady,1696.8,42.0,Very rare,2.0,-0.28,-0.9
-2026-12-29,DBOL.NS,steady,151.17,12.0,Demanding,2.0,1.23,-0.9
-2026-12-29,GALAPREC.NS,steady,1483.3,13.6,Ordinary,2.0,-9.33,-0.9
-2026-12-29,GROWW.NS,steady,245.31,27.7,Rare,2.0,1.5,-0.9
-2026-12-29,NELCAST.NS,steady,189.31,17.3,Demanding,2.0,13.23,-0.9
-2026-12-29,SOLARA.NS,steady,744.55,37.0,Rare,2.0,-0.99,-0.9
-2026-12-29,ACUTAAS.NS,steady,4468.3,44.5,Very rare,2.0,-4.77,-0.9
-2026-12-29,ROLEXRINGS.NS,steady,193.84,12.0,Demanding,2.0,-2.0,-0.9
-2026-12-29,BHAGERIA.NS,steady,301.55,12.0,Demanding,2.0,8.29,-0.9
-2026-12-29,KIRIINDUS.NS,steady,470.75,12.0,Demanding,2.0,-0.54,-0.9
-2026-12-29,INDSWFTLAB.NS,steady,284.4,12.0,Ordinary,2.0,3.8,-0.9
-2026-12-29,GANDHAR.NS,steady,235.84,12.0,Demanding,2.0,-2.63,-0.9
-2026-12-29,AZAD.NS,steady,2599.7,36.9,Very rare,2.0,-1.83,-0.9
-2026-12-29,63MOONS.NS,steady,835.45,,Loss,2.0,-1.81,-0.9
-2026-12-29,LMW.NS,steady,18246.0,30.1,Rare,2.0,-0.09,-0.9
-2026-12-29,FEDDERSHOL.NS,steady,50.0,12.0,Ordinary,2.0,-4.32,-0.9
-2026-12-29,POONAWALLA.NS,steady,518.4,42.6,Very rare,2.0,0.89,-0.9
-2026-12-29,SMSPHARMA.NS,steady,496.55,12.7,Demanding,2.0,-7.41,-0.9
-2026-12-29,ESAFSFB.NS,steady,41.12,12.0,Demanding,2.0,1.65,-0.9
-2026-12-29,KPL.NS,steady,3550.3,12.0,Ordinary,2.0,5.24,-0.9
-2026-12-29,VIJAYA.NS,steady,1557.1,21.1,Demanding,2.0,2.44,-0.9
-2026-12-29,CPPLUS.NS,steady,4401.0,39.5,Very rare,2.0,4.06,-0.9
-2026-12-29,ETERNAL.NS,hidden,412.35,106.4,Very rare,2.0,1.13,-0.9
-2026-12-29,ROSSTECH.NS,hidden,1567.9,43.0,Rare,2.0,-2.05,-0.9
-2026-12-29,KALYANKJIL.NS,hidden,726.0,21.0,Rare,2.0,-4.3,-0.9
-2026-12-29,STYLEBAAZA.NS,hidden,567.7,,Loss,2.0,-18.99,-0.9
-2026-12-29,HMAAGRO.NS,hidden,38.02,12.0,Demanding,2.0,-12.7,-0.9
-2026-12-29,CRAFTSMAN.NS,hidden,13641.0,32.0,Very rare,2.0,2.64,-0.9
-2026-12-29,SGMART.NS,hidden,801.4,35.5,Very rare,2.0,-0.83,-0.9
-2026-12-29,CENTUM.NS,hidden,5144.8,34.4,Rare,2.0,-0.96,-0.9
-2026-12-29,CHALET.NS,hidden,945.6,14.0,Demanding,2.0,0.93,-0.9
-2026-12-29,SAKAR.NS,hidden,1009.5,19.1,Demanding,2.0,-2.47,-0.9
-2026-12-29,AVALON.NS,hidden,2196.0,31.1,Rare,2.0,-4.46,-0.9
-2026-12-29,BHARATSE.NS,hidden,194.36,12.0,Ordinary,2.0,-0.74,-0.9
-2026-12-29,RAMRAT.NS,hidden,412.45,12.8,Demanding,2.0,-0.61,-0.9
-2026-12-29,INNOVACAP.NS,hidden,980.7,12.0,Demanding,2.0,-0.25,-0.9
-2026-12-29,TDPOWERSYS.NS,hidden,606.65,30.1,Rare,2.0,-5.19,-0.9
-2026-12-29,PRICOLLTD.NS,hidden,589.9,12.0,Demanding,2.0,-3.37,-0.9
-2026-12-29,VINCOFE.NS,hidden,144.64,24.9,Demanding,2.0,-1.58,-0.9
-2026-12-29,COSMOFIRST.NS,hidden,741.7,12.0,Demanding,2.0,-1.59,-0.9
-2026-12-29,PRECWIRE.NS,hidden,365.3,21.0,Demanding,2.0,3.05,-0.9
-2026-12-29,NETWEB.NS,hidden,4129.6,41.3,Very rare,2.0,-3.53,-0.9
-2026-12-29,WINDMACHIN.NS,hidden,267.9,,Loss,2.0,-2.78,-0.9
-2026-12-29,TECHNOE.NS,hidden,910.2,17.3,Demanding,2.0,-0.15,-0.9
-2026-12-29,KLBRENG-B.NS,hidden,408.6,12.0,Ordinary,2.0,7.59,-0.9
-2026-12-29,RPTECH.NS,hidden,610.9,12.0,Demanding,2.0,1.31,-0.9
-2026-12-29,BUILDPRO.NS,hidden,150.95,12.0,Demanding,2.0,-0.89,-0.9
-2026-12-29,BCG.NS,hidden,7.92,12.0,Demanding,2.0,-2.9,-0.9
-2026-12-29,SRM.NS,hidden,381.85,12.0,Demanding,2.0,0.82,-0.9
-2026-12-29,POLYCAB.NS,hidden,7112.5,17.7,Demanding,2.0,2.64,-0.9
-2026-12-29,SOLEX.NS,hidden,510.2,12.0,Ordinary,2.0,-5.27,-0.9
-2026-12-29,AONESTEELS.NS,hidden,482.15,,,2.0,-16.41,-0.9
-2026-12-29,MILKYMIST.NS,hidden,310.65,,,2.0,4.35,-0.9
-2026-12-29,SSRETAIL.NS,hidden,608.3,,,2.0,-2.08,-0.9
-2026-12-29,XTRANET.NS,hidden,208.05,,,2.0,-0.55,-0.9
-2026-12-29,ROSSTECH.NS,recovering,1567.9,43.0,Rare,2.0,-2.05,-0.9
-2026-12-29,NRL.NS,recovering,203.4,35.2,Rare,2.0,3.8,-0.9
-2026-12-29,KABRAEXTRU.NS,recovering,776.65,90.5,Very rare,2.0,-2.59,-0.9
-2026-12-29,PPLPHARMA.NS,recovering,269.86,,Loss,2.0,0.21,-0.9
-2026-12-29,SPECTRUM.NS,recovering,3593.4,23.6,Demanding,2.0,8.74,-0.9
-2026-12-29,RKFORGE.NS,recovering,913.15,40.7,Very rare,2.0,0.22,-0.9
-2026-12-29,EIMCOELECO.NS,recovering,2976.2,22.8,Demanding,2.0,0.46,-0.9
-2026-12-29,CYIENT.NS,recovering,1392.4,33.4,Very rare,2.0,2.98,-0.9
-2026-12-29,AKUMS.NS,recovering,956.9,13.6,Demanding,2.0,-5.23,-0.9
-2026-12-29,ARIS.NS,recovering,186.03,16.3,Demanding,2.0,-2.82,-0.9
-2026-12-29,UNIMECH.NS,recovering,1912.6,27.1,Rare,2.0,1.22,-0.9
-2026-12-29,CHEMPLASTS.NS,recovering,333.0,,Loss,2.0,3.21,-0.9
-2026-12-29,MOTILALOFS.NS,recovering,1325.0,12.0,Demanding,2.0,2.04,-0.9
-2026-12-29,MMFL.NS,recovering,718.3,12.0,Demanding,2.0,-2.2,-0.9
-2026-12-29,PAYTM.NS,recovering,1624.8,52.9,Very rare,2.0,4.37,-0.9
-2026-12-29,SIGMAADV.NS,recovering,922.05,20.8,Demanding,2.0,0.37,-0.9
-2026-12-29,IGIL.NS,recovering,458.75,24.9,Rare,2.0,-0.2,-0.9
-2026-12-29,KOPRAN.NS,recovering,274.95,12.0,Ordinary,2.0,-7.66,-0.9
-2026-12-29,PCJEWELLER.NS,recovering,12.9,12.0,Demanding,2.0,-3.64,-0.9
-2026-12-29,TATVA.NS,recovering,1640.4,35.8,Rare,2.0,-1.44,-0.9
-2026-12-29,LOTUSDEV.NS,recovering,199.26,20.9,Rare,2.0,-9.84,-0.9
-2026-12-29,UFLEX.NS,recovering,527.65,12.0,Demanding,2.0,0.0,-0.9
-2026-12-29,HONASA.NS,recovering,565.5,29.2,Rare,2.0,2.92,-0.9
-2026-12-29,DBOL.NS,recovering,151.17,12.0,Demanding,2.0,1.23,-0.9
-2026-12-29,GALAPREC.NS,recovering,1483.3,13.6,Ordinary,2.0,-9.33,-0.9
-2026-12-29,NELCAST.NS,recovering,189.31,17.3,Demanding,2.0,13.23,-0.9
-2026-12-29,SOLARA.NS,recovering,744.55,37.0,Rare,2.0,-0.99,-0.9
-2026-12-29,ROLEXRINGS.NS,recovering,193.84,12.0,Demanding,2.0,-2.0,-0.9
-2026-12-29,KIRIINDUS.NS,recovering,470.75,12.0,Demanding,2.0,-0.54,-0.9
-2026-12-29,INDSWFTLAB.NS,recovering,284.4,12.0,Ordinary,2.0,3.8,-0.9
-2026-12-29,GANDHAR.NS,recovering,235.84,12.0,Demanding,2.0,-2.63,-0.9
-2026-12-29,63MOONS.NS,recovering,835.45,,Loss,2.0,-1.81,-0.9
-2026-12-29,ESAFSFB.NS,recovering,41.12,12.0,Demanding,2.0,1.65,-0.9
-2026-12-29,SAKAR.NS,recovering,1009.5,19.1,Demanding,2.0,-2.47,-0.9
-2026-12-29,KOLTEPATIL.NS,recovering,425.65,16.0,Demanding,2.0,-9.23,-0.9
-2026-12-29,MOREPENLAB.NS,recovering,77.29,12.0,Demanding,2.0,-9.73,-0.9
-2026-12-29,KRISHNADEF.NS,recovering,1401.3,12.0,Ordinary,2.0,3.12,-0.9
-2026-12-29,ARROWGREEN.NS,recovering,687.35,12.0,Ordinary,2.0,1.09,-0.9
-2026-12-29,BIRLACABLE.NS,recovering,246.2,12.0,Ordinary,2.0,-4.47,-0.9
-2026-12-29,BLUSPRING.NS,recovering,132.19,,Loss,2.0,-4.16,-0.9
-2026-12-29,SAREGAMA.NS,recovering,549.55,24.5,Rare,2.0,-2.93,-0.9
-2026-12-29,JSWHL.NS,recovering,12893.0,59.5,Very rare,2.0,-1.79,-0.9
-2026-12-29,ROTO.NS,recovering,77.29,19.5,Demanding,2.0,-3.69,-0.9
-2026-12-29,FAZE3Q.NS,recovering,649.4,15.8,Demanding,2.0,1.11,-0.9
-2026-12-29,MANALIPETC.NS,recovering,67.82,12.0,Demanding,2.0,-0.38,-0.9
-2026-12-29,HIKAL.NS,recovering,231.51,,Loss,2.0,-2.46,-0.9
-2026-12-29,TSFINV.NS,recovering,448.75,21.9,Rare,2.0,-6.93,-0.9
-2026-12-29,PGEL.NS,recovering,545.0,31.8,Rare,2.0,-4.96,-0.9
-2026-12-29,IDEAFORGE.NS,recovering,832.35,30.0,Demanding,2.0,-1.42,-0.9
-2026-12-29,KITEX.NS,recovering,162.82,,Loss,2.0,7.58,-0.9
-2026-12-29,MARKSANS.NS,recovering,276.05,12.0,Demanding,2.0,-1.47,-0.9
-2026-12-29,SASKEN.NS,recovering,2180.0,27.7,Rare,2.0,1.31,-0.9
-2026-12-29,NGLFINE.NS,recovering,3063.6,12.0,Ordinary,2.0,3.11,-0.9
-2026-12-29,IBULLSLTD.NS,recovering,25.98,12.0,Demanding,2.0,-2.77,-0.9
-2026-12-29,XPROINDIA.NS,recovering,1295.1,43.6,Rare,2.0,-3.39,-0.9
-2026-12-29,BETA.NS,recovering,1860.0,12.0,Ordinary,2.0,-0.94,-0.9
-2026-12-29,MSTCLTD.NS,recovering,588.9,12.0,Demanding,2.0,0.25,-0.9
-2026-12-29,ETERNAL.NS,held_jump,412.35,106.4,Very rare,2.0,1.13,-0.9
-2026-12-29,LAURUSLABS.NS,held_jump,2871.7,39.6,Very rare,2.0,-6.43,-0.9
-2026-12-29,PPLPHARMA.NS,held_jump,269.86,,Loss,2.0,0.21,-0.9
-2026-12-29,MENONBE.NS,held_jump,372.8,19.9,Demanding,2.0,-3.3,-0.9
-2026-12-29,APLLTD.NS,held_jump,1170.1,12.0,Demanding,2.0,-2.36,-0.9
-2026-12-29,RKFORGE.NS,held_jump,913.15,40.7,Very rare,2.0,0.22,-0.9
-2026-12-29,EIMCOELECO.NS,held_jump,2976.2,22.8,Demanding,2.0,0.46,-0.9
-2026-12-29,CYIENT.NS,held_jump,1392.4,33.4,Very rare,2.0,2.98,-0.9
-2026-12-29,SAMBHV.NS,held_jump,182.1,14.2,Demanding,2.0,0.49,-0.9
-2026-12-29,AARTIDRUGS.NS,held_jump,531.7,12.0,Demanding,2.0,-4.58,-0.9
-2026-12-29,NRAIL.NS,held_jump,764.5,12.0,Ordinary,2.0,-4.63,-0.9
-2026-12-29,CHEMPLASTS.NS,held_jump,333.0,,Loss,2.0,3.21,-0.9
-2026-12-29,MMFL.NS,held_jump,718.3,12.0,Demanding,2.0,-2.2,-0.9
-2026-12-29,SANGAMIND.NS,held_jump,709.65,12.0,Demanding,2.0,-0.7,-0.9
-2026-12-29,ICIL.NS,held_jump,679.75,30.0,Rare,2.0,0.91,-0.9
-2026-12-29,AVTNPL.NS,held_jump,101.61,12.0,Ordinary,2.0,-7.06,-0.9
-2026-12-29,IGIL.NS,held_jump,458.75,24.9,Rare,2.0,-0.2,-0.9
-2026-12-29,HONASA.NS,held_jump,565.5,29.2,Rare,2.0,2.92,-0.9
-2026-12-29,GALAPREC.NS,held_jump,1483.3,13.6,Ordinary,2.0,-9.33,-0.9
-2026-12-29,NELCAST.NS,held_jump,189.31,17.3,Demanding,2.0,13.23,-0.9
-2026-12-29,SOLARA.NS,held_jump,744.55,37.0,Rare,2.0,-0.99,-0.9
-2026-12-29,ACUTAAS.NS,held_jump,4468.3,44.5,Very rare,2.0,-4.77,-0.9
-2026-12-29,ROLEXRINGS.NS,held_jump,193.84,12.0,Demanding,2.0,-2.0,-0.9
-2026-12-29,POONAWALLA.NS,held_jump,518.4,42.6,Very rare,2.0,0.89,-0.9
-2026-12-29,KALYANKJIL.NS,held_jump,726.0,21.0,Rare,2.0,-4.3,-0.9
-2026-12-29,CRAFTSMAN.NS,held_jump,13641.0,32.0,Very rare,2.0,2.64,-0.9
-2026-12-29,CENTUM.NS,held_jump,5144.8,34.4,Rare,2.0,-0.96,-0.9
-2026-12-29,SAILIFE.NS,held_jump,2240.0,42.0,Very rare,2.0,-2.4,-0.9
-2026-12-29,SYNCOMF.NS,held_jump,32.21,12.0,Ordinary,2.0,-10.31,-0.9
-2026-12-29,SETL.NS,held_jump,557.25,36.6,Rare,2.0,-9.74,-0.9
-2026-12-29,WELSPUNLIV.NS,held_jump,267.45,31.5,Very rare,2.0,1.57,-0.9
-2026-12-29,INDGN.NS,held_jump,724.3,29.7,Rare,2.0,-1.13,-0.9
-2026-12-29,SHILPAMED.NS,held_jump,985.25,13.9,Demanding,2.0,-4.57,-0.9
-2026-12-29,KMEW.NS,held_jump,728.35,34.9,Rare,2.0,-1.1,-0.9
-2026-12-29,TCPLPACK.NS,held_jump,4732.8,18.2,Demanding,2.0,1.19,-0.9
-2026-12-29,GREAVESCOT.NS,held_jump,354.45,32.6,Very rare,2.0,2.12,-0.9
-2026-12-29,GLAND.NS,held_jump,3325.1,15.2,Demanding,2.0,1.56,-0.9
-2026-12-29,KOVAI.NS,held_jump,7449.0,12.0,Demanding,2.0,-1.11,-0.9
-2026-12-29,TECHM.NS,held_jump,905.3,21.3,Rare,2.0,1.4,-0.9
-2026-12-29,UNOMINDA.NS,held_jump,1410.0,30.6,Very rare,2.0,0.71,-0.9
-2026-12-29,ENGINERSIN.NS,held_jump,343.15,17.0,Demanding,2.0,-1.27,-0.9
-2026-12-29,STLNETWORK.NS,held_jump,44.86,,Loss,2.0,-7.69,-0.9
-2026-12-29,VRLLOG.NS,held_jump,307.55,12.0,Demanding,2.0,0.93,-0.9
-2026-12-29,SHARDAMOTR.NS,held_jump,1167.4,12.0,Demanding,2.0,-5.13,-0.9
-2026-12-29,PARAGMILK.NS,held_jump,352.1,20.6,Demanding,2.0,3.05,-0.9
-2026-12-29,HARSHA.NS,held_jump,535.15,16.1,Demanding,2.0,-1.21,-0.9
-2026-12-29,BOROLTD.NS,held_jump,318.25,21.6,Demanding,2.0,-2.84,-0.9
-2026-12-29,KSHINTL.NS,held_jump,1150.6,30.1,Rare,2.0,-1.76,-0.9
-2026-12-29,MARICO.NS,held_jump,944.35,34.6,Very rare,2.0,-0.77,-0.9
-2026-12-29,PDSL.NS,held_jump,442.95,26.5,Rare,2.0,0.2,-0.9
-2026-12-29,MINDACORP.NS,held_jump,816.6,16.5,Demanding,2.0,-0.05,-0.9
-2026-12-29,AEGISLOG.NS,held_jump,1560.6,62.4,Very rare,2.0,6.41,-0.9
-2026-12-29,KWIL.NS,held_jump,43.22,,Loss,2.0,0.67,-0.9
-2026-12-29,WESTLIFE.NS,held_jump,579.9,196.1,Very rare,2.0,2.49,-0.9
-2026-12-29,UNIONBANK.NS,held_jump,196.03,12.0,Demanding,2.0,0.57,-0.9
-2026-12-29,MANKIND.NS,held_jump,2828.0,19.0,Rare,2.0,0.65,-0.9
-2026-12-29,APOLLOHOSP.NS,held_jump,9460.0,15.0,Demanding,2.0,1.67,-0.9
-2026-12-29,ITCHOTELS.NS,held_jump,197.48,19.3,Rare,2.0,1.81,-0.9
-2026-12-29,KRISHNADEF.NS,held_jump,1401.3,12.0,Ordinary,2.0,3.12,-0.9
-2026-12-29,BAJFINANCE.NS,held_jump,1090.3,35.3,Very rare,2.0,1.27,-0.9
-2026-12-29,EMAMILTD.NS,held_jump,432.8,12.0,Demanding,2.0,0.92,-0.9
-2026-12-29,ORCHPHARMA.NS,held_jump,1067.25,43.6,Rare,2.0,-5.02,-0.9
-2026-12-29,MSUMI.NS,held_jump,41.9,19.9,Rare,2.0,-9.24,-0.9
-2026-12-29,ANURAS.NS,held_jump,1308.7,44.3,Very rare,2.0,-2.63,-0.9
-2026-12-29,VINDHYATEL.NS,held_jump,2256.3,12.0,Demanding,2.0,-6.9,-0.9
-2026-12-29,AMAGI.NS,held_jump,586.4,42.6,Very rare,2.0,2.2,-0.9
-2026-12-29,PGEL.NS,held_jump,545.0,31.8,Rare,2.0,-4.96,-0.9
-2026-12-29,BBL.NS,held_jump,2858.4,12.0,Demanding,2.0,-0.66,-0.9
-2026-12-29,MAPMYINDIA.NS,held_jump,798.15,18.3,Demanding,2.0,-5.87,-0.9
-2026-12-29,FRACTAL.NS,held_jump,851.5,25.7,Rare,2.0,-0.19,-0.9
-2026-12-29,ABREL.NS,held_jump,1230.2,12.0,Demanding,2.0,-1.51,-0.9
-2026-12-29,MOLDTKPAC.NS,held_jump,306.0,12.0,Ordinary,2.0,0.88,-0.9
-2026-12-29,NAVNETEDUL.NS,held_jump,125.22,12.0,Demanding,2.0,-0.15,-0.9
-2026-12-29,POLICYBZR.NS,held_jump,1264.9,37.9,Very rare,2.0,0.13,-0.9
-2026-12-29,TITAGARH.NS,held_jump,707.25,24.9,Rare,2.0,2.09,-0.9
-2026-12-29,INOXGREEN.NS,held_jump,120.22,31.6,Rare,2.0,-2.28,-0.9
-2026-12-29,PREMEXPLN.NS,held_jump,574.55,53.2,Very rare,2.0,-3.37,-0.9
-2026-12-29,BPLPHARMA.NS,held_jump,2488.9,129.0,Very rare,2.0,1.82,-0.9
-2026-12-29,ONIXSOLAR.NS,held_jump,317.45,12.0,Ordinary,2.0,-1.15,-0.9
-2026-12-29,SHUKRAMED.NS,held_jump,102.64,33.2,Rare,2.0,-1.62,-0.9
-2026-12-29,SKYWAYS.NS,held_jump,123.87,,,2.0,-9.47,-0.9
-2026-12-29,SMT.NS,held_jump,666.65,,,2.0,-3.22,-0.9
-2026-12-29,SYMBIOTEC.NS,held_jump,1767.6,,,2.0,-1.2,-0.9
-2026-12-29,ETERNAL.NS,quiet_leader,412.35,106.4,Very rare,2.0,1.13,-0.9
-2026-12-29,ATHERENERG.NS,quiet_leader,2160.0,,Loss,2.0,-2.88,-0.9
-2026-12-29,MBAPL.NS,quiet_leader,198.29,36.0,Very rare,2.0,3.23,-0.9
-2026-12-29,LENSKART.NS,quiet_leader,715.5,54.2,Very rare,2.0,0.77,-0.9
-2026-12-29,CYIENT.NS,quiet_leader,1392.4,33.4,Very rare,2.0,2.98,-0.9
-2026-12-29,ARIS.NS,quiet_leader,186.03,16.3,Demanding,2.0,-2.82,-0.9
-2026-12-29,NRAIL.NS,quiet_leader,764.5,12.0,Ordinary,2.0,-4.63,-0.9
-2026-12-29,SHYAMMETL.NS,quiet_leader,1241.5,21.3,Rare,2.0,0.17,-0.9
-2026-12-29,PAYTM.NS,quiet_leader,1624.8,52.9,Very rare,2.0,4.37,-0.9
-2026-12-29,NYKAA.NS,quiet_leader,374.0,73.6,Very rare,2.0,3.1,-0.9
-2026-12-29,LOTUSDEV.NS,quiet_leader,199.26,20.9,Rare,2.0,-9.84,-0.9
-2026-12-29,HONASA.NS,quiet_leader,565.5,29.2,Rare,2.0,2.92,-0.9
-2026-12-29,QPOWER.NS,quiet_leader,1696.8,42.0,Very rare,2.0,-0.28,-0.9
-2026-12-29,FEDDERSHOL.NS,quiet_leader,50.0,12.0,Ordinary,2.0,-4.32,-0.9
-2026-12-29,ESAFSFB.NS,quiet_leader,41.12,12.0,Demanding,2.0,1.65,-0.9
-2026-12-29,CPPLUS.NS,quiet_leader,4401.0,39.5,Very rare,2.0,4.06,-0.9
-2026-12-29,TFCILTD.NS,quiet_leader,155.66,44.9,Very rare,2.0,-35.82,-0.9
-2026-12-29,CUBEXTUB.NS,quiet_leader,222.28,16.0,Ordinary,2.0,-0.58,-0.9
-2026-12-29,KRISHANA.NS,quiet_leader,258.48,28.6,Rare,2.0,-0.94,-0.9
-2026-12-29,THELEELA.NS,quiet_leader,777.65,25.2,Rare,2.0,0.24,-0.9
-2026-12-29,CUPID.NS,quiet_leader,379.3,75.0,Very rare,2.0,-47.76,-0.9
-2026-12-29,COFORGE.NS,quiet_leader,2248.0,30.8,Very rare,2.0,1.87,-0.9
-2026-12-29,BLSE.NS,quiet_leader,177.99,40.6,Very rare,2.0,2.8,-0.9
-2026-12-29,PNB.NS,quiet_leader,142.15,12.0,Demanding,2.0,0.98,-0.9
-2026-12-29,KMEW.NS,quiet_leader,728.35,34.9,Rare,2.0,-1.1,-0.9
-2026-12-29,KAPSTON.NS,quiet_leader,119.6,42.4,Rare,2.0,-1.55,-0.9
-2026-12-29,TECHM.NS,quiet_leader,905.3,21.3,Rare,2.0,1.4,-0.9
-2026-12-29,CNL.NS,quiet_leader,1179.5,12.0,Ordinary,2.0,-3.82,-0.9
-2026-12-29,ENGINERSIN.NS,quiet_leader,343.15,17.0,Demanding,2.0,-1.27,-0.9
-2026-12-29,STLNETWORK.NS,quiet_leader,44.86,,Loss,2.0,-7.69,-0.9
-2026-12-29,VRLLOG.NS,quiet_leader,307.55,12.0,Demanding,2.0,0.93,-0.9
-2026-12-29,PETRONET.NS,quiet_leader,343.15,12.0,Demanding,2.0,-1.81,-0.9
-2026-12-29,AGARWALEYE.NS,quiet_leader,592.7,48.2,Very rare,2.0,-1.61,-0.9
-2026-12-29,LODHA.NS,quiet_leader,1200.0,16.5,Demanding,2.0,6.67,-0.9
-2026-12-29,GRAPHITE.NS,quiet_leader,769.75,34.0,Very rare,2.0,0.08,-0.9
-2026-12-29,PAISALO.NS,quiet_leader,71.51,28.9,Rare,2.0,-1.48,-0.9
-2026-12-29,TAALTECH.NS,quiet_leader,788.65,12.0,Ordinary,2.0,-2.15,-0.9
-2026-12-29,DHANBANK.NS,quiet_leader,38.6,17.6,Demanding,2.0,-3.65,-0.9
-2026-12-29,PVP.NS,quiet_leader,36.91,60.5,Rare,2.0,-1.54,-0.9
-2026-12-29,BIRLACABLE.NS,quiet_leader,246.2,12.0,Ordinary,2.0,-4.47,-0.9
-2026-12-29,SSWL.NS,two_big_days,474.0,12.0,Demanding,2.0,-0.41,-0.9
-2026-12-29,MENONBE.NS,two_big_days,372.8,19.9,Demanding,2.0,-3.3,-0.9
-2026-12-29,APLLTD.NS,two_big_days,1170.1,12.0,Demanding,2.0,-2.36,-0.9
-2026-12-29,EIMCOELECO.NS,two_big_days,2976.2,22.8,Demanding,2.0,0.46,-0.9
-2026-12-29,HEGAM.NS,two_big_days,338.1,12.0,Demanding,2.0,-1.97,-0.9
-2026-12-29,AARTIDRUGS.NS,two_big_days,531.7,12.0,Demanding,2.0,-4.58,-0.9
-2026-12-29,NRAIL.NS,two_big_days,764.5,12.0,Ordinary,2.0,-4.63,-0.9
-2026-12-29,CHEMPLASTS.NS,two_big_days,333.0,,Loss,2.0,3.21,-0.9
-2026-12-29,ICIL.NS,two_big_days,679.75,30.0,Rare,2.0,0.91,-0.9
-2026-12-29,IGIL.NS,two_big_days,458.75,24.9,Rare,2.0,-0.2,-0.9
-2026-12-29,PCJEWELLER.NS,two_big_days,12.9,12.0,Demanding,2.0,-3.64,-0.9
-2026-12-29,KROSS.NS,two_big_days,254.65,12.0,Ordinary,2.0,-4.26,-0.9
-2026-12-29,NELCAST.NS,two_big_days,189.31,17.3,Demanding,2.0,13.23,-0.9
-2026-12-29,ROLEXRINGS.NS,two_big_days,193.84,12.0,Demanding,2.0,-2.0,-0.9
-2026-12-29,INDSWFTLAB.NS,two_big_days,284.4,12.0,Ordinary,2.0,3.8,-0.9
-2026-12-29,HMAAGRO.NS,two_big_days,38.02,12.0,Demanding,2.0,-12.7,-0.9
-2026-12-29,SYNCOMF.NS,two_big_days,32.21,12.0,Ordinary,2.0,-10.31,-0.9
-2026-12-29,KAPSTON.NS,two_big_days,119.6,42.4,Rare,2.0,-1.55,-0.9
-2026-12-29,GREAVESCOT.NS,two_big_days,354.45,32.6,Very rare,2.0,2.12,-0.9
-2026-12-29,CNL.NS,two_big_days,1179.5,12.0,Ordinary,2.0,-3.82,-0.9
-2026-12-29,VRLLOG.NS,two_big_days,307.55,12.0,Demanding,2.0,0.93,-0.9
-2026-12-29,SHARDAMOTR.NS,two_big_days,1167.4,12.0,Demanding,2.0,-5.13,-0.9
-2026-12-29,PARAGMILK.NS,two_big_days,352.1,20.6,Demanding,2.0,3.05,-0.9
-2026-12-29,DALMIASUG.NS,two_big_days,473.25,12.0,Demanding,2.0,-2.04,-0.9
-2026-12-29,BOROLTD.NS,two_big_days,318.25,21.6,Demanding,2.0,-2.84,-0.9
-2026-12-29,KSHINTL.NS,two_big_days,1150.6,30.1,Rare,2.0,-1.76,-0.9
-2026-12-29,HINDOILEXP.NS,two_big_days,209.39,49.9,Very rare,2.0,-2.76,-0.9
-2026-12-29,PNGSREVA.NS,two_big_days,530.5,12.0,Ordinary,2.0,0.96,-0.9
-2026-12-29,PDSL.NS,two_big_days,442.95,26.5,Rare,2.0,0.2,-0.9
-2026-12-29,REGAAL.NS,two_big_days,98.39,12.0,Ordinary,2.0,-1.29,-0.9
-2026-12-29,WSTCSTPAPR.NS,two_big_days,671.2,12.0,Demanding,2.0,0.06,-0.9
-2026-12-29,TAALTECH.NS,two_big_days,788.65,12.0,Ordinary,2.0,-2.15,-0.9
-2026-12-29,OAL.NS,two_big_days,395.75,57.5,Rare,2.0,-5.27,-0.9
-2026-12-29,DHANBANK.NS,two_big_days,38.6,17.6,Demanding,2.0,-3.65,-0.9
-2026-12-29,DHAMPURSUG.NS,two_big_days,167.22,12.0,Ordinary,2.0,0.86,-0.9
-2026-12-29,TASTYBITE.NS,two_big_days,9612.0,34.1,Rare,2.0,1.21,-0.9
-2026-12-29,KRISHNADEF.NS,two_big_days,1401.3,12.0,Ordinary,2.0,3.12,-0.9
-2026-12-29,MANAKCOAT.NS,two_big_days,131.1,16.7,Demanding,2.0,-1.98,-0.9
-2026-12-29,SIGACHI.NS,two_big_days,26.98,13.3,Ordinary,2.0,-1.15,-0.9
-2026-12-29,JSWHL.NS,two_big_days,12893.0,59.5,Very rare,2.0,-1.79,-0.9
-2026-12-29,ROTO.NS,two_big_days,77.29,19.5,Demanding,2.0,-3.69,-0.9
-2026-12-29,FAZE3Q.NS,two_big_days,649.4,15.8,Demanding,2.0,1.11,-0.9
-2026-12-29,GOKEX.NS,two_big_days,925.25,27.3,Rare,2.0,1.6,-0.9
-2026-12-29,AJMERA.NS,two_big_days,135.84,12.0,Demanding,2.0,-4.43,-0.9
-2026-12-29,AEROFLEX.NS,two_big_days,507.65,39.5,Very rare,2.0,-1.63,-0.9
-2026-12-29,RSYSTEMS.NS,two_big_days,246.43,12.0,Demanding,2.0,-1.9,-0.9
-2026-12-29,MANALIPETC.NS,two_big_days,67.82,12.0,Demanding,2.0,-0.38,-0.9
-2026-12-29,ORIENTELEC.NS,two_big_days,180.96,12.0,Demanding,2.0,-1.8,-0.9
-2026-12-29,BANCOINDIA.NS,two_big_days,688.75,12.0,Demanding,2.0,-2.19,-0.9
-2026-12-29,KITEX.NS,two_big_days,162.82,,Loss,2.0,7.58,-0.9
-2026-12-29,BBL.NS,two_big_days,2858.4,12.0,Demanding,2.0,-0.66,-0.9
-2026-12-29,APOLLO.NS,two_big_days,410.85,26.6,Rare,2.0,-1.13,-0.9
-2026-12-29,FRACTAL.NS,two_big_days,851.5,25.7,Rare,2.0,-0.19,-0.9
-2026-12-29,SHRINGARMS.NS,two_big_days,205.7,12.0,Demanding,2.0,-7.17,-0.9
-2026-12-29,XPROINDIA.NS,two_big_days,1295.1,43.6,Rare,2.0,-3.39,-0.9
-2026-12-29,MARSONS.NS,two_big_days,100.15,18.9,Demanding,2.0,-9.72,-0.9
-2026-12-29,JINDRILL.NS,two_big_days,495.8,12.0,Demanding,2.0,-0.34,-0.9
-2026-12-29,MSTCLTD.NS,two_big_days,588.9,12.0,Demanding,2.0,0.25,-0.9
-2026-12-29,GRMOVER.NS,two_big_days,78.68,12.0,Ordinary,2.0,-1.84,-0.9
-2026-12-29,PARACABLES.NS,two_big_days,55.49,12.0,Ordinary,2.0,-0.9,-0.9
-2026-12-29,VEDPOWER.NS,two_big_days,32.59,,,2.0,2.45,-0.9
-2026-12-29,PACEDIGITK.NS,two_big_days,164.94,12.0,Demanding,2.0,-5.68,-0.9
-2026-12-29,IXIGO.NS,two_big_days,151.28,19.7,Demanding,2.0,0.87,-0.9
-2026-12-29,DSSL.NS,two_big_days,1073.0,12.0,Ordinary,2.0,-2.28,-0.9
-2026-12-29,JYOTISTRUC.NS,two_big_days,8.83,12.0,Ordinary,2.0,0.0,-0.9
-2026-12-29,RAMKY.NS,two_big_days,313.45,12.0,Demanding,2.0,-4.34,-0.9
-2026-12-29,ITI.NS,two_big_days,240.0,27.2,Rare,2.0,-2.48,-0.9
-2026-12-29,TRUALT.NS,two_big_days,303.0,12.0,Demanding,2.0,-4.82,-0.9
-2026-12-29,SPMLINFRA.NS,two_big_days,138.28,12.0,Ordinary,2.0,-1.1,-0.9
-2026-12-29,SCI.NS,two_big_days,215.73,12.0,Demanding,2.0,-1.26,-0.9
-2026-12-29,INOXGREEN.NS,two_big_days,120.22,31.6,Rare,2.0,-2.28,-0.9
-2026-12-29,V2RETAIL.NS,two_big_days,115.81,12.0,Demanding,2.0,-3.29,-0.9
-2026-12-29,AGIIL.NS,two_big_days,178.75,12.0,Demanding,2.0,-9.71,-0.9
-2026-12-29,ALOKINDS.NS,two_big_days,7.17,,Loss,2.0,-0.98,-0.9
-2026-12-29,AGL.NS,two_big_days,11.1,,,2.0,-1.26,-0.9
-2026-12-29,BPLPHARMA.NS,two_big_days,2488.9,129.0,Very rare,2.0,1.82,-0.9
-2026-12-29,CMLL.NS,two_big_days,533.4,,,2.0,-0.51,-0.9
-2026-12-29,MOMSBELIEF.NS,two_big_days,165.0,,,2.0,-2.18,-0.9
-2026-12-29,SHUKRAMED.NS,two_big_days,102.64,33.2,Rare,2.0,-1.62,-0.9
-2026-12-29,SKYWAYS.NS,two_big_days,123.87,,,2.0,-9.47,-0.9
-2026-12-29,SMT.NS,two_big_days,666.65,,,2.0,-3.22,-0.9
-2026-12-29,NRL.NS,cash_snap,203.4,35.2,Rare,2.0,3.8,-0.9
-2026-12-29,SOLEX.NS,cash_snap,510.2,12.0,Ordinary,2.0,-5.27,-0.9
-2026-12-29,TIMEX.NS,cash_snap,757.95,32.8,Rare,2.0,-5.05,-0.9
-2026-12-29,YASHO.NS,cash_snap,3715.1,31.4,Rare,2.0,-5.02,-0.9
-2026-12-29,KRISHNADEF.NS,cash_snap,1401.3,12.0,Ordinary,2.0,3.12,-0.9
-2026-12-29,PRESTIGE.NS,cash_snap,1648.0,42.7,Very rare,2.0,1.33,-0.9
-2026-12-29,INDOBORAX.NS,cash_snap,392.8,16.3,Demanding,2.0,-1.96,-0.9
-2026-12-29,CONFIPET.NS,cash_snap,53.94,21.9,Rare,2.0,-2.08,-0.9
-2026-12-29,SIKA.NS,cash_snap,863.55,12.0,Ordinary,2.0,2.32,-0.9
-2026-12-29,KKCL.NS,cash_snap,369.35,12.0,Demanding,2.0,-4.02,-0.9
-2026-12-29,KARAMTARA.NS,cash_snap,361.0,,,2.0,-2.73,-0.9
-2026-12-30,KWIL.NS,steady,42.47,,Loss,1.0,2.45,0.79
-2026-12-30,ITCHOTELS.NS,steady,199.83,20.1,Rare,1.0,0.61,0.79
-2026-12-30,SURAKSHA.NS,steady,310.05,12.0,Ordinary,1.0,0.63,0.79
-2026-12-30,SIGNATURE.NS,recovering,803.65,12.0,Demanding,1.0,1.23,0.79
-2026-12-30,SANSERA.NS,held_jump,5511.5,41.7,Very rare,1.0,-0.45,0.79
-2026-12-30,CPPLUS.NS,held_jump,4720.5,42.0,Very rare,1.0,-2.99,0.79
-2026-12-30,FLUOROCHEM.NS,held_jump,5605.5,43.5,Very rare,1.0,-1.4,0.79
-2026-12-30,NGLFINE.NS,held_jump,3238.6,12.0,Ordinary,1.0,-2.46,0.79
-2026-12-30,TBOTEK.NS,held_jump,1577.7,40.5,Very rare,1.0,5.25,0.79
-2026-12-30,CLEANMAX.NS,held_jump,1315.9,58.4,Very rare,1.0,-1.94,0.79
-2026-12-30,JNPR.NS,held_jump,257.65,,,1.0,-1.65,0.79
-2026-12-30,KABRAEXTRU.NS,quiet_leader,764.8,91.2,Very rare,1.0,-1.09,0.79
-2026-12-30,VADILALIND.NS,quiet_leader,8118.5,12.1,Demanding,1.0,0.55,0.79
-2026-12-30,IGIL.NS,quiet_leader,444.7,24.5,Rare,1.0,2.96,0.79
-2026-12-30,POONAWALLA.NS,quiet_leader,525.55,43.5,Very rare,1.0,-0.49,0.79
-2026-12-30,KWIL.NS,quiet_leader,42.47,,Loss,1.0,2.45,0.79
-2026-12-30,HMAAGRO.NS,quiet_leader,34.22,12.0,Demanding,1.0,-3.01,0.79
-2026-12-30,PARAGMILK.NS,quiet_leader,337.65,19.6,Demanding,1.0,7.46,0.79
-2026-12-30,DALMIASUG.NS,quiet_leader,471.25,12.0,Demanding,1.0,-1.62,0.79
-2026-12-30,HINDOILEXP.NS,quiet_leader,202.67,50.2,Very rare,1.0,0.46,0.79
-2026-12-30,UDS.NS,quiet_leader,218.65,12.0,Ordinary,1.0,3.75,0.79
-2026-12-30,BALRAMCHIN.NS,quiet_leader,649.95,18.3,Demanding,1.0,5.92,0.79
-2026-12-30,DHAMPURSUG.NS,quiet_leader,165.81,12.0,Ordinary,1.0,1.71,0.79
-2026-12-30,BLUSPRING.NS,quiet_leader,127.99,,Loss,1.0,-1.02,0.79
-2026-12-31,BAJAJ-AUTO.NS,steady,10840.0,12.0,Demanding,0.0,0.0,0.0
-2026-12-31,CGCL.NS,recovering,232.78,19.9,Rare,0.0,0.0,0.0
-2026-12-31,POLYCAB.NS,held_jump,7300.0,18.9,Demanding,0.0,0.0,0.0
-2026-12-31,RPEL.NS,held_jump,2024.1,56.1,Very rare,0.0,0.0,0.0
-2026-12-31,SHRIPISTON.NS,held_jump,4750.5,15.7,Demanding,0.0,0.0,0.0
-2026-12-31,TINNARUBR.NS,held_jump,991.3,13.4,Ordinary,0.0,0.0,0.0
-2026-12-31,CGCL.NS,held_jump,232.78,19.9,Rare,0.0,0.0,0.0
-2026-12-31,IKIO.NS,held_jump,173.13,12.0,Ordinary,0.0,0.0,0.0
-2026-12-31,LANDMARK.NS,held_jump,436.45,12.0,Ordinary,0.0,0.0,0.0
-2026-12-31,FIEMIND.NS,held_jump,2149.7,12.0,Demanding,0.0,0.0,0.0
-2026-12-31,DEEPAKFERT.NS,held_jump,1368.8,12.0,Demanding,0.0,0.0,0.0
-2026-12-31,MAYURUNIQ.NS,held_jump,679.45,12.0,Demanding,0.0,0.0,0.0
-2026-12-31,HINDCOPPER.NS,held_jump,372.1,12.0,Demanding,0.0,0.0,0.0
-2026-12-31,VEDPOWER.NS,held_jump,33.39,,,0.0,0.0,0.0
-2026-12-31,TIRUMALCHM.NS,held_jump,104.4,,Loss,0.0,0.0,0.0
-2026-12-31,INDGN.NS,quiet_leader,716.15,29.4,Rare,0.0,0.0,0.0
-2026-12-31,IKIO.NS,two_big_days,173.13,12.0,Ordinary,0.0,0.0,0.0
+2026-12-29,ETERNAL.NS,steady,412.35,106.4,Very rare,3.0,1.36,-0.34
+2026-12-29,ROSSTECH.NS,steady,1567.9,43.0,Rare,3.0,-2.71,-0.34
+2026-12-29,DIVISLAB.NS,steady,13253.0,36.8,Very rare,3.0,-1.18,-0.34
+2026-12-29,NRL.NS,steady,203.4,35.2,Rare,3.0,4.04,-0.34
+2026-12-29,LAURUSLABS.NS,steady,2871.7,39.6,Very rare,3.0,-5.91,-0.34
+2026-12-29,KABRAEXTRU.NS,steady,776.65,90.5,Very rare,3.0,-3.8,-0.34
+2026-12-29,ATHERENERG.NS,steady,2160.0,,Loss,3.0,-2.59,-0.34
+2026-12-29,MBAPL.NS,steady,198.29,36.0,Very rare,3.0,5.41,-0.34
+2026-12-29,SSWL.NS,steady,474.0,12.0,Demanding,3.0,8.47,-0.34
+2026-12-29,PPLPHARMA.NS,steady,269.86,,Loss,3.0,2.66,-0.34
+2026-12-29,LENSKART.NS,steady,715.5,54.2,Very rare,3.0,2.03,-0.34
+2026-12-29,SANSERA.NS,steady,5266.3,39.3,Very rare,3.0,2.6,-0.34
+2026-12-29,AARTIPHARM.NS,steady,1180.4,13.8,Demanding,3.0,-0.09,-0.34
+2026-12-29,MENONBE.NS,steady,372.8,19.9,Demanding,3.0,-0.28,-0.34
+2026-12-29,NAVINFLUOR.NS,steady,11730.0,38.0,Very rare,3.0,-4.61,-0.34
+2026-12-29,APLLTD.NS,steady,1170.1,12.0,Demanding,3.0,0.84,-0.34
+2026-12-29,SPECTRUM.NS,steady,3593.4,23.6,Demanding,3.0,8.92,-0.34
+2026-12-29,RKFORGE.NS,steady,913.15,40.7,Very rare,3.0,2.85,-0.34
+2026-12-29,EIMCOELECO.NS,steady,2976.2,22.8,Demanding,3.0,3.45,-0.34
+2026-12-29,CYIENT.NS,steady,1392.4,33.4,Very rare,3.0,2.84,-0.34
+2026-12-29,SAMBHV.NS,steady,182.1,14.2,Demanding,3.0,2.17,-0.34
+2026-12-29,AKUMS.NS,steady,956.9,13.6,Demanding,3.0,-6.7,-0.34
+2026-12-29,BODALCHEM.NS,steady,133.63,12.0,Demanding,3.0,3.17,-0.34
+2026-12-29,ARIS.NS,steady,186.03,16.3,Demanding,3.0,1.46,-0.34
+2026-12-29,ASAHIINDIA.NS,steady,1145.9,26.8,Rare,3.0,2.0,-0.34
+2026-12-29,VSSL.NS,steady,414.95,12.0,Demanding,3.0,-1.13,-0.34
+2026-12-29,HEGAM.NS,steady,338.1,12.0,Demanding,3.0,-8.34,-0.34
+2026-12-29,SKYGOLD.NS,steady,907.6,14.5,Demanding,3.0,-3.87,-0.34
+2026-12-29,AARTIDRUGS.NS,steady,531.7,12.0,Demanding,3.0,-1.72,-0.34
+2026-12-29,PTCIL.NS,steady,24675.0,79.3,Very rare,3.0,2.17,-0.34
+2026-12-29,UNIMECH.NS,steady,1912.6,27.1,Rare,3.0,2.3,-0.34
+2026-12-29,NRAIL.NS,steady,764.5,12.0,Ordinary,3.0,-5.02,-0.34
+2026-12-29,MEESHO.NS,steady,264.95,,Loss,3.0,9.13,-0.34
+2026-12-29,RUBICON.NS,steady,2081.4,26.8,Rare,3.0,3.37,-0.34
+2026-12-29,CHEMPLASTS.NS,steady,333.0,,Loss,3.0,3.27,-0.34
+2026-12-29,MOTILALOFS.NS,steady,1325.0,12.0,Demanding,3.0,4.91,-0.34
+2026-12-29,SHYAMMETL.NS,steady,1241.5,21.3,Rare,3.0,-4.48,-0.34
+2026-12-29,MMFL.NS,steady,718.3,12.0,Demanding,3.0,-1.71,-0.34
+2026-12-29,SANGAMIND.NS,steady,709.65,12.0,Demanding,3.0,-0.09,-0.34
+2026-12-29,ICIL.NS,steady,679.75,30.0,Rare,3.0,6.61,-0.34
+2026-12-29,PAYTM.NS,steady,1624.8,52.9,Very rare,3.0,5.12,-0.34
+2026-12-29,SBCL.NS,steady,409.2,33.9,Rare,3.0,-7.95,-0.34
+2026-12-29,AVTNPL.NS,steady,101.61,12.0,Ordinary,3.0,-5.81,-0.34
+2026-12-29,ENTERO.NS,steady,1683.3,12.0,Demanding,3.0,2.62,-0.34
+2026-12-29,SIGMAADV.NS,steady,922.05,20.8,Demanding,3.0,-0.01,-0.34
+2026-12-29,SHADOWFAX.NS,steady,322.25,20.4,Demanding,3.0,-2.61,-0.34
+2026-12-29,VADILALIND.NS,steady,8182.5,12.2,Demanding,3.0,0.09,-0.34
+2026-12-29,MCX.NS,steady,3869.0,26.7,Rare,3.0,3.98,-0.34
+2026-12-29,IGIL.NS,steady,458.75,24.9,Rare,3.0,2.82,-0.34
+2026-12-29,NITINSPIN.NS,steady,736.6,12.0,Demanding,3.0,3.25,-0.34
+2026-12-29,BLISSGVS.NS,steady,741.1,17.4,Demanding,3.0,-7.29,-0.34
+2026-12-29,KOPRAN.NS,steady,274.95,12.0,Ordinary,3.0,-6.35,-0.34
+2026-12-29,NAZARA.NS,steady,372.2,140.1,Very rare,3.0,-2.85,-0.34
+2026-12-29,PCJEWELLER.NS,steady,12.9,12.0,Demanding,3.0,-3.18,-0.34
+2026-12-29,TATVA.NS,steady,1640.4,35.8,Rare,3.0,1.14,-0.34
+2026-12-29,NYKAA.NS,steady,374.0,73.6,Very rare,3.0,3.81,-0.34
+2026-12-29,LOTUSDEV.NS,steady,199.26,20.9,Rare,3.0,-5.44,-0.34
+2026-12-29,BLUESTONE.NS,steady,785.5,40.5,Very rare,3.0,1.09,-0.34
+2026-12-29,UFLEX.NS,steady,527.65,12.0,Demanding,3.0,1.25,-0.34
+2026-12-29,GHCLTEXTIL.NS,steady,131.32,12.0,Demanding,3.0,2.42,-0.34
+2026-12-29,KROSS.NS,steady,254.65,12.0,Ordinary,3.0,-0.59,-0.34
+2026-12-29,HONASA.NS,steady,565.5,29.2,Rare,3.0,6.95,-0.34
+2026-12-29,MEDANTA.NS,steady,1606.4,18.2,Demanding,3.0,-1.36,-0.34
+2026-12-29,QPOWER.NS,steady,1696.8,42.0,Very rare,3.0,2.72,-0.34
+2026-12-29,DBOL.NS,steady,151.17,12.0,Demanding,3.0,0.83,-0.34
+2026-12-29,GALAPREC.NS,steady,1483.3,13.6,Ordinary,3.0,-8.25,-0.34
+2026-12-29,GROWW.NS,steady,245.31,27.7,Rare,3.0,1.48,-0.34
+2026-12-29,NELCAST.NS,steady,189.31,17.3,Demanding,3.0,15.18,-0.34
+2026-12-29,SOLARA.NS,steady,744.55,37.0,Rare,3.0,6.74,-0.34
+2026-12-29,ACUTAAS.NS,steady,4468.3,44.5,Very rare,3.0,-3.5,-0.34
+2026-12-29,ROLEXRINGS.NS,steady,193.84,12.0,Demanding,3.0,-1.83,-0.34
+2026-12-29,BHAGERIA.NS,steady,301.55,12.0,Demanding,3.0,10.71,-0.34
+2026-12-29,KIRIINDUS.NS,steady,470.75,12.0,Demanding,3.0,-0.57,-0.34
+2026-12-29,INDSWFTLAB.NS,steady,284.4,12.0,Ordinary,3.0,6.1,-0.34
+2026-12-29,GANDHAR.NS,steady,235.84,12.0,Demanding,3.0,-0.45,-0.34
+2026-12-29,AZAD.NS,steady,2599.7,36.9,Very rare,3.0,-1.74,-0.34
+2026-12-29,63MOONS.NS,steady,835.45,,Loss,3.0,0.49,-0.34
+2026-12-29,LMW.NS,steady,18246.0,30.1,Rare,3.0,1.53,-0.34
+2026-12-29,FEDDERSHOL.NS,steady,50.0,12.0,Ordinary,3.0,-10.78,-0.34
+2026-12-29,POONAWALLA.NS,steady,518.4,42.6,Very rare,3.0,1.86,-0.34
+2026-12-29,SMSPHARMA.NS,steady,496.55,12.7,Demanding,3.0,-8.16,-0.34
+2026-12-29,ESAFSFB.NS,steady,41.12,12.0,Demanding,3.0,-2.92,-0.34
+2026-12-29,KPL.NS,steady,3550.3,12.0,Ordinary,3.0,9.33,-0.34
+2026-12-29,VIJAYA.NS,steady,1557.1,21.1,Demanding,3.0,1.41,-0.34
+2026-12-29,CPPLUS.NS,steady,4401.0,39.5,Very rare,3.0,2.14,-0.34
+2026-12-29,ETERNAL.NS,hidden,412.35,106.4,Very rare,3.0,1.36,-0.34
+2026-12-29,ROSSTECH.NS,hidden,1567.9,43.0,Rare,3.0,-2.71,-0.34
+2026-12-29,KALYANKJIL.NS,hidden,726.0,21.0,Rare,3.0,-4.27,-0.34
+2026-12-29,STYLEBAAZA.NS,hidden,567.7,,Loss,3.0,-23.03,-0.34
+2026-12-29,HMAAGRO.NS,hidden,38.02,12.0,Demanding,3.0,-6.68,-0.34
+2026-12-29,CRAFTSMAN.NS,hidden,13641.0,32.0,Very rare,3.0,1.08,-0.34
+2026-12-29,SGMART.NS,hidden,801.4,35.5,Very rare,3.0,-0.94,-0.34
+2026-12-29,CENTUM.NS,hidden,5144.8,34.4,Rare,3.0,0.23,-0.34
+2026-12-29,CHALET.NS,hidden,945.6,14.0,Demanding,3.0,-0.34,-0.34
+2026-12-29,SAKAR.NS,hidden,1009.5,19.1,Demanding,3.0,-2.67,-0.34
+2026-12-29,AVALON.NS,hidden,2196.0,31.1,Rare,3.0,-6.06,-0.34
+2026-12-29,BHARATSE.NS,hidden,194.36,12.0,Ordinary,3.0,-0.51,-0.34
+2026-12-29,RAMRAT.NS,hidden,412.45,12.8,Demanding,3.0,-2.59,-0.34
+2026-12-29,INNOVACAP.NS,hidden,980.7,12.0,Demanding,3.0,2.48,-0.34
+2026-12-29,TDPOWERSYS.NS,hidden,606.65,30.1,Rare,3.0,-3.63,-0.34
+2026-12-29,PRICOLLTD.NS,hidden,589.9,12.0,Demanding,3.0,-3.29,-0.34
+2026-12-29,VINCOFE.NS,hidden,144.64,24.9,Demanding,3.0,-1.49,-0.34
+2026-12-29,COSMOFIRST.NS,hidden,741.7,12.0,Demanding,3.0,-2.91,-0.34
+2026-12-29,PRECWIRE.NS,hidden,365.3,21.0,Demanding,3.0,2.61,-0.34
+2026-12-29,NETWEB.NS,hidden,4129.6,41.3,Very rare,3.0,-2.47,-0.34
+2026-12-29,WINDMACHIN.NS,hidden,267.9,,Loss,3.0,-2.97,-0.34
+2026-12-29,TECHNOE.NS,hidden,910.2,17.3,Demanding,3.0,-0.48,-0.34
+2026-12-29,KLBRENG-B.NS,hidden,408.6,12.0,Ordinary,3.0,5.59,-0.34
+2026-12-29,RPTECH.NS,hidden,610.9,12.0,Demanding,3.0,3.05,-0.34
+2026-12-29,BUILDPRO.NS,hidden,150.95,12.0,Demanding,3.0,3.48,-0.34
+2026-12-29,BCG.NS,hidden,7.92,12.0,Demanding,3.0,1.77,-0.34
+2026-12-29,SRM.NS,hidden,381.85,12.0,Demanding,3.0,2.08,-0.34
+2026-12-29,POLYCAB.NS,hidden,7112.5,17.7,Demanding,3.0,1.16,-0.34
+2026-12-29,SOLEX.NS,hidden,510.2,12.0,Ordinary,3.0,-1.68,-0.34
+2026-12-29,AONESTEELS.NS,hidden,482.15,,,3.0,-33.12,-0.34
+2026-12-29,MILKYMIST.NS,hidden,310.65,,,3.0,7.36,-0.34
+2026-12-29,SSRETAIL.NS,hidden,608.3,,,3.0,-2.42,-0.34
+2026-12-29,XTRANET.NS,hidden,208.05,,,3.0,0.77,-0.34
+2026-12-29,ROSSTECH.NS,recovering,1567.9,43.0,Rare,3.0,-2.71,-0.34
+2026-12-29,NRL.NS,recovering,203.4,35.2,Rare,3.0,4.04,-0.34
+2026-12-29,KABRAEXTRU.NS,recovering,776.65,90.5,Very rare,3.0,-3.8,-0.34
+2026-12-29,PPLPHARMA.NS,recovering,269.86,,Loss,3.0,2.66,-0.34
+2026-12-29,SPECTRUM.NS,recovering,3593.4,23.6,Demanding,3.0,8.92,-0.34
+2026-12-29,RKFORGE.NS,recovering,913.15,40.7,Very rare,3.0,2.85,-0.34
+2026-12-29,EIMCOELECO.NS,recovering,2976.2,22.8,Demanding,3.0,3.45,-0.34
+2026-12-29,CYIENT.NS,recovering,1392.4,33.4,Very rare,3.0,2.84,-0.34
+2026-12-29,AKUMS.NS,recovering,956.9,13.6,Demanding,3.0,-6.7,-0.34
+2026-12-29,ARIS.NS,recovering,186.03,16.3,Demanding,3.0,1.46,-0.34
+2026-12-29,UNIMECH.NS,recovering,1912.6,27.1,Rare,3.0,2.3,-0.34
+2026-12-29,CHEMPLASTS.NS,recovering,333.0,,Loss,3.0,3.27,-0.34
+2026-12-29,MOTILALOFS.NS,recovering,1325.0,12.0,Demanding,3.0,4.91,-0.34
+2026-12-29,MMFL.NS,recovering,718.3,12.0,Demanding,3.0,-1.71,-0.34
+2026-12-29,PAYTM.NS,recovering,1624.8,52.9,Very rare,3.0,5.12,-0.34
+2026-12-29,SIGMAADV.NS,recovering,922.05,20.8,Demanding,3.0,-0.01,-0.34
+2026-12-29,IGIL.NS,recovering,458.75,24.9,Rare,3.0,2.82,-0.34
+2026-12-29,KOPRAN.NS,recovering,274.95,12.0,Ordinary,3.0,-6.35,-0.34
+2026-12-29,PCJEWELLER.NS,recovering,12.9,12.0,Demanding,3.0,-3.18,-0.34
+2026-12-29,TATVA.NS,recovering,1640.4,35.8,Rare,3.0,1.14,-0.34
+2026-12-29,LOTUSDEV.NS,recovering,199.26,20.9,Rare,3.0,-5.44,-0.34
+2026-12-29,UFLEX.NS,recovering,527.65,12.0,Demanding,3.0,1.25,-0.34
+2026-12-29,HONASA.NS,recovering,565.5,29.2,Rare,3.0,6.95,-0.34
+2026-12-29,DBOL.NS,recovering,151.17,12.0,Demanding,3.0,0.83,-0.34
+2026-12-29,GALAPREC.NS,recovering,1483.3,13.6,Ordinary,3.0,-8.25,-0.34
+2026-12-29,NELCAST.NS,recovering,189.31,17.3,Demanding,3.0,15.18,-0.34
+2026-12-29,SOLARA.NS,recovering,744.55,37.0,Rare,3.0,6.74,-0.34
+2026-12-29,ROLEXRINGS.NS,recovering,193.84,12.0,Demanding,3.0,-1.83,-0.34
+2026-12-29,KIRIINDUS.NS,recovering,470.75,12.0,Demanding,3.0,-0.57,-0.34
+2026-12-29,INDSWFTLAB.NS,recovering,284.4,12.0,Ordinary,3.0,6.1,-0.34
+2026-12-29,GANDHAR.NS,recovering,235.84,12.0,Demanding,3.0,-0.45,-0.34
+2026-12-29,63MOONS.NS,recovering,835.45,,Loss,3.0,0.49,-0.34
+2026-12-29,ESAFSFB.NS,recovering,41.12,12.0,Demanding,3.0,-2.92,-0.34
+2026-12-29,SAKAR.NS,recovering,1009.5,19.1,Demanding,3.0,-2.67,-0.34
+2026-12-29,KOLTEPATIL.NS,recovering,425.65,16.0,Demanding,3.0,-6.33,-0.34
+2026-12-29,MOREPENLAB.NS,recovering,77.29,12.0,Demanding,3.0,-5.34,-0.34
+2026-12-29,KRISHNADEF.NS,recovering,1401.3,12.0,Ordinary,3.0,1.46,-0.34
+2026-12-29,ARROWGREEN.NS,recovering,687.35,12.0,Ordinary,3.0,-0.16,-0.34
+2026-12-29,BIRLACABLE.NS,recovering,246.2,12.0,Ordinary,3.0,-6.56,-0.34
+2026-12-29,BLUSPRING.NS,recovering,132.19,,Loss,3.0,-3.75,-0.34
+2026-12-29,SAREGAMA.NS,recovering,549.55,24.5,Rare,3.0,-3.85,-0.34
+2026-12-29,JSWHL.NS,recovering,12893.0,59.5,Very rare,3.0,-4.75,-0.34
+2026-12-29,ROTO.NS,recovering,77.29,19.5,Demanding,3.0,2.68,-0.34
+2026-12-29,FAZE3Q.NS,recovering,649.4,15.8,Demanding,3.0,3.57,-0.34
+2026-12-29,MANALIPETC.NS,recovering,67.82,12.0,Demanding,3.0,-0.6,-0.34
+2026-12-29,HIKAL.NS,recovering,231.51,,Loss,3.0,0.34,-0.34
+2026-12-29,TSFINV.NS,recovering,448.75,21.9,Rare,3.0,-8.23,-0.34
+2026-12-29,PGEL.NS,recovering,545.0,31.8,Rare,3.0,-6.2,-0.34
+2026-12-29,IDEAFORGE.NS,recovering,832.35,30.0,Demanding,3.0,-3.58,-0.34
+2026-12-29,KITEX.NS,recovering,162.82,,Loss,3.0,8.0,-0.34
+2026-12-29,MARKSANS.NS,recovering,276.05,12.0,Demanding,3.0,-1.25,-0.34
+2026-12-29,SASKEN.NS,recovering,2180.0,27.7,Rare,3.0,4.0,-0.34
+2026-12-29,NGLFINE.NS,recovering,3063.6,12.0,Ordinary,3.0,6.81,-0.34
+2026-12-29,IBULLSLTD.NS,recovering,25.98,12.0,Demanding,3.0,-2.04,-0.34
+2026-12-29,XPROINDIA.NS,recovering,1295.1,43.6,Rare,3.0,-4.28,-0.34
+2026-12-29,BETA.NS,recovering,1860.0,12.0,Ordinary,3.0,-1.51,-0.34
+2026-12-29,MSTCLTD.NS,recovering,588.9,12.0,Demanding,3.0,2.04,-0.34
+2026-12-29,ETERNAL.NS,held_jump,412.35,106.4,Very rare,3.0,1.36,-0.34
+2026-12-29,LAURUSLABS.NS,held_jump,2871.7,39.6,Very rare,3.0,-5.91,-0.34
+2026-12-29,PPLPHARMA.NS,held_jump,269.86,,Loss,3.0,2.66,-0.34
+2026-12-29,MENONBE.NS,held_jump,372.8,19.9,Demanding,3.0,-0.28,-0.34
+2026-12-29,APLLTD.NS,held_jump,1170.1,12.0,Demanding,3.0,0.84,-0.34
+2026-12-29,RKFORGE.NS,held_jump,913.15,40.7,Very rare,3.0,2.85,-0.34
+2026-12-29,EIMCOELECO.NS,held_jump,2976.2,22.8,Demanding,3.0,3.45,-0.34
+2026-12-29,CYIENT.NS,held_jump,1392.4,33.4,Very rare,3.0,2.84,-0.34
+2026-12-29,SAMBHV.NS,held_jump,182.1,14.2,Demanding,3.0,2.17,-0.34
+2026-12-29,AARTIDRUGS.NS,held_jump,531.7,12.0,Demanding,3.0,-1.72,-0.34
+2026-12-29,NRAIL.NS,held_jump,764.5,12.0,Ordinary,3.0,-5.02,-0.34
+2026-12-29,CHEMPLASTS.NS,held_jump,333.0,,Loss,3.0,3.27,-0.34
+2026-12-29,MMFL.NS,held_jump,718.3,12.0,Demanding,3.0,-1.71,-0.34
+2026-12-29,SANGAMIND.NS,held_jump,709.65,12.0,Demanding,3.0,-0.09,-0.34
+2026-12-29,ICIL.NS,held_jump,679.75,30.0,Rare,3.0,6.61,-0.34
+2026-12-29,AVTNPL.NS,held_jump,101.61,12.0,Ordinary,3.0,-5.81,-0.34
+2026-12-29,IGIL.NS,held_jump,458.75,24.9,Rare,3.0,2.82,-0.34
+2026-12-29,HONASA.NS,held_jump,565.5,29.2,Rare,3.0,6.95,-0.34
+2026-12-29,GALAPREC.NS,held_jump,1483.3,13.6,Ordinary,3.0,-8.25,-0.34
+2026-12-29,NELCAST.NS,held_jump,189.31,17.3,Demanding,3.0,15.18,-0.34
+2026-12-29,SOLARA.NS,held_jump,744.55,37.0,Rare,3.0,6.74,-0.34
+2026-12-29,ACUTAAS.NS,held_jump,4468.3,44.5,Very rare,3.0,-3.5,-0.34
+2026-12-29,ROLEXRINGS.NS,held_jump,193.84,12.0,Demanding,3.0,-1.83,-0.34
+2026-12-29,POONAWALLA.NS,held_jump,518.4,42.6,Very rare,3.0,1.86,-0.34
+2026-12-29,KALYANKJIL.NS,held_jump,726.0,21.0,Rare,3.0,-4.27,-0.34
+2026-12-29,CRAFTSMAN.NS,held_jump,13641.0,32.0,Very rare,3.0,1.08,-0.34
+2026-12-29,CENTUM.NS,held_jump,5144.8,34.4,Rare,3.0,0.23,-0.34
+2026-12-29,SAILIFE.NS,held_jump,2240.0,42.0,Very rare,3.0,-5.5,-0.34
+2026-12-29,SYNCOMF.NS,held_jump,32.21,12.0,Ordinary,3.0,-3.42,-0.34
+2026-12-29,SETL.NS,held_jump,557.25,36.6,Rare,3.0,-5.38,-0.34
+2026-12-29,WELSPUNLIV.NS,held_jump,267.45,31.5,Very rare,3.0,-0.43,-0.34
+2026-12-29,INDGN.NS,held_jump,724.3,29.7,Rare,3.0,-1.19,-0.34
+2026-12-29,SHILPAMED.NS,held_jump,985.25,13.9,Demanding,3.0,-4.96,-0.34
+2026-12-29,KMEW.NS,held_jump,728.35,34.9,Rare,3.0,-7.41,-0.34
+2026-12-29,TCPLPACK.NS,held_jump,4732.8,18.2,Demanding,3.0,2.64,-0.34
+2026-12-29,GREAVESCOT.NS,held_jump,354.45,32.6,Very rare,3.0,2.29,-0.34
+2026-12-29,GLAND.NS,held_jump,3325.1,15.2,Demanding,3.0,1.6,-0.34
+2026-12-29,KOVAI.NS,held_jump,7449.0,12.0,Demanding,3.0,-2.01,-0.34
+2026-12-29,TECHM.NS,held_jump,905.3,21.3,Rare,3.0,1.02,-0.34
+2026-12-29,UNOMINDA.NS,held_jump,1410.0,30.6,Very rare,3.0,0.24,-0.34
+2026-12-29,ENGINERSIN.NS,held_jump,343.15,17.0,Demanding,3.0,-0.55,-0.34
+2026-12-29,STLNETWORK.NS,held_jump,44.86,,Loss,3.0,-4.37,-0.34
+2026-12-29,VRLLOG.NS,held_jump,307.55,12.0,Demanding,3.0,0.2,-0.34
+2026-12-29,SHARDAMOTR.NS,held_jump,1167.4,12.0,Demanding,3.0,-2.61,-0.34
+2026-12-29,PARAGMILK.NS,held_jump,352.1,20.6,Demanding,3.0,3.32,-0.34
+2026-12-29,HARSHA.NS,held_jump,535.15,16.1,Demanding,3.0,1.45,-0.34
+2026-12-29,BOROLTD.NS,held_jump,318.25,21.6,Demanding,3.0,-0.39,-0.34
+2026-12-29,KSHINTL.NS,held_jump,1150.6,30.1,Rare,3.0,-0.21,-0.34
+2026-12-29,MARICO.NS,held_jump,944.35,34.6,Very rare,3.0,0.55,-0.34
+2026-12-29,PDSL.NS,held_jump,442.95,26.5,Rare,3.0,0.17,-0.34
+2026-12-29,MINDACORP.NS,held_jump,816.6,16.5,Demanding,3.0,-1.6,-0.34
+2026-12-29,AEGISLOG.NS,held_jump,1560.6,62.4,Very rare,3.0,7.03,-0.34
+2026-12-29,KWIL.NS,held_jump,43.22,,Loss,3.0,-0.21,-0.34
+2026-12-29,WESTLIFE.NS,held_jump,579.9,196.1,Very rare,3.0,1.41,-0.34
+2026-12-29,UNIONBANK.NS,held_jump,196.03,12.0,Demanding,3.0,-0.42,-0.34
+2026-12-29,MANKIND.NS,held_jump,2828.0,19.0,Rare,3.0,0.25,-0.34
+2026-12-29,APOLLOHOSP.NS,held_jump,9460.0,15.0,Demanding,3.0,1.78,-0.34
+2026-12-29,ITCHOTELS.NS,held_jump,197.48,19.3,Rare,3.0,3.14,-0.34
+2026-12-29,KRISHNADEF.NS,held_jump,1401.3,12.0,Ordinary,3.0,1.46,-0.34
+2026-12-29,BAJFINANCE.NS,held_jump,1090.3,35.3,Very rare,3.0,1.07,-0.34
+2026-12-29,EMAMILTD.NS,held_jump,432.8,12.0,Demanding,3.0,3.94,-0.34
+2026-12-29,ORCHPHARMA.NS,held_jump,1067.25,43.6,Rare,3.0,-6.1,-0.34
+2026-12-29,MSUMI.NS,held_jump,41.9,19.9,Rare,3.0,-7.85,-0.34
+2026-12-29,ANURAS.NS,held_jump,1308.7,44.3,Very rare,3.0,-0.19,-0.34
+2026-12-29,VINDHYATEL.NS,held_jump,2256.3,12.0,Demanding,3.0,-3.98,-0.34
+2026-12-29,AMAGI.NS,held_jump,586.4,42.6,Very rare,3.0,4.14,-0.34
+2026-12-29,PGEL.NS,held_jump,545.0,31.8,Rare,3.0,-6.2,-0.34
+2026-12-29,BBL.NS,held_jump,2858.4,12.0,Demanding,3.0,-1.63,-0.34
+2026-12-29,MAPMYINDIA.NS,held_jump,798.15,18.3,Demanding,3.0,-6.24,-0.34
+2026-12-29,FRACTAL.NS,held_jump,851.5,25.7,Rare,3.0,-1.46,-0.34
+2026-12-29,ABREL.NS,held_jump,1230.2,12.0,Demanding,3.0,0.04,-0.34
+2026-12-29,MOLDTKPAC.NS,held_jump,306.0,12.0,Ordinary,3.0,1.13,-0.34
+2026-12-29,NAVNETEDUL.NS,held_jump,125.22,12.0,Demanding,3.0,1.52,-0.34
+2026-12-29,POLICYBZR.NS,held_jump,1264.9,37.9,Very rare,3.0,0.88,-0.34
+2026-12-29,TITAGARH.NS,held_jump,707.25,24.9,Rare,3.0,2.59,-0.34
+2026-12-29,INOXGREEN.NS,held_jump,120.22,31.6,Rare,3.0,-3.07,-0.34
+2026-12-29,PREMEXPLN.NS,held_jump,574.55,53.2,Very rare,3.0,-2.15,-0.34
+2026-12-29,BPLPHARMA.NS,held_jump,2488.9,129.0,Very rare,3.0,-0.76,-0.34
+2026-12-29,ONIXSOLAR.NS,held_jump,317.45,12.0,Ordinary,3.0,1.15,-0.34
+2026-12-29,SHUKRAMED.NS,held_jump,102.64,33.2,Rare,3.0,-7.24,-0.34
+2026-12-29,SKYWAYS.NS,held_jump,123.87,,,3.0,-9.54,-0.34
+2026-12-29,SMT.NS,held_jump,666.65,,,3.0,1.67,-0.34
+2026-12-29,SYMBIOTEC.NS,held_jump,1767.6,,,3.0,3.31,-0.34
+2026-12-29,ETERNAL.NS,quiet_leader,412.35,106.4,Very rare,3.0,1.36,-0.34
+2026-12-29,ATHERENERG.NS,quiet_leader,2160.0,,Loss,3.0,-2.59,-0.34
+2026-12-29,MBAPL.NS,quiet_leader,198.29,36.0,Very rare,3.0,5.41,-0.34
+2026-12-29,LENSKART.NS,quiet_leader,715.5,54.2,Very rare,3.0,2.03,-0.34
+2026-12-29,CYIENT.NS,quiet_leader,1392.4,33.4,Very rare,3.0,2.84,-0.34
+2026-12-29,ARIS.NS,quiet_leader,186.03,16.3,Demanding,3.0,1.46,-0.34
+2026-12-29,NRAIL.NS,quiet_leader,764.5,12.0,Ordinary,3.0,-5.02,-0.34
+2026-12-29,SHYAMMETL.NS,quiet_leader,1241.5,21.3,Rare,3.0,-4.48,-0.34
+2026-12-29,PAYTM.NS,quiet_leader,1624.8,52.9,Very rare,3.0,5.12,-0.34
+2026-12-29,NYKAA.NS,quiet_leader,374.0,73.6,Very rare,3.0,3.81,-0.34
+2026-12-29,LOTUSDEV.NS,quiet_leader,199.26,20.9,Rare,3.0,-5.44,-0.34
+2026-12-29,HONASA.NS,quiet_leader,565.5,29.2,Rare,3.0,6.95,-0.34
+2026-12-29,QPOWER.NS,quiet_leader,1696.8,42.0,Very rare,3.0,2.72,-0.34
+2026-12-29,FEDDERSHOL.NS,quiet_leader,50.0,12.0,Ordinary,3.0,-10.78,-0.34
+2026-12-29,ESAFSFB.NS,quiet_leader,41.12,12.0,Demanding,3.0,-2.92,-0.34
+2026-12-29,CPPLUS.NS,quiet_leader,4401.0,39.5,Very rare,3.0,2.14,-0.34
+2026-12-29,TFCILTD.NS,quiet_leader,155.66,44.9,Very rare,3.0,-42.24,-0.34
+2026-12-29,CUBEXTUB.NS,quiet_leader,222.28,16.0,Ordinary,3.0,-1.47,-0.34
+2026-12-29,KRISHANA.NS,quiet_leader,258.48,28.6,Rare,3.0,-0.28,-0.34
+2026-12-29,THELEELA.NS,quiet_leader,777.65,25.2,Rare,3.0,1.27,-0.34
+2026-12-29,CUPID.NS,quiet_leader,379.3,75.0,Very rare,3.0,-44.58,-0.34
+2026-12-29,COFORGE.NS,quiet_leader,2248.0,30.8,Very rare,3.0,1.03,-0.34
+2026-12-29,BLSE.NS,quiet_leader,177.99,40.6,Very rare,3.0,3.62,-0.34
+2026-12-29,PNB.NS,quiet_leader,142.15,12.0,Demanding,3.0,-0.67,-0.34
+2026-12-29,KMEW.NS,quiet_leader,728.35,34.9,Rare,3.0,-7.41,-0.34
+2026-12-29,KAPSTON.NS,quiet_leader,119.6,42.4,Rare,3.0,-0.42,-0.34
+2026-12-29,TECHM.NS,quiet_leader,905.3,21.3,Rare,3.0,1.02,-0.34
+2026-12-29,CNL.NS,quiet_leader,1179.5,12.0,Ordinary,3.0,-1.27,-0.34
+2026-12-29,ENGINERSIN.NS,quiet_leader,343.15,17.0,Demanding,3.0,-0.55,-0.34
+2026-12-29,STLNETWORK.NS,quiet_leader,44.86,,Loss,3.0,-4.37,-0.34
+2026-12-29,VRLLOG.NS,quiet_leader,307.55,12.0,Demanding,3.0,0.2,-0.34
+2026-12-29,PETRONET.NS,quiet_leader,343.15,12.0,Demanding,3.0,-4.5,-0.34
+2026-12-29,AGARWALEYE.NS,quiet_leader,592.7,48.2,Very rare,3.0,-0.58,-0.34
+2026-12-29,LODHA.NS,quiet_leader,1200.0,16.5,Demanding,3.0,3.75,-0.34
+2026-12-29,GRAPHITE.NS,quiet_leader,769.75,34.0,Very rare,3.0,-0.12,-0.34
+2026-12-29,PAISALO.NS,quiet_leader,71.51,28.9,Rare,3.0,-0.69,-0.34
+2026-12-29,TAALTECH.NS,quiet_leader,788.65,12.0,Ordinary,3.0,2.82,-0.34
+2026-12-29,DHANBANK.NS,quiet_leader,38.6,17.6,Demanding,3.0,-1.71,-0.34
+2026-12-29,PVP.NS,quiet_leader,36.91,60.5,Rare,3.0,2.25,-0.34
+2026-12-29,BIRLACABLE.NS,quiet_leader,246.2,12.0,Ordinary,3.0,-6.56,-0.34
+2026-12-29,SSWL.NS,two_big_days,474.0,12.0,Demanding,3.0,8.47,-0.34
+2026-12-29,MENONBE.NS,two_big_days,372.8,19.9,Demanding,3.0,-0.28,-0.34
+2026-12-29,APLLTD.NS,two_big_days,1170.1,12.0,Demanding,3.0,0.84,-0.34
+2026-12-29,EIMCOELECO.NS,two_big_days,2976.2,22.8,Demanding,3.0,3.45,-0.34
+2026-12-29,HEGAM.NS,two_big_days,338.1,12.0,Demanding,3.0,-8.34,-0.34
+2026-12-29,AARTIDRUGS.NS,two_big_days,531.7,12.0,Demanding,3.0,-1.72,-0.34
+2026-12-29,NRAIL.NS,two_big_days,764.5,12.0,Ordinary,3.0,-5.02,-0.34
+2026-12-29,CHEMPLASTS.NS,two_big_days,333.0,,Loss,3.0,3.27,-0.34
+2026-12-29,ICIL.NS,two_big_days,679.75,30.0,Rare,3.0,6.61,-0.34
+2026-12-29,IGIL.NS,two_big_days,458.75,24.9,Rare,3.0,2.82,-0.34
+2026-12-29,PCJEWELLER.NS,two_big_days,12.9,12.0,Demanding,3.0,-3.18,-0.34
+2026-12-29,KROSS.NS,two_big_days,254.65,12.0,Ordinary,3.0,-0.59,-0.34
+2026-12-29,NELCAST.NS,two_big_days,189.31,17.3,Demanding,3.0,15.18,-0.34
+2026-12-29,ROLEXRINGS.NS,two_big_days,193.84,12.0,Demanding,3.0,-1.83,-0.34
+2026-12-29,INDSWFTLAB.NS,two_big_days,284.4,12.0,Ordinary,3.0,6.1,-0.34
+2026-12-29,HMAAGRO.NS,two_big_days,38.02,12.0,Demanding,3.0,-6.68,-0.34
+2026-12-29,SYNCOMF.NS,two_big_days,32.21,12.0,Ordinary,3.0,-3.42,-0.34
+2026-12-29,KAPSTON.NS,two_big_days,119.6,42.4,Rare,3.0,-0.42,-0.34
+2026-12-29,GREAVESCOT.NS,two_big_days,354.45,32.6,Very rare,3.0,2.29,-0.34
+2026-12-29,CNL.NS,two_big_days,1179.5,12.0,Ordinary,3.0,-1.27,-0.34
+2026-12-29,VRLLOG.NS,two_big_days,307.55,12.0,Demanding,3.0,0.2,-0.34
+2026-12-29,SHARDAMOTR.NS,two_big_days,1167.4,12.0,Demanding,3.0,-2.61,-0.34
+2026-12-29,PARAGMILK.NS,two_big_days,352.1,20.6,Demanding,3.0,3.32,-0.34
+2026-12-29,DALMIASUG.NS,two_big_days,473.25,12.0,Demanding,3.0,-2.37,-0.34
+2026-12-29,BOROLTD.NS,two_big_days,318.25,21.6,Demanding,3.0,-0.39,-0.34
+2026-12-29,KSHINTL.NS,two_big_days,1150.6,30.1,Rare,3.0,-0.21,-0.34
+2026-12-29,HINDOILEXP.NS,two_big_days,209.39,49.9,Very rare,3.0,-2.66,-0.34
+2026-12-29,PNGSREVA.NS,two_big_days,530.5,12.0,Ordinary,3.0,3.81,-0.34
+2026-12-29,PDSL.NS,two_big_days,442.95,26.5,Rare,3.0,0.17,-0.34
+2026-12-29,REGAAL.NS,two_big_days,98.39,12.0,Ordinary,3.0,0.66,-0.34
+2026-12-29,WSTCSTPAPR.NS,two_big_days,671.2,12.0,Demanding,3.0,-0.48,-0.34
+2026-12-29,TAALTECH.NS,two_big_days,788.65,12.0,Ordinary,3.0,2.82,-0.34
+2026-12-29,OAL.NS,two_big_days,395.75,57.5,Rare,3.0,-5.31,-0.34
+2026-12-29,DHANBANK.NS,two_big_days,38.6,17.6,Demanding,3.0,-1.71,-0.34
+2026-12-29,DHAMPURSUG.NS,two_big_days,167.22,12.0,Ordinary,3.0,-0.43,-0.34
+2026-12-29,TASTYBITE.NS,two_big_days,9612.0,34.1,Rare,3.0,-1.11,-0.34
+2026-12-29,KRISHNADEF.NS,two_big_days,1401.3,12.0,Ordinary,3.0,1.46,-0.34
+2026-12-29,MANAKCOAT.NS,two_big_days,131.1,16.7,Demanding,3.0,-0.55,-0.34
+2026-12-29,SIGACHI.NS,two_big_days,26.98,13.3,Ordinary,3.0,1.3,-0.34
+2026-12-29,JSWHL.NS,two_big_days,12893.0,59.5,Very rare,3.0,-4.75,-0.34
+2026-12-29,ROTO.NS,two_big_days,77.29,19.5,Demanding,3.0,2.68,-0.34
+2026-12-29,FAZE3Q.NS,two_big_days,649.4,15.8,Demanding,3.0,3.57,-0.34
+2026-12-29,GOKEX.NS,two_big_days,925.25,27.3,Rare,3.0,1.31,-0.34
+2026-12-29,AJMERA.NS,two_big_days,135.84,12.0,Demanding,3.0,-5.58,-0.34
+2026-12-29,AEROFLEX.NS,two_big_days,507.65,39.5,Very rare,3.0,0.1,-0.34
+2026-12-29,RSYSTEMS.NS,two_big_days,246.43,12.0,Demanding,3.0,-2.5,-0.34
+2026-12-29,MANALIPETC.NS,two_big_days,67.82,12.0,Demanding,3.0,-0.6,-0.34
+2026-12-29,ORIENTELEC.NS,two_big_days,180.96,12.0,Demanding,3.0,-1.95,-0.34
+2026-12-29,BANCOINDIA.NS,two_big_days,688.75,12.0,Demanding,3.0,-1.8,-0.34
+2026-12-29,KITEX.NS,two_big_days,162.82,,Loss,3.0,8.0,-0.34
+2026-12-29,BBL.NS,two_big_days,2858.4,12.0,Demanding,3.0,-1.63,-0.34
+2026-12-29,APOLLO.NS,two_big_days,410.85,26.6,Rare,3.0,-2.42,-0.34
+2026-12-29,FRACTAL.NS,two_big_days,851.5,25.7,Rare,3.0,-1.46,-0.34
+2026-12-29,SHRINGARMS.NS,two_big_days,205.7,12.0,Demanding,3.0,-7.03,-0.34
+2026-12-29,XPROINDIA.NS,two_big_days,1295.1,43.6,Rare,3.0,-4.28,-0.34
+2026-12-29,MARSONS.NS,two_big_days,100.15,18.9,Demanding,3.0,-10.56,-0.34
+2026-12-29,JINDRILL.NS,two_big_days,495.8,12.0,Demanding,3.0,0.19,-0.34
+2026-12-29,MSTCLTD.NS,two_big_days,588.9,12.0,Demanding,3.0,2.04,-0.34
+2026-12-29,GRMOVER.NS,two_big_days,78.68,12.0,Ordinary,3.0,-1.82,-0.34
+2026-12-29,PARACABLES.NS,two_big_days,55.49,12.0,Ordinary,3.0,-2.76,-0.34
+2026-12-29,VEDPOWER.NS,two_big_days,32.59,,,3.0,6.87,-0.34
+2026-12-29,PACEDIGITK.NS,two_big_days,164.94,12.0,Demanding,3.0,-4.27,-0.34
+2026-12-29,IXIGO.NS,two_big_days,151.28,19.7,Demanding,3.0,1.61,-0.34
+2026-12-29,DSSL.NS,two_big_days,1073.0,12.0,Ordinary,3.0,1.04,-0.34
+2026-12-29,JYOTISTRUC.NS,two_big_days,8.83,12.0,Ordinary,3.0,1.59,-0.34
+2026-12-29,RAMKY.NS,two_big_days,313.45,12.0,Demanding,3.0,-5.57,-0.34
+2026-12-29,ITI.NS,two_big_days,240.0,27.2,Rare,3.0,-2.27,-0.34
+2026-12-29,TRUALT.NS,two_big_days,303.0,12.0,Demanding,3.0,0.69,-0.34
+2026-12-29,SPMLINFRA.NS,two_big_days,138.28,12.0,Ordinary,3.0,-0.6,-0.34
+2026-12-29,SCI.NS,two_big_days,215.73,12.0,Demanding,3.0,-1.26,-0.34
+2026-12-29,INOXGREEN.NS,two_big_days,120.22,31.6,Rare,3.0,-3.07,-0.34
+2026-12-29,V2RETAIL.NS,two_big_days,115.81,12.0,Demanding,3.0,1.78,-0.34
+2026-12-29,AGIIL.NS,two_big_days,178.75,12.0,Demanding,3.0,-14.22,-0.34
+2026-12-29,ALOKINDS.NS,two_big_days,7.17,,Loss,3.0,0.14,-0.34
+2026-12-29,AGL.NS,two_big_days,11.1,,,3.0,0.54,-0.34
+2026-12-29,BPLPHARMA.NS,two_big_days,2488.9,129.0,Very rare,3.0,-0.76,-0.34
+2026-12-29,CMLL.NS,two_big_days,533.4,,,3.0,-0.4,-0.34
+2026-12-29,MOMSBELIEF.NS,two_big_days,165.0,,,3.0,2.7,-0.34
+2026-12-29,SHUKRAMED.NS,two_big_days,102.64,33.2,Rare,3.0,-7.24,-0.34
+2026-12-29,SKYWAYS.NS,two_big_days,123.87,,,3.0,-9.54,-0.34
+2026-12-29,SMT.NS,two_big_days,666.65,,,3.0,1.67,-0.34
+2026-12-29,NRL.NS,cash_snap,203.4,35.2,Rare,3.0,4.04,-0.34
+2026-12-29,SOLEX.NS,cash_snap,510.2,12.0,Ordinary,3.0,-1.68,-0.34
+2026-12-29,TIMEX.NS,cash_snap,757.95,32.8,Rare,3.0,-4.07,-0.34
+2026-12-29,YASHO.NS,cash_snap,3715.1,31.4,Rare,3.0,-2.44,-0.34
+2026-12-29,KRISHNADEF.NS,cash_snap,1401.3,12.0,Ordinary,3.0,1.46,-0.34
+2026-12-29,PRESTIGE.NS,cash_snap,1648.0,42.7,Very rare,3.0,1.46,-0.34
+2026-12-29,INDOBORAX.NS,cash_snap,392.8,16.3,Demanding,3.0,-0.45,-0.34
+2026-12-29,CONFIPET.NS,cash_snap,53.94,21.9,Rare,3.0,1.19,-0.34
+2026-12-29,SIKA.NS,cash_snap,863.55,12.0,Ordinary,3.0,2.4,-0.34
+2026-12-29,KKCL.NS,cash_snap,369.35,12.0,Demanding,3.0,-1.1,-0.34
+2026-12-29,KARAMTARA.NS,cash_snap,361.0,,,3.0,6.9,-0.34
+2026-12-30,KWIL.NS,steady,42.47,,Loss,2.0,1.55,1.34
+2026-12-30,ITCHOTELS.NS,steady,199.83,20.1,Rare,2.0,1.93,1.34
+2026-12-30,SURAKSHA.NS,steady,310.05,12.0,Ordinary,2.0,2.64,1.34
+2026-12-30,SIGNATURE.NS,recovering,803.65,12.0,Demanding,2.0,1.06,1.34
+2026-12-30,SANSERA.NS,held_jump,5511.5,41.7,Very rare,2.0,-1.97,1.34
+2026-12-30,CPPLUS.NS,held_jump,4720.5,42.0,Very rare,2.0,-4.77,1.34
+2026-12-30,FLUOROCHEM.NS,held_jump,5605.5,43.5,Very rare,2.0,-0.24,1.34
+2026-12-30,NGLFINE.NS,held_jump,3238.6,12.0,Ordinary,2.0,1.04,1.34
+2026-12-30,TBOTEK.NS,held_jump,1577.7,40.5,Very rare,2.0,4.43,1.34
+2026-12-30,CLEANMAX.NS,held_jump,1315.9,58.4,Very rare,2.0,-0.56,1.34
+2026-12-30,JNPR.NS,held_jump,257.65,,,2.0,-3.8,1.34
+2026-12-30,KABRAEXTRU.NS,quiet_leader,764.8,91.2,Very rare,2.0,-2.31,1.34
+2026-12-30,VADILALIND.NS,quiet_leader,8118.5,12.1,Demanding,2.0,0.88,1.34
+2026-12-30,IGIL.NS,quiet_leader,444.7,24.5,Rare,2.0,6.07,1.34
+2026-12-30,POONAWALLA.NS,quiet_leader,525.55,43.5,Very rare,2.0,0.48,1.34
+2026-12-30,KWIL.NS,quiet_leader,42.47,,Loss,2.0,1.55,1.34
+2026-12-30,HMAAGRO.NS,quiet_leader,34.22,12.0,Demanding,2.0,3.68,1.34
+2026-12-30,PARAGMILK.NS,quiet_leader,337.65,19.6,Demanding,2.0,7.74,1.34
+2026-12-30,DALMIASUG.NS,quiet_leader,471.25,12.0,Demanding,2.0,-1.95,1.34
+2026-12-30,HINDOILEXP.NS,quiet_leader,202.67,50.2,Very rare,2.0,0.57,1.34
+2026-12-30,UDS.NS,quiet_leader,218.65,12.0,Ordinary,2.0,4.2,1.34
+2026-12-30,BALRAMCHIN.NS,quiet_leader,649.95,18.3,Demanding,2.0,4.92,1.34
+2026-12-30,DHAMPURSUG.NS,quiet_leader,165.81,12.0,Ordinary,2.0,0.42,1.34
+2026-12-30,BLUSPRING.NS,quiet_leader,127.99,,Loss,2.0,-0.59,1.34
+2026-12-31,BAJAJ-AUTO.NS,steady,10840.0,12.0,Demanding,1.0,0.05,0.42
+2026-12-31,CGCL.NS,recovering,232.78,19.9,Rare,1.0,0.7,0.42
+2026-12-31,POLYCAB.NS,held_jump,7300.0,18.9,Demanding,1.0,-1.44,0.42
+2026-12-31,RPEL.NS,held_jump,2024.1,56.1,Very rare,1.0,0.27,0.42
+2026-12-31,SHRIPISTON.NS,held_jump,4750.5,15.7,Demanding,1.0,-0.71,0.42
+2026-12-31,TINNARUBR.NS,held_jump,991.3,13.4,Ordinary,1.0,-2.14,0.42
+2026-12-31,CGCL.NS,held_jump,232.78,19.9,Rare,1.0,0.7,0.42
+2026-12-31,IKIO.NS,held_jump,173.13,12.0,Ordinary,1.0,-1.56,0.42
+2026-12-31,LANDMARK.NS,held_jump,436.45,12.0,Ordinary,1.0,3.14,0.42
+2026-12-31,FIEMIND.NS,held_jump,2149.7,12.0,Demanding,1.0,-0.41,0.42
+2026-12-31,DEEPAKFERT.NS,held_jump,1368.8,12.0,Demanding,1.0,-1.62,0.42
+2026-12-31,MAYURUNIQ.NS,held_jump,679.45,12.0,Demanding,1.0,-1.02,0.42
+2026-12-31,HINDCOPPER.NS,held_jump,372.1,12.0,Demanding,1.0,0.5,0.42
+2026-12-31,VEDPOWER.NS,held_jump,33.39,,,1.0,4.31,0.42
+2026-12-31,TIRUMALCHM.NS,held_jump,104.4,,Loss,1.0,2.84,0.42
+2026-12-31,INDGN.NS,quiet_leader,716.15,29.4,Rare,1.0,-0.06,0.42
+2026-12-31,IKIO.NS,two_big_days,173.13,12.0,Ordinary,1.0,-1.56,0.42
+2027-01-01,PVP.NS,steady,37.74,62.4,Rare,0.0,0.0,0.0
+2027-01-01,DEEPAKNTR.NS,recovering,1623.4,12.0,Demanding,0.0,0.0,0.0
+2027-01-01,SIMPLEXINF.NS,recovering,250.67,27.8,Rare,0.0,0.0,0.0
+2027-01-01,ASKAUTOLTD.NS,held_jump,654.3,18.4,Demanding,0.0,0.0,0.0
+2027-01-01,GNA.NS,held_jump,539.85,12.0,Demanding,0.0,0.0,0.0
+2027-01-01,TALBROAUTO.NS,held_jump,458.3,12.0,Demanding,0.0,0.0,0.0
+2027-01-01,FAZE3Q.NS,held_jump,672.6,16.9,Demanding,0.0,0.0,0.0
+2027-01-01,SASKEN.NS,held_jump,2267.1,28.8,Rare,0.0,0.0,0.0
+2027-01-01,CUPID.NS,held_jump,210.21,55.7,Very rare,0.0,0.0,0.0
+2027-01-01,RML.NS,held_jump,1161.1,12.0,Demanding,0.0,0.0,0.0
+2027-01-01,ASIANENE.NS,held_jump,285.65,13.0,Demanding,0.0,0.0,0.0
+2027-01-01,PIRAMALFIN.NS,held_jump,1844.4,25.9,Rare,0.0,0.0,0.0
+2027-01-01,ADROITIND.NS,held_jump,172.44,,,0.0,0.0,0.0
+2027-01-01,KARAMTARA.NS,held_jump,385.9,,,0.0,0.0,0.0
+2027-01-01,WSTCSTPAPR.NS,quiet_leader,668.0,12.0,Demanding,0.0,0.0,0.0
+2027-01-01,TI.NS,quiet_leader,522.2,,Loss,0.0,0.0,0.0
+2027-01-01,GNA.NS,two_big_days,539.85,12.0,Demanding,0.0,0.0,0.0
+2027-01-01,VOGL.NS,two_big_days,25.55,,,0.0,0.0,0.0
